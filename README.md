@@ -47,3 +47,32 @@ Mağazaya göndermeden önce kendinize ait bir kimlikle değiştirin (örnek: `c
 `store/` klasöründe 1920×1080 boyutunda 5 ekran görüntüsü var.
 Google Play yatay oyunlar için 16:9 ekran görüntüsü kabul eder.
 App Store için Xcode simülatöründen ayrıca 6,7 inç ekran görüntüsü almanız gerekir.
+
+## Hamur Atölyesi
+
+Ana menüden iki yerel oyuncunun hamurunu ayrı ayrı şekillendirebilirsin. Parça ve kaplama
+kilitleri aynı cihazda ortaktır. Silah kaplamaları her modda görünür. Hasar ve kullanım
+süresi yükseltmeleri bilgisayara karşı Hızlı başlat ve Özel maç modlarında uygulanır.
+Bu modlarda oyuncunun sandıktan aldığı silah, cephanesi bitince veya 45 saniye dolunca
+tabancaya döner. Her süre seviyesi 10 saniye, her hasar seviyesi %8 hasar ekler.
+Mevcut kampanya bölümleri korunur. On yeni arena Özel maç ve Rastgele seçiminde bulunur.
+
+### Ödüllü reklam ve Coin paketlerini etkinleştirme
+
+- Play Console ve App Store Connect’te `savrul_coin_100`, `savrul_coin_300` ve
+  `savrul_coin_800` tüketilebilir ürünlerini tanımla ve RevenueCat’e bağla.
+  Mağaza fiyatları uygulamada ürün listesinden okunur.
+- Platforma ait **herkese açık RevenueCat SDK anahtarını** ve ödüllü AdMob reklam birimi
+  kimliğini `www/coin-config.js` dosyasına gir. Gizli anahtarları bu dosyaya koyma.
+- Android’de gerçek AdMob uygulama kimliğini Gradle’a `-PsavrulAdMobAppId=...`
+  ile ver veya yerel `gradle.properties` dosyasına `savrulAdMobAppId=...` ekle.
+  Varsayılan kimlik Google’ın örnek kimliğidir. iOS’ta Capacitor iOS projesi
+  oluşturulduktan sonra ilgili `Info.plist` dosyasına `GADApplicationIdentifier` ekle.
+- AdMob’da ilgili gizlilik ve mesaj ayarlarını yapılandır. Uygulama ödüllü reklamdan
+  önce UMP izin durumunu kontrol eder. Tamamlanan reklam 20 Coin verir.
+- `npm install` ve `npx cap sync` çalıştır. Gerçek cihazda mağaza test hesabı ve
+  AdMob test reklamıyla tamamlanan, iptal edilen ve bekleyen işlemleri dene.
+
+Atölye bakiyesi ve daha önce işlenen işlem kimlikleri bu sürümde cihazın yerel
+kaydındadır. Hesaplar arası eşitleme ve sunucu tarafı Coin cüzdanı için ayrı servis
+gerekir. Uygulama verisi silindiğinde yerel bakiye ve özelleştirmeler sıfırlanır.

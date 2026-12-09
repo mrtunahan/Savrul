@@ -9,6 +9,7 @@
 <link rel="icon" href="assets/app_icon.png">
 <link rel="apple-touch-icon" href="assets/app_icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="workshop.css">
 <style>
 /* VOICE: loud, cheeky party brawler for friends on one phone
    IDEA: a toy stage on a mustard tabletop; push the other blobs off the edge
@@ -486,6 +487,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <button id="toCustom" type="button"><img src="assets/ico_custom.webp" alt="">Özel maç</button>
    <button id="toTut" type="button"><img src="assets/ico_tut.webp" alt="">Eğitim<span id="tutTag" class="rib" hidden>Önerilir</span></button>
    <button id="toSet" type="button"><img src="assets/ico_set.webp" alt="">Ayarlar</button>
+   <button id="toAtelier" type="button">Hamur Atölyesi</button>
    <div class="daily" id="daily"></div>
   </div>
  </div>
@@ -495,18 +497,51 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
 </div>
 
+<section id="atelier" class="ov scr" aria-labelledby="atelier-title" hidden>
+ <div class="atelier-sheet">
+  <header class="atelier-head">
+   <h2 id="atelier-title">Hamur Atölyesi</h2>
+   <output id="atelier-balance" aria-label="Hamur Coin bakiyesi"></output>
+   <button type="button" data-back>Geri</button>
+  </header>
+  <nav class="atelier-tabs" aria-label="Atölye bölümleri">
+   <button type="button" data-atelier-tab="character">Karakter</button>
+   <button type="button" data-atelier-tab="weapons">Silahlar</button>
+   <button type="button" data-atelier-tab="coins">Coin dükkânı</button>
+  </nav>
+  <div class="atelier-body">
+   <div class="atelier-visual">
+    <canvas id="atelier-preview" width="420" height="270" role="img" aria-label="Atölye önizlemesi"></canvas>
+    <div id="atelier-player" class="atelier-player" role="group" aria-label="Oyuncu">
+     <button type="button" data-atelier-player="0">1. oyuncu</button>
+     <button type="button" data-atelier-player="1">2. oyuncu</button>
+    </div>
+   </div>
+   <div id="atelier-choices"></div>
+  </div>
+  <p id="atelier-status" role="status"></p>
+ </div>
+</section>
+
 <!-- custom match -->
 <div id="custom" class="ov scr" hidden>
  <div class="card">
   <div class="head"><h2>Özel maç</h2><button data-back>Geri</button></div>
-  <div class="opt"><div class="lbl">Mod</div><div class="seg" data-key="mode"><button data-v="ai">Bilgisayara karşı</button><button data-v="2p">2 Oyuncu</button></div></div>
-  <div class="opt" data-ai><div class="lbl">Rakip sayısı</div><div class="seg" data-key="bots" data-num><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-  <div class="opt" data-ai><div class="lbl">Zorluk</div><div class="seg" data-key="diff" data-num><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Zor</button></div></div>
-  <div class="opt"><div class="lbl">Harita</div><div class="seg" data-key="map" data-num><button data-v="-1">Rastgele</button><button data-v="0">Kule</button><button data-v="1">Göl</button><button data-v="2">Bulutlar</button><button data-v="3">Çayır</button></div></div>
-  <div class="opt"><div class="lbl">Can</div><div class="seg" data-key="lives" data-num><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
-  <div class="opt"><div class="lbl">Süre</div><div class="seg" data-key="time" data-num><button data-v="0">Sınırsız</button><button data-v="120">2 dakika</button><button data-v="240">4 dakika</button></div></div>
-  <div class="opt"><div class="lbl" id="hl0">Şapkan</div><div class="hats" id="h0"></div></div>
-  <div class="opt" data-2p><div class="lbl">Mavinin şapkası</div><div class="hats" id="h1"></div></div>
+  <div class="custom-grid">
+   <div class="custom-settings">
+    <div class="opt"><div class="lbl">Mod</div><div class="seg" data-key="mode"><button data-v="ai">Bilgisayara karşı</button><button data-v="2p">2 Oyuncu</button></div></div>
+    <div class="opt" data-ai><div class="lbl">Rakip sayısı</div><div class="seg" data-key="bots" data-num><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+    <div class="opt" data-ai><div class="lbl">Zorluk</div><div class="seg" data-key="diff" data-num><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Zor</button></div></div>
+    <div class="opt"><div class="lbl">Can</div><div class="seg" data-key="lives" data-num><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
+    <div class="opt"><div class="lbl">Süre</div><div class="seg" data-key="time" data-num><button data-v="0">Sınırsız</button><button data-v="120">2 dakika</button><button data-v="240">4 dakika</button></div></div>
+    <div class="opt"><div class="lbl" id="hl0">Şapkan</div><div class="hats" id="h0"></div></div>
+    <div class="opt" data-2p><div class="lbl">Mavinin şapkası</div><div class="hats" id="h1"></div></div>
+   </div>
+   <div class="opt custom-map">
+    <div class="lbl" id="map-heading">Harita</div>
+    <div class="seg" data-key="map" data-num id="map-options" role="group" aria-labelledby="map-heading"></div>
+   </div>
+  </div>
   <div class="custom-start"><button id="go" class="big" type="button">Başla</button></div>
  </div>
 </div>
@@ -552,6 +587,12 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <div class="grid2"><button id="again" class="big" style="font-size:22px">Rövanş</button><button id="menuB">Menü</button></div>
 </div></div>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
+<script src="workshop.js"></script>
+<script src="workshop-art.js"></script>
+<script src="coin-config.js"></script>
+<script src="coin-store.js"></script>
+<script src="workshop-ui.js"></script>
+<script src="arena-terrain.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
