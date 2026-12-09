@@ -1,0 +1,152 @@
+'use strict';
+
+window.SavrulWorkshop = (() => {
+  const key = 'savrul-workshop-v1';
+  const option = (id, name, cost = 0, color) => ({ id, name, cost, color });
+  const parts = {
+    body: { name: 'Hamur rengi', items: [option('red', 'Kırmızı', 0, '#e63946'), option('blue', 'Mavi', 0, '#2563eb'), option('green', 'Yeşil', 0, '#2a9d5c'), option('purple', 'Mor', 0, '#8b46d8'), option('gold', 'Altın', 30, '#f3c13a')] },
+    eyes: { name: 'Göz', items: [option('round', 'Yuvarlak'), option('none', 'Yok'), option('wide', 'Kocaman', 15), option('sleepy', 'Uykulu', 20), option('star', 'Yıldız', 35)] },
+    ears: { name: 'Kulak', items: [option('none', 'Yok'), option('round', 'Tombul', 15), option('bunny', 'Tavşan', 30)] },
+    mouth: { name: 'Ağız', items: [option('none', 'Yok'), option('smile', 'Gülümse', 10), option('grin', 'Dişli', 20), option('surprise', 'Şaşkın', 20)] },
+    motion: { name: 'Hareket', items: [option('normal', 'Klasik'), option('bounce', 'Sekerek', 20), option('wobble', 'Salınarak', 20), option('slide', 'Kayar gibi', 25)] },
+    accessory: { name: 'Aksesuar', items: [option('none', 'Yok'), option('band', 'Ter bandı', 20), option('crown', 'Taç', 40), option('bow', 'Papyon', 25)] },
+    cheer: { name: 'Sevinç nidası', items: [option('none', 'Sessiz'), option('yay', 'Yaşa!', 15), option('wow', 'Vay!', 20), option('ta', 'Ta da!', 25)] },
+    hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30)] }
+  };
+  const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a')];
+  const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)' };
+  const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven' };
+  const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80] };
+  const standard = Object.fromEntries(Object.entries(parts).map(([part, group]) => [part, group.items[0].id]));
+  const weaponDefault = { skin: 'original', damage: 0, duration: 0 };
+  const empty = () => ({ coins: 40, owned: [], characters: [null, null], weapons: [{}, {}], credited: {} });
+  const positiveInt = n => Number.isSafeInteger(n) && n >= 0;
+  const playerIndex = n => n === 0 || n === 1;
+  const clipGrade = n => positiveInt(n) && n <= 3 ? n : 0;
+  let state = empty();
+
+  function read() {
+    const raw = localStorage.getItem(key);
+    if (!raw) return empty();
+    const data = JSON.parse(raw);
+    if (!positiveInt(data.coins) || !Array.isArray(data.owned) ||
+        !Array.isArray(data.characters) || !Array.isArray(data.weapons) ||
+        !data.credited || typeof data.credited !== 'object' || Array.isArray(data.credited)) {
+      throw new Error('Atölye kaydı okunamadı.');
+    }
+    return data;
+  }
+  try { state = read(); } catch (error) { console.warn(error.message); }
+
+  function change(update) {
+    try {
+      const next = read();
+      const issue = update(next);
+      if (issue) return { ok: false, message: issue };
+      localStorage.setItem(key, JSON.stringify(next));
+      state = next;
+      return { ok: true };
+    } catch {
+      return { ok: false, message: 'Atölye kaydı yazılamadı.' };
+    }
+  }
+  function owned(data, id, cost) {
+    return !cost || data.owned.includes(id);
+  }
+  function unlock(data, id, cost) {
+    if (owned(data, id, cost)) return '';
+    if (data.coins < cost) return 'Hamur Coin bakiyen yetersiz.';
+    data.coins -= cost;
+    data.owned.push(id);
+    return '';
+  }
+  function character(player) {
+    const setup = state.characters[player];
+    if (!setup) return null;
+    return Object.fromEntries(Object.entries(parts).map(([part, group]) => {
+      const item = group.items.find(item => item.id === setup[part] && owned(state, part+':'+item.id, item.cost));
+      return [part, item?.id || group.items[0].id];
+    }));
+  }
+  function weapon(player, name) {
+    const setup = state.weapons[player]?.[name];
+    if (!setup) return { ...weaponDefault };
+    return { skin: filters[setup.skin] && state.owned.includes('skin:'+setup.skin) ? setup.skin : 'original',
+      damage: clipGrade(setup.damage), duration: name === 'pistol' ? 0 : clipGrade(setup.duration) };
+  }
+  function selectPart(player, part, id) {
+    const item = parts[part]?.items.find(item => item.id === id);
+    if (!playerIndex(player) || !item) return { ok: false, message: 'Bu parça bulunamadı.' };
+    return change(next => {
+      const issue = unlock(next, part+':'+id, item.cost);
+      if (issue) return issue;
+      next.characters[player] = { ...standard, ...(next.characters[player] || { body: player ? 'blue' : 'red' }), [part]: id };
+    });
+  }
+  function blankCharacter(player) {
+    if (!playerIndex(player)) return { ok: false, message: 'Oyuncu bulunamadı.' };
+    return change(next => {
+      next.characters[player] = { ...standard, body: player ? 'blue' : 'red', eyes: 'none' };
+    });
+  }
+  function resetCharacter(player) {
+    if (!playerIndex(player)) return { ok: false, message: 'Oyuncu bulunamadı.' };
+    return change(next => { next.characters[player] = null; });
+  }
+  function selectSkin(player, name, id) {
+    const item = skins.find(item => item.id === id);
+    if (!playerIndex(player) || !Object.hasOwn(arms, name) || !item) return { ok: false, message: 'Bu kaplama bulunamadı.' };
+    return change(next => {
+      const issue = unlock(next, 'skin:'+id, item.cost);
+      if (issue) return issue;
+      const list = next.weapons[player] || (next.weapons[player] = {});
+      list[name] = { ...weaponDefault, ...list[name], skin: id };
+    });
+  }
+  function upgrade(player, name, type) {
+    if (!playerIndex(player) || !Object.hasOwn(arms, name) || !Object.hasOwn(grades, type) ||
+        (name === 'pistol' && type === 'duration')) return { ok: false, message: 'Bu yükseltme kullanılamıyor.' };
+    return change(next => {
+      const list = next.weapons[player] || (next.weapons[player] = {});
+      const preset = { ...weaponDefault, ...list[name] };
+      const level = clipGrade(preset[type]) + 1;
+      if (level > 3) return 'En yüksek seviye açık.';
+      const issue = unlock(next, [player,name,type,level].join(':'), grades[type][level]);
+      if (issue) return issue;
+      list[name] = { ...preset, [type]: level };
+    });
+  }
+  function credit(entries) {
+    let total = 0;
+    const result = change(next => {
+      for (const { id, amount } of entries) {
+        if (typeof id !== 'string' || !id || !positiveInt(amount) || !amount ||
+            Object.hasOwn(next.credited, id)) continue;
+        if (!positiveInt(next.coins + amount)) return 'Coin bakiyesi kaydedilemedi.';
+        next.coins += amount;
+        next.credited[id] = true;
+        total += amount;
+      }
+    });
+    return { ...result, amount: result.ok ? total : 0 };
+  }
+
+  function pickColor(id) {
+    return parts.body.items.find(item => item.id === id)?.color || '#e63946';
+  }
+  function snapshot(player, upgrades) {
+    return {
+      appearance: character(player),
+      loadout: Object.fromEntries(Object.keys(arms).map(name => {
+        const chosen = weapon(player, name);
+        return [name, { skin: chosen.skin, damage: upgrades ? chosen.damage : 0, duration: upgrades ? chosen.duration : 0 }];
+      }))
+    };
+  }
+  function multiplier(loadout) { return 1 + (loadout?.damage || 0) * .08; }
+  function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
+
+  return { parts, skins, filters, arms, grades, standard, character, weapon, snapshot, multiplier, extraSeconds,
+    coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
+    selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, credit, pickColor };
+})();
