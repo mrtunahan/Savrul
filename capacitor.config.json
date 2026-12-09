@@ -1,0 +1,8 @@
+{
+  "appId": "com.ornek.savrul",
+  "appName": "Savrul",
+  "webDir": "www",
+  "backgroundColor": "#2a2118",
+  "android": { "allowMixedContent": false },
+  "plugins": { "StatusBar": { "overlaysWebView": true } }
+}

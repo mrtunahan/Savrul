@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Savrul</string>
+    <string name="title_activity_main">Savrul</string>
+    <string name="package_name">com.ornek.savrul</string>
+    <string name="custom_url_scheme">com.ornek.savrul</string>
+</resources>
