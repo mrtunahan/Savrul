@@ -214,7 +214,6 @@ html,body{background:var(--night)}
 .mcol{grid-column:2;align-self:end;display:grid;gap:9px;padding-bottom:2px}
 .mcol>*{animation:rise .45s ease-out both}.mcol>*:nth-child(1){animation-delay:.12s}.mcol>*:nth-child(2){animation-delay:.22s}.mcol>*:nth-child(3){animation-delay:.32s}
 .qk{flex-direction:row!important;gap:12px;min-height:66px;padding:6px 16px 6px 12px;justify-content:flex-start!important;text-align:left}
-.qk .qi{flex:none;width:46px;height:46px;background:url(assets/ico_quick.webp) center/contain no-repeat;transform:rotate(-6deg)}
 .qk .qt{display:flex;flex-direction:column;line-height:1.05;font-size:28px;color:#fff}
 .qk small{font-size:12px;margin-top:3px;text-shadow:0 1px 0 #8a1520;opacity:.95}
 #quick:not(:disabled) .qi{animation:bob 1.6s ease-in-out infinite}
@@ -343,55 +342,119 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .lrow:disabled{opacity:1;color:#5a3a20aa}.lrow:disabled .lhat{filter:saturate(.5) opacity(.8)}
 @media (max-height:420px){.bub p{font-size:12px}.meta span{font-size:10px}.ribt{padding:3px 26px 6px;top:-24px}.book{padding:10px 12px 12px}#lvInfo{padding:8px 10px 10px;gap:5px}}
 @media (orientation:portrait){.book{grid-template-columns:1fr;grid-template-rows:auto 1fr;inset:56px 12px 12px}.rings,.tab{display:none}.page,.page.pr{border-radius:14px}#lvInfo{grid-template-rows:auto 140px auto auto}}
-/* ---------- clay scene menu v5 ---------- */
-#menu{display:block;padding:0;overflow:hidden;background:#4fb6d8 url(assets/sc/bg.webp) center/cover}
-#menu::before{content:"";position:absolute;inset:-20px;background:inherit;filter:blur(14px) saturate(1.1);opacity:.9}
-.scene{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh * 1254 / 628));aspect-ratio:1254/628;transform:translate(-50%,-50%);overflow:hidden;container-type:inline-size;box-shadow:0 0 40px #0b3a4a55}
-.scene>*{position:absolute}
-.sbg{inset:0;width:100%;height:100%;animation:kb 18s ease-in-out infinite alternate}
-@keyframes kb{to{transform:scale(1.025) translate(-.4%,.3%)}}
-#scfx{inset:0;width:100%;height:100%;pointer-events:none}
-.drift{pointer-events:none;opacity:.95;filter:drop-shadow(0 4px 4px #0d5a7033)}
-.d1{width:12%;top:2%;left:-14%;animation:drift 70s linear infinite}
-.d2{width:8%;top:27%;left:-10%;animation:drift 52s -30s linear infinite}
-@keyframes drift{to{transform:translateX(calc(100cqw + 120%))}}
-.flyc{pointer-events:none;filter:drop-shadow(3px 10px 6px #0d4a5a40);transform-origin:50% 80%}
-.fb{animation:hover1 2.6s ease-in-out infinite}
-.fg{animation:hover1 2.2s -.9s ease-in-out infinite}
-@keyframes hover1{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3.2%) rotate(-2.5deg)}}
-.flyc.kick{animation:kick .28s ease-out}
-@keyframes kick{30%{transform:translateX(-3%) rotate(-5deg) scale(1.04,.96)}}
-.logo2{inset:0;pointer-events:none}
-.logo2 img{position:absolute;filter:drop-shadow(3px 7px 4px #0d4a5a55)}
-.masc{animation:mdrop .8s cubic-bezier(.3,1.5,.5,1) both,mwob 3.2s .8s ease-in-out infinite;transform-origin:55% 60%}
-@keyframes mdrop{0%{transform:translate(-60%,-90%) rotate(-40deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
-@keyframes mwob{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(-3%)}60%{transform:rotate(4deg) translateY(1%)}}
-.lt{transform-origin:50% 100%;animation:ldrop .6s cubic-bezier(.3,1.6,.5,1) both,lwave 2.8s ease-in-out infinite;animation-delay:calc(var(--i)*80ms + .35s),calc(var(--i)*140ms + 1.4s)}
-@keyframes ldrop{0%{transform:translateY(-140%) scale(.6,1.3);opacity:0}70%{transform:translateY(4%) scale(1.12,.86);opacity:1}100%{transform:none}}
-@keyframes lwave{0%,100%{transform:none}12%{transform:translateY(-9%) scale(.96,1.06)}24%{transform:translateY(0) scale(1.06,.94)}34%{transform:none}}
-.hot{padding:0;min-height:0;border:0;background:none!important;box-shadow:none!important;border-radius:30px;overflow:visible;animation:bpop .5s cubic-bezier(.2,1.5,.4,1) both}
-.hot::before{display:none}
-.hot>img{width:100%;height:100%;display:block;transition:transform .15s,filter .15s;filter:drop-shadow(0 0 0 #0000)}
-.hq{animation-delay:.7s}.hc{animation-delay:.85s}.ho{animation-delay:.95s}.he{animation-delay:1.05s}.ha{animation-delay:1.15s}
-@keyframes bpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
-#quick:not(:disabled)>img{animation:qbreath 1.6s 1.4s ease-in-out infinite}
-@keyframes qbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@media (hover:hover){.hot:hover>img{transform:translateY(-3%) scale(1.03);filter:brightness(1.05)}}
-.hot:active{transform:none}.hot:active>img{transform:translateY(3%) scale(1.01)!important;filter:brightness(.93);animation:none!important}
-.hot:disabled{opacity:1}.hot:disabled>img{filter:saturate(.6) brightness(.95)}
-.hot:focus-visible{outline:4px solid #fff;outline-offset:-4px}
-.hot .cnt{position:absolute;top:2%;right:4%;font:800 clamp(9px,1.1cqw,13px) Nunito,system-ui,sans-serif;color:#fff6e6;background:#58b04a;border-radius:99px;padding:1px 8px;box-shadow:0 2px 0 #3a7a30}
-.hot .rib{top:-4%;right:-1%}
-#menu .tbar{position:absolute;top:max(8px,var(--sat));right:max(8px,var(--sar));z-index:2}
-#menu .sq{width:44px;height:42px}
-.scene .daily{left:42%;top:89.5%;width:34%;white-space:nowrap;padding:3px 10px 3px 5px;gap:6px;border-radius:14px;font-size:clamp(9px,1.05cqw,13px);background:var(--grain),#fffaf0e6;box-shadow:inset 0 2px 0 #fff,0 3px 0 var(--clayd),0 6px 10px #1d3a4a30;animation:bpop .5s 1.3s both}
-.scene .daily>img{width:clamp(18px,2.4cqw,30px);height:auto}
-.scene .daily .small{display:none}.scene .daily>div{overflow:hidden}.scene .daily>div>div{overflow:hidden;text-overflow:ellipsis}.scene .daily>div>div:nth-child(2){font-weight:700;line-height:1.15}
-.scene .daily .meter{display:none}.scene .daily .num{font-size:1.4em}
-.sc-load{left:62%;top:45%;width:27%;height:3.2%;border-radius:99px;background:var(--grain),#fffaf0;box-shadow:inset 0 2px 4px #0003,0 3px 0 var(--clayd);overflow:hidden}
-.sc-load i{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(-45deg,#e23b36 0 10px,#f4625a 10px 20px);background-size:28px 28px;animation:stripes .6s linear infinite;transition:width .3s}
-.sc-load[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.drift{display:none}}
+/* Clay menu */
+#menu {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(min-content, 1fr) / minmax(0, 1fr);
+  gap: 0;
+  padding: max(48px, calc(36px + var(--sat))) max(18px, var(--sar)) max(14px, var(--sab)) max(18px, var(--sal));
+  background: #2aa7cf url(assets/bg_meadow.webp) center / cover;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #13374a00 35%, #13374a50);
+  pointer-events: none;
+}
+.scene {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, .94fr);
+  align-items: center;
+  gap: clamp(14px, 4vw, 65px);
+  width: min(1100px, 100%);
+}
+.menu-art {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(6px, 1.5vh, 14px);
+}
+.menu-logo {
+  width: min(95%, 500px);
+  max-height: 26vh;
+  object-fit: contain;
+  height: auto;
+}
+.menu-mascot {
+  width: min(55%, 230px);
+  max-height: 34vh;
+  object-fit: contain;
+  height: auto;
+}
+.menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 2vh, 13px) 10px;
+}
+.menu-actions > button {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: clamp(12px, 1.7vw, 18px);
+}
+.menu-actions > button > img { width: clamp(22px, 4vw, 38px); height: auto; }
+.menu-actions #quick {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 8px 12px;
+  font-family: "Lilita One", system-ui, sans-serif;
+  font-size: clamp(21px, 3.3vw, 37px);
+  line-height: 1.15;
+}
+.menu-actions #quick small {
+  font: 800 clamp(10px, 1.5vw, 14px) Nunito, system-ui, sans-serif;
+}
+#quick small:empty { display: none; }
+.menu-actions .cnt { font-size: .75em; opacity: .8; }
+.menu-actions .rib { top: -7px; right: -3px; }
+#menu .daily {
+  grid-column: 1 / -1;
+  background-color: var(--cream);
+  font-size: clamp(11px, 1.5vw, 14px);
+  line-height: 1.2;
+  min-height: 40px;
+}
+#menu .daily > div { min-width: 0; }
+#menu .daily .small, #menu .daily .meter { display: none; }
+#menu .tbar { position: absolute; top: max(6px, var(--sat)); right: max(8px, var(--sar)); z-index: 2; }
+#menu .sq { width: 42px; min-height: 36px; height: 36px; }
+#menu #fs[hidden] { display: none; }
+#pz { left: 50%; right: auto; transform: translateX(-50%); }
+#pz:active { transform: translate(-50%, 3px); }
+.scr, .page { touch-action: pan-y; }
+#inGo { animation: none; }
+.in-hint { min-height: 1em; }
+@media (orientation: portrait) {
+  #menu { align-items: start; }
+  #menu::before { background: #28205755; }
+  .scene { max-width: 480px; grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .menu-logo { max-height: 14vh; }
+  .menu-mascot { max-height: 15vh; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  .menu-actions > button { min-height: 38px; }
+  #menu .daily { padding-block: 4px; }
+  #inGo { min-height: 48px; font-size: 25px; }
+}
+.custom-start {
+  position: sticky;
+  bottom: 0;
+  margin: 9px 0 -4px;
+  padding: 6px 0;
+  background: #fff6e2;
+  z-index: 1;
+}
+.custom-start button { width: 100%; }
 </style>
 </head>
 <body>
@@ -406,28 +469,25 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <div></div>
   <div class="in-bar" id="inBarW"><i id="inBar"></i></div>
   <button id="inGo" type="button" hidden>Oyuna gir</button>
-  <div class="in-hint" id="inHint">Yükleniyor…</div>
+  <div class="in-hint" id="inHint" role="status">Yükleniyor…</div>
  </div>
 </div>
 <div id="cf"></div>
 
-<!-- main menu: clay scene -->
 <div id="menu" class="ov" hidden>
- <div class="scene" id="scene">
-  <img class="sbg" src="assets/sc/bg.webp" alt="">
-  <img class="drift d1" src="assets/sc/cl2.webp" alt="">
-  <img class="drift d2" src="assets/sc/cl1.webp" alt="">
-  <canvas id="scfx" aria-hidden="true"></canvas>
-  <img class="flyc fb" style="left:7.576%;top:28.344%;width:16.348%" src="assets/sc/c_blue.webp" alt="">
-  <img class="flyc fg" style="left:24.561%;top:31.210%;width:15.710%" src="assets/sc/c_green.webp" alt="">
-  <div class="logo2" role="img" aria-label="Savrul!"><img class="masc" style="left:19.298%;top:0.637%;width:14.514%" src="assets/mascot.webp" alt=""><img class="lt" style="left:33.971%;top:2.389%;width:9.410%;--i:0" src="assets/sc/l0.webp" alt=""><img class="lt" style="left:42.504%;top:9.236%;width:5.662%;--i:1" src="assets/sc/l1.webp" alt=""><img class="lt" style="left:47.847%;top:8.439%;width:8.453%;--i:2" src="assets/sc/l2.webp" alt=""><img class="lt" style="left:55.582%;top:9.713%;width:4.386%;--i:3" src="assets/sc/l3.webp" alt=""><img class="lt" style="left:59.569%;top:9.713%;width:7.895%;--i:4" src="assets/sc/l4.webp" alt=""><img class="lt" style="left:67.225%;top:4.936%;width:3.907%;--i:5" src="assets/sc/l5.webp" alt=""><img class="lt" style="left:70.494%;top:5.096%;width:5.104%;--i:6" src="assets/sc/l6.webp" alt=""></div>
-  <button id="quick" class="hot hq" type="button" aria-label="Hızlı başlat" style="left:55.423%;top:31.051%;width:39.075%;height:23.885%"><img src="assets/sc/bq.webp" alt=""><span class="sr" id="quickT">Yükleniyor…</span><small class="sr" id="quickSub"></small></button>
-  <button id="toCamp" class="hot hc" type="button" aria-label="Kampanya" style="left:54.625%;top:51.911%;width:20.494%;height:17.516%"><img src="assets/sc/bc.webp" alt=""><small id="campProg" class="cnt"></small></button>
-  <button id="toCustom" class="hot ho" type="button" aria-label="Özel maç" style="left:74.003%;top:51.911%;width:20.734%;height:17.516%"><img src="assets/sc/bo.webp" alt=""></button>
-  <button id="toTut" class="hot he" type="button" aria-label="Eğitim" style="left:54.625%;top:66.242%;width:20.494%;height:17.516%"><img src="assets/sc/be.webp" alt=""><span id="tutTag" class="rib" hidden>Önerilir</span></button>
-  <button id="toSet" class="hot ha" type="button" aria-label="Ayarlar" style="left:74.003%;top:66.242%;width:20.734%;height:17.516%"><img src="assets/sc/ba.webp" alt=""></button>
-  <div class="daily" id="daily"></div>
-  <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
+ <div class="scene">
+  <div class="menu-art">
+   <img class="menu-logo" src="assets/wordmark_clay.webp" alt="Savrul!" width="833" height="284">
+   <img class="menu-mascot" src="assets/mascot.webp" alt="">
+  </div>
+  <div class="menu-actions">
+   <button id="quick" class="big" type="button" disabled><span id="quickT">Yükleniyor…</span><small id="quickSub"></small></button>
+   <button id="toCamp" type="button"><img src="assets/ico_camp.webp" alt="">Kampanya <small id="campProg" class="cnt"></small></button>
+   <button id="toCustom" type="button"><img src="assets/ico_custom.webp" alt="">Özel maç</button>
+   <button id="toTut" type="button"><img src="assets/ico_tut.webp" alt="">Eğitim<span id="tutTag" class="rib" hidden>Önerilir</span></button>
+   <button id="toSet" type="button"><img src="assets/ico_set.webp" alt="">Ayarlar</button>
+   <div class="daily" id="daily"></div>
+  </div>
  </div>
  <div class="tbar">
   <button id="sndB" class="sq" type="button" aria-label="Müzik"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.7a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -447,7 +507,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <div class="opt"><div class="lbl">Süre</div><div class="seg" data-key="time" data-num><button data-v="0">Sınırsız</button><button data-v="120">2 dakika</button><button data-v="240">4 dakika</button></div></div>
   <div class="opt"><div class="lbl" id="hl0">Şapkan</div><div class="hats" id="h0"></div></div>
   <div class="opt" data-2p><div class="lbl">Mavinin şapkası</div><div class="hats" id="h1"></div></div>
-  <button id="go" class="big" style="width:100%;margin-top:12px">Başla</button>
+  <div class="custom-start"><button id="go" class="big" type="button">Başla</button></div>
  </div>
 </div>
 
