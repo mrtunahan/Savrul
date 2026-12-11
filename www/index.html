@@ -391,7 +391,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .hot{padding:0;min-height:0;border:0;background:none!important;box-shadow:none!important;border-radius:30px;overflow:visible;animation:bpop .5s cubic-bezier(.2,1.5,.4,1) both}
 .hot::before{display:none}
 .hot>img{width:100%;height:100%;display:block;transition:transform .15s,filter .15s;filter:drop-shadow(0 0 0 #0000)}
-.hq{animation-delay:.7s}.hc{animation-delay:.85s}.ho{animation-delay:.95s}.he{animation-delay:1.05s}.ha{animation-delay:1.15s}
+.hq{animation-delay:.7s}.ht{animation-delay:1s}.hv{animation-delay:1.1s}.hc{animation-delay:.85s}.ho{animation-delay:.95s}.he{animation-delay:1.2s}.ha{animation-delay:1.3s}
 @keyframes bpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
 #quick:not(:disabled)>img{animation:qbreath 1.6s 1.4s ease-in-out infinite}
 @keyframes qbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
@@ -399,7 +399,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .hot:active{transform:none}.hot:active>img{transform:translateY(3%) scale(1.01)!important;filter:brightness(.93);animation:none!important}
 .hot:disabled{opacity:1}.hot:disabled>img{filter:saturate(.6) brightness(.95)}
 .hot:focus-visible{outline:4px solid #fff;outline-offset:-4px}
-.hot .cnt{position:absolute;top:2%;right:4%;font:800 clamp(9px,1.1cqw,13px) Nunito,system-ui,sans-serif;color:#fff6e6;background:#58b04a;border-radius:99px;padding:1px 8px;box-shadow:0 2px 0 #3a7a30}
+.hot .cnt.done{background:#f3a51c;box-shadow:0 2px 0 #b8740a}.hot .cnt{position:absolute;top:2%;right:4%;font:800 clamp(9px,1.1cqw,13px) Nunito,system-ui,sans-serif;color:#fff6e6;background:#58b04a;border-radius:99px;padding:1px 8px;box-shadow:0 2px 0 #3a7a30}
 .hot .rib{top:-4%;right:-1%}
 #menu .tbar{position:absolute;top:max(8px,var(--sat));right:max(8px,var(--sar));z-index:2}
 #menu .sq{width:44px;height:42px}
@@ -411,15 +411,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .sc-load i{display:block;height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(-45deg,#e23b36 0 10px,#f4625a 10px 20px);background-size:28px 28px;animation:stripes .6s linear infinite;transition:width .3s}
 .sc-load[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.drift{display:none}}
-.midb{left:31%;top:84.5%;width:46%;height:12%;display:flex;gap:4%;pointer-events:none}
-.cbtn{pointer-events:auto;position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:.45em;padding:0 .7em;border:0;border-radius:999px;font:400 clamp(11px,1.85cqw,24px) "Lilita One",system-ui,sans-serif;color:#5a3a20;background:var(--grain),radial-gradient(120% 90% at 35% 20%,#fffaf0,#f4e6cb 60%,#e7d2ab);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #d6bb8c,0 5px 0 #b89463,0 10px 14px #1d3a4a40;animation:bpop .5s cubic-bezier(.2,1.5,.4,1) both}
-.cbtn.ca{animation-delay:1.25s}.cbtn.ce{animation-delay:1.35s}
-.cbtn::before{display:none}
-.cbtn:active{transform:translateY(4px);box-shadow:inset 0 3px 0 #fff,inset 0 -3px 0 #d6bb8c,0 1px 0 #b89463,0 3px 6px #1d3a4a40}
-@media (hover:hover){.cbtn:hover{filter:brightness(1.04)}}
-.cbtn svg,.cbtn img{width:1.5em;height:1.5em;flex:none;object-fit:contain;filter:drop-shadow(0 2px 0 #0002)}
-.cbtn .cnt{position:absolute;top:-14%;right:6%;font:800 clamp(9px,1.1cqw,13px) Nunito,system-ui,sans-serif;color:#fff6e6;background:#58b04a;border-radius:99px;padding:1px 8px;box-shadow:0 2px 0 #3a7a30}
-.cbtn .cnt.done{background:#f3a51c;box-shadow:0 2px 0 #b8740a}
 #events .card{width:min(520px,100%)}
 #events .evsub{margin:4px 0 12px;font-weight:700;opacity:.75}
 #events .daily{border:0;background:var(--grain),#fffaf0;border-radius:18px;box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--clayd);padding:10px 14px 10px 10px}
@@ -454,12 +445,10 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <button id="quick" class="hot hq" type="button" aria-label="Hızlı başlat" style="left:55.423%;top:31.051%;width:39.075%;height:23.885%"><img src="assets/sc/bq.webp" alt=""><span class="sr" id="quickT">Yükleniyor…</span><small class="sr" id="quickSub"></small></button>
   <button id="toCamp" class="hot hc" type="button" aria-label="Kampanya" style="left:54.625%;top:51.911%;width:20.494%;height:17.516%"><img src="assets/sc/bc.webp" alt=""><small id="campProg" class="cnt"></small></button>
   <button id="toCustom" class="hot ho" type="button" aria-label="Özel maç" style="left:74.003%;top:51.911%;width:20.734%;height:17.516%"><img src="assets/sc/bo.webp" alt=""></button>
-  <button id="toTut" class="hot he" type="button" aria-label="Eğitim" style="left:54.625%;top:66.242%;width:20.494%;height:17.516%"><img src="assets/sc/be.webp" alt=""><span id="tutTag" class="rib" hidden>Önerilir</span></button>
-  <button id="toSet" class="hot ha" type="button" aria-label="Ayarlar" style="left:74.003%;top:66.242%;width:20.734%;height:17.516%"><img src="assets/sc/ba.webp" alt=""></button>
-  <div class="midb">
-   <button id="toAtelier" class="cbtn ca" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7" cy="20" rx="4" ry="2.4" fill="#c42d29"/><ellipse cx="17" cy="20" rx="4" ry="2.4" fill="#c42d29"/><circle cx="12" cy="11.5" r="9" fill="#e2483d"/><circle cx="9" cy="10" r="2.4" fill="#fff6e2"/><circle cx="15" cy="10" r="2.4" fill="#fff6e2"/><circle cx="9.3" cy="10.4" r="1.2" fill="#3a2414"/><circle cx="15.3" cy="10.4" r="1.2" fill="#3a2414"/><ellipse cx="8" cy="6" rx="2.2" ry="1.2" fill="#fff8" transform="rotate(-25 8 6)"/></svg>Hamur Atölyesi</button>
-   <button id="toEvents" class="cbtn ce" type="button"><img src="assets/ico_daily.webp" alt="">Etkinlikler<small id="evProg" class="cnt"></small></button>
-  </div>
+  <button id="toAtelier" class="hot ht" type="button" aria-label="Hamur Atölyesi" style="left:54.625%;top:66.242%;width:20.494%;height:17.516%"><img src="assets/sc/bt.webp" alt=""></button>
+  <button id="toEvents" class="hot hv" type="button" aria-label="Etkinlikler" style="left:74.003%;top:66.242%;width:20.734%;height:17.516%"><img src="assets/sc/bv.webp" alt=""><small id="evProg" class="cnt"></small></button>
+  <button id="toTut" class="hot he" type="button" aria-label="Eğitim" style="left:54.625%;top:80.573%;width:20.494%;height:17.516%"><img src="assets/sc/be.webp" alt=""><span id="tutTag" class="rib" hidden>Önerilir</span></button>
+  <button id="toSet" class="hot ha" type="button" aria-label="Ayarlar" style="left:74.003%;top:80.573%;width:20.734%;height:17.516%"><img src="assets/sc/ba.webp" alt=""></button>
   <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
  </div>
  <div class="tbar">
