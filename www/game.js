@@ -689,7 +689,7 @@ function drawPod(t){const c=$('pod'),r=c.getBoundingClientRect(),d=Math.min(2,de
 })}
 function star2(g,x,y,R1,R2,c){g.fillStyle=c;g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R2:R1;g[k?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke()}
 function pause(){if(!['play','count','ending'].includes(state))return;saved=state;state='paused';clearInput();$('pause').hidden=false}
-const SCREENS=['menu','custom','camp','set','atelier','pause','end'];
+const SCREENS=['menu','custom','camp','set','atelier','events','pause','end'];
 let menuOpen=false;
 function hideAll(){menuOpen=false;SCREENS.forEach(s=>$(s).hidden=true)}
 function show(id){hideAll();$(id).hidden=false;menuOpen=id==='menu'||id==='atelier';refresh();if(menuOpen||id==='camp'||id==='custom'||id==='set'){state='menu';document.body.classList.remove('playing');$('pz').hidden=true;$('lay').hidden=true;if(!demo&&!menuOpen)startDemo()}}
@@ -705,7 +705,7 @@ $('restart').addEventListener('click',()=>startGame(game.kind,game.lvl));
 $('quit').addEventListener('click',()=>show('menu'));$('menuB').addEventListener('click',()=>show('menu'));
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));
 $('toCamp').addEventListener('click',()=>{audio();show('camp')});$('toCustom').addEventListener('click',()=>{audio();show('custom')});
-$('toSet').addEventListener('click',()=>{audio();show('set')});
+$('toSet').addEventListener('click',()=>{audio();show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events')});
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
  $('atelier').querySelector('[data-atelier-tab]').focus({preventScroll:true});
@@ -756,7 +756,7 @@ function lvInfo(){const L=CAMP[selLv],el=$('lvInfo');el.textContent='';
 function dailyUI(){ensureDaily();const d=prog.daily,m=DAILY[d.id],el=$('daily');el.textContent='';{const im=document.createElement('img');im.src='assets/ico_daily.webp';im.alt='';el.append(im)}
  const box=document.createElement('div');box.style.flex='1';const t=document.createElement('div');t.className='small';t.style.fontWeight='800';t.textContent='Günlük görev'+(prog.streak.n&&prog.streak.last>=yesterday()?' · seri '+prog.streak.n+' gün':'');
  const tt=document.createElement('div');tt.textContent=m.t;const mt=document.createElement('div');mt.className='meter';const i=document.createElement('i');i.style.width=(d.p/m.n*100)+'%';mt.append(i);box.append(t,tt,mt);
- const n=document.createElement('div');n.className='num';n.textContent=d.done?'Tamam':d.p+'/'+m.n;el.append(box,n)}
+ const n=document.createElement('div');n.className='num';n.textContent=d.done?'Tamam':d.p+'/'+m.n;el.append(box,n);const ep=$('evProg');if(ep){ep.textContent=d.done?'✓':d.p+'/'+m.n;ep.classList.toggle('done',!!d.done)}}
 function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);$('inBar').style.width=pc+'%';$('scBar').style.width=pc+'%';$('scLoad').hidden=loaded>=FILES.length;
  if(loaded>=FILES.length&&$('inGo').hidden){$('inGo').hidden=false;$('inBarW').hidden=true;$('inHint').textContent='veya ekranın herhangi bir yerine dokun'}
  if(loaded<FILES.length){q.disabled=true;$('quickT').textContent='Yükleniyor… '+Math.round(loaded/FILES.length*100)+'%';return}
