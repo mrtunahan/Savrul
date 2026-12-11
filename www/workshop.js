@@ -9,8 +9,8 @@ window.SavrulWorkshop = (() => {
     ears: { name: 'Kulak', items: [option('none', 'Yok'), option('round', 'Tombul', 15), option('bunny', 'Tavşan', 30)] },
     mouth: { name: 'Ağız', items: [option('none', 'Yok'), option('smile', 'Gülümse', 10), option('grin', 'Dişli', 20), option('surprise', 'Şaşkın', 20)] },
     motion: { name: 'Hareket', items: [option('normal', 'Klasik'), option('bounce', 'Sekerek', 20), option('wobble', 'Salınarak', 20), option('slide', 'Kayar gibi', 25)] },
-    accessory: { name: 'Aksesuar', items: [option('none', 'Yok'), option('band', 'Ter bandı', 20), option('crown', 'Taç', 40), option('bow', 'Papyon', 25)] },
-    cheer: { name: 'Sevinç nidası', items: [option('none', 'Sessiz'), option('yay', 'Yaşa!', 15), option('wow', 'Vay!', 20), option('ta', 'Ta da!', 25)] },
+    accessory: { name: 'Aksesuar', items: [option('none', 'Yok'), option('band', 'Ter bandı', 20), option('bow', 'Papyon', 25), option('flower', 'Çiçek', 25), option('glasses', 'Gözlük', 30), option('scarf', 'Atkı', 30), option('crown', 'Taç', 40)] },
+    cheer: { name: 'Sevinç dansı', items: [option('none', 'Yok'), option('yay', 'Zıpla · Yaşa!', 15), option('wow', 'Dön · Vay!', 20), option('ta', 'Poz · Ta da!', 25), option('slide', 'Kay · Kaydım!', 30)] },
     hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30)] }
   };
   const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a')];
@@ -21,7 +21,7 @@ window.SavrulWorkshop = (() => {
   const weaponDefault = { skin: 'original', damage: 0, duration: 0 };
   const empty = () => ({ coins: 40, owned: [], characters: [null, null], weapons: [{}, {}], credited: {} });
   const positiveInt = n => Number.isSafeInteger(n) && n >= 0;
-  const playerIndex = n => n === 0 || n === 1;
+  const playerIndex = n => n === 0; // atölye cihazdaki tek oyuncuya aittir
   const clipGrade = n => positiveInt(n) && n <= 3 ? n : 0;
   let state = empty();
 
@@ -61,7 +61,7 @@ window.SavrulWorkshop = (() => {
     return '';
   }
   function character(player) {
-    const setup = state.characters[player];
+    const setup = player === 0 ? state.characters[0] : null;
     if (!setup) return null;
     return Object.fromEntries(Object.entries(parts).map(([part, group]) => {
       const item = group.items.find(item => item.id === setup[part] && owned(state, part+':'+item.id, item.cost));
@@ -69,7 +69,7 @@ window.SavrulWorkshop = (() => {
     }));
   }
   function weapon(player, name) {
-    const setup = state.weapons[player]?.[name];
+    const setup = player === 0 ? state.weapons[0]?.[name] : null;
     if (!setup) return { ...weaponDefault };
     return { skin: filters[setup.skin] && state.owned.includes('skin:'+setup.skin) ? setup.skin : 'original',
       damage: clipGrade(setup.damage), duration: name === 'pistol' ? 0 : clipGrade(setup.duration) };
@@ -80,13 +80,13 @@ window.SavrulWorkshop = (() => {
     return change(next => {
       const issue = unlock(next, part+':'+id, item.cost);
       if (issue) return issue;
-      next.characters[player] = { ...standard, ...(next.characters[player] || { body: player ? 'blue' : 'red' }), [part]: id };
+      next.characters[player] = { ...standard, ...(next.characters[player] || { body: 'red' }), [part]: id };
     });
   }
   function blankCharacter(player) {
     if (!playerIndex(player)) return { ok: false, message: 'Oyuncu bulunamadı.' };
     return change(next => {
-      next.characters[player] = { ...standard, body: player ? 'blue' : 'red', eyes: 'none' };
+      next.characters[player] = { ...standard, body: 'red', eyes: 'none' };
     });
   }
   function resetCharacter(player) {

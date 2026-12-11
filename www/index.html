@@ -72,6 +72,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--ink)}
 .reward{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 10px;font-weight:700}
 .reward img{width:44px;height:44px;object-fit:contain}
+.reward.ecoin{padding:3px 12px;gap:8px;justify-content:center;flex-wrap:wrap;border:none;background:var(--grain,none),linear-gradient(#fff1b0,#f7c948);color:#6b4208;box-shadow:0 3px 0 #c9971c;animation:ecoin .6s cubic-bezier(.3,1.8,.5,1) .5s both}.reward.ecoin .hc{width:24px;height:24px;font-size:21px}.reward.ecoin b{font-size:16px;white-space:nowrap}.reward.ecoin small{font-weight:600;opacity:.85}
+#end{place-items:start center}#end .reward{padding:4px 12px;font-size:14px;line-height:1.25}#end .reward img{width:32px;height:32px}
+@keyframes ecoin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .reward[hidden]{display:none}
 #pz{position:fixed;left:calc(8px + var(--sal));top:calc(8px + var(--sat));z-index:4;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:14px;box-shadow:0 3px 0 var(--ink)}
 #pz[hidden],#lay[hidden]{display:none}
@@ -153,7 +156,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .badges span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:2px 10px}
 .badges span.gold{background:#f3c13a}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-height:420px){#pod{height:150px}.plist div{font-size:13px}.plist img{width:26px;height:26px}#eT{font-size:32px}}
+@media (max-height:420px){#pod{height:128px}#end .card{padding:10px 14px}.plist div{font-size:13px}.plist img{width:26px;height:26px}#eT{font-size:32px}}
 /* confetti */
 #cf{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
 #cf i{position:absolute;top:-24px;width:10px;height:16px;border-radius:2px;animation:cf var(--d) var(--w) cubic-bezier(.3,.2,.6,1) forwards}
@@ -540,34 +543,36 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <section id="events" class="ov scr" aria-labelledby="events-title" hidden>
  <div class="card">
   <div class="head"><h2 id="events-title">Etkinlikler</h2><button type="button" data-back>Geri</button></div>
-  <p class="evsub">Her gün 3 yeni görev. Her görev jeton kazandırır. <b id="evStreak"></b></p>
+  <p class="evsub">Her gün 3 yeni görev. Her görev Hamur Coin kazandırır. <b id="evStreak"></b></p>
   <div class="dlist" id="daily"></div>
  </div>
 </section>
 
 <section id="atelier" class="ov scr" aria-labelledby="atelier-title" hidden>
+ <div class="at-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="atelier-sheet">
   <header class="atelier-head">
-   <h2 id="atelier-title">Hamur Atölyesi</h2>
-   <output id="atelier-balance" aria-label="Hamur Coin bakiyesi"></output>
-   <button type="button" data-back>Geri</button>
+   <button type="button" data-back class="at-back">Geri</button>
+   <h2 id="atelier-title"><span>Hamur</span> <span>Atölyesi</span></h2>
+   <nav class="atelier-tabs" aria-label="Atölye bölümleri">
+    <button type="button" data-atelier-tab="character"><img src="assets/face_0_2.webp" alt="">Karakter</button>
+    <button type="button" data-atelier-tab="weapons"><img src="assets/w_pistol.webp" alt="">Silahlar</button>
+    <button type="button" data-atelier-tab="coins"><i class="hc" aria-hidden="true"></i>Dükkân</button>
+   </nav>
+   <output id="atelier-balance" class="hc-pill" aria-label="Hamur Coin bakiyesi"></output>
   </header>
-  <nav class="atelier-tabs" aria-label="Atölye bölümleri">
-   <button type="button" data-atelier-tab="character">Karakter</button>
-   <button type="button" data-atelier-tab="weapons">Silahlar</button>
-   <button type="button" data-atelier-tab="coins">Coin dükkânı</button>
-  </nav>
   <div class="atelier-body">
-   <div class="atelier-visual">
-    <canvas id="atelier-preview" width="420" height="270" role="img" aria-label="Atölye önizlemesi"></canvas>
-    <div id="atelier-player" class="atelier-player" role="group" aria-label="Oyuncu">
-     <button type="button" data-atelier-player="0">1. oyuncu</button>
-     <button type="button" data-atelier-player="1">2. oyuncu</button>
+   <div class="atelier-stage">
+    <canvas id="atelier-preview" width="560" height="480" role="img" aria-label="Döndürülebilir önizleme"></canvas>
+    <div class="stage-ui">
+     <span class="rot-hint" id="atelier-hint">Sürükle, döndür</span>
+     <button type="button" id="atelier-spin" aria-pressed="false" title="Kendi kendine dön">Döndür</button>
+     <button type="button" id="atelier-front" title="Önden bak">Önden</button>
     </div>
    </div>
-   <div id="atelier-choices"></div>
+   <div class="atelier-panel" id="atelier-choices"></div>
   </div>
-  <p id="atelier-status" role="status"></p>
+  <p id="atelier-status" class="at-toast" role="status"></p>
  </div>
 </section>
 
@@ -674,6 +679,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <h2 id="eT" style="text-align:center;margin:0"></h2>
  <p id="eS" class="small" style="text-align:center;margin:0"></p>
  <div class="reward" id="eR" hidden></div>
+ <div class="reward ecoin" id="eC" hidden></div>
  <div class="reward" id="eD" hidden></div>
  <div class="podrow" id="podrow"><canvas id="pod" aria-hidden="true"></canvas><div class="plist" id="plist"></div></div>
  <div class="badges" id="badges"></div>
