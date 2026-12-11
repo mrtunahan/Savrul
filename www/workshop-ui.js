@@ -169,7 +169,7 @@ window.SavrulAtelier = (() => {
     }else if(tab==='coins'){
       ui.fillStyle='#d59323';ui.beginPath();ui.ellipse(w/2,h*.49,70,67,0,0,2*Math.PI);ui.fill();
       ui.fillStyle='#f3c13a';ui.beginPath();ui.arc(w/2,h*.45,65,0,2*Math.PI);ui.fill();
-      ui.fillStyle='#895311';ui.font='bold 50px Nunito, sans-serif';ui.textAlign='center';ui.textBaseline='middle';
+      ui.fillStyle='#895311';ui.font='800 50px "Baloo 2", sans-serif';ui.textAlign='center';ui.textBaseline='middle';
       ui.fillText('H',w/2,h*.45);
     }else{
       const setup=shop.character(player)||{...shop.standard,body:player?'blue':'red'};

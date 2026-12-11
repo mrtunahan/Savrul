@@ -12,10 +12,11 @@ iframe{position:fixed;top:0;left:0;border:0;display:block;width:var(--h,100vh);h
 </style>
 </head>
 <body>
-<iframe src="index.html?ic=1" title="Savrul!" allow="fullscreen; autoplay"></iframe>
+<iframe id="g" title="Savrul!" allow="fullscreen; autoplay"></iframe>
 <script>
 function fit(){const s=document.documentElement.style;s.setProperty('--w',innerWidth+'px');s.setProperty('--h',innerHeight+'px')}
 fit();addEventListener('resize',fit);
+document.getElementById('g').src='index.html?ic=1'+(/^#oda-[a-z0-9]{5}$/i.test(location.hash)?location.hash:'');
 </script>
 </body>
 </html>
