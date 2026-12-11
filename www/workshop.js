@@ -150,3 +150,7 @@ window.SavrulWorkshop = (() => {
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
     selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, credit, pickColor };
 })();
+
+// Deneme bakiyesi: her cihaza bir kez eklenir. Yayından önce 0 yap.
+const SAVRUL_TEST_COINS = 5000;
+if (SAVRUL_TEST_COINS) window.SavrulWorkshop.credit([{ id: 'test:grant-5000', amount: SAVRUL_TEST_COINS }]);
