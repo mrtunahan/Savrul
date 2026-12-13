@@ -509,7 +509,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .mxp{position:relative;display:block;height:clamp(10px,1.3cqw,16px);border-radius:99px;background:#e8d8bd;box-shadow:inset 0 2px 3px #0002;overflow:hidden}
 .mxp i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(#ffd166,#f08a24);box-shadow:inset 0 2px 0 #fff6,inset 0 -2px 0 #c76a10;transition:width .5s}
 .mxp small{position:relative;display:block;text-align:center;font-size:clamp(7px,.85cqw,11px);font-weight:800;line-height:clamp(10px,1.3cqw,16px);color:#5a3a20}
-.mhr{display:flex;align-items:center;gap:.4cqw}.mhearts{display:flex;gap:.15cqw}.mhearts img{width:clamp(10px,1.45cqw,19px);height:auto;display:block}
+.mhr{display:flex;align-items:center;gap:.4cqw}.mhearts{font:800 clamp(9px,1.2cqw,14px)/1.1 var(--fd);color:#246944}
 .mhr small{font-size:clamp(7px,.85cqw,11px);font-weight:800;opacity:.8;white-space:nowrap}
 .mcoin{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 8px;border:0;border-radius:22px;background:var(--grain),linear-gradient(#fff1b0,#f7c948);color:#6b4208;font:800 16px var(--fd);box-shadow:inset 0 2px 0 #fff8,0 3px 0 #c9971c,0 6px 10px #1d3a4a30}
 .mcoin .hc{width:24px;height:24px;font-size:21px}.mcoin b{min-width:2ch}
@@ -574,8 +574,14 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <section id="events" class="ov scr" aria-labelledby="events-title" hidden>
  <div class="card">
   <div class="head"><h2 id="events-title">Etkinlikler</h2><button type="button" data-back>Geri</button></div>
+  <div class="event-tabs">
+   <button id="dailyTab" aria-pressed="true">Günlük görevler</button>
+   <button id="albumTab" aria-pressed="false">Sezon ve koleksiyon</button>
+  </div>
+  <div id="albumContent" hidden></div>
+  <div id="dailyContent">
   <p class="evsub">Her gün 3 yeni görev. Her görev Hamur Coin kazandırır. <b id="evStreak"></b></p>
-  <div class="dlist" id="daily"></div>
+  <div class="dlist" id="daily"></div></div>
  </div>
 </section>
 
@@ -701,7 +707,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <div class="opt"><div class="lbl">Pil tasarrufu</div><div class="seg" data-key="saver" data-num><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
   <div class="opt"><div class="lbl"><i class="ico sm" data-ico="snd"></i>Müzik</div><div class="seg" data-key="music" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="opt"><div class="lbl">Ses efektleri</div><div class="seg" data-key="sfx" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
-  <p class="small" style="margin-top:12px">Klavye: kırmızı A D ile yürür, W ile zıplar, S ile iner, Boşluk ile ateş eder. Mavi ok tuşları ve Enter ile oynar. Esc duraklatır.</p>
+  <p class="small" style="margin-top:12px">Mavi tuşa dokunarak kalkan aç. Yön verirken dokunarak yerde veya havada atıl. Beyaz halka dolunca yeniden kullanabilirsin.</p>
+  <p class="small">Klavye: kırmızı A D ile yürür, W ile zıplar, S ile iner, Boşluk ile ateş eder. Mavi ok tuşları ve Enter ile oynar. Hamle için kırmızı E, mavi sağ Shift kullanır. Esc duraklatır.</p>
  </div>
 </div>
 
@@ -719,6 +726,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <div class="grid2"><button id="again" class="big" style="font-size:22px">Rövanş</button><button id="menuB">Menü</button></div>
 </div></div>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
+<script src="arena-scenes.js"></script>
+<script src="match-actions.js"></script>
 <script src="workshop.js"></script>
 <script src="workshop-art.js"></script>
 <script src="coin-config.js"></script>

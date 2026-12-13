@@ -39,3 +39,32 @@ test('a rocket meets the visible ridge instead of its old flat reference height'
   assert.equal(terrain.projectileEntry(ridge, 270, 391, 0, 15), Infinity);
   assert.equal(terrain.projectileEntry(ridge, 550, 340, 0, 60), Infinity);
 });
+
+test('the Bosphorus deck is level and its playable lanes end above the water', () => {
+  const scenes = require('../www/arena-scenes.js');
+  const bridge = platform('bg_istanbul', 172, 515, 936);
+  assert.equal(bridge.material, 'suspension');
+  assert.equal(scenes.theme('bg_istanbul').kind, 'water');
+  for (const x of [172, 640, 1108]) {
+    assert.equal(terrain.height(bridge, x), 515);
+    assert.ok(terrain.height(bridge, x) < scenes.edge);
+  }
+});
+
+test('every installed arena has a distinct title, a fall surface and a timed event', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const scenes = require('../www/arena-scenes.js');
+  const actions = require('../www/match-actions.js');
+  const backgrounds = fs.readdirSync(path.join(__dirname, '../www/assets'))
+    .filter(file => /^bg_.*\.webp$/.test(file)).map(file => file.slice(0,-5));
+  const names = new Set();
+  for (const bg of backgrounds) {
+    const scene = scenes.theme(bg);
+    assert.ok(scene.kind && scene.name);
+    assert.ok(actions.weather(bg, 15));
+    names.add(scene.name);
+  }
+  assert.ok(names.size >= 14);
+  assert.equal(names.size, backgrounds.length);
+});

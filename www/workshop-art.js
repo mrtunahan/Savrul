@@ -62,13 +62,21 @@ window.SavrulWorkshopArt = (() => {
   const ease = t => t<.5?2*t*t:1-(-2*t+2)**2/2;
 
   /* ---------- sevinç: dans + söz ---------- */
-  const CHEER_WORDS = { yay: 'Yaşa!', wow: 'Vay!', ta: 'Ta da!', slide: 'Kaydım!' };
+  const CHEER_WORDS = { yay: 'Yaşa!', wow: 'Vay!', ta: 'Ta da!', slide: 'Kaydım!', flip: 'Hop!' };
   const CHEER_LEN = 2.4;
   function cheerPose(id, t) {
     const p = { dx: 0, lift: 0, tilt: 0, yaw: 0, sx: 1, sy: 1, step: 0, glide: false };
     if (!CHEER_WORDS[id] || reducedMotion.matches) return p;
     const u = t % CHEER_LEN;
-    if (id === 'yay') {            // iki zıplama, inişte basılma
+    if (id === 'flip') {
+      const phase = Math.min(1, u / 1.05);
+      const arc = 4 * phase * (1 - phase);
+      p.lift = 30 * arc;
+      p.tilt = Math.sin(phase * TAU) * .42;
+      p.yaw = ease(phase) * TAU * 2;
+      p.sy = 1 + .12 * arc - .22 * Math.sin(Math.min(1, Math.max(0, u - 1.05) / .32) * Math.PI);
+      p.sx = 1 / p.sy;
+    } else if (id === 'yay') {            // iki zıplama, inişte basılma
       const h = Math.abs(Math.sin(u*Math.PI*2.4));
       p.lift = u<1.7?h*20:0; const land = u<1.7?Math.max(0,1-h*4):0;
       p.sy = 1+(h-.25)*.12-land*.12; p.sx = 1/p.sy;
@@ -133,6 +141,12 @@ window.SavrulWorkshopArt = (() => {
     ctx.scale(size/100,size/100);
     if(pose)ctx.scale(pose.sx,pose.sy);
     if(setup.motion==='wobble'&&frame!==5)ctx.rotate(wave*.085);
+    if(setup.motion==='spring'&&!air&&frame!==5&&!reducedMotion.matches){
+      const hop=Math.abs(Math.sin(tick*8));
+      const squash=1+(hop-.55)*(walking?.32:.10);
+      ctx.translate(0,-hop*(walking?12:3));
+      ctx.scale(1/squash,squash);
+    }
     if(frame===4)ctx.rotate(.28);
     if(pose)ctx.rotate(pose.tilt);
     /* Kayar gibi: yürürken öne eğilip ayaklar birlikte süzülür, arkada toz izi kalır. */

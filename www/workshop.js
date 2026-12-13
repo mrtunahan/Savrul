@@ -13,6 +13,12 @@ window.SavrulWorkshop = (() => {
     cheer: { name: 'Sevinç dansı', items: [option('none', 'Yok'), option('yay', 'Zıpla · Yaşa!', 15), option('wow', 'Dön · Vay!', 20), option('ta', 'Poz · Ta da!', 25), option('slide', 'Kay · Kaydım!', 30)] },
     hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30)] }
   };
+  const recipes = [
+    { part: 'motion', id: 'spring', name: 'Yay adımı', clay: 3, cost: 10 },
+    { part: 'body', id: 'lagoon', name: 'Lagün', color: '#15bcb0', clay: 5, cost: 15 },
+    { part: 'cheer', id: 'flip', name: 'Çifte dönüş · Hop!', clay: 7, cost: 20 }
+  ];
+  for (const recipe of recipes) parts[recipe.part].items.push(recipe);
   const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a')];
   const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)' };
   const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven' };
@@ -78,8 +84,11 @@ window.SavrulWorkshop = (() => {
     const item = parts[part]?.items.find(item => item.id === id);
     if (!playerIndex(player) || !item) return { ok: false, message: 'Bu parça bulunamadı.' };
     return change(next => {
+      const crafting = item.clay && !owned(next, part+':'+id, item.cost);
+      if (crafting && (next.clay || 0) < item.clay) return 'Üretmek için daha fazla hamur topla.';
       const issue = unlock(next, part+':'+id, item.cost);
       if (issue) return issue;
+      if (crafting) next.clay -= item.clay;
       next.characters[player] = { ...standard, ...(next.characters[player] || { body: 'red' }), [part]: id };
     });
   }
@@ -131,6 +140,56 @@ window.SavrulWorkshop = (() => {
     return { ...result, amount: result.ok ? total : 0 };
   }
 
+  const milestones = [3, 7, 14];
+  const badges = [
+    { id: 'win', name: 'İlk zafer', earned: (_, match) => match.won },
+    { id: 'triple', name: 'Tek maçta 3 KO', earned: (_, match) => match.ko >= 3 },
+    { id: 'perfect', name: 'Düşmeden kazan', earned: (_, match) => match.won && !match.falls },
+    { id: 'world', name: '14 arenayı gez', earned: data => data.cards.length >= 14 }
+  ];
+
+  function album(date = new Date(), data = state) {
+    const month = date.getFullYear() * 12 + date.getMonth();
+    const saved = data.album || {};
+    return {
+      month, matches: saved.month === month ? saved.matches : 0,
+      cards: [...(saved.cards || [])], badges: [...(saved.badges || [])],
+      clay: data.clay || 0
+    };
+  }
+
+  function finishMatch(match, date = new Date()) {
+    let earned = 1;
+    const rewards = [];
+    const result = change(next => {
+      const book = album(date, next);
+      book.matches++;
+      if (!book.cards.includes(match.bg)) {
+        book.cards.push(match.bg);
+        rewards.push('Yeni kart');
+      }
+      if (milestones.includes(book.matches)) {
+        earned += 3;
+        rewards.push('Sezon bonusu');
+      }
+      for (const badge of badges) {
+        if (!book.badges.includes(badge.id) && badge.earned(book, match)) {
+          book.badges.push(badge.id);
+          rewards.push(badge.name);
+          earned += 2;
+        }
+      }
+      next.clay = book.clay + earned;
+      next.album = { month: book.month, matches: book.matches, cards: book.cards, badges: book.badges };
+    });
+    return { ...result, earned: result.ok ? earned : 0, rewards: result.ok ? rewards : [] };
+  }
+
+  function extraUses(name, loadout) {
+    const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2 };
+    return (perLevel[name] || 0) * clipGrade(loadout?.duration);
+  }
+
   function pickColor(id) {
     return parts.body.items.find(item => item.id === id)?.color || '#e63946';
   }
@@ -146,7 +205,7 @@ window.SavrulWorkshop = (() => {
   function multiplier(loadout) { return 1 + (loadout?.damage || 0) * .08; }
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
-  return { parts, skins, filters, arms, grades, standard, character, weapon, snapshot, multiplier, extraSeconds,
+  return { parts, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, standard, character, weapon, snapshot, multiplier, extraSeconds,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
     selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, credit, pickColor };
 })();

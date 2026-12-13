@@ -96,7 +96,7 @@ window.SavrulAtelier = (() => {
   function select(part, item) {
     const owned = shop.owns(part + ':' + item.id, item.cost);
     if (!owned) {
-      trial = { kind: 'part', part, id: item.id, cost: item.cost, name: item.name }; pop();
+      trial = { kind: 'part', part, id: item.id, cost: item.cost, name: item.name, clay: item.clay }; pop();
       if (part === 'cheer') { cheerAt = performance.now() / 1000; }
       render(); return;
     }
@@ -120,23 +120,48 @@ window.SavrulAtelier = (() => {
   function buyBar() {
     if (!trial) return;
     const bar = el('div', '', 'at-buy');
-    const can = shop.coins() >= trial.cost;
-    bar.append(el('span', trial.name + ' deneniyor'));
+    const can = shop.coins() >= trial.cost && shop.album().clay >= (trial.clay || 0);
+    bar.append(el('span', trial.clay ? trial.name+' · '+trial.clay+' hamur' : trial.name + ' deneniyor'));
     const go = btn('', buyTrial, { cls: 'go', disabled: !can });
-    go.append(can ? 'Satın al' : 'Yetersiz', coinIcon(), fmt.format(trial.cost));
+    go.append(can ? (trial.clay ? 'Üret' : 'Satın al') : 'Yetersiz', coinIcon(), fmt.format(trial.cost));
     bar.append(go, btn('Vazgeç', () => { trial = null; render(); }));
     choices.append(bar);
   }
   function renderCharacter() {
     const chips = el('div', '', 'at-chips');
+    chips.append(btn('Üret · '+shop.album().clay+' hamur', () => {
+      category = 'recipes'; trial = null; choices.scrollTop = 0; render();
+    }, { pressed: category === 'recipes', value: 'recipes' }));
     for (const [key, group] of Object.entries(shop.parts)) chips.append(btn(group.name, () => {
       category = key; trial = null; if (key === 'cheer') cheerAt = performance.now() / 1000; render();
     }, { pressed: category === key }));
-    const group = shop.parts[category], chosen = currentSetup(), saved = shop.character(PLAYER) || { ...shop.standard, body: 'red' };
+    if (category === 'recipes') {
+      choices.append(chips, el('p', 'Maçlardan ve Etkinlikler bölümünden hamur kazan. Üreteceğin parçayı seçip üzerinde dene.', 'at-note'));
+      for (const recipe of shop.recipes) {
+        const key = recipe.part + ':' + recipe.id;
+        const owned = shop.owns(key, recipe.cost);
+        const active = shop.character(PLAYER)?.[recipe.part] === recipe.id;
+        const card = el('div', '', 'at-up');
+        const cv = el('canvas');
+        thumb(cv, (g,w,h) => art.paint(g, thumbSetup(recipe.part,recipe.id), w/2, h*.97, h*.75, { frame: 0, time: 0 }));
+        const info = el('div');
+        info.append(el('strong',recipe.name),el('small',shop.parts[recipe.part].name));
+        const button = btn(owned ? (active ? 'Seçili' : 'Kullan') : 'Dene', () => select(recipe.part,recipe), {
+          disabled: active, value: key
+        });
+        if (!owned) info.append(el('div',recipe.clay+' hamur · '+recipe.cost+' HC','recipe-price'));
+        card.append(cv,info,button);
+        choices.append(card);
+      }
+      buyBar();
+      return;
+    }
+    const group = shop.parts[category], saved = shop.character(PLAYER) || { ...shop.standard, body: 'red' };
     const head = el('div', '', 'at-h'); head.append(group.name, el('small', category === 'cheer' ? 'Kazanınca dans eder ve bağırır' : category === 'motion' ? 'Yürürken böyle hareket eder' : 'Dokun, karakterinde dene'));
     const grid = el('div', '', 'at-grid');
     group.items.forEach((item, i) => {
       const owned = shop.owns(category + ':' + item.id, item.cost);
+      if (item.clay && !owned) return;
       tile(grid, i, {
         label: item.name, cost: item.cost, owned, value: category + ':' + item.id,
         selected: saved[category] === item.id && !(trial && trial.part === category),
@@ -170,7 +195,7 @@ window.SavrulAtelier = (() => {
   function renderWeapons() {
     const chips = el('div', '', 'at-chips');
     for (const [key, name] of Object.entries(shop.arms)) {
-      const b = btn('', () => { weapon = key; trial = null; pop(); render(); }, { pressed: weapon === key });
+      const b = btn('', () => { weapon = key; trial = null; pop(); render(); }, { pressed: weapon === key, value: key });
       const im = el('img'); im.src = 'assets/w_' + key + '.webp'; im.alt = ''; b.append(im, name); chips.append(b);
     }
     const current = shop.weapon(PLAYER, weapon);
@@ -195,7 +220,7 @@ window.SavrulAtelier = (() => {
     });
     const h2 = el('div', '', 'at-h'); h2.style.marginTop = '12px'; h2.append('Güçlendirme', el('small', 'Silahında görünür'));
     const ups = el('div');
-    for (const [type, label] of [['damage', 'Hasar'], ['duration', 'Kullanım süresi']]) {
+    for (const [type, label] of [['damage', 'Hasar'], ['duration', 'Süre ve kapasite']]) {
       if (type === 'duration' && weapon === 'pistol') continue;
       const level = current[type], next = shop.grades[type][level + 1];
       const row = el('div', '', 'at-up');
@@ -204,7 +229,8 @@ window.SavrulAtelier = (() => {
       for (let k = 1; k <= 3; k++) pips.append(el('i', '', k <= level ? 'on' : ''));
       st.append(pips);
       txt.append(st, el('small', type === 'damage' ? `+%${level * 8} hasar · ${['namlu halkası', 'hamur dikenleri', 'altın namlu ucu'][Math.min(2, level)]}${level ? '' : ' ile başla'}` :
-        `+${level * 10} sn · yeşil pil ${level}/3 dolu`));
+        `+${level * 10} sn · +${shop.extraUses(weapon,current)} kullanım` +
+        (next ? ` → +${(level+1)*10} sn · +${shop.extraUses(weapon,{duration:level+1})} kullanım` : '')));
       const b = btn('', () => {
         const before = shop.coins(); const r = shop.upgrade(PLAYER, weapon, type);
         if (!r.ok) { toast(r.message); return; }
@@ -285,6 +311,8 @@ window.SavrulAtelier = (() => {
     if (tab === 'character') renderCharacter();
     else if (tab === 'weapons') renderWeapons();
     else renderCoinShop();
+    const selectedChip = choices.querySelector('.at-chips button[aria-pressed=true]');
+    if (selectedChip) selectedChip.parentElement.scrollLeft = selectedChip.offsetLeft - selectedChip.parentElement.offsetLeft - 60;
     choices.scrollTop = keepScroll;
     if (focused) [...choices.querySelectorAll('[data-choice]')].find(b => b.dataset.choice === focused)?.focus({ preventScroll: true });
     $('atelier-hint').textContent = tab === 'coins' ? 'Sürükle, çevir' : 'Sürükle, döndür';
@@ -345,14 +373,14 @@ window.SavrulAtelier = (() => {
     } else {
       const setup = currentSetup();
       const size = Math.min(h * .42, w * .42);
-      if (category === 'motion' && !still) {
+      if ((category === 'motion' || trial?.part === 'motion') && !still) {
         const s = Math.sin(now * .9), dir = Math.cos(now * .9) >= 0 ? 1 : -1;
         const frame = setup.motion === 'slide' ? [1, 1, 2, 2][Math.floor(now * 7) % 4] : [1, 0, 2, 0][Math.floor(now * 7) % 4];
         g.save(); g.translate(w / 2 + s * w * .2, py); g.scale(dir, 1);
         art.paint(g, setup, 0, 0, size, { frame, time: now, yaw: .75 });
         g.restore();
       } else {
-        const showCheer = category === 'cheer' && setup.cheer !== 'none';
+        const showCheer = (category === 'cheer' || trial?.part === 'cheer') && setup.cheer !== 'none';
         const ct = now - cheerAt;
         art.paint(g, setup, w / 2, py, size, { frame: 0, time: now, yaw: yaw - .35, cheer: showCheer ? setup.cheer : null, cheerTime: ct, bubble: showCheer, maxX: w - 6 });
       }

@@ -6,7 +6,7 @@ const SavrulTerrain = (() => {
     bg_lake: ['bank', 'bank', 'bridge', 'bank', 'bank', 'bridge'],
     bg_night: ['cloud'],
     bg_meadow: ['meadow', 'meadow', 'meadow', 'meadow'],
-    bg_istanbul: ['pier', 'pier', 'sandstoneBridge', 'sandstoneBridge', 'pier'],
+    bg_istanbul: ['suspension', 'suspension', 'suspension', 'suspension', 'suspension'],
     bg_cappadocia: ['mesa', 'sandstone', 'sandstone', 'sandstone', 'mesa', 'sandstone'],
     bg_kyoto: ['garden', 'temple', 'garden', 'temple', 'temple'],
     bg_paris: ['sandstoneBridge', 'pier', 'pier', 'balcony', 'balcony', 'balcony'],
@@ -49,7 +49,8 @@ const SavrulTerrain = (() => {
   };
   // [renderer, palette, surface profile, depth, texture, contact effect]
   const materials = {
-    tower: ['bridge', decks.warmStone, 'flat', 56, 'limestone', 'grit'],
+    suspension: ['deck', ['#dd8766','#aa4a43','#542b3e','#ffe1a6'], 'flat', 35, 'roof', 'water'],
+    tower: ['deck', decks.boardwalk, 'flat', 45, 'wood', 'grit'],
     dock: ['deck', decks.boardwalk, 'flat', 35, 'wood', 'grit'],
     bank: ['cliff', stones.bank, 'shore', 73, 'soil', 'sprig'],
     bridge: ['bridge', decks.stone, 'arch', 62, 'limestone', 'water'],
@@ -207,6 +208,13 @@ const SavrulTerrain = (() => {
     ctx.restore();
   }
   function drawDeckDetails(ctx,w,depth,palette,key) {
+    if(key==='suspension'){
+      for(let x=4;x<w-26;x+=26){
+        ctx.beginPath();ctx.moveTo(x,11);ctx.lineTo(x+13,depth-5);ctx.lineTo(x+26,11);
+        ctx.strokeStyle='#ffb77f';ctx.lineWidth=3;ctx.stroke();
+      }
+      return;
+    }
     ctx.fillStyle=palette[2];
     const count=Math.max(2,Math.round(w/145));
     for(let i=0;i<count;i++){
