@@ -120,6 +120,63 @@ window.SavrulWorkshopArt = (() => {
   function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
   /* ---------- karakter ---------- */
+  /* Yüz ifadeleri: normal, kahkaha, kizgin, sirit, gul, havali, korku.
+     Göz ve ağız yerine çizilir; 'normal' karakterin kendi göz/ağız seçimini kullanır. */
+  const EXPRESSIONS=['normal','kahkaha','kizgin','sirit','gul','havali','korku'];
+  function expressEye(ctx,expr,e,k,side,large,lid,brow){
+    if(expr==='kahkaha'){
+      line(ctx,ink,3.6,[[e.x-9*k,e.y+3],[e.x,e.y-6],[e.x+9*k,e.y+3]]);
+      if(side>0)dot(ctx,e.x+12*k,e.y+9,2.6*k,3.6,'#7fd0ff');
+      return true;
+    }
+    if(expr==='havali'){
+      ctx.save();ctx.fillStyle='#231a2c';ctx.beginPath();ctx.ellipse(e.x,e.y+1,14.5*k,11,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#ffffff66';ctx.beginPath();ctx.ellipse(e.x-5*k,e.y-3,4*k,2.2,-.4,0,TAU);ctx.fill();ctx.restore();
+      line(ctx,'#231a2c',3.5,[[e.x-side*13*k,e.y-4],[e.x-side*18*k,e.y-5]]);
+      line(ctx,'#231a2c',3.5,[[e.x-14*k,e.y-7],[e.x+14*k,e.y-7]]);
+      return true;
+    }
+    if(expr==='korku'){
+      clay(ctx,e.x,e.y,(large?15:12.5)*k,large?18:16,cream,0,false);
+      dot(ctx,e.x,e.y+1,2.6*k,3.2,ink);
+      line(ctx,brow,3,[[e.x+side*11*k,e.y-14],[e.x-side*8*k,e.y-21]]);
+      return true;
+    }
+    return false;
+  }
+  function expressLid(ctx,expr,e,k,side,large,lid,brow){
+    const w=(large?14:11)*k+2,h=large?17:14;
+    if(expr==='kizgin'){
+      ctx.save();ctx.beginPath();ctx.ellipse(e.x,e.y,w-1.5,h,0,0,TAU);ctx.clip();ctx.fillStyle=lid;ctx.beginPath();
+      ctx.moveTo(e.x+side*w,e.y-h-3);ctx.lineTo(e.x-side*w,e.y-h-3);ctx.lineTo(e.x-side*w,e.y-1);ctx.lineTo(e.x+side*w,e.y-h*.55);ctx.closePath();ctx.fill();ctx.restore();
+      line(ctx,brow,4,[[e.x+side*(w+1),e.y-h*.6],[e.x-side*(w+1),e.y-1]]);
+    }else if(expr==='sirit'){
+      ctx.save();ctx.beginPath();ctx.ellipse(e.x,e.y,w-1.5,h,0,0,TAU);ctx.clip();ctx.fillStyle=lid;ctx.beginPath();ctx.rect(e.x-w,e.y-h-3,w*2,h*.8);ctx.fill();ctx.restore();
+      line(ctx,brow,3,[[e.x-w,e.y-h*.2-3],[e.x+w,e.y-h*.2-4]]);
+    }else if(expr==='gul'){
+      ctx.save();ctx.globalAlpha=.45;dot(ctx,e.x+side*3*k,e.y+15,7*k,3.6,'#f2788c');ctx.restore();
+    }
+  }
+  function expressMouth(ctx,expr,m,mf,tick){
+    if(expr==='normal')return false;
+    ctx.strokeStyle=ink;ctx.lineCap='round';ctx.lineJoin='round';
+    if(expr==='kahkaha'){
+      const o=reducedMotion.matches?0:Math.abs(Math.sin(tick*18))*2;
+      ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(m.x-10*mf,m.y-4);ctx.quadraticCurveTo(m.x,m.y-6,m.x+10*mf,m.y-4);ctx.quadraticCurveTo(m.x+9*mf,m.y+9+o,m.x,m.y+10+o);ctx.quadraticCurveTo(m.x-9*mf,m.y+9+o,m.x-10*mf,m.y-4);ctx.fill();
+      dot(ctx,m.x,m.y+6+o*.6,5*mf,3,'#e8687a');
+    }else if(expr==='kizgin'){
+      ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(m.x-8*mf,m.y+3);ctx.quadraticCurveTo(m.x,m.y-5,m.x+8*mf,m.y+3);ctx.stroke();
+    }else if(expr==='sirit'){
+      ctx.save();ctx.translate(m.x,m.y);ctx.rotate(-.12);dot(ctx,0,-1,10*mf,5.6,ink);dot(ctx,0,-2.6,8*mf,2.4,cream);ctx.restore();
+    }else if(expr==='gul'){
+      ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(m.x-9*mf,m.y-4);ctx.quadraticCurveTo(m.x,m.y+7,m.x+9*mf,m.y-4);ctx.stroke();
+    }else if(expr==='havali'){
+      ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(m.x-7*mf,m.y);ctx.quadraticCurveTo(m.x+2*mf,m.y+3,m.x+9*mf,m.y-4);ctx.stroke();
+    }else if(expr==='korku'){
+      ctx.lineWidth=2.6;ctx.beginPath();for(let q=0;q<=6;q++)ctx[q?'lineTo':'moveTo'](m.x+(q-3)*3*mf,m.y+(q%2?-2:2));ctx.stroke();
+    }else return false;
+    return true;
+  }
   function paint(ctx, setup, x, y, size, opts = {}) {
     const color=shop.pickColor(setup.body);
     const frame=opts.frame || 0, tick=opts.time || 0;
@@ -252,7 +309,7 @@ window.SavrulWorkshopArt = (() => {
       add(t.z+6,()=>{clay(ctx,t.x,t.y+12,6*Math.max(.4,Math.cos(-.55+yaw)),13,'#2a9d5c',.15)});
     }
     /* gözler */
-    const pupilShift=4*sy;
+    const pupilShift=4*sy, expr=opts.expr||'normal', lidColor=colors(color).body, browInk='#3a2418';
     if(setup.eyes!=='none'){
       for(const side of [-1,1]){
         const e=S(side*.37,.14),f=Math.cos(side*.37+yaw);
@@ -260,6 +317,7 @@ window.SavrulWorkshopArt = (() => {
         const k=f;
         add(e.z,()=>{
           const large=setup.eyes==='wide', sleepy=setup.eyes==='sleepy';
+          if(frame!==5&&expressEye(ctx,expr,e,k,side,large,lidColor,browInk))return;
           clay(ctx,e.x,e.y,(large?14:11)*k,large?17:sleepy?8:14,cream,0,false);
           const px=e.x+pupilShift*k;
           if(frame===5){
@@ -273,6 +331,7 @@ window.SavrulWorkshopArt = (() => {
             dot(ctx,px-1.4*k,e.y-2,1.25*k,1.25,'#fff');
           }
           if(sleepy)line(ctx,colors(color).dark,2.5,[[e.x-10*k,e.y-6],[e.x+10*k,e.y-6]]);
+          if(frame!==5)expressLid(ctx,expr,e,k,side,large,lidColor,browInk);
         });
       }
     }
@@ -295,6 +354,7 @@ window.SavrulWorkshopArt = (() => {
       const talking=pose&&opts.bubble&&!reducedMotion.matches&&((opts.cheerTime??tick)%CHEER_LEN)<1.6;
       add(m.z,()=>{
         if(talking)dot(ctx,m.x,m.y+1,7*mf,6+Math.abs(Math.sin((opts.cheerTime??tick)*16))*3,ink);
+        else if(frame!==5&&frame!==6&&expressMouth(ctx,expr,m,mf,tick));
         else if(frame===6||setup.mouth==='surprise')dot(ctx,m.x,m.y,5.8*mf,7.2,ink);
         else if(setup.mouth==='smile'){
           ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
@@ -430,5 +490,5 @@ window.SavrulWorkshopArt = (() => {
       ctx.restore();
     }
   }
-  return { paint, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR };
+  return { paint, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
 })();
