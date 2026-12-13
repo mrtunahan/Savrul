@@ -1120,7 +1120,7 @@ $('trainBar').addEventListener('click',e=>{const b=e.target.closest('button');if
 window.SavrulGame={train:o=>startGame('train',0,o)};$('menuB').addEventListener('click',()=>show('menu'));
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));
 $('toCamp').addEventListener('click',()=>{audio();openBook()});$('toCustom').addEventListener('click',()=>{audio();show('custom')});
-$('toSet').addEventListener('click',()=>{audio();show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage(false)});
+$('toSet').addEventListener('click',()=>{audio();show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
  $('atelier').querySelector('[data-atelier-tab]').focus({preventScroll:true});
@@ -1251,54 +1251,56 @@ function closeBook(){if(bookBusy)return;if(flat()){show('menu');return}bookAnim(
  bk.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)turn(selLv+(dx<0?1:-1))});
  addEventListener('keydown',e=>{if($('camp').hidden||bookBusy)return;if(e.code==='ArrowRight')turn(selLv+1);else if(e.code==='ArrowLeft')turn(selLv-1);else if(e.code==='Escape')closeBook()});
  $('campBack').addEventListener('click',()=>{audio();closeBook()})}
-function albumUI(){
- const book=workshop.album(), box=$('albumContent');
- const date=new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
- box.replaceChildren();
- const header=mk('div','album-title');
- header.append(mk('h3','',date),mk('b','',book.clay+' hamur'));
- box.append(header,mk('p','small','Her tamamlanan tek kişilik veya çevrimiçi maç +1 hamur kazandırır. Sezon her ay yenilenir. Kartların, başarımların ve hamurun sende kalır.'));
- const levels=mk('div','album-goals');
- for(const goal of workshop.milestones){
-  const done=book.matches>=goal;
-  levels.append(mk('span',done?'won':'',(done?'✓ ':Math.min(book.matches,goal)+'/')+goal+' maç · +3'));
- }
- box.append(levels,mk('h3','','Başarımlar · +2 hamur'));
- const badges=mk('div','album-goals album-badges');
- for(const badge of workshop.badges){
-  const done=book.badges.includes(badge.id);
-  badges.append(mk('span',done?'won':'',(done?'✓ ':'')+badge.name));
- }
- box.append(badges,mk('h3','','Arena kartları · '+book.cards.length+'/'+MAPS.length));
- const cards=mk('div','album-cards');
- MAPS.forEach((level,index)=>{
-  const collected=book.cards.includes(level.bg);
-  const item=mk('button',collected?'won':''),image=mk('img');
-  image.src='assets/'+level.bg+'.webp';image.alt='';
-  item.append(image,mk('span','',(collected?'✓ ':'')+level.n));
-  item.setAttribute('aria-label',level.n+(collected?' toplandı':'')+' · Özel maçta seç');
-  item.onclick=()=>{cfg.map=index;cfg.mode='ai';saveCfg();show('custom')};
-  cards.append(item);
- });
- box.append(mk('p','small','Bir kartı toplamak için o arenada maç tamamla. Haritayı seçmek için karta dokun.'),cards);
-}
-function eventPage(album){
- $('dailyContent').hidden=album;
- $('albumContent').hidden=!album;
- $('dailyTab').setAttribute('aria-pressed',String(!album));
- $('albumTab').setAttribute('aria-pressed',String(album));
- if(album)albumUI();
- $('events').scrollTop=0;
-}
-$('dailyTab').onclick=()=>eventPage(false);
-$('albumTab').onclick=()=>eventPage(true);
+const EVI=n=>{const e=mk('img');e.src=n.includes('/')?n:'assets/ev/'+n+'.webp';e.alt='';return e};
+const DICON={win:'trophy_s',win_hard:'bot',win_timed:'trophy_s',flawless:'boot',online:'globe',play:'bot',camp:'trophy_s',ko_rocket:'rocket',ko_glove:'assets/w_glove.webp',ko_smg:'assets/w_smg.webp',
+ ko_shot:'assets/w_shot.webp',ko_pistol:'assets/w_pistol.webp',ko:'target',multi:'star',ko_air:'star',dmg150:'target',crate:'assets/crate.webp',dj:'boot'};
+const BICON={win:'trophy',triple:'star',perfect:'boot',world:'globe'};
+function evBar(v,n,cls,label){const b=mk('div','evbar'+(cls?' '+cls:'')),f=mk('i',v<=0?'z':'');f.style.width=Math.min(100,v/n*100)+'%';b.append(f,mk('span','',label??(Math.min(v,n)+'/'+n)));
+ b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax',String(n));b.setAttribute('aria-valuenow',String(Math.min(v,n)));return b}
+let evTab='daily';
+function evBadge(){const b=$('evBadge');b.replaceChildren();
+ if(evTab==='daily'){const n=prog.streak.n&&prog.streak.last>=yesterday()?prog.streak.n:0;if(n)b.append(mk('div','evstreak','Seri: '+n+' gün'))}
+ else if(evTab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
+ else{const p=mk('div','evclaypill');p.append(EVI('clay'),workshop.album().clay+' hamur');b.append(p)}}
+function albumUI(){const book=workshop.album(),box=$('albumContent');box.replaceChildren();const cards=mk('div','evcards');
+ MAPS.forEach((level,index)=>{const won=book.cards.includes(level.bg),it=mk('button','evcard'+(won?' won':''));it.type='button';const im=mk('img');im.src='assets/'+level.bg+'.webp';im.alt='';
+  it.append(im,mk('span','',level.n));it.setAttribute('aria-label',level.n+(won?' · toplandı':' · toplanmadı')+' · Özel maçta seç');
+  it.onclick=()=>{cfg.map=index;cfg.mode='ai';saveCfg();show('custom')};cards.append(it)});
+ box.append(cards,mk('p','evfoot','Kartı kazanmak için arenada bir maç tamamla. Haritayı seçmek için karta dokun.'))}
+function seasonUI(){const book=workshop.album(),box=$('seasonContent');box.replaceChildren();
+ const date=new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toLocaleUpperCase('tr-TR'));
+ const h=mk('div','evh');h.append(mk('h3','',date),mk('span','m',book.matches+' maç'),mk('span','','Her maç +1 hamur'));
+ const ms=mk('div','evms');
+ for(const goal of workshop.milestones){const done=book.matches>=goal,c=mk('div','evm'+(done?' ok':'')),rw=mk('div','rw');rw.append(EVI('clay'),'+3');const pg=mk('div','pg');
+  if(done)pg.append(mk('i','evok'),goal+' maç');else pg.append(mk('span','',Math.min(book.matches,goal)+'/'+goal+' maç'),evBar(book.matches,goal,'pur'));
+  c.setAttribute('aria-label',goal+' maç hedefi'+(done?', tamamlandı':', '+book.matches+'/'+goal)+', ödül 3 hamur');c.append(rw,pg);ms.append(c)}
+ const h2=mk('div','evh');h2.append(mk('h3','','Başarımlar'),mk('span','','Her başarım +2 hamur'));
+ const bd=mk('div','evbd');
+ for(const badge of workshop.badges){const done=book.badges.includes(badge.id),c=mk('div','evb'+(done?' ok':'')),t=mk('b');
+  if(done)t.append(mk('i','evok'));t.append(mk('span','',badge.name));c.append(EVI(BICON[badge.id]||'star'),t);
+  if(badge.id==='world'&&!done){c.classList.add('has-bar');c.append(evBar(book.cards.length,MAPS.length,'pur'),mk('span','cnt',book.cards.length+'/'+MAPS.length))}
+  c.setAttribute('aria-label',badge.name+(done?', kazanıldı':''));bd.append(c)}
+ box.append(h,ms,h2,bd)}
+function eventPage(tab){if(tab===true)tab='album';if(!tab)tab='daily';evTab=tab;
+ for(const [k,id,pane] of [['daily','dailyTab','dailyContent'],['season','seasonTab','seasonContent'],['album','albumTab','albumContent']]){
+  const on=k===tab;$(pane).hidden=!on;$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-selected',String(on))}
+ if(tab==='album')albumUI();else if(tab==='season')seasonUI();else dailyUI();evBadge();fitEv()}
+$('dailyTab').onclick=()=>{audio();eventPage('daily')};
+$('seasonTab').onclick=()=>{audio();eventPage('season')};
+$('albumTab').onclick=()=>{audio();eventPage('album')};
+function fitEv(){const e=$('events');if(e.hidden)return;const w=innerWidth,h=innerHeight,v=w/h<1.05;e.classList.toggle('vert',v);
+ const bw=v?420:1040,bh=v?880:600,aw=w-SA.l-SA.r-(v?16:24),ah=h-Math.max(SA.t,0)-SA.b-(v?16:12);
+ const k=Math.max(.3,Math.min(aw/bw,ah/bh,1.5));$('evscale').style.setProperty('--es',k)}
+addEventListener('resize',()=>fitEv());
 function dailyUI(){ensureDaily();const d=prog.daily,el=$('daily');el.textContent='';let nd=0;
- const st=$('evStreak');if(st)st.textContent=prog.streak.n&&prog.streak.last>=yesterday()?'Seri: '+prog.streak.n+' gün':'';
- d.list.forEach(it=>{const m=DAILY[it.id];if(it.done)nd++;const row=mk('div','daily'+(it.done?' ok':'')),im=mk('img');im.src='assets/ico_daily.webp';im.alt='';
-  const box=mk('div');box.style.flex='1';const mt=mk('div','meter'),bar=mk('i');bar.style.width=(it.p/m.n*100)+'%';mt.append(bar);box.append(mk('div','dt',m.t),mt);
-  const r=mk('div','num',it.done?'✓':it.p+'/'+m.n),cn=mk('span','coin','+'+m.c);row.append(im,box,cn,r);el.append(row)});
- const all=mk('div','dbonus'+(nd===d.list.length?' ok':''),(nd===d.list.length?'Bonus alındı: ':'Hepsini bitir: ')+'+'+DAILY_BONUS+' Hamur Coin');el.append(all);
- const ep=$('evProg');if(ep){ep.textContent=nd===d.list.length?'✓':nd+'/'+d.list.length;ep.classList.toggle('done',nd===d.list.length)}}
+ d.list.forEach(it=>{const m=DAILY[it.id];if(it.done)nd++;const row=mk('div','evrow'+(it.done?' ok':''));
+  const et=mk('div','et');et.append(mk('b','',m.t),evBar(it.done?m.n:it.p,m.n,'',it.done?'Tamamlandı':null));
+  const cn=mk('div','evcoin');cn.append(EVI('coin'),'+'+m.c);row.setAttribute('aria-label',m.t+', '+(it.done?'tamamlandı':it.p+'/'+m.n)+', ödül '+m.c+' Hamur Coin');
+  row.append(EVI(DICON[m.k]||'target'),et,cn);el.append(row)});
+ const all=nd===d.list.length,bo=mk('div','evbonus'+(all?' ok':''));
+ bo.append(EVI('gift'),mk('b','',all?'Bonus alındı':'Hepsini bitir'),mk('span','pill','+'+DAILY_BONUS+' Hamur Coin'));
+ if(all){const k=mk('i','evok st');bo.append(k)}else bo.append(Object.assign(EVI('lock'),{className:'st'}));el.append(bo);
+ const ep=$('evProg');if(ep){ep.textContent=all?'✓':nd+'/'+d.list.length;ep.classList.toggle('done',all)}}
 function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);$('inBar').style.width=pc+'%';$('scBar').style.width=pc+'%';$('scLoad').hidden=loaded>=FILES.length;
  if(loaded>=FILES.length&&$('inGo').hidden){$('inGo').hidden=false;$('inBarW').hidden=true;$('inHint').textContent='veya ekranın herhangi bir yerine dokun'}
  if(loaded<FILES.length){q.disabled=true;$('quickT').textContent='Yükleniyor… '+Math.round(loaded/FILES.length*100)+'%';return}
