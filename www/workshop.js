@@ -3,24 +3,50 @@
 window.SavrulWorkshop = (() => {
   const key = 'savrul-workshop-v1';
   const option = (id, name, cost = 0, color) => ({ id, name, cost, color });
+  /* Paylaşım kodları liste sırasına dayanır: yeni parçalar her zaman listenin SONUNA eklenir. */
   const parts = {
-    body: { name: 'Hamur rengi', items: [option('red', 'Kırmızı', 0, '#e63946'), option('blue', 'Mavi', 0, '#2563eb'), option('green', 'Yeşil', 0, '#2a9d5c'), option('purple', 'Mor', 0, '#8b46d8'), option('gold', 'Altın', 30, '#f3c13a')] },
-    eyes: { name: 'Göz', items: [option('round', 'Yuvarlak'), option('none', 'Yok'), option('wide', 'Kocaman', 15), option('sleepy', 'Uykulu', 20), option('star', 'Yıldız', 35)] },
+    body: { name: 'Hamur rengi', items: [option('red', 'Kırmızı', 0, '#e63946'), option('blue', 'Mavi', 0, '#2563eb'), option('green', 'Yeşil', 0, '#2a9d5c'), option('purple', 'Mor', 0, '#8b46d8'), option('gold', 'Altın', 30, '#f3c13a'),
+      option('galaxy', 'Galaksi', 80, '#4b3590'), option('rainbow', 'Gökkuşağı', 150, '#f08a24')] },
+    eyes: { name: 'Göz', items: [option('round', 'Yuvarlak'), option('none', 'Yok'), option('wide', 'Kocaman', 15), option('sleepy', 'Uykulu', 20), option('star', 'Yıldız', 35), option('heart', 'Kalp', 45)] },
     ears: { name: 'Kulak', items: [option('none', 'Yok'), option('round', 'Tombul', 15), option('bunny', 'Tavşan', 30)] },
     mouth: { name: 'Ağız', items: [option('none', 'Yok'), option('smile', 'Gülümse', 10), option('grin', 'Dişli', 20), option('surprise', 'Şaşkın', 20)] },
     motion: { name: 'Hareket', items: [option('normal', 'Klasik'), option('bounce', 'Sekerek', 20), option('wobble', 'Salınarak', 20), option('slide', 'Kayar gibi', 25)] },
-    accessory: { name: 'Aksesuar', items: [option('none', 'Yok'), option('band', 'Ter bandı', 20), option('bow', 'Papyon', 25), option('flower', 'Çiçek', 25), option('glasses', 'Gözlük', 30), option('scarf', 'Atkı', 30), option('crown', 'Taç', 40)] },
+    accessory: { name: 'Aksesuar', items: [option('none', 'Yok'), option('band', 'Ter bandı', 20), option('bow', 'Papyon', 25), option('flower', 'Çiçek', 25), option('glasses', 'Gözlük', 30), option('scarf', 'Atkı', 30), option('crown', 'Taç', 40),
+      option('wizard', 'Büyücü şapkası', 85), option('halo', 'Hamur hale', 160)] },
     cheer: { name: 'Sevinç dansı', items: [option('none', 'Yok'), option('yay', 'Zıpla · Yaşa!', 15), option('wow', 'Dön · Vay!', 20), option('ta', 'Poz · Ta da!', 25), option('slide', 'Kay · Kaydım!', 30)] },
-    hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30)] }
+    hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30), option('flame', 'Alev saç', 140)] }
   };
+  /* nadirlik fiyattan gelir: 30+ Nadir, 60+ Destansı, 120+ Efsanevi */
+  const rarities = { common: 'Sıradan', rare: 'Nadir', epic: 'Destansı', legendary: 'Efsanevi' };
+  const rarityOf = item => !item ? 'common' : item.clay ? (item.season ? 'epic' : 'rare') : item.cost >= 120 ? 'legendary' : item.cost >= 60 ? 'epic' : item.cost >= 30 ? 'rare' : 'common';
+  /* mevsimler: tarif yalnız kendi mevsiminde üretilir, üretilen parça kalıcıdır */
+  const seasons = { kis: { name: 'Kış', months: [11, 0, 1] }, ilkbahar: { name: 'İlkbahar', months: [2, 3, 4] }, yaz: { name: 'Yaz', months: [5, 6, 7] }, sonbahar: { name: 'Sonbahar', months: [8, 9, 10] } };
+  function seasonOf(date = new Date()) { return Object.keys(seasons).find(k => seasons[k].months.includes(date.getMonth())); }
+  function seasonDaysLeft(date = new Date()) {
+    const s = seasons[seasonOf(date)], last = s.months[2], year = date.getFullYear() + (last < date.getMonth() ? 1 : 0);
+    const end = new Date(year, last + 1, 1);
+    return Math.max(1, Math.ceil((end - date) / 864e5));
+  }
   const recipes = [
     { part: 'motion', id: 'spring', name: 'Yay adımı', clay: 3, cost: 10 },
     { part: 'body', id: 'lagoon', name: 'Lagün', color: '#15bcb0', clay: 5, cost: 15 },
-    { part: 'cheer', id: 'flip', name: 'Çifte dönüş · Hop!', clay: 7, cost: 20 }
+    { part: 'cheer', id: 'flip', name: 'Çifte dönüş · Hop!', clay: 7, cost: 20 },
+    { part: 'body', id: 'snow', name: 'Kar hamuru', color: '#eaf6ff', clay: 6, cost: 20, season: 'kis' },
+    { part: 'accessory', id: 'beanie', name: 'Ponponlu bere', clay: 8, cost: 25, season: 'kis' },
+    { part: 'body', id: 'blossom', name: 'Kiraz çiçeği', color: '#f7a8c4', clay: 6, cost: 20, season: 'ilkbahar' },
+    { part: 'accessory', id: 'wreath', name: 'Çiçek tacı', clay: 8, cost: 25, season: 'ilkbahar' },
+    { part: 'body', id: 'mango', name: 'Mango', color: '#ffb347', clay: 6, cost: 20, season: 'yaz' },
+    { part: 'accessory', id: 'sunhat', name: 'Hasır şapka', clay: 8, cost: 25, season: 'yaz' },
+    { part: 'body', id: 'pumpkin', name: 'Balkabağı', color: '#e8731c', clay: 6, cost: 20, season: 'sonbahar' },
+    { part: 'accessory', id: 'leaf', name: 'Sonbahar yaprağı', clay: 8, cost: 25, season: 'sonbahar' }
   ];
+  const recipeOpen = (recipe, date = new Date()) => !recipe.season || recipe.season === seasonOf(date);
   for (const recipe of recipes) parts[recipe.part].items.push(recipe);
-  const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a')];
-  const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)' };
+  const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a'),
+    option('ice', 'Buz', 35, '#9fd8ff'), option('lava', 'Lav', 70, '#ff6a2a'), option('rainbow', 'Gökkuşağı', 150, '#f08a24')];
+  /* rainbow: çizimde zamanla dönen renk (bkz. SavrulWorkshopArt.drawWeapon) */
+  const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)',
+    ice: 'sepia(1) saturate(1.5) hue-rotate(165deg) brightness(1.12)', lava: 'sepia(1) saturate(4.2) hue-rotate(-28deg) brightness(.92) contrast(1.1)', rainbow: 'saturate(1.5)' };
   const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven' };
   const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80], perk: [0, 40, 75, 120] };
   const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -112,11 +138,12 @@ window.SavrulWorkshop = (() => {
       list[key] = level;
     });
   }
-  function selectPart(player, part, id) {
+  function selectPart(player, part, id, date = new Date()) {
     const item = parts[part]?.items.find(item => item.id === id);
     if (!playerIndex(player) || !item) return { ok: false, message: 'Bu parça bulunamadı.' };
     return change(next => {
       const crafting = item.clay && !owned(next, part+':'+id, item.cost);
+      if (crafting && !recipeOpen(item, date)) return seasons[item.season].name + ' tarifi; mevsimi gelince üretilir.';
       if (crafting && (next.clay || 0) < item.clay) return 'Üretmek için daha fazla hamur topla.';
       const issue = unlock(next, part+':'+id, item.cost);
       if (issue) return issue;
@@ -170,6 +197,84 @@ window.SavrulWorkshop = (() => {
       }
     });
     return { ...result, amount: result.ok ? total : 0 };
+  }
+
+  /* ---------- tasarımlar, karakter adı, paylaşım kodu ---------- */
+  const cleanName = text => String(text || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g, '').trim().slice(0, 14);
+  const DESIGN_SLOTS = 4;
+  function characterName() { return cleanName(state.charName); }
+  function nameCharacter(name) {
+    const clean = cleanName(name);
+    return change(next => { next.charName = clean; });
+  }
+  function designs() {
+    const list = Array.isArray(state.designs) ? state.designs : [];
+    return Array.from({ length: DESIGN_SLOTS }, (_, i) => {
+      const d = list[i]; if (!d || typeof d !== 'object' || !d.setup) return null;
+      const setup = validSetup(d.setup); return setup ? { name: cleanName(d.name) || 'Tasarım ' + (i + 1), setup } : null;
+    });
+  }
+  function validSetup(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    return Object.fromEntries(Object.entries(parts).map(([part, group]) => [part, group.items.some(item => item.id === raw[part]) ? raw[part] : group.items[0].id]));
+  }
+  function saveDesign(slot, name) {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= DESIGN_SLOTS) return { ok: false, message: 'Tasarım yuvası bulunamadı.' };
+    const setup = character(0) || { ...standard, body: 'red' };
+    return change(next => {
+      const list = Array.isArray(next.designs) ? next.designs : (next.designs = []);
+      while (list.length < DESIGN_SLOTS) list.push(null);
+      list[slot] = { name: cleanName(name) || cleanName(next.charName) || 'Tasarım ' + (slot + 1), setup };
+    });
+  }
+  function deleteDesign(slot) {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= DESIGN_SLOTS) return { ok: false, message: 'Tasarım yuvası bulunamadı.' };
+    return change(next => { if (Array.isArray(next.designs)) next.designs[slot] = null; });
+  }
+  function wearDesign(slot) {
+    const d = designs()[slot];
+    if (!d) return { ok: false, message: 'Bu yuva boş.' };
+    const missing = Object.entries(d.setup).filter(([part, id]) => !owned(state, part + ':' + id, parts[part].items.find(i => i.id === id).cost));
+    if (missing.length) return { ok: false, message: 'Bu tasarımın bazı parçaları sende yok.' };
+    return change(next => { next.characters[0] = { ...d.setup }; if (d.name) next.charName = d.name; });
+  }
+  /* paylaşılan ya da kaydedilen görünümü giy: sende olmayan parçalar şimdiki hâliyle kalır */
+  function wearSetup(player, raw) {
+    const setup = validSetup(raw);
+    if (!playerIndex(player) || !setup) return { ok: false, message: 'Tasarım okunamadı.', skipped: 0 };
+    let skipped = 0;
+    const result = change(next => {
+      skipped = 0;
+      const current = { ...standard, ...(next.characters[player] || { body: 'red' }) };
+      for (const [part, id] of Object.entries(setup)) {
+        const item = parts[part].items.find(i => i.id === id);
+        if (owned(next, part + ':' + id, item.cost)) current[part] = id; else skipped++;
+      }
+      next.characters[player] = current;
+    });
+    return { ...result, skipped };
+  }
+  const CODE_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function shareCode(setup) {
+    const s = validSetup(setup || character(0) || { ...standard, body: 'red' });
+    const idx = Object.entries(parts).map(([part, group]) => group.items.findIndex(item => item.id === s[part]));
+    const sum = idx.reduce((a, n, i) => (a + n * (i + 3)) % 32, 7);
+    const chars = idx.map(n => CODE_ABC[n]).join('');
+    return 'SVR-' + chars.slice(0, 4) + '-' + chars.slice(4) + '-' + CODE_ABC[sum];
+  }
+  function readCode(code, date = new Date()) {
+    const raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^SVR/, '');
+    const keys = Object.keys(parts);
+    if (raw.length !== keys.length + 1) return null;
+    const idx = [...raw.slice(0, keys.length)].map(ch => CODE_ABC.indexOf(ch));
+    if (idx.some((n, i) => n < 0 || n >= parts[keys[i]].items.length)) return null;
+    const sum = idx.reduce((a, n, i) => (a + n * (i + 3)) % 32, 7);
+    if (CODE_ABC[sum] !== raw[keys.length]) return null;
+    const setup = Object.fromEntries(keys.map((k, i) => [k, parts[k].items[idx[i]].id]));
+    const missing = keys.map(k => ({ part: k, item: parts[k].items.find(i => i.id === setup[k]) }))
+      .filter(({ part, item }) => !owned(state, part + ':' + item.id, item.cost))
+      .map(({ part, item }) => ({ part, id: item.id, name: item.name, cost: item.cost, clay: item.clay || 0, closed: Boolean(item.clay && !recipeOpen(item, date)) }));
+    return { setup, missing };
   }
 
   const milestones = [3, 7, 14];
@@ -239,6 +344,8 @@ window.SavrulWorkshop = (() => {
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
   return { parts, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
+    rarities, rarityOf, seasons, seasonOf, seasonDaysLeft, recipeOpen,
+    characterName, nameCharacter, designs, saveDesign, deleteDesign, wearDesign, wearSetup, shareCode, readCode, DESIGN_SLOTS,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
     selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, train, credit, pickColor };
 })();

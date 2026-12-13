@@ -163,3 +163,77 @@ test('ability purchase needs coins and old saves without abilities still load', 
   assert.equal(shop.train(0, 'armor').ok, false);
   assert.equal(shop.coins(), 30);
 });
+
+test('rarity follows price and crafted parts are at least rare', () => {
+  const shop = open();
+  const find = (part, id) => shop.parts[part].items.find(item => item.id === id);
+  assert.equal(shop.rarityOf(find('eyes', 'wide')), 'common');
+  assert.equal(shop.rarityOf(find('body', 'gold')), 'rare');
+  assert.equal(shop.rarityOf(find('body', 'galaxy')), 'epic');
+  assert.equal(shop.rarityOf(find('hair', 'flame')), 'legendary');
+  assert.equal(shop.rarityOf(find('body', 'lagoon')), 'rare');
+  assert.equal(shop.rarityOf(find('body', 'snow')), 'epic');
+});
+
+test('seasonal recipes craft only in their season and stay owned afterwards', () => {
+  const store = new Map();
+  const shop = open(store);
+  for (let k = 0; k < 4; k++) shop.finishMatch({ bg: 'bg_lake', won: false, ko: 0, falls: 1 }, new Date(2026, 11, 2));
+  assert.equal(shop.seasonOf(new Date(2026, 11, 13)), 'kis');
+  assert.equal(shop.seasonOf(new Date(2027, 6, 1)), 'yaz');
+  assert.equal(shop.seasonDaysLeft(new Date(2026, 11, 13)), 78);
+  assert.equal(shop.selectPart(0, 'body', 'mango', new Date(2026, 11, 13)).ok, false);
+  assert.equal(shop.selectPart(0, 'body', 'snow', new Date(2026, 11, 13)).ok, true);
+  assert.equal(open(store).character(0).body, 'snow');
+  assert.equal(open(store).selectPart(0, 'body', 'snow', new Date(2027, 6, 1)).ok, true);
+});
+
+test('designs save, wear and delete with a cleaned character name', () => {
+  const store = new Map();
+  const shop = open(store);
+  shop.selectPart(0, 'ears', 'bunny');
+  assert.equal(shop.nameCharacter('  Hamur<b>cu\u0000 Kral Büyük  ').ok, true);
+  assert.equal(open(store).characterName(), 'Hamurbcu Kral');
+  assert.equal(shop.saveDesign(1, 'Tavşan').ok, true);
+  shop.resetCharacter(0);
+  assert.equal(shop.character(0), null);
+  assert.equal(shop.wearDesign(0).ok, false);
+  assert.equal(shop.wearDesign(1).ok, true);
+  const again = open(store);
+  assert.equal(again.character(0).ears, 'bunny');
+  assert.equal(again.characterName(), 'Tavşan');
+  assert.equal(again.designs()[1].name, 'Tavşan');
+  assert.equal(again.saveDesign(4, 'x').ok, false);
+  assert.equal(again.deleteDesign(1).ok, true);
+  assert.equal(open(store).designs()[1], null);
+});
+
+test('share codes round-trip, reject typos and list the parts still to buy', () => {
+  const shop = open();
+  const setup = { ...shop.standard, body: 'galaxy', eyes: 'star', hair: 'flame', accessory: 'crown' };
+  const code = shop.shareCode(setup);
+  assert.match(code, /^SVR-[2-9A-Z]{4}-[2-9A-Z]{4}-[2-9A-Z]$/);
+  const read = shop.readCode(code.toLowerCase().replace(/-/g, ' '));
+  assert.deepEqual({ ...read.setup }, { ...setup });
+  assert.deepEqual([...read.missing.map(m => m.id)].sort(), ['crown', 'flame', 'galaxy', 'star']);
+  const typo = code.slice(0, 5) + (code[5] === 'A' ? 'B' : 'A') + code.slice(6);
+  assert.equal(shop.readCode(typo), null);
+  assert.equal(shop.readCode('SVR-1234'), null);
+});
+
+test('a shared setup is worn part by part and unowned parts keep the current look', () => {
+  const store = new Map();
+  const shop = open(store);
+  shop.selectPart(0, 'ears', 'bunny');
+  shop.selectPart(0, 'eyes', 'star');
+  const result = shop.wearSetup(0, { ...shop.standard, body: 'blue', ears: 'bunny', eyes: 'heart', hair: 'flame' });
+  assert.equal(result.ok, true);
+  assert.equal(result.skipped, 2);
+  const worn = open(store).character(0);
+  assert.equal(worn.body, 'blue');
+  assert.equal(worn.ears, 'bunny');
+  assert.equal(worn.eyes, 'star');
+  assert.equal(worn.hair, 'none');
+  assert.equal(shop.wearSetup(1, shop.standard).ok, false);
+  assert.equal(shop.wearSetup(0, null).ok, false);
+});

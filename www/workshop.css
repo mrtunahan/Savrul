@@ -44,7 +44,12 @@
 .hc-pill .hc { width: 26px; height: 26px; }
 .hc-pill.bump { animation: atBump .5s cubic-bezier(.3,1.8,.5,1); }
 @keyframes atBump { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 100% { transform: scale(1); } }
-.atelier-body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; height: 100%; }
+.atelier-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; min-height: 0; height: 100%; }
+/* tezgâh sahnesi: her sekmede aynı kutu */
+.at-stage { position: relative; min-height: 0; min-width: 0; border-radius: 26px; overflow: hidden; background: #e6b77a;
+  box-shadow: inset 0 3px 0 #fff6, 0 6px 0 #a8692e, 0 14px 22px #7b3a1240; touch-action: none; }
+#atelier .at-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#atelier .at-stage canvas:focus-visible { box-shadow: inset 0 0 0 3px #8b46d8; border-radius: 26px; }
 /* panel */
 .atelier-panel { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 10px 14px; border-radius: 26px;
   background: var(--grain), var(--swirl), linear-gradient(#fbf3e2, #f0e2c6);
@@ -56,7 +61,7 @@
 .at-chips button img { height: 22px; width: auto; }
 .at-chips button[aria-pressed=true] { color: #fff6e6; background: var(--grain), linear-gradient(#a06ad8, #8b46d8 60%, #7334c0);
   box-shadow: inset 0 2px 0 #ffffff55, 0 3px 0 #4b2380; text-shadow: 0 1px 0 #4b2380; }
-.at-h { display: flex; align-items: baseline; gap: 8px; margin: 4px 2px 6px; font: 800 17px var(--fd); }
+.at-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 4px 2px 6px; font: 800 17px var(--fd); }
 .at-h small { font: 600 12px var(--fd); opacity: .7; }
 .at-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .at-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 0; padding: 4px 4px 6px; min-height: 0;
@@ -81,14 +86,7 @@
 /* yükseltmeler */
 .at-up { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; align-items: center; gap: 4px 10px; padding: 8px 10px; margin-bottom: 8px;
   border-radius: 18px; background: var(--grain), #fffaf0; box-shadow: inset 0 2px 0 #fff, 0 3px 0 var(--clayd); }
-.at-up .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 800 20px var(--fd); color: #fff; }
-.at-up .ic.dmg { background: linear-gradient(#f4625a, #cf2f2b); box-shadow: 0 3px 0 var(--redd); }
-.at-up .ic.dur { background: linear-gradient(#5bc46b, #2a9d5c); box-shadow: 0 3px 0 #1d6e40; }
-.at-up .ic.prk { background: linear-gradient(#a06ad8, #7334c0); box-shadow: 0 3px 0 #4b2380; }
-.at-up .ic.spd { background: linear-gradient(#5b8ff0, #2563eb); box-shadow: 0 3px 0 #1a3f9c; }
-.at-up .ic.jmp { background: linear-gradient(#3fd0bf, #15a091); box-shadow: 0 3px 0 #0d6b61; }
-.at-up .ic.arm { background: linear-gradient(#b78a5c, #8a5a30); box-shadow: 0 3px 0 #5a3818; }
-.at-up .ic.grd { background: linear-gradient(#7fdcf5, #2aa7cf); box-shadow: 0 3px 0 #1a6f8a; }
+.at-up .ic { width: 40px; height: 40px; display: block; position: static; pointer-events: none; }
 .at-up small { display: block; line-height: 1.2; }
 .at-up small.nx { color: #2a7a40; font-weight: 700; opacity: 1; }
 .at-chips button.chip-up:not([aria-pressed=true]) { background: var(--grain), linear-gradient(#ffe48a, #f7c948); box-shadow: inset 0 2px 0 #fff8, 0 3px 0 #c9971c; }
@@ -103,7 +101,7 @@
 .at-earn { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-bottom: 10px; }
 .at-earn div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 6px; padding: 7px 9px; border-radius: 16px;
   background: var(--grain), #fffaf0; box-shadow: inset 0 2px 0 #fff, 0 3px 0 var(--clayd); animation: atRise .35s both; animation-delay: calc(var(--i,0) * 50ms); }
-.at-earn img { grid-row: span 2; width: 30px; height: 30px; object-fit: contain; }
+.at-earn canvas { grid-row: span 2; width: 40px; height: 40px; position: static; pointer-events: none; }
 .at-earn b { font-size: 13px; line-height: 1.1; }
 .at-earn span { font: 800 13px var(--fd); color: #8a5d08; }
 .at-pack canvas { height: 64px; }
@@ -122,6 +120,7 @@
   animation: atFly .9s ease-out forwards; }
 @keyframes atFly { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
 @media (orientation: portrait) {
+  .atelier-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(150px, 30vh) minmax(0, 1fr); }
   .atelier-head { flex-wrap: wrap; }
   .atelier-tabs { order: 3; width: 100%; margin: 0; }
   .atelier-tabs button { flex: 1; justify-content: center; }
@@ -175,7 +174,7 @@
   .custom-map { grid-row: 1; }
 }
 
-.at-up canvas { position: static; width: 42px; height: 46px; pointer-events: none; }
+.at-recipe .ic { width: 42px; height: 46px; }
 .recipe-price { font-size: 12px; font-weight: 800; color: #754208; }
 #events .event-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
 #events .event-tabs button { flex: 1; font-size: 15px; padding: 4px 6px; line-height: 1.1; }
@@ -200,3 +199,99 @@
   .at-buy > span { white-space: normal; line-height: 1.15; font-size: 12px; }
   .atelier-head h2 { display: none; }
 }
+
+/* ---------- atölye v3: hamur kutusu çipleri, nadirlik, ağaç, tasarımlar ---------- */
+.at-chips button.tubchip::before { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; margin-left: -4px;
+  background: radial-gradient(circle at 35% 30%, #ffffffa0 0 16%, transparent 42%), var(--dot, #e23b36);
+  box-shadow: inset 0 -2px 0 #0000003a, 0 1px 0 #00000030, 0 0 0 2px #fff8; }
+.at-tile { -webkit-touch-callout: none; touch-action: pan-y; }
+.at-tile.dragging { opacity: .45; }
+.at-ghost { position: fixed; left: 0; top: 0; z-index: 90; pointer-events: none; border-radius: 16px; background: #fffaf0e6;
+  box-shadow: 0 10px 20px #5a2a0a55, 0 0 0 3px #8b46d8; transition: box-shadow .15s; }
+.at-ghost.over { box-shadow: 0 14px 26px #5a2a0a66, 0 0 0 4px #2a9d5c; }
+.rar { position: absolute; top: 4px; left: 5px; padding: 0 6px; border-radius: 8px; font: 800 9px/15px var(--fd); font-style: normal; letter-spacing: .02em;
+  color: #fff; box-shadow: 0 2px 0 #0002; pointer-events: none; }
+.rar.rare { background: linear-gradient(#5b8ff0, #2563eb); }
+.rar.epic { background: linear-gradient(#b27ce6, #8b46d8); }
+.rar.legendary { background: linear-gradient(110deg, #f08a24 0%, #f3c13a 40%, #fff0b0 50%, #f3c13a 60%, #f08a24 100%); background-size: 220% 100%;
+  color: #6b3208; animation: atShine 2.4s linear infinite; }
+@keyframes atShine { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.at-tile.r-rare:not([aria-pressed=true]):not(.trial) { box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #2563eb55, 0 3px 0 var(--clayd); }
+.at-tile.r-epic:not([aria-pressed=true]):not(.trial) { box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #8b46d866, 0 3px 0 var(--clayd); }
+.at-tile.r-legendary:not([aria-pressed=true]):not(.trial) { box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #f3a33a, 0 0 12px #f3c13a99, 0 3px 0 var(--clayd); }
+.at-recipe > div { position: relative; }
+.at-recipe .rar { position: static; display: inline-block; margin-top: 2px; }
+.at-recipe.closed { opacity: .72; }
+.at-recipe.trial { box-shadow: inset 0 2px 0 #fff, 0 0 0 3px #8b46d8, 0 3px 0 #4b2380; }
+.at-panel-btn, .atelier-panel button.go { color: #fff6e6; background: var(--grain), linear-gradient(#5bc46b, #2a9d5c); box-shadow: inset 0 2px 0 #ffffff55, 0 4px 0 #1d6e40; text-shadow: 0 1px 0 #1d6e40; }
+.atelier-panel button.go:disabled { filter: saturate(.3); opacity: .7; }
+.atelier-panel button.warn { color: #fff6e6; background: linear-gradient(#f4625a, #cf2f2b); box-shadow: 0 4px 0 var(--redd); }
+/* yetenek ağacı */
+.at-tree { position: relative; height: clamp(200px, 54vh, 280px); margin: 0 0 6px; border-radius: 20px; overflow: hidden;
+  background: var(--grain), radial-gradient(120% 90% at 50% 100%, #fff3d6 0%, #f6e2bb 60%, #ecd0a0 100%); box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 #c9a77a55; }
+.at-tree canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tn { position: absolute; width: 46px; height: 46px; min-height: 0; padding: 0; margin: -23px 0 0 -23px; border: 0; border-radius: 50%;
+  background: transparent; box-shadow: none; display: grid; place-items: center; }
+.tn canvas.ic { width: 46px; height: 46px; position: static; pointer-events: none; }
+.tn i { position: absolute; right: -2px; bottom: -1px; min-width: 17px; height: 17px; border-radius: 9px; font: 800 11px/17px var(--fd); font-style: normal;
+  color: #fff; background: #7b3a12; box-shadow: 0 0 0 2px #fff6e6; }
+.tn.own i { background: #2a9d5c; }
+.tn.next::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px dashed #f08a24; animation: atSpin 6s linear infinite; pointer-events: none; }
+.tn.off { opacity: .8; }
+.tn[aria-pressed=true]::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; box-shadow: 0 0 0 4px #8b46d8, 0 0 14px #8b46d8aa; pointer-events: none; }
+@keyframes atSpin { to { transform: rotate(360deg); } }
+.tl { position: absolute; transform: translate(-50%, calc(-100% - 7px)); font: 800 11px/1 var(--fd); color: #7b3a12; white-space: nowrap; pointer-events: none;
+  padding: 2px 6px; border-radius: 8px; background: #fff6e6d9; }
+.at-node { position: sticky; bottom: -14px; z-index: 2; margin-bottom: 6px; box-shadow: inset 0 2px 0 #fff, 0 -3px 10px #7b3a1222, 0 3px 0 var(--clayd); }
+.at-wide.at-train { min-height: 42px; color: #1d4e2c; background: var(--grain), linear-gradient(#d8f5c8, #aee59a); box-shadow: inset 0 2px 0 #fff9, 0 4px 0 #5fa04a; }
+.at-wide.at-train canvas.ic { width: 26px; height: 26px; position: static; pointer-events: none; }
+/* tasarımlarım */
+.at-namebox { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 2px 0 10px; border-radius: 18px;
+  background: var(--grain), #fffaf0; box-shadow: inset 0 2px 0 #fff, 0 3px 0 var(--clayd); }
+.at-namebox canvas.ic { width: 34px; height: 34px; flex: none; position: static; }
+.atelier-panel input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px; border: 3px solid #d9b98c; background: #fff;
+  font: 700 16px var(--fd); color: var(--brown); user-select: text; -webkit-user-select: text; touch-action: auto; }
+.atelier-panel input:focus { outline: none; border-color: #8b46d8; }
+.at-namebox button, .at-code button { min-height: 40px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.at-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.at-slot { display: grid; justify-items: center; gap: 2px; padding: 6px 6px 8px; border-radius: 18px; background: var(--grain), #fffaf0;
+  box-shadow: inset 0 2px 0 #fff, 0 3px 0 var(--clayd); animation: atRise .35s both; animation-delay: calc(var(--i,0) * 40ms); min-width: 0; }
+.at-slot.empty { background: #fff6e680; box-shadow: inset 0 0 0 2px #e3cba6; }
+.at-slot canvas { width: 100%; height: 72px; position: static; pointer-events: none; }
+.at-slot b { font-size: 13px; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-slot .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 4px; }
+.at-slot .acts button { min-height: 32px; padding: 0 9px; font-size: 12px; border-radius: 11px; }
+.at-code { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.at-code .code { flex: 1; min-width: 0; height: 40px; display: grid; place-items: center; border-radius: 12px; font: 800 18px/1 var(--fd); letter-spacing: .08em;
+  color: #4b2380; background: var(--grain), linear-gradient(#f3e8ff, #e4d2fb); box-shadow: inset 0 2px 0 #fff, 0 3px 0 #b9a0dc;
+  user-select: all; -webkit-user-select: all; overflow: hidden; white-space: nowrap; }
+.at-code input { text-transform: uppercase; letter-spacing: .06em; }
+/* mevsim şeridi */
+.at-season { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; margin: 0 0 6px; border-radius: 18px; color: #fff;
+  box-shadow: inset 0 2px 0 #ffffff55, 0 3px 0 #0002; }
+.at-season canvas.ic { width: 34px; height: 34px; position: static; flex: none; }
+.at-season b { font: 800 16px var(--fd); text-shadow: 0 1px 0 #0003; }
+.at-season span { margin-left: auto; font: 800 13px var(--fd); padding: 2px 10px; border-radius: 10px; background: #ffffff38; white-space: nowrap; }
+.at-season.kis { background: var(--grain), linear-gradient(100deg, #5aa7e0, #8fd0f5); }
+.at-season.ilkbahar { background: var(--grain), linear-gradient(100deg, #e1608f, #f7a8c4); }
+.at-season.yaz { background: var(--grain), linear-gradient(100deg, #f08a24, #f3c13a); }
+.at-season.sonbahar { background: var(--grain), linear-gradient(100deg, #b8501a, #e8731c); }
+@media (prefers-reduced-motion: reduce) { .rar.legendary, .tn.next::after { animation: none; } }
+@media (max-height: 430px) and (orientation: landscape) {
+  .at-tree { height: 152px; }
+  .tn, .tn canvas.ic { width: 34px; height: 34px; } .tn { margin: -17px 0 0 -17px; }
+  .tn i { min-width: 15px; height: 15px; font-size: 10px; line-height: 15px; }
+  .tl { font-size: 10px; transform: translate(-50%, calc(-100% - 4px)); }
+  .at-abil-note { display: none; }
+  .at-node { padding: 4px 8px; } .at-node small.was { display: none; }
+}
+/* antrenman: silah seçimi + bitir */
+#trainBar { position: fixed; left: 50%; top: calc(58px + var(--sat, 0px)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 5px;
+  padding: 4px 6px 4px 12px; border-radius: 18px; background: #2a2118cc; box-shadow: 0 4px 12px #0005; }
+#trainBar[hidden] { display: none; }
+#trainBar b { font: 800 13px var(--fd); color: #fff6e6; margin-right: 4px; }
+#trainBar button { min-height: 38px; height: 38px; width: 44px; padding: 0; border-radius: 12px; border-width: 2px; box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; }
+#trainBar button img { width: 34px; height: 26px; object-fit: contain; pointer-events: none; }
+#trainBar button[aria-pressed=true] { background: #ffe48a; box-shadow: 0 3px 0 var(--ink), 0 0 0 2px #f3c13a; }
+#trainBar #trainEnd { width: auto; padding: 0 12px; font-size: 14px; color: #fff; background: var(--green); }
+@media (max-height: 430px) { #trainBar { top: calc(54px + var(--sat, 0px)); padding: 3px 5px; } #trainBar b { display: none; } #trainBar button { height: 34px; min-height: 34px; width: 40px; } #trainBar b { font-size: 12px; } }
