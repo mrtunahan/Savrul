@@ -173,7 +173,7 @@ function startDemo(){demo=true;PC=COL.slice();tut=null;game={kind:'demo',lvl:0,s
  buildMap(3);const sx=[W/2-240,W/2+240,W/2-80,W/2+80];
  P=sx.map((x,i)=>mkP(i,x,{lives:99,dmg:rnd(0,60),hat:Math.random()*HATS.length|0}));resetFx();crateT=1.5;
  cam.x=W/2;cam.y=H/2;cam.z=1;applyCam()}
-function startGame(kind,lvl){if(heartGate(kind))return;audio();demo=false;PC=COL.slice();$('intro').hidden=true;$('cf').textContent='';
+function startGame(kind,lvl){audio();demo=false;PC=COL.slice();$('intro').hidden=true;$('cf').textContent='';
  const L=kind==='camp'?CAMP[lvl]:{},isTut=kind==='tut',tp=kind!=='camp'&&!isTut&&cfg.mode==='2p';
  game={kind,lvl:lvl||0,speed:L.speed||1,knock:L.knock||1,wp:L.wp||'pistol',inf:!!L.wp,noCrate:!!L.wp||isTut,diff:kind==='camp'?L.diff:cfg.diff,
   time:kind==='quick'||kind==='custom'?cfg.time:0,clock:0,timeout:false,
@@ -931,7 +931,6 @@ const needHeart=kind=>(kind==='quick'||kind==='custom'||kind==='camp')&&!(kind!=
 function loseHeart(){const h=hearts();if(h.n>=HMAX)h.t=Date.now();h.n=Math.max(0,h.n-1);saveProg();return h.n}
 function heartWait(){const h=hearts();if(h.n>=HMAX)return'';const ms=HREG-(Date.now()-h.t),s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 let toastT=0;function toast(t){const e=$('mToast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
-function heartGate(kind){if(!needHeart(kind)||hearts().n>0)return false;toast('Canın kalmadı! Yeni can '+heartWait()+' sonra dolacak. Eğitim ve çevrimiçi maçlar açık.');sfx.beep();return true}
 function showXP(r,lost){const e=$('eX');e.textContent='';e.hidden=false;const L=levelOf(prog.xp||0);
  const b=document.createElement('b');b.textContent='+'+r.g+' XP';const bar=document.createElement('span');bar.className='xpb';const f=document.createElement('i');f.style.width=(L.x/L.need*100)+'%';bar.append(f);
  const s=document.createElement('small');s.textContent=r.after>r.before?'Seviye atladın! Seviye '+r.after:'Seviye '+L.l+' · '+L.x+'/'+L.need;e.append(b,bar,s);
