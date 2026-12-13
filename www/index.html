@@ -497,6 +497,28 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 #events .dlist{display:grid;gap:10px}#events .daily .dt{font-weight:700;line-height:1.2}#events .daily.ok{opacity:.75}#events .daily .coin{font:800 14px var(--fd);color:#8a5d08;background:#f7c94866;border-radius:99px;padding:2px 9px;white-space:nowrap}
 #events .dbonus{text-align:center;font:700 14px var(--fd);padding:6px;border-radius:12px;background:#5a3a2012}#events .dbonus.ok{background:#58b04a33}
 #events .daily{border:0;background:var(--grain),#fffaf0;border-radius:18px;box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--clayd);padding:10px 14px 10px 10px}
+
+/* profil kartı, coin, XP, canlar (hamur) */
+.scene .mprof{left:1.2%;top:2.2%;width:24%;display:flex;align-items:center;gap:.6cqw;padding:.45cqw .9cqw .45cqw .45cqw;min-height:0;border:0;border-radius:2.2cqw;background:var(--grain),#fffaf0;color:#5a3a20;text-align:left;box-shadow:inset 0 2px 0 #fff,0 .35cqw 0 var(--clayd),0 .8cqw 1.4cqw #1d3a4a30;animation:bpop .5s .5s cubic-bezier(.2,1.5,.4,1) both;font-family:var(--fd)}
+.scene .mprof:active{transform:translateY(2px)}
+.scene .mprof canvas{position:static;inset:auto;width:5.6cqw;height:5.6cqw;flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9c4,#f2c98f);box-shadow:inset 0 -3px 0 #d9a868,0 2px 0 #b8874a}
+.mpi{display:flex;flex-direction:column;gap:.25cqw;min-width:0;flex:1}
+.mnr{display:flex;align-items:center;gap:.5cqw}.mnr b{font-size:clamp(10px,1.35cqw,17px);line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mlv{font-style:normal;font-size:clamp(9px,1.05cqw,13px);font-weight:800;color:#fff;background:#f3a51c;border-radius:99px;padding:.1cqw .7cqw;box-shadow:inset 0 -2px 0 #c97c0a,0 2px 0 #8a5208;white-space:nowrap}
+.mlv::before{content:"Sv ";opacity:.85}
+.mxp{position:relative;display:block;height:clamp(10px,1.3cqw,16px);border-radius:99px;background:#e8d8bd;box-shadow:inset 0 2px 3px #0002;overflow:hidden}
+.mxp i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(#ffd166,#f08a24);box-shadow:inset 0 2px 0 #fff6,inset 0 -2px 0 #c76a10;transition:width .5s}
+.mxp small{position:relative;display:block;text-align:center;font-size:clamp(7px,.85cqw,11px);font-weight:800;line-height:clamp(10px,1.3cqw,16px);color:#5a3a20}
+.mhr{display:flex;align-items:center;gap:.4cqw}.mhearts{display:flex;gap:.15cqw}.mhearts img{width:clamp(10px,1.45cqw,19px);height:auto;display:block}
+.mhr small{font-size:clamp(7px,.85cqw,11px);font-weight:800;opacity:.8;white-space:nowrap}
+.mcoin{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 8px;border:0;border-radius:22px;background:var(--grain),linear-gradient(#fff1b0,#f7c948);color:#6b4208;font:800 16px var(--fd);box-shadow:inset 0 2px 0 #fff8,0 3px 0 #c9971c,0 6px 10px #1d3a4a30}
+.mcoin .hc{width:24px;height:24px;font-size:21px}.mcoin b{min-width:2ch}
+.mplus{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#58b04a;color:#fff;font-size:22px;line-height:1;box-shadow:inset 0 -3px 0 #3a7a30,0 2px 0 #2c5e24}
+.reward.exp{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:4px 12px;border:none;background:var(--grain,none),linear-gradient(#ffe6c2,#ffc98a);color:#6b3a08;box-shadow:0 3px 0 #d08a3a}
+.reward.exp b{font-size:16px}.reward.exp .xpb{position:relative;width:110px;height:10px;border-radius:99px;background:#fff6;box-shadow:inset 0 2px 3px #0002;overflow:hidden}
+.reward.exp .xpb i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(#ffd166,#f08a24)}.reward.exp small{font-weight:700}.reward.exp .xl{color:#c0392b}
+.mtoast{position:fixed;left:50%;top:max(14px,var(--sat));transform:translateX(-50%);z-index:60;max-width:min(560px,90vw);padding:10px 18px;border-radius:18px;background:var(--grain),#fffaf0;color:#5a3a20;font:700 15px var(--fd);text-align:center;box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--clayd),0 10px 20px #0003;animation:pop .4s cubic-bezier(.2,1.35,.4,1) both}
+.mtoast[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -533,12 +555,21 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <button id="toTut" class="hot he" type="button" aria-label="Eğitim" style="left:54.625%;top:80.573%;width:20.494%;height:17.516%"><img src="assets/sc/be.webp" alt=""><span id="tutTag" class="rib" hidden>Önerilir</span></button>
   <button id="toSet" class="hot ha" type="button" aria-label="Ayarlar" style="left:74.003%;top:80.573%;width:20.734%;height:17.516%"><img src="assets/sc/ba.webp" alt=""></button>
   <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
+  <button id="mProf" class="mprof" type="button" aria-label="Profil">
+   <canvas id="mAv" width="96" height="96" aria-hidden="true"></canvas>
+   <span class="mpi"><span class="mnr"><b id="mName">Oyuncu</b><i id="mLv" class="mlv" title="Seviye">1</i></span>
+    <span class="mxp"><i id="mXpBar"></i><small id="mXpT">0/150 XP</small></span>
+    <span class="mhr"><span class="mhearts" id="mHearts"></span><small id="mHeartT">Dolu</small></span></span>
+  </button>
  </div>
  <div class="tbar">
+  <button id="mCoin" class="mcoin" type="button" aria-label="Hamur Coin dükkânı"><i class="hc" aria-hidden="true"></i><b id="mCoins">0</b><span class="mplus" aria-hidden="true">+</span></button>
   <button id="sndB" class="sq" type="button" aria-label="Müzik"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.7a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <button id="fs" class="sq" type="button" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
  </div>
 </div>
+
+<div class="mtoast" id="mToast" role="status" hidden></div>
 
 <section id="events" class="ov scr" aria-labelledby="events-title" hidden>
  <div class="card">
@@ -680,6 +711,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <p id="eS" class="small" style="text-align:center;margin:0"></p>
  <div class="reward" id="eR" hidden></div>
  <div class="reward ecoin" id="eC" hidden></div>
+ <div class="reward exp" id="eX" hidden></div>
  <div class="reward" id="eD" hidden></div>
  <div class="podrow" id="podrow"><canvas id="pod" aria-hidden="true"></canvas><div class="plist" id="plist"></div></div>
  <div class="badges" id="badges"></div>
