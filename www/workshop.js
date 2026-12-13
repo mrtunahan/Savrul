@@ -22,9 +22,26 @@ window.SavrulWorkshop = (() => {
   const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a')];
   const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)' };
   const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven' };
-  const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80] };
+  const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80], perk: [0, 40, 75, 120] };
+  const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
+  /* silaha özel yükseltme: her silahta oyunu değiştiren tek bir özellik */
+  const perks = {
+    pistol: { name: 'Seri tetik', effect: l => `%${12 * l} daha hızlı ateş` },
+    smg: { name: 'Dengeli namlu', effect: l => `%${25 * l} daha az sekme · %${8 * l} hızlı mermi` },
+    shot: { name: 'Geniş saçma', effect: l => `+${l} saçma tanesi` },
+    rocket: { name: 'Büyük patlama', effect: l => `%${15 * l} geniş patlama` },
+    glove: { name: 'Uzun yay', effect: l => `+${14 * l} uzanma · %${10 * l} sert itiş` }
+  };
+  /* karakter yetenekleri: bilgisayara karşı maçlarda bedene işler */
+  const abilities = {
+    speed: { name: 'Çevik adım', cost: [0, 40, 80, 130], effect: l => `%${6 * l} hızlı koşu` },
+    jump: { name: 'Yaylı taban', cost: [0, 40, 80, 130], effect: l => `%${4 * l} yüksek zıplama` + (l >= 3 ? ' · havada 2 zıplama' : '') },
+    armor: { name: 'Sert hamur', cost: [0, 45, 85, 140], effect: l => `%${7 * l} daha az savrulma` },
+    guard: { name: 'Kalkan ustası', cost: [0, 40, 80, 130], effect: l => `+${dec(.1 * l)} sn kalkan · ${dec(2.4 - .3 * l)} sn dolum` }
+  };
+  const noAbilities = () => Object.fromEntries(Object.keys(abilities).map(k => [k, 0]));
   const standard = Object.fromEntries(Object.entries(parts).map(([part, group]) => [part, group.items[0].id]));
-  const weaponDefault = { skin: 'original', damage: 0, duration: 0 };
+  const weaponDefault = { skin: 'original', damage: 0, duration: 0, perk: 0 };
   const empty = () => ({ coins: 40, owned: [], characters: [null, null], weapons: [{}, {}], credited: {} });
   const positiveInt = n => Number.isSafeInteger(n) && n >= 0;
   const playerIndex = n => n === 0; // atölye cihazdaki tek oyuncuya aittir
@@ -78,7 +95,22 @@ window.SavrulWorkshop = (() => {
     const setup = player === 0 ? state.weapons[0]?.[name] : null;
     if (!setup) return { ...weaponDefault };
     return { skin: filters[setup.skin] && state.owned.includes('skin:'+setup.skin) ? setup.skin : 'original',
-      damage: clipGrade(setup.damage), duration: name === 'pistol' ? 0 : clipGrade(setup.duration) };
+      damage: clipGrade(setup.damage), duration: name === 'pistol' ? 0 : clipGrade(setup.duration), perk: clipGrade(setup.perk) };
+  }
+  function ability(player) {
+    const saved = player === 0 && state.abilities && typeof state.abilities === 'object' ? state.abilities : {};
+    return Object.fromEntries(Object.keys(abilities).map(k => [k, clipGrade(saved[k])]));
+  }
+  function train(player, key) {
+    if (!playerIndex(player) || !Object.hasOwn(abilities, key)) return { ok: false, message: 'Bu yetenek bulunamadı.' };
+    return change(next => {
+      const list = next.abilities && typeof next.abilities === 'object' && !Array.isArray(next.abilities) ? next.abilities : (next.abilities = {});
+      const level = clipGrade(list[key]) + 1;
+      if (level > 3) return 'En yüksek seviye açık.';
+      const issue = unlock(next, ['ability', key, level].join(':'), abilities[key].cost[level]);
+      if (issue) return issue;
+      list[key] = level;
+    });
   }
   function selectPart(player, part, id) {
     const item = parts[part]?.items.find(item => item.id === id);
@@ -198,16 +230,17 @@ window.SavrulWorkshop = (() => {
       appearance: character(player),
       loadout: Object.fromEntries(Object.keys(arms).map(name => {
         const chosen = weapon(player, name);
-        return [name, { skin: chosen.skin, damage: upgrades ? chosen.damage : 0, duration: upgrades ? chosen.duration : 0 }];
-      }))
+        return [name, { skin: chosen.skin, damage: upgrades ? chosen.damage : 0, duration: upgrades ? chosen.duration : 0, perk: upgrades ? chosen.perk : 0 }];
+      })),
+      abilities: upgrades ? ability(player) : noAbilities()
     };
   }
   function multiplier(loadout) { return 1 + (loadout?.damage || 0) * .08; }
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
-  return { parts, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, standard, character, weapon, snapshot, multiplier, extraSeconds,
+  return { parts, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
-    selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, credit, pickColor };
+    selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, train, credit, pickColor };
 })();
 
 // Deneme bakiyesi: her cihaza bir kez eklenir. Yayından önce 0 yap.

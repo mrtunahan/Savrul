@@ -119,3 +119,47 @@ test('capacity follows the existing upgrade level only in eligible matches', () 
   assert.equal(shop.extraUses('smg', shop.snapshot(0, false).loadout.smg), 0);
   assert.equal(shop.extraUses('pistol', { duration: 2 }), 0);
 });
+
+test('weapon perks are bought per weapon, also for the pistol, and only reach eligible matches', () => {
+  const store = new Map();
+  const shop = open(store);
+  const before = shop.coins();
+  assert.equal(shop.upgrade(0, 'pistol', 'perk').ok, true);
+  assert.equal(shop.upgrade(0, 'shot', 'perk').ok, true);
+  assert.equal(shop.upgrade(0, 'shot', 'perk').ok, true);
+  assert.equal(shop.coins(), before - 40 - 40 - 75);
+  const reloaded = open(store);
+  assert.equal(reloaded.weapon(0, 'pistol').perk, 1);
+  assert.equal(reloaded.weapon(0, 'shot').perk, 2);
+  assert.equal(reloaded.snapshot(0, true).loadout.shot.perk, 2);
+  assert.equal(reloaded.snapshot(0, false).loadout.shot.perk, 0);
+  assert.match(reloaded.perks.shot.effect(2), /\+2 saçma/);
+});
+
+test('character abilities level up to three, survive reloads and vanish from competitive snapshots', () => {
+  const store = new Map();
+  const shop = open(store);
+  const before = shop.coins();
+  for (let k = 0; k < 3; k++) assert.equal(shop.train(0, 'jump').ok, true);
+  assert.equal(shop.train(0, 'jump').ok, false);
+  assert.equal(shop.train(1, 'speed').ok, false);
+  assert.equal(shop.train(0, 'flying').ok, false);
+  assert.equal(shop.coins(), before - 40 - 80 - 130);
+  const reloaded = open(store);
+  assert.equal(reloaded.ability(0).jump, 3);
+  assert.equal(reloaded.ability(0).armor, 0);
+  assert.equal(reloaded.snapshot(0, true).abilities.jump, 3);
+  assert.equal(reloaded.snapshot(0, false).abilities.jump, 0);
+  assert.match(reloaded.abilities.guard.effect(2), /0,2 sn kalkan · 1,8 sn dolum/);
+});
+
+test('ability purchase needs coins and old saves without abilities still load', () => {
+  const store = new Map();
+  open(store);
+  const key = 'savrul-workshop-v1';
+  store.set(key, JSON.stringify({ ...JSON.parse(store.get(key)), coins: 30 }));
+  const shop = open(store);
+  assert.deepEqual({ ...shop.ability(0) }, { speed: 0, jump: 0, armor: 0, guard: 0 });
+  assert.equal(shop.train(0, 'armor').ok, false);
+  assert.equal(shop.coins(), 30);
+});

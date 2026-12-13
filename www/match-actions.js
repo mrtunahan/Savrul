@@ -22,10 +22,10 @@ const SavrulActions = (() => {
   function activate(p, direction) {
     if (p.dead || p.stun > 0 || p.recovery > 0) return false;
     if (direction && !p.ground && p.airUsed) return false;
-    p.recovery = cooldown;
+    p.recovery = cooldown - (p.guardCut || 0);   // Atölye: Kalkan ustası dolumu kısaltır
     p.jb = 0;
     if (!direction) {
-      p.guard = .48;
+      p.guard = .48 + (p.guardPlus || 0);
       return true;
     }
     p.dashDir = p.face = Math.sign(direction);

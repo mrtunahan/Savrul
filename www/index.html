@@ -408,6 +408,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   z-index: 1;
 }
 .custom-start button { width: 100%; }
+@media (max-height: 420px) { .custom-start { margin-top: 6px; padding: 4px 0; } .custom-start .big { min-height: 44px; font-size: 21px; } }
+#res{background:var(--grain),linear-gradient(#5bc46b,#2a9d5c 60%,#228a4f)!important;box-shadow:0 5px 0 #1d6e40,inset 0 -5px 0 #0000002a!important;text-shadow:0 2px 0 #1d6e40}
 /* ---------- clay scene menu v5 ---------- */
 #menu{display:block;padding:0;overflow:hidden;background:#4fb6d8 url(assets/sc/bg.webp) center/cover}
 #menu::before{content:"";position:absolute;inset:-20px;background:inherit;filter:blur(14px) saturate(1.1);opacity:.9}
@@ -511,6 +513,21 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .mxp small{position:relative;display:block;text-align:center;font-size:clamp(7px,.85cqw,11px);font-weight:800;line-height:clamp(10px,1.3cqw,16px);color:#5a3a20}
 .mhr{display:flex;align-items:center;gap:.4cqw}.mhearts{font:800 clamp(9px,1.2cqw,14px)/1.1 var(--fd);color:#246944}
 .mhr small{font-size:clamp(7px,.85cqw,11px);font-weight:800;opacity:.8;white-space:nowrap}
+.scene .mprof::after{content:"";position:absolute;left:4.6cqw;top:4.4cqw;width:1.7cqw;height:1.7cqw;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a3a20' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E") center/62% no-repeat;box-shadow:0 1px 0 #b8874a,0 0 0 .18cqw #f2c98f}
+.prof{width:min(560px,100%)}
+#profile canvas{position:static;inset:auto;display:block;touch-action:auto}
+.prof-top{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+#pfAv{flex:none;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9c4,#f2c98f);box-shadow:inset 0 -4px 0 #d9a868,0 4px 0 #b8874a}
+.prof-id{flex:1;min-width:0}.prof-id .small{margin:6px 2px 0}
+.prof-name{display:flex;gap:8px}.prof-name input{flex:1;min-width:0;min-height:44px;font:700 18px var(--fd);padding:0 12px;border-radius:14px;border:3px solid #e0c9a4;background:#fffaf0;color:#5a3a20}
+.prof-name input:focus{outline:none;border-color:#8b46d8}
+.prof-name button{min-height:44px;padding:0 14px;font-size:15px}
+.prof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:4px 0 8px}
+.prof-grid button{position:relative;min-height:0;aspect-ratio:1;padding:5px;border-radius:50%;display:grid;place-items:center}
+.prof-grid button canvas{width:100%;height:100%;border-radius:50%;pointer-events:none}
+.prof-grid button[aria-pressed=true]{box-shadow:inset 0 2px 0 #fff,0 0 0 4px #8b46d8,0 5px 0 #4b2380}
+.prof-grid button b{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:800 10px var(--fd);background:#8b46d8;color:#fff;border-radius:8px;padding:1px 6px;white-space:nowrap}
+@media (max-height:430px) and (orientation:landscape){.prof-top{margin-bottom:6px}#pfAv{width:72px;height:72px}.prof-grid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}}
 .mcoin{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 8px;border:0;border-radius:22px;background:var(--grain),linear-gradient(#fff1b0,#f7c948);color:#6b4208;font:800 16px var(--fd);box-shadow:inset 0 2px 0 #fff8,0 3px 0 #c9971c,0 6px 10px #1d3a4a30}
 .mcoin .hc{width:24px;height:24px;font-size:21px}.mcoin b{min-width:2ch}
 .mplus{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#58b04a;color:#fff;font-size:22px;line-height:1;box-shadow:inset 0 -3px 0 #3a7a30,0 2px 0 #2c5e24}
@@ -599,14 +616,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <output id="atelier-balance" class="hc-pill" aria-label="Hamur Coin bakiyesi"></output>
   </header>
   <div class="atelier-body">
-   <div class="atelier-stage">
-    <canvas id="atelier-preview" width="560" height="480" role="img" aria-label="Döndürülebilir önizleme"></canvas>
-    <div class="stage-ui">
-     <span class="rot-hint" id="atelier-hint">Sürükle, döndür</span>
-     <button type="button" id="atelier-spin" aria-pressed="false" title="Kendi kendine dön">Döndür</button>
-     <button type="button" id="atelier-front" title="Önden bak">Önden</button>
-    </div>
-   </div>
    <div class="atelier-panel" id="atelier-choices"></div>
   </div>
   <p id="atelier-status" class="at-toast" role="status"></p>
@@ -695,6 +704,23 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 </div>
 
 <!-- settings -->
+<div id="profile" class="ov scr" hidden>
+ <div class="card prof">
+  <div class="head"><h2>Profil</h2><button data-back>Geri</button></div>
+  <div class="prof-top">
+   <canvas id="pfAv" width="192" height="192" aria-hidden="true"></canvas>
+   <div class="prof-id">
+    <label class="lbl" for="pfName">Oyuncu adın</label>
+    <div class="prof-name"><input id="pfName" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done"><button type="button" id="pfSave">Kaydet</button></div>
+    <p class="small" id="pfStat"></p>
+   </div>
+  </div>
+  <div class="lbl">Profil resmi</div>
+  <div class="prof-grid" id="pfGrid" role="group" aria-label="Profil resmi seç"></div>
+  <p class="small">Adın çevrimiçi odalarda da görünür. “Karakterim” Atölye’de hazırladığın hamur karakteri gösterir.</p>
+ </div>
+</div>
+
 <div id="set" class="ov scr" hidden>
  <div class="card">
   <div class="head"><h2>Ayarlar</h2><button data-back>Geri</button></div>
