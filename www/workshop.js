@@ -15,7 +15,7 @@ window.SavrulWorkshop = (() => {
   };
   const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a')];
   const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)' };
-  const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven' };
+  const arms = { pistol: 'Hamur Blaster', smg: 'Hamur Gatling', shot: 'Kalp Saçar', rocket: 'Roketatar', glove: 'Yaylı Eldiven', cannon: 'Balon Topu', frost: 'Buz Atar', mine: 'Yapışkan Bomba' };
   const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80] };
   const standard = Object.fromEntries(Object.entries(parts).map(([part, group]) => [part, group.items[0].id]));
   const weaponDefault = { skin: 'original', damage: 0, duration: 0 };

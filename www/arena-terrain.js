@@ -15,7 +15,11 @@ const SavrulTerrain = (() => {
     bg_cairo: ['dune', 'sandstone', 'sandstone', 'sandstone', 'sandstone', 'mesa'],
     bg_newyork: ['roof', 'roof', 'roof', 'scaffold', 'scaffold', 'roof'],
     bg_iceland: ['glacier', 'ice', 'ice', 'glacier', 'ice', 'ice', 'ice'],
-    bg_singapore: ['cityDeck', 'cityDeck', 'cityDeck', 'cityDeck', 'garden', 'garden']
+    bg_singapore: ['cityDeck', 'cityDeck', 'cityDeck', 'cityDeck', 'garden', 'garden'],
+    kit_meadow: ['meadow', 'meadow', 'dock', 'meadow', 'meadow', 'dock'],
+    kit_castle: ['tower', 'tower', 'tower', 'dock', 'balcony'],
+    kit_night: ['roof', 'roof', 'scaffold', 'roof', 'roof', 'cityDeck'],
+    kit_candy: ['garden', 'garden', 'garden', 'pontoon', 'temple']
   };
 
   const shapes = {

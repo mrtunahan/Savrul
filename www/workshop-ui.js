@@ -9,7 +9,7 @@ window.SavrulAtelier = (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fmt = new Intl.NumberFormat('tr');
   const pictures = Object.fromEntries([...Object.keys(shop.arms)].map(name => {
-    const image = new Image(); image.src = 'assets/w_'+name+'.webp'; return [name, image];
+    const image = new Image(); image.src = window.SavrulKit ? SavrulKit.url('w_'+name) : 'assets/w_'+name+'.webp'; return [name, image];
   }));
   const PLAYER = 0;
   let tab = 'character', category = 'body', weapon = 'pistol', running = 0, busy = false;

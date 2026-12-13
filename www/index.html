@@ -497,6 +497,79 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 #events .dlist{display:grid;gap:10px}#events .daily .dt{font-weight:700;line-height:1.2}#events .daily.ok{opacity:.75}#events .daily .coin{font:800 14px var(--fd);color:#8a5d08;background:#f7c94866;border-radius:99px;padding:2px 9px;white-space:nowrap}
 #events .dbonus{text-align:center;font:700 14px var(--fd);padding:6px;border-radius:12px;background:#5a3a2012}#events .dbonus.ok{background:#58b04a33}
 #events .daily{border:0;background:var(--grain),#fffaf0;border-radius:18px;box-shadow:inset 0 2px 0 #fff,0 4px 0 var(--clayd);padding:10px 14px 10px 10px}
+
+/* ---------- konsept menü (kodla çizilmiş) ---------- */
+#menu.m2{display:block;padding:0;overflow:hidden;background:#2f9fe6;font-family:var(--fd)}
+#menu.m2::before{display:none}
+#menu.m2 #scfx{position:absolute;inset:0;width:100%;height:100%;display:block}
+.m2 button{border:0;box-shadow:none;min-height:0;padding:0;background:none;color:#fff}
+.m2 button:active{transform:translateY(2px)}
+.m2 .mtop{position:absolute;top:max(8px,var(--sat));left:max(10px,var(--sal));right:max(10px,var(--sar));display:flex;align-items:center;gap:clamp(6px,1vw,12px);z-index:2}
+.m2 .mgap{flex:1}
+.m2 .mprof{display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border-radius:18px;background:linear-gradient(#302b78e6,#1f1b58e6);box-shadow:inset 0 2px 0 #5b54c0,0 4px 0 #130f3b,0 8px 16px #0003;text-align:left;animation:bpop .5s .1s both}
+.m2 #mAv{width:clamp(40px,7.5vh,58px);height:clamp(40px,7.5vh,58px);border-radius:14px;background:linear-gradient(#ffe07a,#f3a51c);box-shadow:inset 0 2px 0 #fff6,0 3px 0 #b8740a}
+.m2 .mpt{display:flex;flex-direction:column;gap:3px}
+.m2 .mpt b{font:800 clamp(14px,2.6vh,20px)/1 var(--fd);text-shadow:0 2px 0 #130f3b}
+.m2 .mxp{display:flex;align-items:center;gap:0}
+.m2 .mlv{z-index:1;display:grid;place-items:center;width:28px;height:28px;margin-right:-8px;font:800 12px var(--fd);font-style:normal;color:#5a3a00;background:center/contain no-repeat}
+.m2 .mbar{position:relative;display:block;width:clamp(110px,20vw,190px);height:16px;border-radius:99px;background:#191433;box-shadow:inset 0 2px 3px #0008;overflow:hidden}
+.m2 .mbar i{position:absolute;inset:3px auto 3px 3px;border-radius:99px;background:linear-gradient(#a8ecff,#3fb4ea 55%,#2a8fd0);transition:width .6s}
+.m2 .mbar small{position:absolute;inset:0;display:grid;place-items:center;font:700 10px var(--fd);text-shadow:0 1px 0 #0008}
+.m2 .mpill{display:flex;align-items:center;gap:6px;height:36px;padding:0 4px 0 2px;border-radius:99px;background:linear-gradient(#302b78e6,#1f1b58e6);box-shadow:inset 0 2px 0 #5b54c0,0 3px 0 #130f3b;color:#fff;animation:bpop .5s .2s both}
+.m2 .mpill>img{width:38px;height:38px;margin:-4px 0 -4px -6px;filter:drop-shadow(0 2px 2px #0005)}
+.m2 .mpill b{font:800 16px var(--fd);min-width:42px;text-align:center}
+.m2 .mplus{width:30px;height:30px;border-radius:10px;background:linear-gradient(#7ee04a,#3fae2a)!important;box-shadow:inset 0 2px 0 #c9ff9a,0 3px 0 #2a7a1a!important;display:grid;place-items:center}
+.m2 .mplus img{width:18px;height:18px}
+.m2 .mpill:last-of-type{padding-right:14px}
+.m2 .tbar{position:static!important;display:flex;gap:8px}
+.m2 .tbar .sq{width:40px;height:40px;border-radius:12px;background:linear-gradient(#6a5ff0,#4b40c8)!important;box-shadow:inset 0 2px 0 #9d94ff,0 4px 0 #2a2180!important;color:#fff;display:grid;place-items:center}
+.m2 .tbar .sq svg{width:22px;height:22px}
+.m2 .mleft{position:absolute;left:max(12px,var(--sal));top:calc(max(8px,var(--sat)) + clamp(58px,11vh,80px));display:flex;flex-direction:column;gap:clamp(6px,1.6vh,12px);z-index:2}
+.m2 .mside{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(74px,15vh,108px);height:clamp(66px,14vh,96px);border-radius:18px;background:linear-gradient(#302b78e0,#1f1b58e0);box-shadow:inset 0 2px 0 #5b54c0,0 4px 0 #130f3b,0 8px 14px #0003;animation:bpop .5s both}
+.m2 .mside:nth-child(2){animation-delay:.08s}.m2 .mside:nth-child(3){animation-delay:.16s}
+.m2 .mside img{width:52%;height:auto;max-height:58%;filter:drop-shadow(0 3px 3px #0005);transition:transform .15s}
+.m2 .mside span{font:800 clamp(11px,2vh,14px)/1.1 var(--fd);text-shadow:0 2px 0 #130f3b}
+.m2 .mside .cnt{position:absolute;top:-6px;right:-6px;font:800 11px var(--fd);padding:2px 7px;border-radius:99px;background:#ef3b3b;box-shadow:0 2px 0 #9a1f1f}
+.m2 .mside .cnt.done{background:#3fae2a;box-shadow:0 2px 0 #2a7a1a}
+.m2 .mside .cnt:empty{display:none}
+.m2 .mside .rib{position:absolute;top:-8px;right:-10px}
+.m2 .mright{position:absolute;right:max(14px,var(--sar));top:50%;transform:translateY(-58%);display:flex;flex-direction:column;align-items:stretch;gap:clamp(8px,2vh,16px);width:clamp(190px,30vw,300px);z-index:2}
+.mbig{position:relative;display:flex;align-items:center;gap:12px;padding:0 18px!important;border-radius:26px!important;color:#fff;text-align:left;animation:bpop .55s cubic-bezier(.2,1.5,.4,1) both;transition:filter .15s}
+.mbig img{width:clamp(34px,8vh,56px);height:auto;filter:drop-shadow(0 2px 2px #0004)}
+.mbig b{display:block;font:800 clamp(20px,5vh,36px)/1 var(--fd)}
+.mbig small{display:block;font:700 clamp(9px,1.6vh,12px)/1.2 var(--fd);opacity:.85;margin-top:3px}
+.mq{min-height:clamp(70px,17vh,120px)!important;background:linear-gradient(#fff07a,#ffc42b 45%,#f39a1c)!important;box-shadow:inset 0 3px 0 #fffbd0,inset 0 -5px 0 #e38a10,0 6px 0 #b8640a,0 12px 20px #0004!important;color:#5a2f00!important;animation-delay:.25s}
+.mq b{text-shadow:0 2px 0 #fff6}
+.mo{min-height:clamp(48px,11vh,76px)!important;background:linear-gradient(#b48cff,#8f4ff0 50%,#6d32d0)!important;box-shadow:inset 0 3px 0 #d8c4ff,inset 0 -4px 0 #5a24b0,0 6px 0 #3e1590,0 12px 20px #0004!important;animation-delay:.35s}
+.mo b{font-size:clamp(17px,4vh,28px);text-shadow:0 2px 0 #3e1590}
+.mbig:disabled{filter:saturate(.5) brightness(.95)}
+@media (hover:hover){.mbig:hover:not(:disabled),.mside:hover,.mnav button:hover{filter:brightness(1.07)}.mside:hover img{transform:translateY(-3px) scale(1.06)}}
+.m2 .sc-load{position:static;width:100%;height:10px}
+.m2 .mnav{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,var(--sab));display:flex;gap:clamp(6px,1.2vw,14px);z-index:2}
+.m2 .mnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(70px,12vw,124px);height:clamp(54px,12vh,78px);border-radius:16px;background:linear-gradient(#5d5ad0,#4442a8 55%,#38358f)!important;box-shadow:inset 0 2px 0 #8e8bff,0 5px 0 #221f66,0 10px 16px #0004!important;animation:bpop .5s both}
+.m2 .mnav button:nth-child(2){animation-delay:.05s}.m2 .mnav button:nth-child(3){animation-delay:.1s}.m2 .mnav button:nth-child(4){animation-delay:.15s}.m2 .mnav button:nth-child(5){animation-delay:.2s}
+.m2 .mnav img{height:46%;width:auto;filter:drop-shadow(0 2px 2px #0005)}
+.m2 .mnav span{font:800 clamp(11px,2vh,15px)/1 var(--fd);text-shadow:0 2px 0 #1a1750}
+#menu.m2.seen *{animation:none}
+@media (max-height:430px){.m2 .mleft{gap:6px}.m2 .mside{width:68px;height:58px}.m2 .mpill{height:30px}.m2 .mpill>img{width:32px;height:32px}.m2 .tbar .sq{width:34px;height:34px}}
+/* karakter seçimi */
+#heroes{background:radial-gradient(circle at 30% 30%,#4b3fa8,#211b55 70%);padding:max(10px,var(--sat)) max(12px,var(--sar)) max(10px,var(--sab)) max(12px,var(--sal));overflow:auto}
+.hsheet{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:10px;color:#fff;min-height:100%}
+.hhead{display:flex;align-items:center;gap:12px}.hhead h2{margin:0;font:800 clamp(22px,4.6vh,34px) var(--fd);color:#ffd84a;text-shadow:0 3px 0 #3a1d7a}
+.hsub{margin-left:auto;font:700 13px var(--fd);opacity:.8}
+.hbody{display:grid;grid-template-columns:minmax(180px,1fr) 1.2fr;gap:14px;align-items:center;flex:1}
+#heroes canvas,.m2 .mprof canvas{position:static;inset:auto}
+#hStage{width:100%;max-height:44vh;aspect-ratio:1;object-fit:contain;border-radius:24px;background:radial-gradient(circle at 50% 70%,#6d5ad8,#2c2470 70%)}
+.hinfo h3{margin:0;color:#fff;font:800 clamp(24px,5vh,40px) var(--fd);text-shadow:0 3px 0 #1a1750}
+.hinfo p{margin:4px 0 10px;font:600 15px var(--fd);opacity:.9}
+.hexpr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.hexpr button{width:52px;height:52px;border-radius:14px;padding:0;background:#ffffff1a;border:0;box-shadow:none;min-height:0}.hexpr button.on{background:#ffd84a55;outline:2px solid #ffd84a}.hexpr img{width:100%}
+.hpick{min-height:56px!important;width:min(100%,260px);justify-content:center}.hpick b{font-size:22px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.hgrid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:0;border-radius:16px;border:0;background:linear-gradient(#3a3490,#29236e);box-shadow:inset 0 2px 0 #6a62d8,0 4px 0 #15123d;color:#fff;font:800 13px var(--fd)}
+.hgrid button img{width:64px;height:64px}.hgrid button.on{background:linear-gradient(#ffd84a,#f3a51c);color:#5a2f00;box-shadow:inset 0 2px 0 #fff6,0 4px 0 #b8640a}
+.hgrid button.sel{outline:3px solid #fff;outline-offset:2px}
+.hgrid button .lk{position:absolute;top:4px;right:4px;width:22px}.hgrid button.locked img:first-child{filter:grayscale(1) brightness(.6)}
+@media (max-height:500px){.hbody{grid-template-columns:200px 1fr}#hStage{max-height:52vh}}
 </style>
 </head>
 <body>
@@ -516,29 +589,46 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 </div>
 <div id="cf"></div>
 
-<div id="menu" class="ov" hidden>
- <div class="scene" id="scene">
-  <img class="sbg" src="assets/sc/bg.webp" alt="">
-  <img class="drift d1" src="assets/sc/cl2.webp" alt="">
-  <img class="drift d2" src="assets/sc/cl1.webp" alt="">
-  <canvas id="scfx" aria-hidden="true"></canvas>
-  <img class="flyc fb" style="left:7.576%;top:28.344%;width:16.348%" src="assets/sc/c_blue.webp" alt="">
-  <img class="flyc fg" style="left:24.561%;top:31.210%;width:15.710%" src="assets/sc/c_green.webp" alt="">
-  <div class="logo2" role="img" aria-label="Savrul!"><img class="masc" style="left:19.298%;top:0.637%;width:14.514%" src="assets/mascot.webp" alt=""><img class="lt" style="left:33.971%;top:2.389%;width:9.410%;--i:0" src="assets/sc/l0.webp" alt=""><img class="lt" style="left:42.504%;top:9.236%;width:5.662%;--i:1" src="assets/sc/l1.webp" alt=""><img class="lt" style="left:47.847%;top:8.439%;width:8.453%;--i:2" src="assets/sc/l2.webp" alt=""><img class="lt" style="left:55.582%;top:9.713%;width:4.386%;--i:3" src="assets/sc/l3.webp" alt=""><img class="lt" style="left:59.569%;top:9.713%;width:7.895%;--i:4" src="assets/sc/l4.webp" alt=""><img class="lt" style="left:67.225%;top:4.936%;width:3.907%;--i:5" src="assets/sc/l5.webp" alt=""><img class="lt" style="left:70.494%;top:5.096%;width:5.104%;--i:6" src="assets/sc/l6.webp" alt=""></div>
-  <button id="quick" class="hot hq" type="button" aria-label="Hızlı başlat" style="left:55.423%;top:31.051%;width:39.075%;height:23.885%"><img src="assets/sc/bq.webp" alt=""><span class="sr" id="quickT">Yükleniyor…</span><small class="sr" id="quickSub"></small></button>
-  <button id="toCamp" class="hot hc" type="button" aria-label="Kampanya" style="left:54.625%;top:51.911%;width:20.494%;height:17.516%"><img src="assets/sc/bc.webp" alt=""><small id="campProg" class="cnt"></small></button>
-  <button id="toCustom" class="hot ho" type="button" aria-label="Özel maç" style="left:74.003%;top:51.911%;width:20.734%;height:17.516%"><img src="assets/sc/bo.webp" alt=""></button>
-  <button id="toAtelier" class="hot ht" type="button" aria-label="Hamur Atölyesi" style="left:54.625%;top:66.242%;width:20.494%;height:17.516%"><img src="assets/sc/bt.webp" alt=""></button>
-  <button id="toEvents" class="hot hv" type="button" aria-label="Etkinlikler" style="left:74.003%;top:66.242%;width:20.734%;height:17.516%"><img src="assets/sc/bv.webp" alt=""><small id="evProg" class="cnt"></small></button>
-  <button id="toTut" class="hot he" type="button" aria-label="Eğitim" style="left:54.625%;top:80.573%;width:20.494%;height:17.516%"><img src="assets/sc/be.webp" alt=""><span id="tutTag" class="rib" hidden>Önerilir</span></button>
-  <button id="toSet" class="hot ha" type="button" aria-label="Ayarlar" style="left:74.003%;top:80.573%;width:20.734%;height:17.516%"><img src="assets/sc/ba.webp" alt=""></button>
-  <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
- </div>
- <div class="tbar">
+<div id="menu" class="ov m2" hidden>
+ <canvas id="scfx" aria-hidden="true"></canvas>
+ <div class="mtop">
+  <button type="button" class="mprof" id="toHeroes2" aria-label="Profil ve karakter seçimi"><canvas id="mAv" width="112" height="112" aria-hidden="true"></canvas>
+   <span class="mpt"><b id="mName">Savrulcu</b><span class="mxp"><i class="mlv" id="mLv">1</i><span class="mbar"><i id="mXpBar"></i><small id="mXpT">0 / 150</small></span></span></span></button>
+  <span class="mgap"></span>
+  <span class="mpill" title="Hamur Coin"><img data-k="kico_coin" alt=""><b id="mCoins">0</b><button type="button" class="mplus" id="mCoinPlus" aria-label="Coin dükkânı"><img data-k="kico_plus" alt=""></button></span>
+  <span class="mpill" title="Kazanılan maçlar"><img data-k="kico_trophy" alt=""><b id="mWins">0</b></span>
+  <span class="tbar">
   <button id="sndB" class="sq" type="button" aria-label="Müzik"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.3 5.7a9 9 0 0 1 0 12.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <button id="fs" class="sq" type="button" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </span>
  </div>
+ <div class="mleft">
+  <button id="toCamp" class="mside" type="button"><img data-k="kico_trophy" alt=""><span>Kampanya</span><small id="campProg" class="cnt"></small></button>
+  <button id="toEvents" class="mside" type="button"><img data-k="kico_calendar" alt=""><span>Etkinlikler</span><small id="evProg" class="cnt"></small></button>
+  <button id="toTut" class="mside" type="button"><img data-k="kico_tasks" alt=""><span>Eğitim</span><span id="tutTag" class="rib" hidden>Önerilir</span></button>
+ </div>
+ <div class="mright">
+  <button id="quick" class="mbig mq" type="button"><img data-k="kico_play" alt=""><span><b id="quickT">Yükleniyor…</b><small id="quickSub"></small></span></button>
+  <button id="toCustom" class="mbig mo" type="button"><img data-k="kico_people" alt=""><span><b>Özel Maç</b></span></button>
+  <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
+ </div>
+ <nav class="mnav" aria-label="Ana menü">
+  <button id="toAtelier" type="button"><img data-k="kico_wrench" alt=""><span>Atölye</span></button>
+  <button id="toHeroes" type="button"><img data-k="kico_smile" alt=""><span>Karakterler</span></button>
+  <button id="toWeapons" type="button"><img data-k="kico_gun" alt=""><span>Silahlar</span></button>
+  <button id="toOnline2" type="button"><img data-k="kico_globe" alt=""><span>Çevrimiçi</span></button>
+  <button id="toSet" type="button"><img data-k="kico_gear" alt=""><span>Ayarlar</span></button>
+ </nav>
 </div>
+
+<section id="heroes" class="ov scr" aria-labelledby="heroes-title" hidden>
+ <div class="hsheet">
+  <div class="hhead"><button type="button" data-back class="at-back">Geri</button><h2 id="heroes-title">Karakterler</h2><span class="hsub" id="hSub"></span></div>
+  <div class="hbody"><canvas id="hStage" width="600" height="600" aria-hidden="true"></canvas>
+   <div class="hinfo"><h3 id="hName"></h3><p id="hDesc"></p><div class="hexpr" id="hExpr"></div><button type="button" class="mbig mq hpick" id="hPick">Seç</button></div></div>
+  <div class="hgrid" id="hGrid"></div>
+ </div>
+</section>
 
 <section id="events" class="ov scr" aria-labelledby="events-title" hidden>
  <div class="card">
@@ -588,8 +678,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <div class="opt" data-ai><div class="lbl">Zorluk</div><div class="seg" data-key="diff" data-num><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Zor</button></div></div>
     <div class="opt"><div class="lbl">Can</div><div class="seg" data-key="lives" data-num><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
     <div class="opt"><div class="lbl">Süre</div><div class="seg" data-key="time" data-num><button data-v="0">Sınırsız</button><button data-v="120">2 dakika</button><button data-v="240">4 dakika</button></div></div>
-    <div class="opt"><div class="lbl" id="hl0">Şapkan</div><div class="hats" id="h0"></div></div>
-    <div class="opt" data-2p><div class="lbl">Mavinin şapkası</div><div class="hats" id="h1"></div></div>
+    <div class="opt"><div class="lbl" id="hl0">Karakterin</div><div class="hats" id="h0"></div></div>
+    <div class="opt" data-2p><div class="lbl">Mavinin karakteri</div><div class="hats" id="h1"></div></div>
    </div>
    <div class="opt custom-map">
     <div class="lbl" id="map-heading">Harita</div>
@@ -689,6 +779,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
 <script src="workshop.js"></script>
 <script src="workshop-art.js"></script>
+<script src="art-kit.js"></script>
 <script src="coin-config.js"></script>
 <script src="coin-store.js"></script>
 <script src="workshop-ui.js"></script>
