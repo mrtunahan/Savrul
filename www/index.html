@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3c13a">
 <title>Savrul!</title>
-<meta name="claude:search" content="Savrul!, yandan bakışlı bir platform nişancı ve itip düşürme oyunu. Oyuncular platformlar arasında zıplar, oyuncak silahlarla rakiplerini iter ve haritadan aşağı düşürmeye çalışır; aldıkça artan hasar yüzdesi savrulmayı büyütür. Kampanya bölümleri, eğitim, günlük görev, açılan şapkalar, bilgisayara karşı 1-3 rakip veya aynı ekranda iki kişi var. Sevimli renkli blob karakterler, gün batımı, göl ve gece bulutları sahneleri.">
+<meta name="claude:search" content="Savrul!, yandan bakışlı bir platform nişancı ve itip düşürme oyunu. Oyuncular platformlar arasında zıplar, oyuncak silahlarla rakiplerini iter ve haritadan aşağı düşürmeye çalışır; aldıkça artan hasar yüzdesi savrulmayı büyütür. Kamp alanı bölümleri, eğitim, günlük görev, açılan şapkalar, bilgisayara karşı 1-3 rakip veya aynı ekranda iki kişi var. Sevimli renkli blob karakterler, gün batımı, göl ve gece bulutları sahneleri.">
 <link rel="icon" href="assets/app_icon.png">
 <link rel="apple-touch-icon" href="assets/app_icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -411,7 +411,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 @media (max-height: 420px) { .custom-start { margin-top: 6px; padding: 4px 0; } .custom-start .big { min-height: 44px; font-size: 21px; } }
 #res{background:var(--grain),linear-gradient(#5bc46b,#2a9d5c 60%,#228a4f)!important;box-shadow:0 5px 0 #1d6e40,inset 0 -5px 0 #0000002a!important;text-shadow:0 2px 0 #1d6e40}
 /* ---------- clay scene menu v5 ---------- */
-#menu{display:block;padding:0;overflow:hidden;background:#4fb6d8 url(assets/sc/bg.webp) center/cover}
+#menu{display:block;padding:0;overflow:hidden;background:#4fb6d8 url(assets/sc/bg2.webp) center/cover}
 #menu::before{content:"";position:absolute;inset:-20px;background:inherit;filter:blur(14px) saturate(1.1);opacity:.9}
 .scene{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh * 1254 / 628));aspect-ratio:1254/628;transform:translate(-50%,-50%);overflow:hidden;container-type:inline-size;box-shadow:0 0 40px #0b3a4a55}
 .scene>*{position:absolute}
@@ -514,6 +514,115 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .mhr{display:flex;align-items:center;gap:.4cqw}.mhearts{font:800 clamp(9px,1.2cqw,14px)/1.1 var(--fd);color:#246944}
 .mhr small{font-size:clamp(7px,.85cqw,11px);font-weight:800;opacity:.8;white-space:nowrap}
 .scene .mprof::after{content:"";position:absolute;left:4.6cqw;top:4.4cqw;width:1.7cqw;height:1.7cqw;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a3a20' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E") center/62% no-repeat;box-shadow:0 1px 0 #b8874a,0 0 0 .18cqw #f2c98f}
+/* ---------- menü v6: gökyüzü + iki tepe, ortada hızlı başlat, altta altı hamur kutu ---------- */
+#menu{container-type:size;background:#57b8e0;--u:min(1cqw,1.7768cqh)}
+#menu::before{display:none}
+#menu .scene{left:50%;top:58%;width:max(100cqw,calc(100cqh * 1672 / 941));aspect-ratio:1672/941;transform:translate(-50%,-58%);box-shadow:none}
+.mui{position:absolute;inset:0;container-type:size;pointer-events:none}
+.mui>*{position:absolute;pointer-events:auto}
+.mui .logo2{inset:auto;left:50%;top:clamp(calc(var(--u)*1.5),calc(54px - ((100cqw - var(--u)*49.6)/2 - 205px)*100),54px);width:calc(var(--u)*49.6);aspect-ratio:3.508;transform:translateX(-50%);pointer-events:none}
+.qwrap{left:50%;top:59.5cqh;width:calc(var(--u)*37);aspect-ratio:618/173;transform:translate(-50%,-50%)}
+.qwrap>*{position:absolute}
+#quick{inset:0;width:100%;height:100%;border-radius:999px}
+.qr{pointer-events:none;background:center/contain no-repeat;transform-origin:100% 50%;animation:qray 1.6s 1.4s ease-in-out infinite}
+.ql{left:-12.9%;top:11.6%;width:14.6%;height:80.9%;background-image:url(assets/sc/qrl.webp)}
+.qrr{left:99%;top:13.9%;width:13.6%;height:75.1%;background-image:url(assets/sc/qrr.webp);transform-origin:0 50%}
+@keyframes qray{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.85}}
+.qwrap .sc-load{left:20%;top:104%;width:60%;height:max(8px,calc(var(--u)*1.1))}
+.mtiles{left:50%;bottom:calc(var(--u)*2 + var(--sab));transform:translateX(-50%);width:min(calc(100cqw - var(--u)*2.4 - var(--sal) - var(--sar)),calc(var(--u)*118));height:calc(var(--u)*12.7);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:calc(var(--u)*.85)}
+.mt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.55);min-height:0;height:100%;padding:0 0 calc(var(--u)*.6);border:0;border-radius:calc(var(--u)*2.4);background:url(assets/sc/tile.webp) center/100% 100% no-repeat;box-shadow:none;color:#3b2314;font:800 max(10px,calc(var(--u)*2.45))/1 var(--fd);letter-spacing:-.01em;white-space:nowrap;text-shadow:0 calc(var(--u)*.16) 0 #fff4dc,0 -1px 0 #1d0f06;transition:transform .15s,filter .15s;animation:bpop .5s calc(.85s + var(--i)*80ms) cubic-bezier(.2,1.5,.4,1) both}
+.mt>img{height:calc(var(--u)*5.5);width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.12) 0 #fff6e0);transition:transform .2s}
+.mt>b{font-weight:800;line-height:1}
+@media (hover:hover){.mt:hover{transform:translateY(calc(var(--u)*-.35));filter:brightness(1.04)}.mt:hover>img{transform:scale(1.07) rotate(-3deg)}}
+.mt:active{transform:translateY(calc(var(--u)*.3)) scale(.97);box-shadow:none;filter:brightness(.95)}
+.mt:focus-visible{outline:max(3px,calc(var(--u)*.35)) solid #fff;outline-offset:calc(var(--u)*-.5)}
+.mt .cnt{position:absolute;top:calc(var(--u)*-1);right:calc(var(--u)*-.15);font:800 max(9px,calc(var(--u)*1.4))/1 var(--fd);color:#fff;text-shadow:0 1px 0 #1f6b2a;background:var(--grain),linear-gradient(#6fd46a,#33a043);padding:calc(var(--u)*.45) calc(var(--u)*.95);border-radius:99px;border:max(2px,calc(var(--u)*.22)) solid #fff6e2;box-shadow:0 calc(var(--u)*.22) 0 #1f6b2a,0 calc(var(--u)*.4) calc(var(--u)*.6) #0003;letter-spacing:0}
+.mt .cnt:empty{display:none}
+.mt .cnt.done{background:var(--grain),linear-gradient(#ffc54d,#f08a24);text-shadow:0 1px 0 #9a5a08;box-shadow:0 calc(var(--u)*.22) 0 #9a5a08}
+.mt .rib{top:calc(var(--u)*-1.1);right:calc(var(--u)*-.4);font-size:max(10px,calc(var(--u)*1.35));padding:calc(var(--u)*.25) calc(var(--u)*.9)}
+#menu.seen .mt{animation:none}
+.mui .mprof{left:calc(var(--u)*1.3 + var(--sal));top:calc(var(--u)*1.5 + var(--sat));width:max(176px,calc(var(--u)*25.9));display:flex;align-items:center;gap:calc(var(--u)*.7);padding:calc(var(--u)*.55) calc(var(--u)*1.1) calc(var(--u)*.55) calc(var(--u)*.55);min-height:0;border:0;border-radius:max(14px,calc(var(--u)*2.3));background:var(--grain),#fffaf0;color:#5a3a20;text-align:left;box-shadow:inset 0 2px 0 #fff,0 max(3px,calc(var(--u)*.35)) 0 var(--clayd),0 calc(var(--u)*.8) calc(var(--u)*1.4) #1d3a4a30;animation:bpop .5s .5s cubic-bezier(.2,1.5,.4,1) both;font-family:var(--fd)}
+.mui .mprof:active{transform:translateY(2px)}
+.mui .mprof canvas{position:static;inset:auto;width:max(38px,calc(var(--u)*6.1));height:max(38px,calc(var(--u)*6.1));flex:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe9c4,#f2c98f);box-shadow:inset 0 -3px 0 #d9a868,0 2px 0 #b8874a}
+.mui .mprof::after{content:"";position:absolute;left:calc(max(38px,var(--u)*6.1)*.78);top:calc(max(38px,var(--u)*6.1)*.74);width:max(14px,calc(var(--u)*1.9));height:max(14px,calc(var(--u)*1.9));border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a3a20' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E") center/62% no-repeat;box-shadow:0 1px 0 #b8874a,0 0 0 2px #f2c98f}
+.mui .mpi{gap:max(2px,calc(var(--u)*.3))}
+.mui .mnr{gap:calc(var(--u)*.5)}.mui .mnr b{font-size:max(11px,calc(var(--u)*1.5))}
+.mui .mlv{font-size:max(9px,calc(var(--u)*1.1));padding:calc(var(--u)*.12) calc(var(--u)*.75)}
+.mui .mxp{height:max(10px,calc(var(--u)*1.25))}.mui .mxp small{font-size:max(7.5px,calc(var(--u)*.85));line-height:max(10px,calc(var(--u)*1.25))}
+.mui .mhr{gap:calc(var(--u)*.5)}.mui .mhearts{font-size:max(9.5px,calc(var(--u)*1.2))}.mui .mhr small{font-size:max(7.5px,calc(var(--u)*.9))}
+#menu .tbar{gap:max(6px,calc(var(--u)*.6));top:calc(max(8px,var(--u)*1.3) + var(--sat));right:calc(max(8px,var(--u)*1.1) + var(--sar))}
+#menu .sq{width:max(38px,calc(var(--u)*4.7));height:max(38px,calc(var(--u)*4.7));border-radius:max(12px,calc(var(--u)*1.3))}
+#menu .sq svg{width:55%;height:55%}
+#menu .mcoin{height:max(38px,calc(var(--u)*4.7));border-radius:99px;padding:0 calc(var(--u)*.45) 0 calc(var(--u)*.6);gap:calc(var(--u)*.6);font-size:max(14px,calc(var(--u)*1.75))}
+#menu .mcoin .hc{width:max(22px,calc(var(--u)*2.7));height:max(22px,calc(var(--u)*2.7));font-size:max(19px,calc(var(--u)*2.3))}
+#menu .mplus{width:max(28px,calc(var(--u)*3.5));height:max(28px,calc(var(--u)*3.5));font-size:max(20px,calc(var(--u)*2.5))}
+@media (max-aspect-ratio:1/1){#menu{--u:min(1.9cqw,1.1cqh)}#menu .mui .mprof{top:calc(var(--sat) + 62px)}#menu .mui .logo2{top:calc(var(--sat) + 132px)}#menu .mtiles{grid-template-columns:repeat(3,minmax(0,1fr));height:calc(var(--u)*27);width:calc(100cqw - var(--u)*3)}#menu .qwrap{top:56cqh}}
+/* ---------- maç sonu v2: başlık, podyum + sıralama, ödül şeridi, menü/rövanş ---------- */
+#end[hidden],#end .podrow[hidden]{display:none!important}
+#end{display:block;padding:0;overflow:hidden;container-type:size;background:#57b8e0;-webkit-backdrop-filter:none;backdrop-filter:none;--u:min(1cqw,1.7768cqh)}
+#end::before{content:"";position:absolute;inset:-24px;background:url(assets/sc/bg2.webp) 50% 58%/cover;filter:blur(5px) saturate(1.08)}
+#end::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#fff3 0,#fff0 60%),linear-gradient(#ffffff14,#0b3a4a1c)}
+.ewrap{position:absolute;inset:0;z-index:1;margin:auto;width:min(calc(100cqw - var(--u)*3 - var(--sal) - var(--sar)),calc(var(--u)*124));height:min(100cqh,calc(var(--u)*60));display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;padding:calc(var(--u)*.8) 0 calc(var(--u)*1.4 + var(--sab));box-sizing:border-box;gap:calc(var(--u)*1.1)}
+.ewrap>.etitle{grid-row:1}.ewrap>.esub{grid-row:2}.ewrap>.podrow{grid-row:3}.ewrap>.erw{grid-row:4}.ewrap>.ebtns{grid-row:5}
+.etitle{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);min-width:0}
+#end #eT{margin:0;font:800 calc(var(--u)*6.4)/1 var(--fd);letter-spacing:-.01em;white-space:nowrap;overflow:visible;text-shadow:0 calc(var(--u)*.38) 0 #fff6e2,0 calc(var(--u)*-.38) 0 #fff6e2,calc(var(--u)*.38) 0 0 #fff6e2,calc(var(--u)*-.38) 0 0 #fff6e2,calc(var(--u)*.27) calc(var(--u)*.27) 0 #fff6e2,calc(var(--u)*-.27) calc(var(--u)*.27) 0 #fff6e2,calc(var(--u)*.27) calc(var(--u)*-.27) 0 #fff6e2,calc(var(--u)*-.27) calc(var(--u)*-.27) 0 #fff6e2,0 calc(var(--u)*.75) 0 #c9ad80,0 calc(var(--u)*1.1) calc(var(--u)*1) #1d3a4a55;animation:title .7s .15s cubic-bezier(.3,1.5,.5,1) both;filter:saturate(1.15)}
+.est{flex:none;width:calc(var(--u)*4.6);aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.38' cy='.32' r='.75'%3E%3Cstop offset='0' stop-color='%23fff6a8'/%3E%3Cstop offset='.45' stop-color='%23ffd93b'/%3E%3Cstop offset='1' stop-color='%23f0a818'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M24 3.5l6.1 12.9 14.1 1.7-10.4 9.7 2.7 14-12.5-7-12.5 7 2.7-14L3.8 18.1l14.1-1.7z' fill='url(%23g)' stroke='%23d18a0c' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 calc(var(--u)*.25) 0 #c98a10);animation:estar 2.4s ease-in-out infinite}
+.est+h2+.est{animation-delay:-1.2s}
+@keyframes estar{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(10deg) scale(1.12)}}
+.esub{margin:calc(var(--u)*-.8) 0 0;text-align:center;font:800 max(11px,calc(var(--u)*1.5))/1.2 var(--fd);color:#fff;text-shadow:0 2px 0 #1d5a70,0 0 8px #1d5a7088}
+.esub:empty{display:none}
+#end .podrow{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:calc(var(--u)*1.6);align-items:stretch;min-height:0}
+.epod{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:calc(var(--u)*.6);min-height:0}
+#end #pod{width:100%;height:100%;min-height:0}
+#end .badges{flex-wrap:nowrap;gap:calc(var(--u)*1);justify-content:center;min-width:0}
+#end .badges span{gap:calc(var(--u)*.5);font:800 max(10px,calc(var(--u)*1.42))/1 var(--fd);color:#3b2314;padding:calc(var(--u)*.4) calc(var(--u)*1.1) calc(var(--u)*.4) calc(var(--u)*.45);border-radius:99px;background:var(--grain),linear-gradient(#fffaf0,#f3e5c8);box-shadow:inset 0 2px 0 #fff,0 calc(var(--u)*.3) 0 #c9ad80,0 calc(var(--u)*.6) calc(var(--u)*.8) #1d3a4a30;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;animation:rise .45s .8s both}
+#end .badges span+span{animation-delay:.95s}
+#end .badges span img{width:max(18px,calc(var(--u)*2.6));height:max(18px,calc(var(--u)*2.6));margin:calc(var(--u)*-.4) 0;flex:none}
+#end .epod .reward{justify-self:center;padding:calc(var(--u)*.3) calc(var(--u)*1.2);font:800 max(10px,calc(var(--u)*1.4)) var(--fd);border-radius:99px;background:var(--grain),linear-gradient(#fff1b0,#f7c948);box-shadow:0 calc(var(--u)*.3) 0 #c9971c;color:#6b4208}
+#end .epod .reward img{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6)}
+.erank{display:flex;flex-direction:column;gap:calc(var(--u)*.45);min-height:0;padding:calc(var(--u)*1) calc(var(--u)*1.5) calc(var(--u)*1.3);border-radius:calc(var(--u)*2.6);background:var(--grain),var(--swirl),linear-gradient(#fffaf0,#f4e7cc);box-shadow:inset 0 calc(var(--u)*.3) 0 #fff,inset 0 calc(var(--u)*-.35) 0 #e2cfa8,0 calc(var(--u)*.45) 0 #c9ad80,0 calc(var(--u)*1) calc(var(--u)*1.6) #1d3a4a3a;animation:rise .5s .35s both;overflow:hidden}
+.erh,.er{display:grid;grid-template-columns:calc(var(--u)*3.6) calc(var(--u)*5) minmax(0,1fr) calc(var(--u)*6.5) calc(var(--u)*7.5);align-items:center}
+.erh{font:800 max(10px,calc(var(--u)*1.85))/1 var(--fd);color:#3b2314;padding:0 calc(var(--u)*.6) calc(var(--u)*.2)}
+.erh span:first-child{grid-column:1/4}.erh span:not(:first-child){text-align:center}
+#end .plist{display:flex;flex-direction:column;gap:calc(var(--u)*.55);min-height:0;flex:1}
+#end .plist .er{display:grid;flex:1 1 0;max-height:calc(var(--u)*5.2);min-height:0;padding:0 calc(var(--u)*.6);gap:0;border-radius:99px;font:800 max(12px,calc(var(--u)*2.15))/1 var(--fd);color:#3b2314;background:var(--grain),linear-gradient(#fffdf6,#f3e6cb);box-shadow:inset 0 calc(var(--u)*.22) 0 #fff,inset 0 calc(var(--u)*-.25) 0 #e3d0ab,0 calc(var(--u)*.25) 0 #cdb38a;animation:rise .4s both;animation-delay:calc(var(--i)*90ms + .5s)}
+#end .plist .er.win{background:var(--grain),linear-gradient(#fff3a6,#f7d65a);box-shadow:inset 0 calc(var(--u)*.22) 0 #fffbe0,inset 0 calc(var(--u)*-.25) 0 #e0b532,0 calc(var(--u)*.25) 0 #c9971c}
+#end .plist .er.me{background:var(--grain),linear-gradient(#ffe0d8,#f9c3b6);box-shadow:inset 0 calc(var(--u)*.22) 0 #fff4f0,inset 0 calc(var(--u)*-.25) 0 #e8a596,0 calc(var(--u)*.25) 0 #cf8c7c}
+#end .plist .er.win.me{background:var(--grain),linear-gradient(#fff3a6,#f7d65a)}
+#end .plist .rk{text-align:center}
+#end .plist canvas{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);max-height:100%;object-fit:contain;justify-self:center;position:static;inset:auto}
+#end .plist .nm{padding-left:calc(var(--u)*.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#end .plist .n{text-align:center}
+.erw{display:flex;align-items:stretch;min-height:calc(var(--u)*7.6);padding:calc(var(--u)*.6) calc(var(--u)*1.2);border-radius:calc(var(--u)*3.8);background:var(--grain),var(--swirl),linear-gradient(#fffaf0,#f2e4c6);box-shadow:inset 0 calc(var(--u)*.3) 0 #fff,inset 0 calc(var(--u)*-.35) 0 #e2cfa8,0 calc(var(--u)*.45) 0 #c9ad80,0 calc(var(--u)*1) calc(var(--u)*1.6) #1d3a4a3a;animation:rise .5s .55s both}
+.erw:not(:has(.reward:not([hidden]))){display:none}
+#end .erw .reward{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:0 calc(var(--u)*1);margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:#3b2314;font:800 max(11px,calc(var(--u)*2.15))/1.1 var(--fd);animation:none}
+#end .erw .reward:not([hidden])~.reward:not([hidden]){border-left:max(2px,calc(var(--u)*.2)) solid #dcc59c;box-shadow:inset max(1px,calc(var(--u)*.12)) 0 0 #fffdf6}
+#end .erw .reward[hidden]{display:none}
+#end .erw .reward>div{display:flex;flex-direction:column;gap:calc(var(--u)*.35);min-width:0}
+#end .erw .reward small{font:700 max(9px,calc(var(--u)*1.35))/1.15 var(--fd);color:#5a3a20;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#end .erw .reward b{white-space:nowrap;font-size:max(12px,calc(var(--u)*2.3));font-weight:800}
+#end .ebtns button:focus-visible{outline:max(3px,calc(var(--u)*.35)) solid #fff;outline-offset:max(2px,calc(var(--u)*.25))}
+#end .erw .reward b:empty{display:none}
+#end .ecoin .hc{flex:none;width:calc(var(--u)*5);height:calc(var(--u)*5);font-size:calc(var(--u)*4.3)}
+#end .exp{flex-direction:column;gap:calc(var(--u)*.45)!important}
+#end .exp .xpb{position:relative;display:block;width:min(100%,calc(var(--u)*17));height:max(8px,calc(var(--u)*1.5));border-radius:99px;background:#efe2c8;box-shadow:inset 0 2px 3px #0002;overflow:hidden}
+#end .exp .xpb i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(#ffd166,#f5a524);box-shadow:inset 0 2px 0 #fff6,inset 0 -2px 0 #c97c0a}
+.ehic{flex:none;width:calc(var(--u)*6.6);height:calc(var(--u)*4.6)}
+.ehic{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 46'%3E%3Cdefs%3E%3CradialGradient id='r' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23ff9a88'/%3E%3Cstop offset='.5' stop-color='%23e8402f'/%3E%3Cstop offset='1' stop-color='%23a8231a'/%3E%3C/radialGradient%3E%3CradialGradient id='p' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23c9a0ff'/%3E%3Cstop offset='.5' stop-color='%238a3fd1'/%3E%3Cstop offset='1' stop-color='%235a2290'/%3E%3C/radialGradient%3E%3CradialGradient id='y' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff3a0'/%3E%3Cstop offset='.5' stop-color='%23ffcf2e'/%3E%3Cstop offset='1' stop-color='%23d08e0c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='33' cy='15' r='13' fill='url(%23p)'/%3E%3Ccircle cx='16' cy='29' r='14' fill='url(%23r)'/%3E%3Ccircle cx='49' cy='30' r='14' fill='url(%23y)'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 calc(var(--u)*.25) 0 #0002)}
+.enic{flex:none;width:calc(var(--u)*3.6);height:calc(var(--u)*4.8);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffc04a'/%3E%3Cstop offset='.6' stop-color='%23f58a1f'/%3E%3Cstop offset='1' stop-color='%23d9620c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M22 2L4 27h12l-4 19 20-27H20z' fill='url(%23g)' stroke='%23b4500a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 calc(var(--u)*.25) 0 #0002)}
+.ebtns{display:grid;grid-template-columns:minmax(max-content,27fr) minmax(0,51fr);gap:calc(var(--u)*2.2);justify-content:center;width:min(100%,calc(var(--u)*80));justify-self:center}
+#end .ebtns button{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);height:calc(var(--u)*8);min-height:44px;padding:0 calc(var(--u)*2);border:0;border-radius:99px;font:800 max(16px,calc(var(--u)*3.6))/1 var(--fd);flex-direction:row;animation:bpop .5s .7s cubic-bezier(.2,1.5,.4,1) both}
+#end #menuB{color:#3b2314;background:var(--grain),var(--swirl),linear-gradient(#fffaf0,#efdfbf);box-shadow:inset 0 calc(var(--u)*.3) 0 #fff,inset 0 calc(var(--u)*-.4) 0 #dcc59c,0 calc(var(--u)*.5) 0 #b99a6a,0 calc(var(--u)*1) calc(var(--u)*1.4) #1d3a4a40}
+#end #again{color:#fff6e6;text-shadow:0 calc(var(--u)*.25) 0 #8c1f1b;background:var(--grain),linear-gradient(#f4625a,#e23b36 55%,#cf2f2b);box-shadow:inset 0 calc(var(--u)*.3) 0 #ffffff55,inset 0 calc(var(--u)*-.45) 0 #a8221d,0 calc(var(--u)*.5) 0 #8c1f1b,0 calc(var(--u)*1) calc(var(--u)*1.4) #1d3a4a40;animation-delay:.8s}
+#end #again:disabled{filter:saturate(.5);opacity:.8}
+#end #menuB::before,#end #again::before{content:"";position:static;filter:none;border-radius:0;flex:none;width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);background:center/contain no-repeat}
+#end #menuB::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 44'%3E%3Cpath d='M24 3L3 21.5h6.5V41h11V29h7v12h11V21.5H45z' fill='%233b2314' stroke='%233b2314' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#end #again::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff6e6' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M38.5 19A15.5 15.5 0 0 0 10.6 14.7M9.5 29a15.5 15.5 0 0 0 27.9 4.3'/%3E%3Cpath d='M9 6.5v9h9M39 41.5v-9h-9'/%3E%3C/svg%3E")}
+#end #again:not(:disabled)::before{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#end.tut .esub{font-size:max(14px,calc(var(--u)*2.4))}
+@media (max-aspect-ratio:1/1){#end{--u:min(1.25cqw,1cqh)}#end .podrow{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.ewrap{height:100cqh}#end .plist .er{flex:none;height:calc(var(--u)*4.8)}}
+#end.tut .ewrap{grid-template-rows:auto auto 0 auto auto;align-content:center}
 .prof{width:min(560px,100%)}
 #profile canvas{position:static;inset:auto;display:block;touch-action:auto}
 .prof-top{display:flex;gap:14px;align-items:center;margin-bottom:10px}
@@ -558,21 +667,25 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 
 <div id="menu" class="ov" hidden>
  <div class="scene" id="scene">
-  <img class="sbg" src="assets/sc/bg.webp" alt="">
+  <img class="sbg" src="assets/sc/bg2.webp" alt="">
   <img class="drift d1" src="assets/sc/cl2.webp" alt="">
   <img class="drift d2" src="assets/sc/cl1.webp" alt="">
   <canvas id="scfx" aria-hidden="true"></canvas>
-  <img class="flyc fb" style="left:7.576%;top:28.344%;width:16.348%" src="assets/sc/c_blue.webp" alt="">
-  <img class="flyc fg" style="left:24.561%;top:31.210%;width:15.710%" src="assets/sc/c_green.webp" alt="">
-  <div class="logo2" role="img" aria-label="Savrul!"><img class="masc" style="left:19.298%;top:0.637%;width:14.514%" src="assets/mascot.webp" alt=""><img class="lt" style="left:33.971%;top:2.389%;width:9.410%;--i:0" src="assets/sc/l0.webp" alt=""><img class="lt" style="left:42.504%;top:9.236%;width:5.662%;--i:1" src="assets/sc/l1.webp" alt=""><img class="lt" style="left:47.847%;top:8.439%;width:8.453%;--i:2" src="assets/sc/l2.webp" alt=""><img class="lt" style="left:55.582%;top:9.713%;width:4.386%;--i:3" src="assets/sc/l3.webp" alt=""><img class="lt" style="left:59.569%;top:9.713%;width:7.895%;--i:4" src="assets/sc/l4.webp" alt=""><img class="lt" style="left:67.225%;top:4.936%;width:3.907%;--i:5" src="assets/sc/l5.webp" alt=""><img class="lt" style="left:70.494%;top:5.096%;width:5.104%;--i:6" src="assets/sc/l6.webp" alt=""></div>
-  <button id="quick" class="hot hq" type="button" aria-label="Hızlı başlat" style="left:55.423%;top:31.051%;width:39.075%;height:23.885%"><img src="assets/sc/bq.webp" alt=""><span class="sr" id="quickT">Yükleniyor…</span><small class="sr" id="quickSub"></small></button>
-  <button id="toCamp" class="hot hc" type="button" aria-label="Kampanya" style="left:54.625%;top:51.911%;width:20.494%;height:17.516%"><img src="assets/sc/bc.webp" alt=""><small id="campProg" class="cnt"></small></button>
-  <button id="toCustom" class="hot ho" type="button" aria-label="Özel maç" style="left:74.003%;top:51.911%;width:20.734%;height:17.516%"><img src="assets/sc/bo.webp" alt=""></button>
-  <button id="toAtelier" class="hot ht" type="button" aria-label="Hamur Atölyesi" style="left:54.625%;top:66.242%;width:20.494%;height:17.516%"><img src="assets/sc/bt.webp" alt=""></button>
-  <button id="toEvents" class="hot hv" type="button" aria-label="Etkinlikler" style="left:74.003%;top:66.242%;width:20.734%;height:17.516%"><img src="assets/sc/bv.webp" alt=""><small id="evProg" class="cnt"></small></button>
-  <button id="toTut" class="hot he" type="button" aria-label="Eğitim" style="left:54.625%;top:80.573%;width:20.494%;height:17.516%"><img src="assets/sc/be.webp" alt=""><span id="tutTag" class="rib" hidden>Önerilir</span></button>
-  <button id="toSet" class="hot ha" type="button" aria-label="Ayarlar" style="left:74.003%;top:80.573%;width:20.734%;height:17.516%"><img src="assets/sc/ba.webp" alt=""></button>
-  <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
+ </div>
+ <div class="mui">
+  <div class="logo2" role="img" aria-label="Savrul!"><img class="masc" style="left:0;top:0;width:25.78%" src="assets/mascot.webp" alt=""><img class="lt" style="left:26.062%;top:5.467%;width:16.714%;--i:0" src="assets/sc/l0.webp" alt=""><img class="lt" style="left:41.218%;top:26.83%;width:10.057%;--i:1" src="assets/sc/l1.webp" alt=""><img class="lt" style="left:50.709%;top:24.344%;width:15.014%;--i:2" src="assets/sc/l2.webp" alt=""><img class="lt" style="left:64.448%;top:28.319%;width:7.79%;--i:3" src="assets/sc/l3.webp" alt=""><img class="lt" style="left:71.529%;top:28.319%;width:14.023%;--i:4" src="assets/sc/l4.webp" alt=""><img class="lt" style="left:85.128%;top:13.414%;width:6.94%;--i:5" src="assets/sc/l5.webp" alt=""><img class="lt" style="left:90.934%;top:13.913%;width:9.066%;--i:6" src="assets/sc/l6.webp" alt=""></div>
+  <div class="qwrap"><i class="qr ql" aria-hidden="true"></i><i class="qr qrr" aria-hidden="true"></i>
+   <button id="quick" class="hot hq" type="button" aria-label="Hızlı başlat"><img src="assets/sc/bq2.webp" alt=""><span class="sr" id="quickT">Yükleniyor…</span><small class="sr" id="quickSub"></small></button>
+   <div class="sc-load" id="scLoad"><i id="scBar"></i></div>
+  </div>
+  <nav class="mtiles" aria-label="Ana menü">
+   <button id="toCamp" class="mt" type="button" style="--i:0"><img src="assets/sc/i_camp.webp" alt=""><b>Kamp alanı</b><small id="campProg" class="cnt"></small></button>
+   <button id="toCustom" class="mt" type="button" style="--i:1"><img src="assets/sc/i_custom.webp" alt=""><b>Özel maç</b></button>
+   <button id="toAtelier" class="mt" type="button" style="--i:2" aria-label="Hamur Atölyesi"><img src="assets/sc/i_atelier.webp" alt=""><b>Atölye</b></button>
+   <button id="toEvents" class="mt" type="button" style="--i:3"><img src="assets/sc/i_events.webp" alt=""><b>Etkinlikler</b><small id="evProg" class="cnt"></small></button>
+   <button id="toTut" class="mt" type="button" style="--i:4"><img src="assets/sc/i_tut.webp" alt=""><b>Eğitim</b><span id="tutTag" class="rib" hidden>Önerilir</span></button>
+   <button id="toSet" class="mt" type="button" style="--i:5"><img src="assets/sc/i_set.webp" alt=""><b>Ayarlar</b></button>
+  </nav>
   <button id="mProf" class="mprof" type="button" aria-label="Profil">
    <canvas id="mAv" width="96" height="96" aria-hidden="true"></canvas>
    <span class="mpi"><span class="mnr"><b id="mName">Oyuncu</b><i id="mLv" class="mlv" title="Seviye">1</i></span>
@@ -695,7 +808,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <button class="bk-back" type="button" id="campBack">Geri</button>
  <div class="bscale" id="bscale"><div class="bwrap" id="bwrap">
   <div class="book" id="book">
-   <div class="ribt"><h2>Hikâye modu</h2></div>
+   <div class="ribt"><h2>Kamp alanı</h2></div>
    <div class="ltabs" id="levels" role="tablist" aria-label="Bölümler"></div>
    <div class="page pl pg-art" id="lvArt"></div>
    <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -741,17 +854,21 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 </div>
 
 <div id="pause" class="ov" hidden><div class="card stack" style="width:min(340px,100%)"><h2 style="text-align:center">Duraklatıldı</h2><button id="res" class="big" style="background:var(--green)">Devam</button><button id="restart">Baştan başla</button><button id="quit">Menüye dön</button></div></div>
-<div id="end" class="ov" hidden><div class="card stack">
- <h2 id="eT" style="text-align:center;margin:0"></h2>
- <p id="eS" class="small" style="text-align:center;margin:0"></p>
- <div class="reward" id="eR" hidden></div>
- <div class="reward ecoin" id="eC" hidden></div>
- <div class="reward exp" id="eX" hidden></div>
- <div class="reward" id="eD" hidden></div>
- <div class="podrow" id="podrow"><canvas id="pod" aria-hidden="true"></canvas><div class="plist" id="plist"></div></div>
- <div class="badges" id="badges"></div>
+<div id="end" class="ov" hidden><div class="ewrap">
+ <div class="etitle"><i class="est" aria-hidden="true"></i><h2 id="eT"></h2><i class="est" aria-hidden="true"></i></div>
+ <p id="eS" class="esub"></p>
+ <div class="podrow" id="podrow">
+  <div class="epod"><canvas id="pod" aria-hidden="true"></canvas><div class="badges" id="badges"></div><div class="reward" id="eR" hidden></div></div>
+  <div class="erank"><div class="erh" aria-hidden="true"><span>Sıralama</span><span>KO</span><span>Düşüş</span></div><div class="plist" id="plist" aria-hidden="true"></div></div>
+ </div>
+ <div class="erw">
+  <div class="reward ecoin" id="eC" hidden></div>
+  <div class="reward exp" id="eX" hidden></div>
+  <div class="reward ehm" id="eD" hidden></div>
+  <div class="reward een" id="eE" hidden></div>
+ </div>
  <table class="sr"><thead><tr><th>Oyuncu</th><th class="n">Düşürdü</th><th class="n">Düştü</th></tr></thead><tbody id="eB"></tbody></table>
- <div class="grid2"><button id="again" class="big" style="font-size:22px">Rövanş</button><button id="menuB">Menü</button></div>
+ <div class="ebtns"><button id="menuB" type="button">Menü</button><button id="again" class="big" type="button">Rövanş</button></div>
 </div></div>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
 <script src="arena-scenes.js"></script>
