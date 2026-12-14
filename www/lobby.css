@@ -1,0 +1,377 @@
+/* Only the landscape spans the cutout. All interactive pieces share the safe area. */
+#menu {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #71cde1;
+}
+#menu[hidden], #menu [hidden] { display: none; }
+#lobbySky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 43%;
+}
+.lobby {
+  position: absolute;
+  inset: var(--sat) var(--sar) var(--sab) var(--sal);
+  container-type: size;
+  max-width: 248vh;
+  margin: auto;
+  color: #4b210f;
+  --cream-face: linear-gradient(155deg,#fffaf0,#ffe6c5 65%,#ffefd5);
+}
+.lobby > * { position: absolute; }
+.lobby button {
+  padding: 0;
+  min-height: 0;
+  font-weight: 800;
+  color: inherit;
+  line-height: 1;
+  background: var(--grain),url(assets/sc/clayl.webp) center / 15em, var(--surface,var(--cream-face));
+  background-blend-mode: normal,soft-light,normal;
+  box-shadow: inset .16cqh .38cqh .46cqh #fffd, inset -.1cqh -.48cqh .6cqh #87380030,
+    0 .58cqh .12cqh var(--edge,#cd945b), 0 1.25cqh 1cqh #4e1c0c61;
+  text-shadow: 0 .1em .06em #fff9;
+  transition: transform .12s, filter .15s;
+}
+.lobby button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.lobby button:active { transform: translateY(.48cqh) scale(.97); filter: brightness(.95); }
+.lobby-logo {
+  top: .25cqh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(31cqw,54cqh);
+  height: 16.4cqh;
+  filter: drop-shadow(0 .75cqh .48cqh #411d195c);
+  pointer-events: none;
+}
+
+/* Profile and wallet */
+#mProf {
+  left: 2cqw;
+  top: 2cqh;
+  width: clamp(142px,36cqh,30cqw);
+  padding: .65cqh 1.9cqh .65cqh .65cqh;
+  display: flex;
+  align-items: center;
+  gap: 1cqh;
+  border-radius: 9cqh;
+  text-align: left;
+  font-size: min(3.65cqh,2.8cqw);
+}
+#mAv {
+  position: static;
+  height: 11.25cqh;
+  width: 11.25cqh;
+  flex: none;
+  background: #f5c78a;
+  border-radius: 50%;
+  box-shadow: inset 0 .5cqh .65cqh #602a1580,0 .24cqh .25cqh white;
+}
+#mAv.mascot { background: url(assets/sc/lobby-stage.webp) 56% 0 / 185% auto, #7736aa; }
+.lobby-stats { display: grid; gap: .4cqh; flex: 1; }
+#mName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lobby-level, .lobby-health, #mHearts { display: flex; align-items: center; gap: .7cqh; }
+#mLv {
+  flex: none;
+  background: linear-gradient(#fff1a8,#ffb811);
+  padding: .24em .5em;
+  border-radius: 1em;
+  font-size: .6em;
+  box-shadow: 0 .2cqh .2cqh #ac5109;
+}
+#mLv::before { content: 'Sv. '; }
+.lobby-xp { height: 1.42cqh; background: #774325; flex: 1; border-radius: 99px; overflow: hidden; box-shadow: inset 0 .4cqh .4cqh #3713018c; }
+#mXpBar { display: block; height: 100%; background: linear-gradient(#9ee154,#57ad31); border-radius: 99px; }
+#mHearts { gap: .27cqh; }
+#mHearts i { width: 2.85cqh; aspect-ratio: 1; background: url(assets/heart.webp) center / contain no-repeat; }
+#mHearts i.empty { background-image: url(assets/heart_e.webp); }
+#mHeartT { font-size: .51em; white-space: nowrap; }
+.lobby-tools {
+  top: 3.6cqh;
+  right: 2cqw;
+  display: flex;
+  align-items: center;
+  gap: max(6px,1.5cqh);
+  --side: max(39px,8cqh);
+  height: var(--side);
+  max-width: 31cqw;
+}
+.lobby-tools .sq { flex: none; width: var(--side); height: 100%; border-radius: 28%; }
+.lobby-tools .sq::before { display: none; }
+.lobby-tools .sq :is(svg,img) { width: 65%; height: 65%; object-fit: contain; }
+#mCoin {
+  --surface: linear-gradient(140deg,#fff2a7,#ffc824 53%,#ffdf64);
+  --edge: #b86a13;
+  height: 94%;
+  border-radius: 8cqh;
+  padding: 0 .58cqh;
+  gap: .9cqh;
+  font-size: max(15px,min(4cqh,2.9cqw));
+  text-shadow: 0 .1em .1em #d27c31;
+}
+#mCoin .hc, #mCoin .mplus { flex: none; width: 1.43em; height: 1.43em; font-size: 1.12em; }
+#mCoins { min-width: 1ch; overflow: hidden; text-overflow: ellipsis; }
+
+/* Both cutouts share a square atlas. Their contact point stays at the same height. */
+.lobby-rock {
+  width: min(50cqw,87cqh);
+  height: 33.5cqh;
+  left: 50%;
+  top: 48.7cqh;
+  transform: translateX(-50%);
+  background: url(assets/sc/lobby-stage.webp) center bottom / 100% 294.118% no-repeat;
+  pointer-events: none;
+}
+.lobby-rock::before {
+  content: "";
+  position: absolute;
+  inset: 18% 30% 69%;
+  background: radial-gradient(ellipse,#331600bd,transparent 70%);
+}
+#lobbyHero {
+  bottom: 41.4cqh;
+  left: 50%;
+  translate: -50% 0;
+  width: min(44cqh,34cqw);
+  aspect-ratio: 1;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  transform-origin: center bottom;
+  border-radius: 48%;
+}
+.lobby-mascot, #lobbyAvatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 .4cqh .3cqh #4218073d);
+}
+.lobby-mascot {
+  left: -10%;
+  background: url(assets/sc/lobby-stage.webp) 41.667% 0 / 156.25% auto no-repeat;
+}
+#lobbyEdit {
+  left: 29%;
+  top: 47%;
+  translate: -50% -50%;
+  width: max(42px,10.6cqh);
+  aspect-ratio: 1;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+}
+#lobbyEdit i { width: 83%; }
+
+/* The Polaroid doubles as a shortcut to the full map picker. */
+.arena-switch {
+  top: 37%;
+  left: 77%;
+  translate: -50% -50%;
+  width: min(27cqw,45cqh);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.45cqh;
+}
+#arenaCard {
+  position: relative;
+  flex: none;
+  width: min(13.45cqw,24.6cqh);
+  padding: 1.15cqh 1.05cqh 1.25cqh;
+  border-radius: 1.6cqh;
+  rotate: 10deg;
+  font-size: min(2.72cqh,1.5cqw);
+}
+#arenaCard::before {
+  content: "";
+  position: absolute;
+  top: -1.4cqh;
+  left: 34%;
+  width: 35%;
+  height: 3.6cqh;
+  rotate: 3deg;
+  border-radius: .55cqh;
+  background: var(--grain),linear-gradient(#ffde7c,#ffbc20);
+  box-shadow: 0 .36cqh .28cqh #71300855,inset 0 .24cqh .35cqh #fffc;
+}
+#arenaScene { aspect-ratio: 1.28; clip-path: inset(1.6% round 1cqh); transform: none; }
+#arenaName { display: block; margin-top: .5cqh; white-space: nowrap; letter-spacing: -.025em; }
+#arenaPrev, #arenaNext {
+  position: relative;
+  width: max(41px,7.5cqh);
+  height: max(44px,9.5cqh);
+  flex: none;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+#arenaPrev::before, #arenaNext::before {
+  content: "";
+  position: absolute;
+  width: 77%;
+  aspect-ratio: 1;
+  rotate: 45deg;
+  border-radius: 30%;
+  background: var(--grain),var(--cream-face);
+  box-shadow: inset .3cqh .2cqh .3cqh #fffc, .38cqh .38cqh .24cqh #cd945b,.8cqh .8cqh .9cqh #471f125e;
+}
+#arenaPrev::after, #arenaNext::after {
+  content: "";
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 20%;
+  border: solid currentColor;
+  border-width: 0 max(3px,1cqh) max(3px,1cqh) 0;
+  rotate: 135deg;
+  margin-left: 12%;
+}
+#arenaNext::after { rotate: -45deg; margin: 0 12% 0 0; }
+
+/* Primary action and navigation */
+#quick {
+  --edge: #a51d0d;
+  --surface: linear-gradient(155deg,#ff5b44,#ee201b 50%,#d80e14);
+  top: 59.7cqh;
+  left: 50%;
+  translate: -50% 0;
+  width: min(64cqh,43cqw);
+  height: 14.85cqh;
+  border-radius: 9cqh;
+  color: #fff6dd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.6cqh;
+  font-size: min(8.45cqh,5.6cqw);
+  text-shadow: 0 .33cqh #e6b589,0 .65cqh .24cqh #922010,0 1cqh .75cqh #6f100ba9;
+}
+#quick::before {
+  content: "";
+  width: .95em;
+  height: 1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 54'%3E%3Cpath fill='%23fff3d6' d='M3 9Q3 -2 13 3L44 21Q54 27 44 33L13 51Q3 56 3 45Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 .42cqh #e8b185) drop-shadow(0 .68cqh .4cqh #801903);
+}
+#quick:disabled { font-size: min(5cqh,3.3cqw); opacity: 1; }
+#scLoad { position: absolute; inset: auto 15% 8%; height: .9cqh; border-radius: 99px; background: #9c1918; }
+#scBar { display: block; height: 100%; background: #ffcf38; border-radius: inherit; }
+.mtiles {
+  bottom: 2.6cqh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96.5cqw,216cqh);
+  height: 19.5cqh;
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 1cqw;
+}
+.mtiles button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border-radius: min(4.6cqh,3.6cqw);
+  font-size: min(4.4cqh,2.36cqw);
+  white-space: nowrap;
+}
+.lobby-icon {
+  display: block;
+  flex: none;
+  width: min(14cqh,11.8cqw);
+  aspect-ratio: 1;
+  background: url(assets/sc/lobby-icons.webp) 0 0 / 400% 200% no-repeat;
+  filter: drop-shadow(0 .55cqh .34cqh #55211255);
+}
+.lobby-icon.pad { background-position: 33.333% 0; }
+.lobby-icon.friends { background-position: 66.667% 0; }
+.lobby-icon.tools { background-position: 100% 0; }
+.lobby-icon.gift { background-position: 0 100%; }
+.lobby-icon.cap { background-position: 33.333% 100%; }
+.lobby-icon.pencil { background-position: 66.667% 100%; }
+.mtiles small {
+  position: absolute;
+  right: 3%;
+  top: -.8cqh;
+  padding: .27em .62em;
+  border-radius: 1em;
+  color: white;
+  background: linear-gradient(#fe6753,#e81c20);
+  box-shadow: 0 .35cqh #9e210e,0 .56cqh .42cqh #73321655;
+  text-shadow: 0 .1em #8c271c;
+  font-size: max(9px,.51em);
+}
+.mtiles small.done, #campProg { background: linear-gradient(#7ecb37,#439031); box-shadow: 0 .35cqh #286718; text-shadow: 0 .1em #286718; }
+@media (hover:hover) {
+  .lobby button:enabled:hover:not(:active) { filter: brightness(1.055); transform: translateY(-.35cqh); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #menu:not(.quiet) #lobbySky { animation: panorama 16s ease-in-out infinite alternate; }
+  #menu:not(.quiet) #lobbyHero > * { animation: lobby-breathe 3.2s ease-in-out infinite; }
+  #lobbyHero.hop { animation: lobby-hop .56s ease-in-out; }
+}
+@keyframes panorama { to { transform: scale(1.035); } }
+@keyframes lobby-breathe { 50% { transform: scale(.985,1.024); } }
+@keyframes lobby-hop {
+  16% { transform: scale(1.15,.82); }
+  48% { transform: translateY(-6cqh) rotate(-7deg) scale(.92,1.06); }
+  82% { transform: scale(1.12,.85); }
+}
+
+/* Keep both corners readable when height is generous but width is limited. */
+@container (max-aspect-ratio: 3/2) {
+  .lobby-logo { height: auto; top: 1.7cqh; }
+  #mProf { width: 29cqw; padding-right: 1cqw; }
+  #mAv { width: 8cqw; height: 8cqw; }
+  .lobby-tools { --side: max(38px,5.6cqw); gap: .7cqw; }
+  #mCoin { font-size: max(13px,2.15cqw); gap: .48cqw; }
+  #lobbyEdit { left: 24.5%; }
+  .arena-switch { left: 80%; }
+  #arenaCard { padding: .65cqw .65cqw .85cqw; }
+  .mtiles button { gap: 1cqh; }
+}
+@container (max-width: 620px) {
+  .lobby-tools { right: 1.5cqw; gap: 5px; --side: 37px; max-width: 32cqw; }
+  #mCoin { font-size: 13px; gap: 2px; padding-inline: 3px; }
+  #mCoin .hc, #mCoin .mplus { font-size: 13px; }
+  .arena-switch { gap: 0; }
+}
+@container (max-aspect-ratio: 6/5) {
+  #mProf { width: min(42cqw,33cqh); top: 1.5cqh; gap: 1cqw; padding: .8cqw 1.6cqw .8cqw .8cqw; font-size: min(4cqw,3.2cqh); }
+  #mAv { width: min(11cqw,10cqh); height: auto; aspect-ratio: 1; }
+  .lobby-stats { gap: .45cqw; }
+  .lobby-xp { height: 1.6cqw; }
+  #mHearts { gap: .4cqw; }
+  #mHearts i { width: min(3.35cqw,2.6cqh); }
+  .lobby-tools { top: 2cqh; right: 2cqw; max-width: 52cqw; --side: clamp(34px,9.6cqw,6.8cqh); gap: 1cqw; }
+  #mCoin { font-size: clamp(12px,3.45cqw,3.1cqh); padding-inline: .8cqw; gap: .65cqw; }
+  #mCoin .hc, #mCoin .mplus { font-size: 1.1em; }
+  .lobby-logo { top: 10.6cqh; width: min(64cqw,35cqh); }
+  #lobbyHero { width: min(52cqw,32cqh); bottom: 44.3cqh; }
+  #lobbyEdit { left: 15%; top: 42%; width: max(42px,7cqh); }
+  .arena-switch { top: 33%; left: 81%; gap: .52cqw; }
+  #arenaCard { width: 17cqw; font-size: 1.9cqw; padding: .8cqw .6cqw 1.5cqw; }
+  #arenaCard::before { height: 2.5cqw; top: -1cqw; }
+  #arenaPrev, #arenaNext { width: max(34px,6.5cqw); height: max(42px,9cqw); }
+  #arenaPrev::after, #arenaNext::after { border-width: 0 max(3px,.9cqw) max(3px,.9cqw) 0; }
+  .lobby-rock { width: min(99cqw,77cqh); height: 28cqh; top: 48.2cqh; }
+  #quick { width: min(72cqw,48cqh); height: min(18cqw,10.6cqh); top: 56.1cqh; font-size: min(10cqw,6.6cqh); gap: 2.8cqw; }
+  .mtiles { grid-template-columns: repeat(3,minmax(0,1fr)); height: 28cqh; gap: 1.7cqh 1.7cqw; bottom: 2cqh; }
+  .mtiles button { font-size: min(4.56cqw,3.2cqh); gap: .16cqh; border-radius: 3cqh; }
+  .lobby-icon { width: min(18cqw,9.5cqh); }
+  .mtiles small { top: -.8cqh; }
+}
+@container (max-aspect-ratio: 3/4) {
+  .arena-switch { top: 28%; left: 78%; }
+  #arenaCard { width: 22cqw; font-size: 2.5cqw; }
+  #arenaPrev, #arenaNext { width: 9.5cqw; }
+  #arenaScene { clip-path: inset(1.6% round 1.2cqw); }
+  #lobbyEdit { left: 12%; width: 12cqw; }
+}

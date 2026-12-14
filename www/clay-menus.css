@@ -412,3 +412,16 @@
   .atelier-body { grid-template: minmax(0, 36fr) minmax(0,64fr) / 1fr; gap: 2cqh; }
   #atelier .at-stage, .atelier-panel { border-radius: 5cqw; }
 }
+
+/* Browser-only fullscreen control shares the settings row with touch layout. */
+.screen-options {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1.3cqw;
+}
+.screen-options #fs { border-radius: 8cqh; width: 35%; font-size: min(2.6cqw,5cqh); }
+@media (max-aspect-ratio: 11/10) {
+  .screen-options #fs { font-size: 3.8cqw; padding: 0; }
+}
