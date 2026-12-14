@@ -488,9 +488,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 #end #again::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23fff6e6' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M38.5 19A15.5 15.5 0 0 0 10.6 14.7M9.5 29a15.5 15.5 0 0 0 27.9 4.3'/%3E%3Cpath d='M9 6.5v9h9M39 41.5v-9h-9'/%3E%3C/svg%3E")}
 #end #again:not(:disabled)::before{animation:spin 3s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#end.tut .esub{font-size:max(14px,calc(var(--u)*2.4))}
 @media (max-aspect-ratio:1/1){#end{--u:min(1.25cqw,1cqh)}#end .podrow{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.ewrap{height:100cqh}#end .plist .er{flex:none;height:calc(var(--u)*4.8)}}
-#end.tut .ewrap{grid-template-rows:auto auto 0 auto auto;align-content:center}
 .prof{width:min(560px,100%)}
 #profile canvas{position:static;inset:auto;display:block;touch-action:auto}
 .prof-top{display:flex;gap:14px;align-items:center;margin-bottom:10px}
@@ -517,6 +515,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <link rel="stylesheet" href="events.css">
 <link rel="stylesheet" href="clay-menus.css">
 <link rel="stylesheet" href="camp.css">
+<link rel="stylesheet" href="tutorial.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -693,6 +692,46 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
 </div>
 
+<!-- Eğitim alanı -->
+<section id="tutorial" class="ov scr clay-menu" aria-labelledby="lessonTitle" hidden>
+ <div class="clay-stage">
+  <header class="clay-head">
+   <button type="button" data-back class="clay-back" id="lessonBack">Geri</button>
+   <h2 id="lessonTitle">Eğitim alanı</h2>
+   <div class="clay-gold lesson-badge"><img src="assets/ev/trophy_s.webp" alt=""><span id="lessonCount"></span></div>
+  </header>
+  <div class="clay-body">
+   <div class="lesson-photo">
+    <div class="lesson-scene" aria-hidden="true">
+     <i id="lessonSky" class="evscene"></i>
+     <canvas id="lessonDemo"></canvas>
+    </div>
+    <div class="lesson-caption" aria-live="polite" aria-atomic="true">
+     <h3 id="lessonName"></h3>
+     <p id="lessonHint"></p>
+    </div>
+   </div>
+   <div class="lesson-panel">
+    <div id="lessonList" role="group" aria-label="Hareket önizlemeleri"></div>
+    <div class="lesson-actions">
+     <button type="button" id="lessonRetry" hidden>Tekrarla</button>
+     <button type="button" id="lessonStart" class="clay-play">Eğitime başla</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+<div id="tutorialHud" hidden>
+ <div class="tut-card">
+  <div id="tutAction" aria-hidden="true"></div>
+  <div class="tut-center">
+   <div id="tutHint" role="status"></div>
+   <div id="tutTrack" aria-hidden="true"></div>
+  </div>
+  <span id="tutCount"></span>
+ </div>
+</div>
+
 <!-- campaign: story book -->
 <section id="camp" class="ov scr clay-menu" aria-labelledby="campTitle" hidden>
  <div class="clay-stage">
@@ -800,6 +839,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <script src="workshop-ui.js"></script>
 <script src="arena-terrain.js"></script>
 <script src="net.js"></script>
+<script src="tutorial.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

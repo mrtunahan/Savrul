@@ -1,0 +1,217 @@
+/* Eğitim panosu */
+#lessonTitle { font-size: min(4.75cqw,8.8cqh); }
+#tutorial .lesson-badge {
+  display: flex;
+  align-items: center;
+  gap: .65cqw;
+  height: 9.7cqh;
+  padding-inline: 1cqw 1.5cqw;
+  font-size: min(2.35cqw,4.65cqh);
+  border-radius: 6cqh;
+}
+.lesson-badge img { height: 96%; }
+#tutorial .clay-body {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.11fr);
+  gap: 2cqw;
+}
+.lesson-photo, #lessonList button, #lessonRetry {
+  background: var(--evgrain),var(--tint,var(--face));
+  border-radius: var(--round);
+  color: inherit;
+  box-shadow: inset .18cqh .36cqh .5cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
+    0 .63cqh .15cqh var(--edge), 0 1.3cqh 1.25cqh var(--shade);
+}
+.lesson-photo {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) 21cqh;
+  padding: 1.55cqh .9cqw 0;
+  --round: 5cqh;
+  --tint: linear-gradient(155deg,#fffef9,#fff2d8);
+}
+.lesson-scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3.8cqh;
+  background: #ffd47c;
+}
+#lessonSky {
+  position: absolute;
+  inset: 34% 0 auto;
+  aspect-ratio: 1.28;
+  min-height: 100%;
+  transform: translateY(-34%) scale(1.04);
+  clip-path: none;
+}
+#lessonDemo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lesson-caption {
+  align-self: center;
+  text-align: center;
+  padding-inline: 1cqw;
+  text-wrap: balance;
+}
+.lesson-caption h3 {
+  font: 800 min(3.5cqw,6.5cqh)/1.08 var(--fd);
+  color: #6e209f;
+  text-shadow: 0 .23cqh #fff;
+}
+.lesson-caption p { margin: .8cqh 0 0; font-size: min(2.3cqw,4.4cqh); font-weight: 700; }
+.lesson-panel {
+  display: grid;
+  gap: 2.65cqh;
+  grid-template-rows: minmax(0,1fr) 13.5cqh;
+}
+#lessonList {
+  display: grid;
+  grid-template: repeat(4,minmax(0,1fr)) / repeat(2,minmax(0,1fr));
+  gap: 2cqh 1.1cqw;
+}
+#lessonList button, #lessonRetry {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  min-height: 0;
+  padding: 0 0 0 1.8cqw;
+  font: 800 min(2.65cqw,5.2cqh)/1 var(--fd);
+  text-shadow: 0 .17cqh .08cqh #fff9;
+  position: relative;
+  --round: 6cqh;
+}
+#lessonList button:last-child {
+  grid-column: 1/-1;
+  justify-content: center;
+  padding: 0;
+  --tint: linear-gradient(165deg,#fff395,#ffcb28);
+  --edge: #db9216;
+}
+#lessonList button::before { content: ""; position: absolute; inset: -6% 0; }
+#tutorial.lesson-won #lessonList button {
+  --tint: linear-gradient(165deg,#eeffce,#b6f48b);
+  --edge: #63ae44;
+  color: #245222;
+}
+.lesson-won #lessonList button::after {
+  position: absolute;
+  right: 4%;
+  top: 4%;
+  content: "✓";
+  display: grid;
+  place-items: center;
+  background: #28a742;
+  box-shadow: inset 0 .3cqh .45cqh #fffa,0 .3cqh #176e32;
+  border-radius: 50%;
+  font: 900 min(1.6cqw,3.2cqh)/1 system-ui;
+  width: 1.55em;
+  height: 1.55em;
+  color: white;
+}
+#tutorial #lessonList button[aria-pressed=true] {
+  --tint: var(--plum);
+  --edge: #581488;
+  color: white;
+  text-shadow: 0 .26cqh .18cqh #43085b;
+}
+.lesson-actions { display: flex; gap: 1cqw; }
+#lessonStart { flex: 1; font-size: min(3.65cqw,7.3cqh); }
+#lessonRetry { padding-inline: 1.8cqw; font-size: min(2.35cqw,4.8cqh); }
+
+/* Aynı hareket simgeleri önizlemede ve oyun sırasında kullanılır. */
+.lesson-icon {
+  display: block;
+  position: relative;
+  width: min(5.8cqw,10.6cqh);
+  aspect-ratio: 1;
+  flex: none;
+  filter: drop-shadow(0 2px 1px #66260032);
+}
+.lesson-icon img { position: absolute; inset: 3%; width: 94%; height: 94%; object-fit: contain; }
+.lesson-double img { width: 72%; height: 72%; inset: 23% auto auto 0; transform: rotate(-10deg); }
+.lesson-double img + img { inset: 0 0 auto auto; transform: rotate(9deg); }
+.lesson-shield {
+  transform: scale(.9);
+  border-radius: 50%;
+  background: var(--evgrain),radial-gradient(ellipse at 35% 24%,#72dcff,#277bec 55%,#1048a7);
+  box-shadow: inset 1px 2px 2px #ffffffc7,inset -1px -3px 2px #123f98;
+}
+.lesson-shield::before,.lesson-shield::after {
+  content: "";
+  position: absolute;
+  inset: 19% 22%;
+  background: #fff6df;
+  clip-path: polygon(50% 0,96% 16%,94% 55%,82% 74%,50% 100%,18% 74%,6% 55%,4% 16%);
+}
+.lesson-shield::after { inset: 35% 38%; background: #2576cd; clip-path: polygon(10% 4%,95% 48%,10% 100%,10% 72%,47% 50%,10% 30%); }
+
+/* The center lane leaves the two score cards and the pause button uncovered. */
+#pz.tut-pause {
+  right: calc(var(--sar) + 8px);
+  left: auto;
+  transform: none;
+  width: 46px;
+  height: 42px;
+}
+#pz.tut-pause:active { transform: translateY(3px); }
+#tutorialHud {
+  position: fixed;
+  inset: calc(var(--sat) + 6px) calc(var(--sar) + 66px) auto calc(var(--sal) + 8px);
+  z-index: 3;
+  pointer-events: none;
+}
+#tutorialHud[hidden] { display: none; }
+.tut-card {
+  width: min(60%,520px);
+  margin-inline: auto;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  padding: .4em .7em;
+  background: var(--evgrain),var(--face);
+  color: #4c210b;
+  font: 800 clamp(13px,min(2.1vw,4.1vh),20px)/1.05 var(--fd);
+  box-shadow: inset 1px 2px 3px #fffd,inset 0 -3px 3px #b76e261c,0 3px 1px #ce9656,0 6px 8px #5621064d;
+}
+#tutAction .lesson-icon { width: 2.42em; }
+.tut-center { flex: 1; text-align: center; text-wrap: balance; }
+#tutCount {
+  color: white;
+  padding: .56em;
+  border-radius: 2em;
+  background: var(--evgrain),linear-gradient(150deg,#b658f2,#7922b8);
+  box-shadow: inset 0 2px 2px #fff8,0 2px #5c1094;
+}
+#tutTrack { display: flex; gap: .25em; margin-top: .36em; }
+#tutTrack i {
+  flex: 1;
+  height: .46em;
+  border-radius: 1em;
+  background: #e5c59f;
+  box-shadow: inset 0 1px 2px #6b380439;
+}
+#tutTrack .done, #tutTrack .current {
+  background: linear-gradient(#a3e852,#54ad19);
+  box-shadow: inset 0 1px 2px #fff8,0 1px #397e15;
+}
+#tutTrack .current {
+  background: linear-gradient(90deg,#82c932 var(--filled),#a844f2 var(--filled));
+  box-shadow: inset 0 1px 2px #fff6,0 1px #65149f;
+}
+@media (max-aspect-ratio: 11/10) {
+  #lessonTitle { font-size: 6.25cqw; }
+  #tutorial .lesson-badge { font-size: 3.5cqw; height: 8.5cqw; padding-inline: 1.5cqw; }
+  #tutorial .clay-body {
+    grid-template: minmax(0,1fr) minmax(0,1.2fr) / 1fr;
+    gap: 2.2cqh;
+  }
+  .lesson-photo { padding: 1.4cqw 1.4cqw 0; grid-template-rows: minmax(0,1fr) 11cqh; --round: 5cqw; }
+  .lesson-scene { border-radius: 4cqw; }
+  .lesson-caption h3 { font-size: min(6cqw,4.4cqh); }
+  .lesson-caption p { font-size: min(4cqw,2.85cqh); }
+  .lesson-panel { gap: 1.8cqh; grid-template-rows: minmax(0,1fr) 8cqh; }
+  #lessonList { gap: 1.45cqh 2cqw; }
+  #lessonList button { font-size: min(5cqw,3.45cqh); gap: 2cqw; padding-left: 3.5cqw; }
+  .lesson-icon { width: min(10cqw,5.6cqh); }
+  .lesson-won #lessonList button::after { font-size: min(3cqw,1.8cqh); }
+  #lessonStart { font-size: min(6.5cqw,4.6cqh); }
+  #lessonRetry { font-size: min(4.6cqw,3.3cqh); padding-inline: 3.5cqw; }
+}
