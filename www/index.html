@@ -89,7 +89,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 /* ---------- motion ---------- */
 .scr{background:radial-gradient(ellipse at 50% 45%,#2a211822,#2a2118b0)}
-#custom,#camp,#set{background:#2a211899;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#camp{background:#2a211899;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #pause,#end{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 @media (hover:hover){button:not(:disabled){transition:transform .12s,box-shadow .12s}button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}}
 @keyframes pop{0%{transform:scale(.8) translateY(40px);opacity:0}100%{transform:none;opacity:1}}
@@ -188,7 +188,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 :root{--night:#231c5e;--night2:#3b2a8f;--lav:#b8a2f2}
 html,body{background:var(--night)}
 .scr{background:none}
-#custom,#camp,#set{background:#1a124899}
+#camp{background:#1a124899}
 #pause,#end{background:#1a124888}
 .seg button.on{background:var(--night2);color:#fff}
 .out-stroke,.mode b,.mode small,.qt{text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink)}
@@ -244,7 +244,6 @@ html,body{background:var(--night)}
  --swirl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='none' stroke='%23b8986a' stroke-opacity='.16' stroke-width='1'%3E%3Cpath d='M20 30a8 8 0 1 1 9 8M17 31a12 12 0 1 1 14 11M14 32a16 16 0 1 1 19 14M62 68a7 7 0 1 0-8 7M65 69a11 11 0 1 0-12 11M68 70a15 15 0 1 0-17 15M70 18a6 6 0 1 1 6 7M67 19a10 10 0 1 1 10 11'/%3E%3C/svg%3E")}
 html,body{background:var(--sky);color:var(--brown)}
 .scr{background:none}
-#custom,#set{background:#17607a66}
 #camp{background:#17607a40}
 #pause,#end{background:#17607a70}
 h1,h2,h3{color:var(--brown)}
@@ -431,16 +430,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 @media (orientation: landscape) and (max-height: 420px) {
   #inGo { min-height: 48px; font-size: 25px; }
 }
-.custom-start {
-  position: sticky;
-  bottom: 0;
-  margin: 9px 0 -4px;
-  padding: 6px 0;
-  background: #fff6e2;
-  z-index: 1;
-}
-.custom-start button { width: 100%; }
-@media (max-height: 420px) { .custom-start { margin-top: 6px; padding: 4px 0; } .custom-start .big { min-height: 44px; font-size: 21px; } }
 #res{background:var(--grain),linear-gradient(#5bc46b,#2a9d5c 60%,#228a4f)!important;box-shadow:0 5px 0 #1d6e40,inset 0 -5px 0 #0000002a!important;text-shadow:0 2px 0 #1d6e40}
 /* ---------- clay scene menu v5 ---------- */
 #menu{display:block;padding:0;overflow:hidden;background:#4fb6d8 url(assets/sc/bg2.webp) center/cover}
@@ -495,8 +484,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.drift{display:none}}
 
 /* online */
-.onl-go{width:100%;display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:6px 12px;font-size:18px}
-.onl-go small{font-size:12px;font-weight:600;opacity:.8}
 #online .card.onl{width:min(780px,100%)}
 .ongrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
 @media (max-width:620px){.ongrid{grid-template-columns:1fr}}
@@ -674,6 +661,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 .mtoast[hidden]{display:none}
 </style>
 <link rel="stylesheet" href="events.css">
+<link rel="stylesheet" href="clay-menus.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -748,50 +736,65 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
 </section>
 
-<section id="atelier" class="ov scr" aria-labelledby="atelier-title" hidden>
- <div class="at-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
- <div class="atelier-sheet">
-  <header class="atelier-head">
-   <button type="button" data-back class="at-back">Geri</button>
-   <h2 id="atelier-title"><span>Hamur</span> <span>Atölyesi</span></h2>
-   <nav class="atelier-tabs" aria-label="Atölye bölümleri">
-    <button type="button" data-atelier-tab="character"><img src="assets/face_0_2.webp" alt="">Karakter</button>
-    <button type="button" data-atelier-tab="weapons"><img src="assets/w_pistol.webp" alt="">Silahlar</button>
-    <button type="button" data-atelier-tab="coins"><i class="hc" aria-hidden="true"></i>Dükkân</button>
-   </nav>
-   <output id="atelier-balance" class="hc-pill" aria-label="Hamur Coin bakiyesi"></output>
+<section id="atelier" class="ov scr clay-menu" aria-labelledby="atelier-title" hidden>
+ <div class="clay-stage">
+  <header class="clay-head">
+   <button type="button" data-back class="clay-back">Geri</button>
+   <h2 id="atelier-title">Atölye</h2>
+   <div class="clay-wallet">
+    <output id="atelier-clay"></output>
+    <output id="atelier-balance" class="hc-pill"></output>
+   </div>
   </header>
-  <div class="atelier-body">
-   <div class="at-stage" id="atelier-stage"></div>
-   <div class="atelier-panel" id="atelier-choices"></div>
+  <div class="clay-body">
+   <nav class="atelier-tabs" aria-label="Atölye bölümleri">
+    <button type="button" data-atelier-tab="character"><i class="clay-icon blob"></i>Karakter</button>
+    <button type="button" data-atelier-tab="weapons"><i class="clay-icon bubble"></i>Silahlar</button>
+    <button type="button" data-atelier-tab="coins"><i class="clay-icon bag"></i>Dükkân</button>
+   </nav>
+   <div class="atelier-body">
+    <div class="at-stage" id="atelier-stage"></div>
+    <div class="atelier-panel" id="atelier-choices"></div>
+   </div>
   </div>
   <p id="atelier-status" class="at-toast" role="status"></p>
  </div>
 </section>
 
 <!-- custom match -->
-<div id="custom" class="ov scr" hidden>
- <div class="card">
-  <div class="head"><h2>Özel maç</h2><button data-back>Geri</button></div>
-  <div class="custom-grid">
+<section id="custom" class="ov scr clay-menu" aria-labelledby="matchTitle" hidden>
+ <div class="clay-stage">
+  <header class="clay-head">
+   <button data-back class="clay-back">Geri</button>
+   <button id="mapClose" class="clay-back" hidden>Geri</button>
+   <h2 id="matchTitle">Özel maç</h2>
+   <button id="toOnline" class="clay-gold">Çevrimiçi oyna <small>2–5 kişi · kod veya link</small></button>
+  </header>
+  <div class="clay-body custom-grid" id="matchOptions">
    <div class="custom-settings">
-    <div class="opt"><div class="lbl">Mod</div><div class="seg" data-key="mode"><button data-v="ai">Bilgisayara karşı</button><button data-v="2p">2 Oyuncu</button></div></div>
-    <div class="opt"><div class="lbl">Arkadaşlarla</div><button type="button" id="toOnline" class="onl-go">Çevrimiçi oyna <small>2–5 kişi · kod ya da link ile</small></button></div>
-    <div class="opt" data-ai><div class="lbl">Rakip sayısı</div><div class="seg" data-key="bots" data-num><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
-    <div class="opt" data-ai><div class="lbl">Zorluk</div><div class="seg" data-key="diff" data-num><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Zor</button></div></div>
-    <div class="opt"><div class="lbl">Can</div><div class="seg" data-key="lives" data-num><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
-    <div class="opt"><div class="lbl">Süre</div><div class="seg" data-key="time" data-num><button data-v="0">Sınırsız</button><button data-v="120">2 dakika</button><button data-v="240">4 dakika</button></div></div>
-    <div class="opt"><div class="lbl" id="hl0">Şapkan</div><div class="hats" id="h0"></div></div>
-    <div class="opt" data-2p><div class="lbl">Mavinin şapkası</div><div class="hats" id="h1"></div></div>
+    <div class="seg" data-key="mode" role="group" aria-label="Maç modu">
+     <button data-v="ai"><i class="clay-icon bot"></i>Bilgisayara karşı</button>
+     <button data-v="2p"><i class="clay-icon gamepad"></i>2 oyuncu</button>
+    </div>
+    <div class="opt" data-ai><div class="lbl"><i class="clay-icon blob"></i>Rakip sayısı</div><div class="seg" role="group" aria-label="Rakip sayısı" data-key="bots" data-num><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+    <div class="opt" data-ai><div class="lbl"><i class="clay-icon crown"></i>Zorluk</div><div class="seg" role="group" aria-label="Zorluk" data-key="diff" data-num><button data-v="0">Kolay</button><button data-v="1">Orta</button><button data-v="2">Zor</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon heart"></i>Can</div><div class="seg" role="group" aria-label="Can" data-key="lives" data-num><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon clock"></i>Süre</div><div class="seg" role="group" aria-label="Süre" data-key="time" data-num><button data-v="0">Sınırsız</button><button data-v="120">2 dakika</button><button data-v="240">4 dakika</button></div></div>
+    <div class="opt hat-row"><div class="lbl" id="hl0">Şapkan</div><div class="hats" id="h0" role="group" aria-labelledby="hl0"></div></div>
+    <div class="opt hat-row" data-2p><div class="lbl" id="hl1">Mavi</div><div class="hats" id="h1" role="group" aria-labelledby="hl1"></div></div>
    </div>
-   <div class="opt custom-map">
-    <div class="lbl" id="map-heading">Harita</div>
-    <div class="seg" data-key="map" data-num id="map-options" role="group" aria-labelledby="map-heading"></div>
+   <div class="custom-map">
+    <button id="mapPick" aria-controls="map-options" aria-expanded="false">
+     <i id="mapScene" class="evscene"></i>
+     <span class="map-name" id="mapName"></span>
+     <span class="map-change"><i class="clay-icon island"></i>Harita seç</span>
+    </button>
+    <button id="go" type="button">Başla</button>
    </div>
   </div>
-  <div class="custom-start"><button id="go" class="big" type="button">Başla</button></div>
+  <div class="clay-body seg" data-key="map" data-num id="map-options" role="group" aria-labelledby="matchTitle" hidden></div>
  </div>
-</div>
+</section>
 
 <!-- online multiplayer -->
 <div id="online" class="ov scr" hidden>
@@ -869,22 +872,41 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
 </div>
 
-<div id="set" class="ov scr" hidden>
- <div class="card">
-  <div class="head"><h2>Ayarlar</h2><button data-back>Geri</button></div>
-  <div class="opt"><div class="lbl">Otomatik nişan</div><div class="seg" data-key="aim" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
-  <div class="opt"><div class="lbl">Tuş boyutu</div><div class="seg" data-key="btn" data-num><button data-v="0">Küçük</button><button data-v="1">Orta</button><button data-v="2">Büyük</button></div></div>
-  <div class="opt"><div class="lbl">El</div><div class="seg" data-key="hand" data-num><button data-v="0">Sağ elle ateş</button><button data-v="1">Sol elle ateş</button></div></div>
-  <div class="opt"><button id="editLay" style="width:100%">Tuşları yerleştir</button></div>
-  <div class="opt"><div class="lbl">Titreşim</div><div class="seg" data-key="vib" data-num><button data-v="0">Kapalı</button><button data-v="1">Hafif</button><button data-v="2">Güçlü</button></div></div>
-  <div class="opt"><div class="lbl">Kamera yakınlaştırma</div><div class="seg" data-key="zoom" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
-  <div class="opt"><div class="lbl">Pil tasarrufu</div><div class="seg" data-key="saver" data-num><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
-  <div class="opt"><div class="lbl"><i class="ico sm" data-ico="snd"></i>Müzik</div><div class="seg" data-key="music" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
-  <div class="opt"><div class="lbl">Ses efektleri</div><div class="seg" data-key="sfx" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
-  <p class="small" style="margin-top:12px">Mavi tuşa dokunarak kalkan aç. Yön verirken dokunarak yerde veya havada atıl. Beyaz halka dolunca yeniden kullanabilirsin.</p>
-  <p class="small">Klavye: kırmızı A D ile yürür, W ile zıplar, S ile iner, Boşluk ile ateş eder. Mavi ok tuşları ve Enter ile oynar. Hamle için kırmızı E, mavi sağ Shift kullanır. Esc duraklatır.</p>
+<section id="set" class="ov scr clay-menu" aria-labelledby="setTitle" hidden>
+ <div class="clay-stage">
+  <header class="clay-head">
+   <button data-back class="clay-back">Geri</button>
+   <h2 id="setTitle">Ayarlar</h2>
+   <button id="setGuide" class="clay-gold" aria-controls="guidePanel" aria-expanded="false">Nasıl oynanır?</button>
+  </header>
+  <div class="clay-body">
+   <div id="settingsGrid">
+    <div class="opt"><div class="lbl"><i class="clay-icon target"></i>Otomatik nişan</div><div class="seg" role="group" aria-label="Otomatik nişan" data-key="aim" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon music"></i>Müzik</div><div class="seg" role="group" aria-label="Müzik" data-key="music" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon gamepad"></i>Tuş boyutu</div><div class="seg" role="group" aria-label="Tuş boyutu" data-key="btn" data-num><button data-v="0">Küçük</button><button data-v="1">Orta</button><button data-v="2">Büyük</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon sound"></i>Ses efektleri</div><div class="seg" role="group" aria-label="Ses efektleri" data-key="sfx" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon stick"></i>Ateş tuşu</div><div class="seg" role="group" aria-label="Ateş tuşu" data-key="hand" data-num><button data-v="0">Sağ</button><button data-v="1">Sol</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon zoom"></i>Kamera yakınlaştırma</div><div class="seg" role="group" aria-label="Kamera yakınlaştırma" data-key="zoom" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon phone"></i>Titreşim</div><div class="seg" role="group" aria-label="Titreşim" data-key="vib" data-num><button data-v="0">Kapalı</button><button data-v="1">Hafif</button><button data-v="2">Güçlü</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon battery"></i>Pil tasarrufu</div><div class="seg" role="group" aria-label="Pil tasarrufu" data-key="saver" data-num><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+    <button id="editLay" class="clay-gold"><i class="clay-icon stick"></i>Tuşları yerleştir</button>
+   </div>
+   <div id="guidePanel" hidden>
+    <article>
+     <h3><i class="clay-icon stick"></i>Dokunmatik</h3>
+     <p>Hareket etmek için kolu sürükle. Havada bir kez daha zıplayabilirsin.</p>
+     <p>Mavi tuşla kalkan aç. Yön verirken aynı tuşla yerde veya havada atıl. Beyaz halka dolunca yeniden kullanabilirsin.</p>
+    </article>
+    <article>
+     <h3><i class="clay-icon gamepad"></i>Klavye</h3>
+     <p><b>Kırmızı</b> A ve D ile yürü, W ile zıpla, S ile in. Boşluk ile ateş et, E ile hamle yap.</p>
+     <p><b>Mavi</b> Ok tuşlarıyla hareket et, Enter ile ateş et, sağ Shift ile hamle yap.</p>
+     <p>Esc ile oyunu duraklat.</p>
+    </article>
+   </div>
+  </div>
  </div>
-</div>
+</section>
 
 <div id="pause" class="ov" hidden><div class="card stack" style="width:min(340px,100%)"><h2 style="text-align:center">Duraklatıldı</h2><button id="res" class="big" style="background:var(--green)">Devam</button><button id="restart">Baştan başla</button><button id="quit">Menüye dön</button></div></div>
 <div id="end" class="ov" hidden><div class="ewrap">
