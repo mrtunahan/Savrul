@@ -102,14 +102,15 @@ window.SavrulNet = (() => {
       S.close = () => { S.dropped = true; try { pr.destroy(); } catch (x) {} };
     });
   }
-  async function p2pJoin(code) {
+  const notFound = () => Object.assign(new Error('Oda bulunamadı. Kodu kontrol et.'), { notFound: true });
+  async function p2pJoin(code, wait = 15000) {
     const Peer = await loadPeer();
     return new Promise((res, rej) => {
       const S = session('client', code);
       let done = false;
       const pr = new Peer({ debug: 0 });
-      const fail = msg => { if (done) return; done = true; clearTimeout(to); try { pr.destroy(); } catch (x) {} rej(new Error(msg)); };
-      const to = setTimeout(() => fail('Oda bulunamadı. Kodu kontrol et.'), 15000);
+      const fail = e => { if (done) return; done = true; clearTimeout(to); try { pr.destroy(); } catch (x) {} rej(e); };
+      const to = setTimeout(() => fail(notFound()), wait);
       pr.on('open', id => {
         S.id = id;
         const c = pr.connect(pid(code), { serialization: 'json', reliable: true });
@@ -122,13 +123,13 @@ window.SavrulNet = (() => {
         c.on('close', () => { if (done) S._drop('Oda kapandı.'); });
         c.on('error', () => { if (done) S._drop('Bağlantı koptu.'); });
       });
-      pr.on('error', e => { if (!done) fail(why(e)); else if (e && e.type === 'peer-unavailable') S._drop('Oda kapandı.'); });
+      pr.on('error', e => { if (!done) fail(e && e.type === 'peer-unavailable' ? notFound() : new Error(why(e))); else if (e && e.type === 'peer-unavailable') S._drop('Oda kapandı.'); });
       S.close = () => { S.dropped = true; try { pr.destroy(); } catch (x) {} };
     });
   }
 
   /* ---------- artifact room ---------- */
-  async function roomOpen(role, code) {
+  async function roomOpen(role, code, wait = 9000) {
     let room = null;
     try { room = await host0().use('room'); } catch (e) {}
     if (!room) throw new Error('Bu görünümde çevrimiçi oda açılamıyor. Oyunu oturum açmış olarak, davetli kişilerle aç.');
@@ -165,15 +166,15 @@ window.SavrulNet = (() => {
     if (!S.id) S.id = 'me-' + Math.random().toString(36).slice(2, 8);
     if (role === 'client') {
       S.send({ hello: 1 });
-      while (!S.hostPeer && Date.now() - t0 < 9000) { scan(r.peers()); await new Promise(f => setTimeout(f, 150)); }
-      if (!S.hostPeer) { S.close(); throw new Error('Oda bulunamadı. Kodu kontrol et.'); }
+      while (!S.hostPeer && Date.now() - t0 < wait) { scan(r.peers()); await new Promise(f => setTimeout(f, 150)); }
+      if (!S.hostPeer) { S.close(); throw notFound(); }
     }
     return S;
   }
 
 
   /* ---------- same-device test bus (only with localStorage savrul-net-test=1) ---------- */
-  function busOpen(role, code) {
+  function busOpen(role, code, wait = 4000) {
     return new Promise((res, rej) => {
       const S = session(role, code), ch = new BroadcastChannel('savrul-bus-' + code), seen = new Map();
       S.id = role === 'host' ? 'host' : 'b' + Math.random().toString(36).slice(2, 8);
@@ -194,12 +195,33 @@ window.SavrulNet = (() => {
       if (role === 'host') { res(S); return; }
       S.send({ hello: 1 });
       const t0 = Date.now(), w = setInterval(() => {
-        if (found) { clearInterval(w); res(S); } else if (Date.now() - t0 > 4000) { clearInterval(w); S.close(); rej(new Error('Oda bulunamadı. Kodu kontrol et.')); }
+        if (found) { clearInterval(w); res(S); } else if (Date.now() - t0 > wait) { clearInterval(w); S.close(); rej(notFound()); }
       }, 100);
     });
   }
 
+  /* ---------- quick match ----------
+     Eight public rooms with fixed codes (HZ1 + two letters; random codes never contain a 1).
+     Everyone walks them in the same order, so players gather in the lowest open room.
+     quick(i) gives a session for room i: host when it is free, client when someone already hosts it. */
+  const QUICK = 8;
+  const quickCode = i => 'HZ1' + ALPHA[0] + ALPHA[i];
+  async function quick(i) {
+    const code = quickCode(i);
+    if (inArtifact() || testBus()) {
+      // Presence rooms cannot refuse a second host, so look for one first.
+      try { return await (inArtifact() ? roomOpen('client', code, 2500) : busOpen('client', code, 1500)); }
+      catch (e) { if (!e || !e.notFound) throw e; }
+      return inArtifact() ? roomOpen('host', code) : busOpen('host', code);
+    }
+    const Peer = await loadPeer();
+    try { return await p2pHostTry(Peer, code); }
+    catch (e) { if (!e || !e.retry) throw e; }
+    return p2pJoin(code, 6000);
+  }
+
   return {
+    QUICK, quick,
     mode, linkFor, codeFromHash, cleanCode, inArtifact,
     host: () => inArtifact() ? roomOpen('host', newCode()) : testBus() ? busOpen('host', newCode()) : p2pHost(),
     join: code => inArtifact() ? roomOpen('client', cleanCode(code)) : testBus() ? busOpen('client', cleanCode(code)) : p2pJoin(cleanCode(code)),

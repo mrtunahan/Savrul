@@ -493,6 +493,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     </section>
     <section class="on-room" aria-label="Oda">
      <div class="seg" id="onTabs" role="group" aria-label="Oda seçimi">
+      <button type="button" data-t="quick" aria-controls="onQuickSet">Hızlı</button>
       <button type="button" data-t="host" aria-controls="onHostSet">Oda kur</button>
       <button type="button" data-t="join" aria-controls="onJoinSet">Odaya katıl</button>
      </div>
@@ -505,6 +506,14 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
       <div class="opt"><div class="lbl"><i class="clay-icon heart"></i>Can</div><div class="seg" id="onLives" role="group" aria-label="Can sayısı"></div></div>
       <div class="opt"><div class="lbl"><i class="clay-icon clock"></i>Süre</div><div class="seg" id="onTime" role="group" aria-label="Süre"></div></div>
       <button type="button" id="onCreate" class="clay-play">Odayı kur</button>
+     </div>
+     <div id="onQuickSet" hidden>
+      <div class="on-invite">
+       <img src="assets/ev/globe.webp" alt="">
+       <strong>Hızlı eşleşme</strong>
+       <p>Açık bir odaya girersin. 3 can · 3 dakika</p>
+      </div>
+      <button type="button" id="onQuick" class="clay-play">Rakip bul</button>
      </div>
      <div id="onJoinSet" hidden>
       <div class="on-invite">

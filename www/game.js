@@ -1699,13 +1699,13 @@ refresh();
 
 /* ---------- online multiplayer ---------- */
 const NET=window.SavrulNet,WPK=Object.keys(WP);
-const onCfg=Object.assign({nm:'Oyuncu'+(10+Math.random()*89|0),ch:'c0',wp:'pistol',map:-1,n:4,lives:3,time:0,tab:'host'},store.get('savrul-online',{}));
+const onCfg=Object.assign({nm:'Oyuncu'+(10+Math.random()*89|0),ch:'c0',wp:'pistol',map:-1,n:4,lives:3,time:0,tab:'quick'},store.get('savrul-online',{}));
 const saveOn=()=>store.set('savrul-online',onCfg);
 let evSeq=0,evLog=[];
 function EV(...a){if(!ON||ON.role!=='host'||game.kind!=='online')return;evLog.push([++evSeq,...a]);if(evLog.length>40)evLog.shift()}
 function onMsg(text){
- const status=$('onMsg'),join=!ON&&onCfg.tab==='join';
- const container=join?$('onJoinSet').querySelector('.on-invite'):$('online').querySelector('.clay-body');
+ const status=$('onMsg'),tab=!ON&&onCfg.tab,box={join:'onJoinSet',quick:'onQuickSet'}[tab];
+ const container=box?$(box).querySelector('.on-invite'):$('online').querySelector('.clay-body');
  if(status.parentElement!==container)container.append(status);
  status.textContent=text||'';
 }
@@ -1813,7 +1813,7 @@ function onSetupUI(){
  });
  ms.value=String(onCfg.map);onMapPreview();
  for(const b of $('onTabs').children)onSelect(b,b.dataset.t===onCfg.tab);
- $('onHostSet').hidden=onCfg.tab==='join';$('onJoinSet').hidden=onCfg.tab!=='join';
+ $('onHostSet').hidden=onCfg.tab!=='host';$('onJoinSet').hidden=onCfg.tab!=='join';$('onQuickSet').hidden=onCfg.tab!=='quick';
 }
 function lobbyUI(){
  if(!ON)return;
@@ -1824,7 +1824,7 @@ function lobbyUI(){
   $('onCount').textContent=pl.length+'/'+(c.n||2)+' oyuncu';
   $('onCodeShow').textContent=ON.code;
   arenaThumb($('onRoomScene'),MAPS[c.map]?.bg||null);
-  $('onInfo').textContent=!c.lives?'Oda bekleniyor…':(MAPS[c.map]?.n||'Rastgele harita')+' · '+c.lives+' can · '+(c.time?c.time/60+' dk':'süresiz');
+  $('onInfo').textContent=!c.lives?'Oda bekleniyor…':(ON.quick?'Hızlı eşleşme · ':'')+(MAPS[c.map]?.n||'Rastgele harita')+' · '+c.lives+' can · '+(c.time?c.time/60+' dk':'süresiz');
   box.replaceChildren();
   for(let k=0;k<(c.n||2);k++){
    const q=pl[k],row=mk('div','onslot'+(q?'':' empty'));
@@ -1842,7 +1842,7 @@ function lobbyUI(){
   ON.board=key;
  }
  const n=pl.length,need=(c.n||2)-n;
- const wait=ON.st==='game'&&ON.me<0?'Sıradaki maçı bekliyorsun':ON.st==='go'?'Oyun başlıyor · '+Math.max(1,Math.ceil(ON.go)):ON.st==='game'?'Oyun sürüyor…':need>0?need+' oyuncu daha bekleniyor':'Herkes hazır';
+ const wait=ON.st==='game'&&ON.me<0?'Sıradaki maçı bekliyorsun':ON.quick&&ON.st==='wait'?(n>=2?'Maç '+Math.max(1,Math.ceil(ON.qT))+' sn içinde başlıyor':'Rakip bekleniyor…'):ON.st==='go'?'Oyun başlıyor · '+Math.max(1,Math.ceil(ON.go)):ON.st==='game'?'Oyun sürüyor…':need>0?need+' oyuncu daha bekleniyor':'Herkes hazır';
  if($('onWait').textContent!==wait)$('onWait').textContent=wait;
  $('onStartNow').hidden=!(ON.role==='host'&&ON.st==='wait'&&n>=2&&need>0);
 }
@@ -1859,7 +1859,7 @@ let pendingRoom=null;
 function roomBusy(request){
  pendingRoom=request;
  $('onSetup').inert=!!request;
- $('onCreate').disabled=$('onJoin').disabled=!!request;
+ $('onCreate').disabled=$('onJoin').disabled=$('onQuick').disabled=!!request;
 }
 async function connectRoom(host){
  if(ON||pendingRoom)return;
@@ -1877,6 +1877,31 @@ async function connectRoom(host){
  }finally{if(pendingRoom===request)roomBusy(null)}
 }
 const onCreate=()=>connectRoom(true),onJoin=()=>connectRoom(false);
+/* Quick match: walk the public rooms in order; host the first free one, or join the first
+   quick room still waiting for players. A quick room starts by itself QUICK_WAIT seconds after
+   a second player arrives, or at once when four are in. */
+const QUICK_WAIT=12,QUICK_CFG={map:-1,n:4,lives:3,time:180};
+async function quickMatch(){
+ if(ON||pendingRoom)return;
+ onCfg.nm=sanProf({nm:$('onName').value}).nm;saveOn();
+ const request={},live=()=>pendingRoom===request&&!$('online').hidden;
+ roomBusy(request);
+ try{
+  for(let i=0;i<NET.QUICK;i++){
+   if(!live())return;
+   onMsg('Rakip aranıyor… '+(i+1)+'/'+NET.QUICK);
+   let S;try{S=await NET.quick(i)}catch(e){if(e&&e.notFound)continue;onMsg(e?.message||'Bağlanılamadı.');return}
+   if(!live()){S.close();return}
+   if(S.role==='host'){startSession(S);ON.quick=true;ON.qT=QUICK_WAIT;ON.cfg={...QUICK_CFG};lobbyUI();return}
+   const first=await new Promise(res=>{const t=setTimeout(()=>res(null),5000);
+    S.onState((from,st)=>{if(st&&st.v===1&&st.k){clearTimeout(t);res(st)}});S.send({p:myProfile()})});
+   const open=first&&first.k==='lobby'&&first.q!=null&&first.st!=='game'&&Array.isArray(first.pl)&&first.pl.length<(first.cfg?.n||2);
+   if(open&&live()){startSession(S);ON.quick=true;onRecv('host',first);return}
+   S.close();
+  }
+  onMsg('Şu an uygun oda yok. Biraz sonra yeniden dene.');
+ }finally{if(pendingRoom===request)roomBusy(null)}
+}
 function onlineLeave(msg){if(ON){try{ON.net.close()}catch(e){}ON=null}evLog=[];$('end').hidden=true;
  if(['play','count','ending','paused','over'].includes(state)||game.kind==='online'){document.body.classList.remove('playing');$('pz').hidden=true}
  showOnline();onMsg(msg||'')}
@@ -1892,7 +1917,7 @@ function onRecv(from,st){if(!ON||!st||typeof st!=='object')return;
   return}
  // client: messages from host
  if(st.v!==1)return;
- if(st.k==='lobby'){ON.cfg=sanCfg(st.cfg);ON.pl=sanPl(st.pl);ON.st=st.st==='go'?'go':'wait';ON.go=+st.go||0;ON.me=ON.pl.findIndex(q=>q.id===ON.net.id);
+ if(st.k==='lobby'){ON.qT=+st.q||0;ON.cfg=sanCfg(st.cfg);ON.pl=sanPl(st.pl);ON.st=st.st==='go'?'go':'wait';ON.go=+st.go||0;ON.me=ON.pl.findIndex(q=>q.id===ON.net.id);
   if(ON.me<0&&ON.pl.length>=ON.cfg.n){onlineLeave('Oda dolu.');return}
   if(game.kind==='online'&&state!=='menu'){$('end').hidden=true;document.body.classList.remove('playing');$('pz').hidden=true;showOnline()}
   else if($('online').hidden&&!$('end').hidden){$('end').hidden=true;showOnline()}
@@ -1928,7 +1953,7 @@ const r0=v=>Math.round(v),r2=v=>Math.round(v*100)/100;
 // Client clock time whose locally predicted state this host state matches: input send time + how long the host has applied it.
 function ackOf(p){const st=p.remote&&ON.cs.get(p.id),i=st&&st.i;return i&&Number.isFinite(+i.t)&&st.rt?Math.round(+i.t+performance.now()-st.rt):-1}
 function hostState(){const c=ON.cfg;
- if(ON.st!=='game')return{v:1,k:'lobby',st:ON.st,go:r2(ON.go),cfg:c,pl:ON.pl};
+ if(ON.st!=='game')return{v:1,k:'lobby',st:ON.st,go:r2(ON.go),cfg:c,pl:ON.pl,q:ON.quick?r2(Math.max(0,ON.qT)):undefined};
  if(ON.endRes)return{v:1,k:'end',mid:ON.mid,r:ON.endRes};
  const st={v:1,k:'game',mid:ON.mid,g:{mi:ON.mi,lives:game.lives,time:game.time},s:{st:state,stT:r2(stT),ck:r2(game.clock),to:game.timeout?1:0,
   P:P.map(p=>[r0(p.x),r0(p.y),r0(p.vx),r0(p.vy),p.face,(p.dead?1:0)|(p.out?2:0)|(p.ground?4:0)|(p.left?8:0)|(p.hang?16:0)|(p.hang?.side>0?32:0),r2(p.dmg),p.lives,WPK.indexOf(p.wp),p.ammo===Infinity?-1:p.ammo,p.ko,p.falls,r2(p.walk),r2(p.sq),r2(p.tilt),r2(Math.max(0,p.stun)),r2(Math.max(0,p.inv)),r2(Math.max(0,p.punch)),r2(Math.max(0,p.dj)),r2(Math.max(0,p.sp)),r2(Math.max(0,p.hT)),r2(Math.max(0,p.kT)),r2(p.guard),r2(p.dash),r2(p.recovery),EXN.indexOf(exprOf(p)),ackOf(p)]),
@@ -1940,6 +1965,7 @@ function hostState(){const c=ON.cfg;
  return st}
 function onlineTick(dt){if(!ON||!ON.net)return;ON.uiT-=dt;
  if(ON.role==='host'){
+  if(ON.quick&&ON.st==='wait'){if(ON.pl.length>=2){ON.qT-=dt;if(ON.qT<=0){ON.cfg.n=ON.pl.length;ON.st='go';ON.go=3}}else ON.qT=QUICK_WAIT}
   if(ON.st==='wait'&&ON.pl.length>=ON.cfg.n){ON.st='go';ON.go=3}
   if(ON.st==='go'){if(ON.pl.length<2){ON.st='wait'}else{ON.go-=dt;if(ON.go<=0)hostStart()}}
   ON.sendT-=dt;if(ON.sendT<=0){ON.sendT=ON.st==='game'&&!ON.endRes?1/25:.2;ON.net.send(hostState())}
@@ -2021,7 +2047,7 @@ function showOnlineEnd(wi){$('pz').hidden=true;$('pause').hidden=true;document.b
  $('badges').textContent='';const top=P.slice().sort((a,b)=>b.ko-a.ko)[0];if(top&&top.ko>0)endChip('En çok düşüren: '+nm(top),'gold','ko');
  const most=P.slice().sort((a,b)=>b.falls-a.falls)[0];if(P.length>2&&most&&most.falls>1)endChip('En çok düşen: '+nm(most),'purple','dizzy');
  const again=$('again');
- if(ON&&ON.role==='host'){again.hidden=false;again.disabled=false;again.textContent='Rövanş';again.onclick=()=>{if(!ON)return;ON.endRes=null;ON.st='wait';ON.pl=ON.pl.filter(q=>q.id===ON.net.id||ON.cs.has(q.id));$('end').hidden=true;showOnline()}}
+ if(ON&&ON.role==='host'){again.hidden=false;again.disabled=false;again.textContent='Rövanş';again.onclick=()=>{if(!ON)return;ON.endRes=null;ON.st='wait';if(ON.quick){ON.cfg.n=QUICK_CFG.n;ON.qT=QUICK_WAIT}ON.pl=ON.pl.filter(q=>q.id===ON.net.id||ON.cs.has(q.id));$('end').hidden=true;showOnline()}}
  else{again.hidden=false;again.disabled=true;again.textContent='Kurucu bekleniyor…';again.onclick=null}
  $('menuB').textContent='Odadan çık';$('end').hidden=false;if(youWon)confetti()}
 $('menuB').addEventListener('click',()=>{if(ON){onlineLeave();return}},true);
@@ -2030,7 +2056,7 @@ $('onBack').addEventListener('click',()=>{
  roomBusy(null);onMsg('');if(ON)onlineLeave();show('menu');
 });
 $('onLeave').addEventListener('click',()=>onlineLeave());
-$('onCreate').addEventListener('click',onCreate);$('onJoin').addEventListener('click',onJoin);
+$('onCreate').addEventListener('click',onCreate);$('onQuick').addEventListener('click',quickMatch);$('onJoin').addEventListener('click',onJoin);
 $('onCode').addEventListener('input',()=>{onMsg('');$('onCode').value=NET.cleanCode($('onCode').value)});
 $('onCode').addEventListener('keydown',e=>{if(e.key==='Enter')onJoin()});
 $('pfSave').addEventListener('click',saveName);
