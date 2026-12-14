@@ -1,0 +1,414 @@
+/* Ayarlar, Özel maç ve Atölye. Kurdele çizimin parçası, tüm yazılar canlı. */
+.ov.clay-menu {
+  padding: var(--sat) 0 0;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  overflow: hidden;
+  color: #4b210f;
+  background: linear-gradient(#00a8e6 20%, #76dcf0 48%, #b7df6c 73%, #79aa2b);
+}
+.clay-menu [hidden] { display: none !important; }
+.clay-stage {
+  position: relative;
+  width: min(100%, 240vh);
+  height: min(100%, 76vw);
+  container-type: size;
+  background: url(assets/menu-board.webp) center / 100% 100% no-repeat;
+}
+.clay-head, .clay-body {
+  position: absolute;
+  --side: max(5cqw, var(--sal) + 1cqw, var(--sar) + 1cqw);
+  --depth: .6cqh;
+  --round: 4cqh;
+  --plum: linear-gradient(165deg, #b25af6, #8d2bda 53%, #7313b5);
+  --cream: linear-gradient(165deg, #fff9eb, #ffdfb6);
+  font: 800 min(2.1cqw,4.2cqh)/1.1 var(--fd);
+}
+.clay-head {
+  inset: 0 max(2cqw, var(--sal) + 1cqw, var(--sar) + 1cqw) auto;
+  height: 15cqh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.clay-head h2 {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding-top: .3cqh;
+  pointer-events: none;
+  color: #fff8df;
+  font: 800 min(5.3cqw, 9.5cqh)/1 var(--fd);
+  letter-spacing: -.025em;
+  text-shadow: 0 .25cqh #ffdfbd, 0 .55cqh #b74d27, 0 .8cqh .55cqh #6a1109;
+}
+.clay-body { inset: 19.7cqh var(--side) max(8.4cqh, var(--sab) + 1.5cqh); }
+.clay-menu :is(.clay-head button, .seg button, .hats button, .atelier-tabs button,
+    .clay-gold, :where(#mapPick, #go, #guidePanel article), .clay-wallet output),
+.clay-menu .opt {
+  background: var(--evgrain), var(--tint, var(--face));
+  box-shadow: inset .16cqh .32cqh .45cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
+    0 var(--depth) .15cqh var(--edge), 0 calc(var(--depth) + .65cqh) 1.1cqh var(--shade);
+  border-radius: var(--round);
+  color: inherit;
+  font: inherit;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  text-shadow: 0 .14cqh .1cqh #fffd;
+}
+.clay-menu button { touch-action: manipulation; }
+.clay-menu button:active { transform: translateY(.4cqh) scale(.98,.96); }
+.clay-menu button:focus-visible { outline: 3px solid #10369c; outline-offset: 2px; }
+.clay-menu :is(.clay-gold, .hc-pill, .map-change) {
+  --tint: linear-gradient(165deg, #fff28d, #ffcd26 70%, #ffb30e);
+  --edge: #da8713;
+}
+.clay-menu .clay-head button, .clay-menu .clay-wallet output {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 9.7cqh;
+  min-width: 11cqw;
+  padding-inline: 1.6cqw;
+  border-radius: 6cqh;
+  font-size: min(2.4cqw,4.8cqh);
+  position: relative;
+}
+.clay-head button::after, .atelier-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, 50% - 22px) 0;
+}
+.clay-head .clay-back::before { content: "➜"; transform: rotate(180deg); margin-right: .35em; font: 900 1.1em/1 sans-serif; }
+.clay-head .clay-gold { font-size: min(2.1cqw,4.15cqh); }
+.clay-icon {
+  width: min(5.2cqw,10.5cqh);
+  aspect-ratio: 1;
+  display: inline-block;
+  flex: none;
+  background: url(assets/menu-icons.webp) var(--x,0%) var(--y,0%) / 400% 400% no-repeat;
+  clip-path: inset(1.8%);
+  filter: drop-shadow(0 .25cqh .2cqh #5a240a35);
+}
+.clay-icon:is(.music,.battery,.heart,.bubble) { --x: 33.333%; }
+.clay-icon:is(.sound,.zoom,.clock,.bag) { --x: 66.667%; }
+.clay-icon:is(.phone,.stick,.crown,.island) { --x: 100%; }
+.clay-icon:is(.target,.battery,.zoom,.stick) { --y: 33.333%; }
+.clay-icon:is(.bot,.heart,.clock,.crown) { --y: 66.667%; }
+.clay-icon:is(.blob,.bubble,.bag,.island) { --y: 100%; }
+
+/* Basılı seçimler ve kabartmalı seçenek sıraları */
+.clay-menu .opt {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44% minmax(0,1fr);
+  margin: 0;
+  padding: 0 .75cqw 0 .55cqw;
+}
+.clay-menu .lbl {
+  display: flex;
+  align-items: center;
+  gap: .6cqw;
+  font: inherit;
+  padding-right: .4cqw;
+  margin: 0;
+}
+.clay-menu :is(.opt .seg, .hats) {
+  height: 76%;
+  --depth: .4cqh;
+  --round: 3cqh;
+  --tint: var(--cream);
+  display: flex;
+  gap: .56cqw;
+  flex-wrap: nowrap;
+}
+.clay-menu :is(.opt .seg button, .hats button) {
+  position: relative;
+  font-size: min(1.79cqw,3.75cqh);
+}
+.clay-menu .opt .seg button::after { content: ""; position: absolute; inset: -14% 0; }
+.clay-menu :is(.seg button.on, .hats button.on, .atelier-tabs button[aria-pressed=true]) {
+  --tint: var(--plum);
+  --edge: #581488;
+  color: #fff9ee;
+  text-shadow: 0 .26cqh .18cqh #43085b;
+}
+
+/* Ayarlar */
+#settingsGrid .lbl { font-size: .95em; }
+#settingsGrid {
+  height: 100%;
+  display: grid;
+  grid-template: repeat(4, minmax(0,1fr)) 11.7cqh / repeat(2, minmax(0,1fr));
+  gap: 2cqh 1.3cqw;
+}
+#editLay, .atelier-tabs button, .custom-settings [data-key=mode] button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  position: relative;
+}
+#editLay {
+  grid-column: 1/-1;
+  width: 49%;
+  justify-self: center;
+  border-radius: 8cqh;
+  font-size: min(2.6cqw,5cqh);
+}
+#guidePanel {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+}
+#guidePanel article {
+  padding: 2cqh 2.5cqw;
+  font-size: min(2.12cqw,4cqh);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: auto;
+}
+#guidePanel h3 {
+  font: 800 1.55em/1 var(--fd);
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  margin-bottom: 2cqh;
+}
+#guidePanel p { margin: 0 0 .6em; }
+
+/* Özel maç */
+#toOnline { flex-direction: column; height: 11cqh; }
+#toOnline small { font-size: .71em; font-weight: 700; }
+.custom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 2cqw;
+}
+.custom-settings {
+  display: grid;
+  grid-auto-rows: minmax(0,1fr);
+  gap: 1.65cqh;
+}
+.custom-settings .opt { grid-template-columns: 35% minmax(0,1fr); }
+.custom-settings [data-key=mode] { flex-wrap: nowrap; gap: 1cqw; }
+.custom-settings [data-key=mode] button { font-size: min(2.2cqw,4.35cqh); gap: .6cqw; }
+.custom-settings .clay-icon { width: min(4.25cqw,8.5cqh); }
+.custom-settings .hat-row { grid-template-columns: 16% minmax(0,1fr); padding-inline: .7cqw; }
+.hat-row .lbl { justify-content: center; font-size: min(1.85cqw,3.85cqh); }
+.custom-settings .hats { gap: .36cqw; --round: 1.9cqh; height: 80%; }
+.custom-settings .hats button { flex: 1 1 0; width: auto; height: auto; }
+.custom-settings .hats img { position: absolute; inset: 6%; width: 88%; height: 88%; }
+.custom-settings .hats .lk { inset: auto 0 0 auto; width: 50%; height: 50%; }
+.custom-map {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) 14cqh;
+  gap: 2.8cqh;
+}
+#mapPick {
+  position: relative;
+  padding: 1.5cqh .92cqw 0;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) 10.5cqh;
+  --depth: .8cqh;
+  --round: 5cqh;
+}
+#mapScene { clip-path: inset(1.6% round 3.8cqh); }
+.map-name { display: grid; place-content: center; font-size: min(3cqw,5.3cqh); }
+.map-name small { font-size: .58em; color: #865330; }
+.map-change {
+  position: absolute;
+  bottom: 12cqh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .5cqw;
+  padding: .35cqh 1.2cqw .35cqh .65cqw;
+  white-space: nowrap;
+  font-size: min(1.92cqw,3.9cqh);
+  border-radius: 6cqh;
+  background: var(--evgrain), var(--tint);
+  box-shadow: inset 0 .3cqh .5cqh #fffa, 0 .5cqh var(--edge), 0 .9cqh 1.2cqh #66370980;
+}
+.map-change i { width: min(3.5cqw,7cqh); }
+#go {
+  --depth: 1cqh;
+  --round: 8cqh;
+  --edge: #ad2620;
+  --tint: linear-gradient(168deg,#ff695b,#f33236 60%,#db211c);
+  color: #fff7e6;
+  font-size: min(4.2cqw,8.3cqh);
+  text-shadow: 0 .35cqh .25cqh #a31913;
+}
+#go::before { content: ""; display: inline-block; border: .34em solid transparent; border-left: .52em solid; margin-right: .03em; }
+#map-options {
+  display: grid;
+  grid-template: repeat(3,minmax(0,1fr)) / repeat(5,minmax(0,1fr));
+  gap: 2.1cqh 1.2cqw;
+}
+#map-options button {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) 5.6cqh;
+  padding: .95cqh .55cqw 0;
+  font-size: min(1.86cqw,3.85cqh);
+  --round: 3.3cqh;
+}
+#map-options span { align-self: center; }
+
+/* Atölye */
+.clay-wallet { display: flex; align-items: center; gap: .8cqw; }
+.clay-wallet #atelier-clay {
+  --tint: linear-gradient(165deg,#ffe7ee,#ffafa9);
+  --edge: #c96265;
+}
+.clay-wallet #atelier-clay::before {
+  content: "";
+  width: 1.55em;
+  height: 1.55em;
+  background: url(assets/ev/clay.webp) center/contain no-repeat;
+}
+.clay-head .clay-wallet output {
+  min-width: 7.3cqw;
+  padding-inline: .8cqw 1.1cqw;
+  gap: .5cqw;
+  font-size: min(2.15cqw,4.4cqh);
+}
+.clay-wallet .hc { width: 1.45em; height: 1.45em; }
+#atelier .clay-body {
+  display: grid;
+  gap: 2.65cqh;
+  grid-template-rows: 11cqh minmax(0,1fr);
+}
+.atelier-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1.4cqw;
+}
+.clay-menu .atelier-tabs button { font-size: min(2.62cqw,5.25cqh); --round: 6cqh; }
+.atelier-body { gap: 1.6cqw; grid-template-columns: minmax(0,38fr) minmax(0,62fr); }
+#atelier .at-stage, .atelier-panel { border-radius: 4.7cqh; }
+.atelier-panel {
+  padding: 0 10px 14px;
+  background: var(--evgrain), var(--face);
+  box-shadow: inset 0 2px 3px white, 0 .7cqh .3cqh var(--edge), 0 1.5cqh 1.5cqh var(--shade);
+  scrollbar-color: #c98842 #fff2dd;
+  scrollbar-width: thin;
+}
+.at-categories {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 -10px 6px;
+  padding: 4px 8px 0;
+  background: var(--evgrain), linear-gradient(#fff7e7,#ffe0ad);
+  box-shadow: 0 2px 2px #b9733b50;
+}
+.at-categories > button {
+  min-height: 36px;
+  padding: 0;
+  flex: none;
+  width: clamp(28px,4.3cqw,44px);
+  font: 800 26px/1 var(--fd);
+  color: #6d3304;
+  background: var(--evgrain), linear-gradient(#ffeb8a,#ffc221);
+  box-shadow: inset 0 2px 2px #fff8, 0 3px 0 #d6870e;
+  margin-bottom: 5px;
+}
+/* Tam görünen kategori düğmeleri. Sürükle, okla geç veya doğrudan dokun. */
+.at-categories .at-chips {
+  position: relative;
+  flex: 1;
+  container: chips / inline-size;
+  scroll-snap-type: x mandatory;
+}
+.at-categories .at-chips button {
+  --count: 2;
+  flex: 1 0 calc((100% + 6px) / var(--count) - 6px);
+  padding-inline: 2px;
+  min-width: 0;
+  line-height: 1;
+  justify-content: center;
+  scroll-snap-align: start;
+}
+.at-categories .at-chips img { max-width: 27%; object-fit: contain; }
+@container chips (min-width: 300px) { .at-categories .at-chips button { --count: 3; } }
+@container chips (min-width: 410px) { .at-categories .at-chips button { --count: 4; } }
+@container chips (min-width: 530px) { .at-categories .at-chips button { --count: 5; } }
+@container chips (min-width: 730px) { .at-categories .at-chips button { --count: 6; } }
+@container chips (max-width: 196px) { .at-categories .at-chips button { --count: 1; } }
+.atelier-panel .at-h { font-size: clamp(16px, 3.8cqh, 23px); line-height: 1.16; }
+.atelier-panel .at-grid { grid-template-columns: repeat(auto-fill,minmax(clamp(78px,10cqw,112px),1fr)); gap: 10px; }
+.atelier-panel .at-tile canvas { height: clamp(44px,12.5cqh,80px); }
+.atelier-panel .at-tile { min-width: 0; }
+.atelier-panel .at-buy { z-index: 4; }
+.atelier-panel .at-earn { grid-template-columns: 1fr 1fr; }
+.atelier-panel .at-earn div:nth-child(1) { background: var(--evgrain), #ffeca7; }
+.atelier-panel .at-earn div:nth-child(2) { background: var(--evgrain), #ffd0b3; }
+.atelier-panel .at-earn div:nth-child(3) { background: var(--evgrain), #cdefff; }
+.atelier-panel .at-earn div:nth-child(4) { background: var(--evgrain), #d1f3b1; }
+#atelier-status { z-index: 5; top: 16cqh; }
+
+@media (max-aspect-ratio: 11/10) {
+  .clay-stage {
+    height: 100%;
+    background: var(--evgrain), #ffe7c9;
+  }
+  .clay-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 24cqw;
+    background: url(assets/menu-board.webp) center top/130% auto no-repeat;
+    -webkit-mask-image: linear-gradient(black 60%,transparent);
+    mask-image: linear-gradient(black 60%,transparent);
+  }
+  .clay-head { height: 11cqw; }
+  .clay-head h2 { font-size: 7.2cqw; }
+  .clay-menu .clay-head button, .clay-head .clay-wallet output {
+    min-width: 13cqw;
+    height: 8.5cqw;
+    font-size: 3cqw;
+    border-radius: 5cqw;
+  }
+  .clay-head .clay-wallet output { min-width: 10cqw; }
+  .clay-wallet .hc, #atelier-clay::before { width: 1.25em; height: 1.25em; }
+  #toOnline { height: 9cqw; font-size: 2.75cqw; }
+  .clay-body {
+    inset: 14cqw 4cqw max(4cqw, var(--sab) + 1cqw);
+    --depth: .7cqw;
+    --round: 4cqw;
+    font-size: min(3.7cqw,3.15cqh);
+  }
+  #settingsGrid { grid-template: repeat(9,minmax(0,1fr)) / 1fr; gap: 1.35cqh; }
+  .clay-icon, .custom-settings .clay-icon, .map-change i { width: min(9cqw,7cqh); }
+  .clay-menu .opt { padding-inline: 2cqw; }
+  .clay-menu .lbl { gap: 1.5cqw; }
+  .clay-menu :is(.opt .seg button, .hats button) { font-size: min(3.55cqw,3.1cqh); }
+  .clay-menu :is(.opt .seg, .hats) { gap: 1cqw; }
+  #editLay { width: 82%; font-size: 4.1cqw; }
+  #guidePanel { grid-template-columns: 1fr; }
+  #guidePanel article { font-size: min(4cqw,3.1cqh); padding: 3cqw; }
+  .custom-grid { grid-template: minmax(0, 1.6fr) minmax(0, 1fr) / 1fr; gap: 2cqh; }
+  .custom-settings [data-key=mode] button { font-size: min(4cqw,3cqh); }
+  .hat-row .lbl { font-size: 3.3cqw; }
+  .custom-map { grid-template-rows: minmax(0,1fr) 8cqh; gap: 1.8cqh; }
+  #mapPick { grid-template: 1fr / minmax(0,1.25fr) 1fr; padding: 1.5cqw; --round: 5cqw; }
+  #mapScene { grid-row: span 2; clip-path: inset(1.6% round 4cqw); }
+  .map-name { font-size: 4.7cqw; }
+  .map-change { position: static; transform: none; justify-self: center; padding: 0 3cqw 0 1cqw; font-size: 3.6cqw; }
+  #go { font-size: 6.5cqw; }
+  #map-options { grid-template: repeat(5,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap: 1.5cqh 2cqw; }
+  #map-options button { grid-template-rows: minmax(0,1fr) 5.6cqw; padding: 1cqw 1cqw 0; --round: 3cqw; font-size: 3.1cqw; }
+  #map-options .evscene { clip-path: inset(1.6% round 2.8cqw); }
+  #atelier .clay-body { grid-template-rows: min(11cqw,8cqh) minmax(0,1fr); gap: 2cqh; }
+  .clay-menu .atelier-tabs button { font-size: 3.7cqw; }
+  .atelier-body { grid-template: minmax(0, 36fr) minmax(0,64fr) / 1fr; gap: 2cqh; }
+  #atelier .at-stage, .atelier-panel { border-radius: 5cqw; }
+}

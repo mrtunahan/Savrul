@@ -42,6 +42,9 @@ window.SavrulAtelier = (() => {
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
   }
   function balance() {
+    const clay = fmt.format(shop.album().clay);
+    $('atelier-clay').textContent = clay;
+    $('atelier-clay').setAttribute('aria-label', clay + ' hamur');
     const b = $('atelier-balance'); b.replaceChildren(coinIcon(), fmt.format(shop.coins()));
     b.setAttribute('aria-label', amount(shop.coins()));
   }
@@ -379,6 +382,22 @@ window.SavrulAtelier = (() => {
   }
 
   const CHIP_DOT = { eyes: '#2b2118', ears: '#f07aa8', mouth: '#e23b36', motion: '#2563eb', accessory: '#f3c13a', cheer: '#8b46d8', hair: '#593644' };
+  // Dar ekranlarda yatay kaydırmaya ek olarak tek dokunuşla kategori değiştir.
+  function categories(chips) {
+    const bar = el('div', '', 'at-categories');
+    function arrow(dir) {
+      const b = btn(dir < 0 ? '‹' : '›', () => {
+        const items = [...chips.children];
+        const i = items.indexOf(chips.querySelector('[aria-pressed=true]'));
+        items[(i + dir + items.length) % items.length].click();
+      });
+      b.dataset.choice = dir < 0 ? 'previous' : 'next';
+      b.setAttribute('aria-label', dir < 0 ? 'Önceki seçenek' : 'Sonraki seçenek');
+      return b;
+    }
+    bar.append(arrow(-1), chips, arrow(1));
+    return bar;
+  }
   function renderCharacter() {
     const chips = el('div', '', 'at-chips');
     const special = (label, value, cls, dot) => {
@@ -386,13 +405,13 @@ window.SavrulAtelier = (() => {
       b.style.setProperty('--dot', dot); chips.append(b);
     };
     special('Yetenekler', 'abilities', 'chip-up', '#8b46d8');
-    special('Üret · ' + shop.album().clay + ' hamur', 'recipes', '', '#2a9d5c');
+    special('Üret', 'recipes', '', '#2a9d5c');
     special('Tasarımlarım', 'designs', '', '#f08a24');
     for (const [key, group] of Object.entries(shop.parts)) {
-      const b = btn(group.name, () => { category = key; trial = null; render(); }, { pressed: category === key, cls: 'tubchip', value: 'cat:' + key });
+      const b = btn(group.name, () => { category = key; trial = null; choices.scrollTop = 0; render(); }, { pressed: category === key, cls: 'tubchip', value: 'cat:' + key });
       b.style.setProperty('--dot', key === 'body' ? shop.pickColor(savedSetup().body) : CHIP_DOT[key]); chips.append(b);
     }
-    choices.append(chips);
+    choices.append(categories(chips));
     if (category === 'abilities') { renderAbilities(); return; }
     if (category === 'designs') { renderDesigns(); return; }
     if (category === 'recipes') { renderRecipes(); return; }
@@ -437,7 +456,7 @@ window.SavrulAtelier = (() => {
   function renderWeapons() {
     const chips = el('div', '', 'at-chips');
     for (const [key, name] of Object.entries(shop.arms)) {
-      const b = btn('', () => { weapon = key; trial = null; pop(); render(); }, { pressed: weapon === key, value: key });
+      const b = btn('', () => { weapon = key; trial = null; choices.scrollTop = 0; pop(); render(); }, { pressed: weapon === key, value: key });
       const im = el('img'); im.src = 'assets/w_' + key + '.webp'; im.alt = ''; b.append(im, name); chips.append(b);
     }
     const current = shop.weapon(PLAYER, weapon);
@@ -482,7 +501,7 @@ window.SavrulAtelier = (() => {
         }
       });
     });
-    choices.append(chips, h2, ups,
+    choices.append(categories(chips), h2, ups,
       trainButton('Antrenmanda dene · sonraki seviyelerle', { wp: weapon, weapon: { name: weapon, ...tryLevels } }),
       head, grid,
       el('p', 'Güçlendirmeler bilgisayara karşı hızlı ve özel maçta çalışır. Kaplamalar her modda görünür.', 'at-note'));
@@ -513,7 +532,7 @@ window.SavrulAtelier = (() => {
     const head = el('div', '', 'at-h'); head.append('Ödül kutuları', el('small', 'Oynadıkça Hamur Coin birikir'));
     const earn = el('div', '', 'at-earn');
     const ways = [['assets/med_ko.webp', 'Galibiyet', '+10 · zorda +15', '#e23b36'], ['assets/b_boom.webp', 'Her KO', '+2 · maçta 10’a kadar', '#f08a24'],
-      ['assets/ico_camp.webp', 'Hikâye bölümü', 'İlk kez +25', '#2563eb'], ['assets/ico_daily.webp', 'Günlük görev', '+12–20 · bonus +15', '#2a9d5c']];
+      ['assets/ico_camp.webp', 'Hikâye bölümü', 'İlk kez +25', '#2563eb'], ['assets/ico_daily.webp', 'Günlük görev', '+8–25 · bonus +15', '#2a9d5c']];
     ways.forEach(([src, t, v, color], i) => {
       const d = el('div'); d.style.setProperty('--i', i);
       const cv = el('canvas'); cv.setAttribute('aria-hidden', 'true');
@@ -566,9 +585,12 @@ window.SavrulAtelier = (() => {
     else renderCoinShop();
     stage.set(sceneFor());
     const selectedChip = choices.querySelector('.at-chips button[aria-pressed=true]');
-    if (selectedChip) { // seçili çipi yalnız görünmüyorsa kaydır
-      const row = selectedChip.parentElement, x = selectedChip.offsetLeft - row.offsetLeft;
-      if (x < row.scrollLeft || x + selectedChip.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = x - 60;
+    if (selectedChip) {
+      const row = selectedChip.parentElement;
+      const index = [...row.children].indexOf(selectedChip);
+      const visible = Math.round(row.clientWidth / selectedChip.offsetWidth);
+      const first = index < visible ? 0 : index - Math.floor(visible / 2);
+      row.scrollLeft = row.children[first].offsetLeft;
     }
     choices.scrollTop = keepScroll;
     const again = focused && [...choices.querySelectorAll('[data-choice]')].find(b => b.dataset.choice === focused);

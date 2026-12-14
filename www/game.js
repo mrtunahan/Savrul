@@ -1120,7 +1120,7 @@ $('trainBar').addEventListener('click',e=>{const b=e.target.closest('button');if
 window.SavrulGame={train:o=>startGame('train',0,o)};$('menuB').addEventListener('click',()=>show('menu'));
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));
 $('toCamp').addEventListener('click',()=>{audio();openBook()});$('toCustom').addEventListener('click',()=>{audio();show('custom')});
-$('toSet').addEventListener('click',()=>{audio();show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
+$('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
  $('atelier').querySelector('[data-atelier-tab]').focus({preventScroll:true});
@@ -1138,29 +1138,68 @@ $('layReset').addEventListener('click',()=>{cfg.lay=null;saveCfg()});
 $('layDone').addEventListener('click',()=>{saveCfg();$('lay').hidden=true;show('set')});
 
 /* ---------- menus ---------- */
-function mkPlace(place){
- const subtitle=document.createElement('small');
- subtitle.textContent=place;
- return subtitle;
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+// arenas.webp: 5 × 3. The last tile (null) is the random arena preview.
+const arenaTiles=['bg_sunset','bg_lake','bg_night','bg_meadow','bg_istanbul',
+  'bg_cappadocia','bg_kyoto','bg_paris','bg_venice','bg_rio',
+  'bg_cairo','bg_newyork','bg_iceland','bg_singapore',null];
+function arenaThumb(el,bg){
+ const tile=arenaTiles.indexOf(bg);
+ el.style.background=tile<0?'url(assets/'+bg+'.webp) center/cover':'';
+ el.style.backgroundPosition=tile<0?'center':(tile%5)*25+'% '+Math.floor(tile/5)*50+'%';
 }
-for(const [index,level] of [{n:'Rastgele'},...MAPS].entries()){
- const button=document.createElement('button');button.type='button';button.dataset.v=index-1;
- if(level.bg){
-  const preview=document.createElement('img');preview.src='assets/'+level.bg+'.webp';preview.alt='';
-  preview.loading='lazy';preview.decoding='async';button.append(preview);
- }
- button.append(level.n);if(level.place)button.append(mkPlace(level.place));$('map-options').append(button);
+const randomMap={n:'Rastgele',bg:null};
+for(const [index,level] of [randomMap,...MAPS].entries()){
+ const button=mk('button'),preview=mk('i','evscene');
+ button.type='button';button.dataset.v=index-1;
+ arenaThumb(preview,level.bg);
+ button.append(preview,mk('span','',level.n));
+ if(level.place)button.setAttribute('aria-label',level.n+' · '+level.place);
+ $('map-options').append(button);
 }
+function mapPreview(){
+ const level=MAPS[cfg.map]||randomMap;
+ arenaThumb($('mapScene'),level.bg);
+ $('mapName').textContent=level.n;
+ if(level.place)$('mapName').append(mk('small','',level.place));
+}
+function mapPicker(open){
+ $('matchOptions').hidden=open;
+ $('toOnline').hidden=open;
+ $('custom').querySelector('[data-back]').hidden=open;
+ $('map-options').hidden=$('mapClose').hidden=!open;
+ $('matchTitle').textContent=open?'Harita seç':'Özel maç';
+ $('mapPick').setAttribute('aria-expanded',String(open));
+ const focus=open?($('map-options').querySelector('.on')||$('mapClose')):$('mapPick');
+ focus.focus({preventScroll:true});
+}
+$('mapPick').onclick=()=>mapPicker(true);
+$('mapClose').onclick=()=>mapPicker(false);
+function guide(open){
+ $('guidePanel').hidden=!open;
+ $('settingsGrid').hidden=open;
+ $('setGuide').setAttribute('aria-expanded',String(open));
+ $('setGuide').textContent=open?'Ayarlara dön':'Nasıl oynanır?';
+}
+$('setGuide').onclick=()=>guide($('guidePanel').hidden);
+addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ if(!$('custom').hidden&&!$('map-options').hidden)mapPicker(false);
+ if(!$('set').hidden&&!$('guidePanel').hidden)guide(false);
+});
 document.querySelectorAll('.seg[data-key]').forEach(el=>{const key=el.dataset.key,num='num' in el.dataset;
  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cfg[key]=num?+b.dataset.v:b.dataset.v;saveCfg();
-  if(key==='saver')resize();if(key==='music'){if(cfg.music){audio()}else musicStop()}refresh()}))});
+  if(key==='saver')resize();
+  if(key==='music'){if(cfg.music)audio();else musicStop()}
+  refresh();
+  if(key==='map')mapPicker(false);
+ }))});
 function hatUI(id,key){const el=$(id),un=unlocked();el.textContent='';[-1,...HATS.keys()].forEach(k=>{const b=document.createElement('button');b.type='button';
   b.setAttribute('aria-label',k<0?'Şapka yok':HATS[k].t+(un.has(k)?'':' (kilitli)'));
   if(k<0)b.textContent='Yok';else{const im=document.createElement('img');im.src='assets/hat_'+HATS[k].n+'.webp';im.alt='';b.append(im);
    if(!un.has(k)){b.disabled=true;const l=document.createElement('img');l.src='assets/lock.webp';l.alt='';l.className='lk';b.append(l)}}
-  b.classList.toggle('on',cfg[key]===k);b.addEventListener('click',()=>{cfg[key]=k;saveCfg();refresh()});el.append(b)})}
+  b.classList.toggle('on',cfg[key]===k);b.setAttribute('aria-pressed',String(cfg[key]===k));b.addEventListener('click',()=>{cfg[key]=k;saveCfg();refresh()});el.append(b)})}
 let selLv=null,flipping=false;
-const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function levelsUI(){const el=$('levels');el.textContent='';if(selLv==null)selLv=Math.min(prog.camp,CAMP.length-1);
  CAMP.forEach((L,i)=>{const b=mk('button','ltab'+(i<prog.camp?' done':'')+(i>prog.camp?' lock':'')+(i===selLv?' sel':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===selLv);
   b.setAttribute('aria-label','Bölüm '+(i+1)+': '+L.n+(i>prog.camp?' (kilitli)':'')+(i<prog.camp?' (geçildi)':''));b.append(mk('span','',i+1));
@@ -1263,14 +1302,8 @@ function evBadge(tab){const b=$('evBadge');b.replaceChildren();
  else if(tab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
  else{const p=mk('div','evclaypill');p.append(EVI('clay'),workshop.album().clay+' hamur');b.append(p)}}
 function albumUI(){const book=workshop.album(),box=$('albumContent');box.replaceChildren();const cards=mk('div','evcards');
- // arenas.webp: 5 columns, 3 rows. Keep thumbnail identity independent of map ordering.
- const tiles=['bg_sunset','bg_lake','bg_night','bg_meadow','bg_istanbul',
-  'bg_cappadocia','bg_kyoto','bg_paris','bg_venice','bg_rio',
-  'bg_cairo','bg_newyork','bg_iceland','bg_singapore'];
  MAPS.forEach((level,index)=>{const won=book.cards.includes(level.bg),it=mk('button','evcard'+(won?' won':''));it.type='button';
-  const im=mk('i','evscene'),tile=tiles.indexOf(level.bg);
-  if(tile>=0)im.style.backgroundPosition=(tile%5)*25+'% '+Math.floor(tile/5)*50+'%';
-  else im.style.background='url(assets/'+level.bg+'.webp) center/cover';
+  const im=mk('i','evscene');arenaThumb(im,level.bg);
   it.append(im,mk('span','',level.n));it.setAttribute('aria-label',level.n+(won?' · toplandı':' · toplanmadı')+' · Özel maçta seç');
   it.onclick=()=>{cfg.map=index;cfg.mode='ai';saveCfg();show('custom')};cards.append(it)});
  box.append(cards,mk('p','evfoot',book.cards.length===MAPS.length?'Tüm kartları topladın! Haritayı seçmek için karta dokun.':'Kartı kazanmak için arenada bir maç tamamla.'))}
@@ -1381,7 +1414,7 @@ setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI()},1000);
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
 function refresh(){document.querySelectorAll('.seg[data-key]').forEach(el=>el.querySelectorAll('button').forEach(b=>{const on=String(cfg[el.dataset.key])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
  document.querySelectorAll('[data-ai]').forEach(e=>e.style.display=cfg.mode==='ai'?'':'none');document.querySelectorAll('[data-2p]').forEach(e=>e.style.display=cfg.mode==='2p'?'':'none');
- $('hl0').textContent=cfg.mode==='2p'?'Kırmızının şapkası':'Şapkan';hatUI('h0','hat0');hatUI('h1','hat1');levelsUI();eventCounter();paintQuick();
+ mapPreview();$('hl0').textContent=cfg.mode==='2p'?'Kırmızı':'Şapkan';hatUI('h0','hat0');hatUI('h1','hat1');levelsUI();eventCounter();paintQuick();
  const cp=Math.min(prog.camp,CAMP.length);$('campProg').textContent=cp+'/'+CAMP.length;$('tutTag').hidden=!!prog.tut;$('sndB').classList.toggle('off',!cfg.music);$('sndB').setAttribute('aria-pressed',String(Boolean(cfg.music)));profileUI()}
 document.querySelectorAll('.ico[data-ico]').forEach(e=>{e.style.backgroundImage=`url(assets/ico_${e.dataset.ico}.webp)`});
 refresh();
