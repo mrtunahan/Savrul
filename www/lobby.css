@@ -39,14 +39,46 @@
 }
 .lobby button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .lobby button:active { transform: translateY(.48cqh) scale(.97); filter: brightness(.95); }
+/* One transparent sprite strip, seven independently bouncing letters. */
 .lobby-logo {
-  top: .25cqh;
+  top: 3.1cqh;
   left: 50%;
-  transform: translateX(-50%);
-  width: min(31cqw,54cqh);
-  height: 16.4cqh;
-  filter: drop-shadow(0 .75cqh .48cqh #411d195c);
+  translate: -50% 0;
+  width: min(33.2cqw,59cqh);
+  aspect-ratio: 2172 / 510;
   pointer-events: none;
+  filter: drop-shadow(0 .45cqh .08cqh #51171277) drop-shadow(0 .52cqh .39cqh #411d195c);
+}
+.lobby-logo i {
+  position: absolute;
+  inset: 0;
+  background: url(assets/sc/lobby-word.webp) center / 100% 100% no-repeat;
+  clip-path: inset(0 var(--right) 0 var(--left));
+  transform-origin: var(--axis) 93%;
+}
+.lobby-logo i:nth-child(1) { --n: 0; --left: 0%; --right: 81.6%; --axis: 10%; }
+.lobby-logo i:nth-child(2) {
+  --n: 1; --axis: 27%;
+  clip-path: polygon(18.4% 0,35.2% 0,35.2% 50%,36% 70%,36% 100%,18.4% 100%);
+}
+.lobby-logo i:nth-child(3) {
+  --n: 2; --axis: 43%;
+  clip-path: polygon(35.2% 0,51.2% 0,51.2% 100%,36% 100%,36% 70%,35.2% 50%);
+}
+.lobby-logo i:nth-child(4) { --n: 3; --left: 51.2%; --right: 35.8%; --axis: 58%; }
+.lobby-logo i:nth-child(5) { --n: 4; --left: 64.2%; --right: 20.2%; --axis: 72%; }
+.lobby-logo i:nth-child(6) { --n: 5; --left: 79.8%; --right: 10.6%; --axis: 84%; }
+.lobby-logo i:nth-child(7) { --n: 6; --left: 89.4%; --right: 0%; --axis: 94%; }
+@keyframes knead-letter {
+  0%, 19%, 100% { transform: none; }
+  4% { transform: scale(1.04,.89); }
+  9% { transform: translateY(-13%) scale(.97,1.04) rotate(-3deg); }
+  14% { transform: scale(1.035,.93); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #menu:not(.quiet) .lobby-logo i {
+    animation: knead-letter 3.9s calc(var(--n) * 85ms) ease-in-out infinite;
+  }
 }
 
 /* Profile and wallet */
@@ -71,7 +103,24 @@
   border-radius: 50%;
   box-shadow: inset 0 .5cqh .65cqh #602a1580,0 .24cqh .25cqh white;
 }
-#mAv.mascot { background: url(assets/sc/lobby-stage.webp) 56% 0 / 185% auto, #7736aa; }
+#mAv.mascot, #pfAv.mascot, #pfGrid canvas.mascot { background: url(assets/sc/lobby-hero.webp) 56% top / 105% auto no-repeat, #7736aa; }
+.lobby-portrait { flex: none; position: relative; }
+#profileEdit, #lobbyEdit {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--grain),linear-gradient(150deg,#fffbde,#ffda8a);
+  box-shadow: inset 0 .33cqh .25cqh #fffc, inset 0 -.3cqh .35cqh #cd6c11a1,
+    0 .34cqh .06cqh #ac5926,0 .55cqh .48cqh #3e200d69;
+}
+#profileEdit {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  bottom: -2%;
+  right: 0;
+}
+#profileEdit i, #lobbyEdit i { width: 86%; }
 .lobby-stats { display: grid; gap: .4cqh; flex: 1; }
 #mName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .lobby-level, .lobby-health, #mHearts { display: flex; align-items: center; gap: .7cqh; }
@@ -116,14 +165,14 @@
 #mCoin .hc, #mCoin .mplus { flex: none; width: 1.43em; height: 1.43em; font-size: 1.12em; }
 #mCoins { min-width: 1ch; overflow: hidden; text-overflow: ellipsis; }
 
-/* Both cutouts share a square atlas. Their contact point stays at the same height. */
+/* Keep feet on the ledge and attach the edit tool to the character. */
 .lobby-rock {
   width: min(50cqw,87cqh);
   height: 33.5cqh;
   left: 50%;
   top: 48.7cqh;
   transform: translateX(-50%);
-  background: url(assets/sc/lobby-stage.webp) center bottom / 100% 294.118% no-repeat;
+  background: url(assets/sc/lobby-stage.webp) center bottom / 100% 100% no-repeat;
   pointer-events: none;
 }
 .lobby-rock::before {
@@ -132,12 +181,18 @@
   inset: 18% 30% 69%;
   background: radial-gradient(ellipse,#331600bd,transparent 70%);
 }
-#lobbyHero {
-  bottom: 41.4cqh;
+.lobby-character {
+  bottom: 42.8cqh;
   left: 50%;
   translate: -50% 0;
-  width: min(44cqh,34cqw);
+  width: min(39.6cqh,31cqw);
   aspect-ratio: 1;
+}
+#lobbyHero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   background: none;
   box-shadow: none;
@@ -153,20 +208,18 @@
   filter: drop-shadow(0 .4cqh .3cqh #4218073d);
 }
 .lobby-mascot {
-  left: -10%;
-  background: url(assets/sc/lobby-stage.webp) 41.667% 0 / 156.25% auto no-repeat;
+  left: -4%;
+  background: url(assets/sc/lobby-hero.webp) center bottom / contain no-repeat;
 }
 #lobbyEdit {
-  left: 29%;
-  top: 47%;
-  translate: -50% -50%;
-  width: max(42px,10.6cqh);
+  position: absolute;
+  bottom: 2%;
+  right: -3%;
+  width: max(33px,25%);
   aspect-ratio: 1;
-  border-radius: 100%;
-  display: grid;
-  place-items: center;
+  rotate: -6deg;
 }
-#lobbyEdit i { width: 83%; }
+#lobbyEdit::before { content: ""; position: absolute; inset: -14%; }
 
 /* The Polaroid doubles as a shortcut to the full map picker. */
 .arena-switch {
@@ -236,38 +289,50 @@
 
 /* Primary action and navigation */
 #quick {
-  --edge: #a51d0d;
-  --surface: linear-gradient(155deg,#ff5b44,#ee201b 50%,#d80e14);
-  top: 59.7cqh;
+  top: 59cqh;
   left: 50%;
   translate: -50% 0;
-  width: min(64cqh,43cqw);
-  height: 14.85cqh;
+  width: min(67cqh,46cqw);
+  height: 16.7cqh;
   border-radius: 9cqh;
   color: #fff6dd;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 2.6cqh;
-  font-size: min(8.45cqh,5.6cqw);
-  text-shadow: 0 .33cqh #e6b589,0 .65cqh .24cqh #922010,0 1cqh .75cqh #6f100ba9;
+  background: none;
+  box-shadow: none;
+  font-size: min(7.6cqh,5.1cqw);
 }
-#quick::before {
-  content: "";
-  width: .95em;
-  height: 1em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 54'%3E%3Cpath fill='%23fff3d6' d='M3 9Q3 -2 13 3L44 21Q54 27 44 33L13 51Q3 56 3 45Z'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 .42cqh #e8b185) drop-shadow(0 .68cqh .4cqh #801903);
+.quick-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 .35cqh .08cqh #950f09) drop-shadow(0 .72cqh .45cqh #6617029c);
 }
-#quick:disabled { font-size: min(5cqh,3.3cqw); opacity: 1; }
+#quick:disabled {
+  background: var(--grain),linear-gradient(#ff6153,#cf160b);
+  font-size: min(5cqh,3.3cqw);
+  opacity: 1;
+}
+#quick:disabled .quick-art { display: none; }
+/* Keep a legible text button under the modeled lettering while the image loads. */
+#quick:enabled #quickT {
+  position: absolute;
+  inset: 12% 6%;
+  display: grid;
+  place-items: center;
+  background: #c71912;
+  border-radius: inherit;
+  text-shadow: 0 .08em #831306;
+}
 #scLoad { position: absolute; inset: auto 15% 8%; height: .9cqh; border-radius: 99px; background: #9c1918; }
 #scBar { display: block; height: 100%; background: #ffcf38; border-radius: inherit; }
 .mtiles {
-  bottom: 2.6cqh;
+  bottom: 1.9cqh;
   left: 50%;
   transform: translateX(-50%);
   width: min(96.5cqw,216cqh);
-  height: 19.5cqh;
+  height: 20.4cqh;
   display: grid;
   grid-template-columns: repeat(6,minmax(0,1fr));
   gap: 1cqw;
@@ -279,13 +344,27 @@
   justify-content: center;
   position: relative;
   border-radius: min(4.6cqh,3.6cqw);
-  font-size: min(4.4cqh,2.36cqw);
+  font-size: min(4.1cqh,2.29cqw);
+  background: none;
+  padding-bottom: 1.95cqh;
+  isolation: isolate;
+  box-shadow: none;
+  text-shadow: 0 .08em .05em #fff7da,0 -.04em .01em #6a2608;
   white-space: nowrap;
 }
+.mtiles button::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1.4%;
+  background: url(assets/sc/dough.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 .66cqh .46cqh #32190080);
+  z-index: -1;
+}
+.mtiles button:nth-child(even)::before { transform: scaleX(-1); }
 .lobby-icon {
   display: block;
   flex: none;
-  width: min(14cqh,11.8cqw);
+  width: min(13.2cqh,11.4cqw);
   aspect-ratio: 1;
   background: url(assets/sc/lobby-icons.webp) 0 0 / 400% 200% no-repeat;
   filter: drop-shadow(0 .55cqh .34cqh #55211255);
@@ -320,19 +399,18 @@
 @keyframes panorama { to { transform: scale(1.035); } }
 @keyframes lobby-breathe { 50% { transform: scale(.985,1.024); } }
 @keyframes lobby-hop {
-  16% { transform: scale(1.15,.82); }
-  48% { transform: translateY(-6cqh) rotate(-7deg) scale(.92,1.06); }
+  16% { transform: scale(1.15,.78); }
+  48% { transform: translateY(-4cqh) rotate(-6deg) scale(1.035,.89); }
   82% { transform: scale(1.12,.85); }
 }
 
 /* Keep both corners readable when height is generous but width is limited. */
 @container (max-aspect-ratio: 3/2) {
-  .lobby-logo { height: auto; top: 1.7cqh; }
+  .lobby-logo { top: 4cqh; }
   #mProf { width: 29cqw; padding-right: 1cqw; }
   #mAv { width: 8cqw; height: 8cqw; }
   .lobby-tools { --side: max(38px,5.6cqw); gap: .7cqw; }
   #mCoin { font-size: max(13px,2.15cqw); gap: .48cqw; }
-  #lobbyEdit { left: 24.5%; }
   .arena-switch { left: 80%; }
   #arenaCard { padding: .65cqw .65cqw .85cqw; }
   .mtiles button { gap: 1cqh; }
@@ -353,9 +431,8 @@
   .lobby-tools { top: 2cqh; right: 2cqw; max-width: 52cqw; --side: clamp(34px,9.6cqw,6.8cqh); gap: 1cqw; }
   #mCoin { font-size: clamp(12px,3.45cqw,3.1cqh); padding-inline: .8cqw; gap: .65cqw; }
   #mCoin .hc, #mCoin .mplus { font-size: 1.1em; }
-  .lobby-logo { top: 10.6cqh; width: min(64cqw,35cqh); }
-  #lobbyHero { width: min(52cqw,32cqh); bottom: 44.3cqh; }
-  #lobbyEdit { left: 15%; top: 42%; width: max(42px,7cqh); }
+  .lobby-logo { top: 10.6cqh; width: min(66cqw,43cqh); }
+  .lobby-character { width: min(52cqw,30cqh); bottom: 45.4cqh; }
   .arena-switch { top: 33%; left: 81%; gap: .52cqw; }
   #arenaCard { width: 17cqw; font-size: 1.9cqw; padding: .8cqw .6cqw 1.5cqw; }
   #arenaCard::before { height: 2.5cqw; top: -1cqw; }
@@ -364,8 +441,8 @@
   .lobby-rock { width: min(99cqw,77cqh); height: 28cqh; top: 48.2cqh; }
   #quick { width: min(72cqw,48cqh); height: min(18cqw,10.6cqh); top: 56.1cqh; font-size: min(10cqw,6.6cqh); gap: 2.8cqw; }
   .mtiles { grid-template-columns: repeat(3,minmax(0,1fr)); height: 28cqh; gap: 1.7cqh 1.7cqw; bottom: 2cqh; }
-  .mtiles button { font-size: min(4.56cqw,3.2cqh); gap: .16cqh; border-radius: 3cqh; }
-  .lobby-icon { width: min(18cqw,9.5cqh); }
+  .mtiles button { font-size: min(4.56cqw,3.2cqh); padding-bottom: 1.35cqh; gap: 0; border-radius: 3cqh; }
+  .lobby-icon { width: min(18cqw,8.4cqh); }
   .mtiles small { top: -.8cqh; }
 }
 @container (max-aspect-ratio: 3/4) {
@@ -373,5 +450,4 @@
   #arenaCard { width: 22cqw; font-size: 2.5cqw; }
   #arenaPrev, #arenaNext { width: 9.5cqw; }
   #arenaScene { clip-path: inset(1.6% round 1.2cqw); }
-  #lobbyEdit { left: 12%; width: 12cqw; }
 }

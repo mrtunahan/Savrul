@@ -89,13 +89,16 @@ if(!unlocked().has(cfg.hat0))cfg.hat0=0;if(!unlocked().has(cfg.hat1))cfg.hat1=1;
 
 /* ---------- assets ---------- */
 const IMG={};let loaded=0;
-const FILES=[...MAPS.map(level=>level.bg),...['sandstone','ice','soil','wood','limestone','roof'].map(n=>'terrain_'+n),'chars','crate','heart','heart_e','btn_jump','btn_fire','b_ball','b_bubble','b_confetti','b_rocket','b_boom','lock',
+const FILES=[...MAPS.map(level=>level.bg),...['sandstone','ice','soil','meadow','wood','limestone','roof'].map(n=>'terrain_'+n),'chars','crate','heart','heart_e','btn_jump','btn_fire','b_ball','b_bubble','b_confetti','b_rocket','b_boom','lock',
  ...Object.keys(WP).map(w=>'w_'+w),...HATS.map(h=>'hat_'+h.n),...['l','m','r'].map(k=>`p_cloud_${k}`),
- ...[0,1,2,3].flatMap(i=>[0,1,2].map(k=>`face_${i}_${k}`)),'sc/podium2',...['ko','safe','light','dizzy'].map(m=>'med_'+m),
+ ...[0,1,2,3].flatMap(i=>[0,1,2].map(k=>`face_${i}_${k}`)),'sc/podium2','sc/imprint',...['ko','safe','light','dizzy'].map(m=>'med_'+m),
  ...['wood','stone','cloud'].flatMap(t=>[`fg_${t}_l`,`fg_${t}_r`,...[0,1,2,3,4,5].map(k=>`deco_${t}_${k}`)])];
 const ok=n=>{const i=IMG[n];return!!(i&&i.complete&&i.naturalWidth>0)};
 const BGT={wood:'#3a143a2a',stone:'#08203c26',cloud:'#0c063016',clay:'#00000000'};
-FILES.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{loaded++;paintQuick()};i.src='assets/'+f+'.webp';IMG[f]=i});
+FILES.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
+ loaded++;paintQuick();
+ if(f==='sc/imprint'&&!$('menu').hidden)lobbyPlayer();
+};i.src='assets/'+f+'.webp';IMG[f]=i});
 
 /* ---------- screen ---------- */
 let cw,ch,dpr,as0,as,ax,ay;const SA={t:0,r:0,b:0,l:0},cam={x:W/2,y:H/2,z:1};
@@ -1187,7 +1190,8 @@ const arenaTiles=['bg_sunset','bg_lake','bg_night','bg_meadow','bg_istanbul',
   'bg_cappadocia','bg_kyoto','bg_paris','bg_venice','bg_rio',
   'bg_cairo','bg_newyork','bg_iceland','bg_singapore',null];
 function arenaThumb(el,bg){
- const tile=arenaTiles.indexOf(bg);
+ // The meadow has its own full-size clay scene outside the original atlas.
+ const tile=bg==='bg_meadow'?-1:arenaTiles.indexOf(bg);
  el.style.background=tile<0?'url(assets/'+bg+'.webp) center/cover':'';
  el.style.backgroundPosition=tile<0?'center':(tile%5)*25+'% '+Math.floor(tile/5)*50+'%';
 }
@@ -1248,7 +1252,7 @@ function lobbyPlayer(){
  const tall=character.ears==='bunny'||['crown','halo','beanie'].includes(character.accessory)||character.hair!=='none';
  const size=character.accessory==='wizard' ? .55 : tall ? .63 : .78;
  g.clearRect(0,0,s,s);
- workshopArt.paint(g,character,s*.5,s*.96,s*size,{yaw:.38});
+ workshopArt.paint(g,character,s*.5,s*.96,s*size,{yaw:.34,imprint:IMG['sc/imprint']});
 }
 let pickerSource=null;
 function mapPicker(open,source){
@@ -1538,27 +1542,25 @@ function profileUI(){const L=levelOf(prog.xp||0);$('mLv').textContent=L.l;$('mXp
   lives.dataset.count=h.n;
   lives.replaceChildren(...Array.from({length:HMAX},(_,i)=>mk('i',i<h.n?'full':'empty')));
  }
- $('mHeartT').textContent=h.n>=HMAX?'':'+1 '+heartWait();$('mProf').setAttribute('aria-label','Profil: seviye '+L.l+', '+h.n+' enerji');
- const avatar=store.get('savrul-online',{}).av;
- const mascot=(!avatar||avatar==='char')&&!workshop.character(0);
- const portrait=$('mAv');
- portrait.classList.toggle('mascot',mascot);
- if(mascot)portrait.getContext('2d').clearRect(0,0,portrait.width,portrait.height);
- else drawAvatar(portrait,avatar);
+ $('mHeartT').textContent=h.n>=HMAX?'':'+1 '+heartWait();$('mProf').setAttribute('aria-label','Profili düzenle, seviye '+L.l+', '+h.n+' enerji');
+ drawAvatar($('mAv'),store.get('savrul-online',{}).av);
 }
-/* profil resmi: hazır hamur yüz ya da kendi karakterin; her zaman yuvarlak kutusuna tam sığar */
+/* Menüde, profil önizlemesinde ve seçim ızgarasında aynı portreyi kullan. */
 const AVATARS=['char',...[0,1,2,3].flatMap(r=>[2,0,1].map(e=>`face_${r}_${e}`))];
-function drawAvatar(cv,av){const g=cv.getContext('2d'),S=cv.width;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);
- g.save();g.beginPath();g.arc(S/2,S/2,S/2-1,0,7);g.clip();
+function drawAvatar(cv,av){
+ const g=cv.getContext('2d'),S=cv.width;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);
  const face=AVATARS.includes(av)&&av!=='char'?av:null;
+ const character=face?null:workshop.character(0);
+ cv.classList.toggle('mascot',!face&&!character);
+ if(!face&&!character)return;
+ g.save();g.beginPath();g.arc(S/2,S/2,S/2-1,0,7);g.clip();
  try{
   if(face){if(ok(face)){const pd=S*.07;g.drawImage(IMG[face],pd,pd,S-2*pd,S-2*pd)}}
-  else{const a=workshop.character(0);
-   if(a)workshopArt.paint(g,a,S/2,S*.9,S*.62,{front:true,frame:0,time:0});
-   else if(ok('chars')){const sc=S*.86/112;g.translate(S/2,S*.97);g.scale(sc,sc);g.drawImage(IMG.chars,0,0,CCW,CCH,-CCW/2-6,-CCH+4,CCW,CCH);
-    const hz=HATS[cfg.hat0];if(hz&&unlocked().has(cfg.hat0)&&ok('hat_'+hz.n)){const hi=IMG['hat_'+hz.n],hw=hz.w/CS,hh=hw*hi.naturalHeight/hi.naturalWidth;g.drawImage(hi,HEAD[0][1]-hw/2-6,-CCH+4+HEAD[0][0]+hz.sink/CS-hh,hw,hh)}}}
+  else workshopArt.paint(g,character,S/2,S*.93,S*.64,{front:true,frame:0,time:0,imprint:IMG['sc/imprint']});
  }catch(e){if(ok('face_0_2'))g.drawImage(IMG.face_0_2,S*.07,S*.07,S*.86,S*.86)}
- g.restore()}
+ g.restore();
+}
 function openProfile(){show('profile');const o=store.get('savrul-online',{}),L=levelOf(prog.xp||0),h=hearts();
  $('pfName').value=o.nm||'';$('pfName').placeholder='Oyuncu';
  $('pfStat').textContent='Seviye '+L.l+' · '+L.x+'/'+L.need+' XP · Enerji '+h.n+'/'+HMAX+(h.n<HMAX?' · +1 '+heartWait():'');

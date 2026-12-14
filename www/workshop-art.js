@@ -52,8 +52,8 @@ window.SavrulWorkshopArt = (() => {
     }
     g.restore();
   }
-  function claySprite(hex, shine, size, variant, pattern) {
-    const key = hex + '|' + (shine ? 1 : 0) + '|' + size + '|' + variant + '|' + (pattern || '');
+  function claySprite(hex, shine, size, variant, pattern, imprint) {
+    const key = hex + '|' + (shine ? 1 : 0) + '|' + size + '|' + variant + '|' + (pattern || '') + (imprint ? '|print' : '');
     let cv = SPRITES.get(key); if (cv) return cv;
     cv = document.createElement('canvas'); cv.width = cv.height = size;
     const seed = hashOf(hex + (pattern || '')) + variant * 977, g = cv.getContext('2d'), r = size * .46, rand = rng(seed);
@@ -117,7 +117,12 @@ window.SavrulWorkshopArt = (() => {
     /* kenarda yumuşak koyulaşma (hamurun kalınlığı) */
     blobPath(g, r, rng(seed));
     g.lineWidth = r * .07; g.strokeStyle = color.deep.replace('rgb', 'rgba').replace(')', ',.32)'); g.stroke();
-    if (shine) {
+    // Use the relief of the neutral clay model while keeping all chosen colours and patterns.
+    if (imprint) {
+      g.globalCompositeOperation = 'hard-light';
+      g.globalAlpha = .92;
+      g.drawImage(imprint, -r*1.045, -r*1.045, 2.09*r, 2.09*r);
+    } else if (shine) {
       gr = g.createRadialGradient(-r * .36, -r * .44, 0, -r * .36, -r * .44, r * .34);
       gr.addColorStop(0, 'rgba(255,255,255,.42)'); gr.addColorStop(.5, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = gr; g.beginPath(); g.ellipse(-r * .36, -r * .44, r * .34, r * .22, -.6, 0, TAU); g.fill();
@@ -128,11 +133,12 @@ window.SavrulWorkshopArt = (() => {
     return cv;
   }
   /* Hamur topu (elips). pattern: galaxy/rainbow/snow/pumpkin gibi desenli hamurlar. */
-  function clay(ctx, x, y, rx, ry, hex, angle = 0, shine = true, pattern = null) {
+  function clay(ctx, x, y, rx, ry, hex, angle = 0, shine = true, pattern = null, imprint = null) {
     if (rx <= .05 || ry <= .05) return;
     const m = ctx.getTransform(), scale = Math.max(rx, ry) * Math.hypot(m.a, m.b);
     const size = scale <= 26 ? 64 : scale <= 56 ? 128 : 256;
-    const sprite = claySprite(hex, shine, size, (Math.round(rx * 3 + ry * 5) & 1), pattern);
+    if (!imprint?.naturalWidth) imprint = null;
+    const sprite = claySprite(hex, shine, size, (Math.round(rx * 3 + ry * 5) & 1), pattern, imprint);
     const unit = size * .46;
     ctx.save();
     ctx.translate(x, y); ctx.rotate(angle); ctx.scale(rx / unit, ry / unit);
@@ -496,6 +502,7 @@ window.SavrulWorkshopArt = (() => {
         add(e.z,()=>{
           const large=setup.eyes==='wide', sleepy=setup.eyes==='sleepy';
           if(frame!==5&&expressEye(ctx,expr,e,k,side,large,lidColor,browInk))return;
+          if(opts.imprint)dot(ctx,e.x+.6,e.y+2,(large?15:12)*k,large?17:sleepy?8:14,'rgba(47,18,8,.28)');
           clay(ctx,e.x,e.y,(large?14:11)*k,large?17:sleepy?8:14,cream,0,false);
           const px=e.x+pupilShift*k;
           if(frame===5){
@@ -550,7 +557,7 @@ window.SavrulWorkshopArt = (() => {
     /* çiz: arkadakiler → kafa → öndekiler */
     layers.sort((a,b)=>a.z-b.z);
     for(const l of layers)if(l.z<0)l.fn();
-    clay(ctx,0,headY,R,R,color,0,true,pattern);
+    clay(ctx,0,headY,R,R,color,0,true,pattern,opts.imprint);
     for(const l of layers)if(l.z>=0)l.fn();
     const mouth={x:m.x,y:m.y};
     ctx.restore();
