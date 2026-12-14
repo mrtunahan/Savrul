@@ -341,7 +341,12 @@ const ring=(x,y,max,c,l,w)=>{if(FX())rings.push({x,y,max,c,l:l||.35,L:l||.35,w:w
 function sparks(x,y,dx,n,c,sp){if(!FX())n=Math.ceil(n/3);for(let k=0;k<n;k++){const a=Math.atan2(-.2,dx)+rnd(-.9,.9),s=(sp||600)*rnd(.4,1);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:rnd(.15,.3),c,r:3,ln:true})}}
 const flash=v=>{if(FX())flashA=Math.max(flashA,demo?v*.3:v)},stop=v=>{if(!RM)hitstop=Math.max(hitstop,v)};
 const shk=v=>{if(!cfg.saver)shake=Math.max(shake,v)};
-function hit(q,dx,dy,kn,dm,by,wp){if(q.inv>0||q.dead||actions.protectedNow(q))return;if(q.hang){q.hang=null;q.ledgeLock=.4}kn*=game.knock*(1-.07*AB(q,'armor'));
+// Comeback help: whoever has fewer lives than the leader (1 or 2 levels) is pushed less,
+// comes back with a longer shield and sees crates fall near them. Lives are synced, so guests agree.
+const HELP={kn:.22,cap:.35,inv:1,crate:.8};
+function helpLv(p){if(!p||p.out||p.dummy||demo||tut||!['quick','custom','online'].includes(game.kind))return 0;
+ let top=0;for(const q of P)if(!q.out&&!q.dummy)top=Math.max(top,q.lives);return Math.min(2,Math.max(0,top-p.lives))}
+function hit(q,dx,dy,kn,dm,by,wp){if(q.inv>0||q.dead||actions.protectedNow(q))return;if(q.hang){q.hang=null;q.ledgeLock=.4}kn*=game.knock*(1-.07*AB(q,'armor'))*(1-Math.min(HELP.cap,HELP.kn*helpLv(q)));
  q.dmg+=dm;if(q.dmg>=150&&q.dmg-dm<150&&P[by]&&P[by].human&&!P[by].remote&&!tut&&!demo&&game.kind!=='train')daily('dmg150',1);const m=1+q.dmg/90;q.vx=dx*kn*m;q.vy=Math.min(q.vy,dy*kn*m-140);q.ground=null;q.stun=Math.min(.7,.1*Math.min(1,kn/240)+kn*m/2400);
  {const a=P[by];if(a&&a!==q&&a.human&&!a.remote&&!tut&&!demo&&!two())mxp.dmg+=dm}
  setEx(q,'kizgin',1.1);if(P[by]&&P[by]!==q)setEx(P[by],'gul',.7);
@@ -563,7 +568,7 @@ function update(dt){
      const deck=plats[0],side=P[0].x<W/2?1:-1;
      p.x=deck.x+deck.w/2+side*(deck.w/2-80);p.y=deck.y-90;p.face=-side;
     }else{p.x=W/2+rnd(-140,140);p.y=-20}
-    p.vx=0;p.vy=0;p.inv=1.8;p.stun=0;p.ground=null;p.lastSurface=null;p.stepFx=0;p.tilt=0;p.jumps=maxJumps(p);p.lastT=0;p.sp=.7}continue}
+    p.vx=0;p.vy=0;const hl=helpLv(p);p.inv=1.8+HELP.inv*hl;if(hl){texts.push({x:p.x,y:Math.max(90,p.y-70),txt:'Hamur desteği!',c:'#c98a00',l:1.4});ring(p.x,p.y-24,60,'#f3c13a',.4,6)}p.stun=0;p.ground=null;p.lastSurface=null;p.stepFx=0;p.tilt=0;p.jumps=maxJumps(p);p.lastT=0;p.sp=.7}continue}
   const o=!live?{mx:0}:p.remote?remoteInput(p):p.human?humanInput(p.i):aiInput(p,dt);
   if(p.ground){p.x+=p.ground.dx;p.y+=p.ground.dy}
   p.sq*=Math.pow(.0004,dt);p.hT-=dt;p.kT-=dt;p.exT-=dt;p.sp-=dt;p.cd-=dt;p.dj-=dt;p.inv-=dt;p.stun-=dt;p.drop-=dt;p.lastT-=dt;p.punch-=dt;p.jb-=dt;p.ledgeLock-=dt;p.trapT=(p.trapT||0)-dt;p.coy=p.ground?.1:p.coy-dt;
@@ -653,7 +658,10 @@ function update(dt){
   }
  }
  bullets=bullets.filter(b=>!b.dead&&b.x>-200&&b.x<W+200);
- if(live&&!game.noCrate){crateT-=dt;if(crateT<=0&&crates.length<2){crateT=rnd(6,9);const pl=plats[Math.random()*plats.length|0];crates.push({x:pl.x+rnd(30,pl.w-30),y:-40,vy:0,ground:null,w:DROPS[Math.random()*DROPS.length|0],t:0})}}
+ if(live&&!game.noCrate){crateT-=dt;if(crateT<=0&&crates.length<2){crateT=rnd(6,9);let pl=plats[Math.random()*plats.length|0],cx=null;
+  const lag=P.filter(p=>!p.dead&&helpLv(p)>0).sort((a,b)=>helpLv(b)-helpLv(a))[0];
+  if(lag&&Math.random()<HELP.crate){const near=plats.filter(q=>terrain.contains(q,lag.x,-30));pl=near.sort((a,b)=>Math.abs(terrain.height(a,lag.x)-lag.y)-Math.abs(terrain.height(b,lag.x)-lag.y))[0]||pl;if(near.length)cx=clamp(lag.x+rnd(-120,120),pl.x+30,pl.x+pl.w-30)}
+  crates.push({x:cx??pl.x+rnd(30,pl.w-30),y:-40,vy:0,ground:null,w:DROPS[Math.random()*DROPS.length|0],t:0})}}
  for(const c of crates){
   c.t+=dt;
   if(c.ground){
@@ -986,6 +994,9 @@ function drawCard(p,x,y,w,h){const shk=p.hT>0&&!RM?Math.sin(T*90)*p.hT*10:0;x+=s
   ctx.save();ctx.beginPath();ctx.arc(pcx,pcy,pr,0,7);ctx.clip();
   workshopArt.paint(ctx,p.appearance,pcx,pcy+pr*1.4,pr*2.85,{front:true,frame:fk===1?5:0});ctx.restore();
  }else if(ok(fn)){const im=IMG[fn],fh=pr*1.75,fw=fh*im.naturalWidth/im.naturalHeight,b=fk===2&&!RM?1+Math.sin(T*18)*.07*Math.min(1,p.kT*2):1;ctx.save();ctx.beginPath();ctx.arc(pcx,pcy,pr-1,0,7);ctx.clip();ctx.translate(pcx,pcy+pr*.12);ctx.scale(b,b);ctx.drawImage(im,-fw/2,-fh/2,fw,fh);ctx.restore()}
+ {const hl=helpLv(p);if(hl&&!p.out){const br=h*.19,bx=pcx-pr*.85,by=pcy-pr*.8,pu=RM?1:1+Math.sin(T*4)*.06;
+  ctx.save();ctx.translate(bx,by);ctx.scale(pu,pu);ctx.fillStyle='#b97f0c';ctx.beginPath();ctx.arc(0,2,br,0,7);ctx.fill();ctx.fillStyle='#f3c13a';ctx.beginPath();ctx.arc(0,0,br,0,7);ctx.fill();
+  ctx.fillStyle='#fff6d0';ctx.beginPath();ctx.arc(-br*.3,-br*.35,br*.28,0,7);ctx.fill();ctx.fillStyle=BRN;ctx.font=`800 ${Math.round(br*1.25)}px "Baloo 2",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+'+hl,0,br*.08);ctx.restore()}}
  const compact=w<h*2.65,tx=x+h*.92,nm=game.kind==='online'?(p.i===meI()?'Sen':pname(p)):p.human&&!two()?'Sen':pname(p);ctx.fillStyle=BRN;ctx.font=`700 ${Math.round(h*.27)}px "Baloo 2",system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
  if(!compact)ctx.fillText(nm,tx,y+h*(tut ? .5 : .31),Math.max(12,w-h*1.95));
  const ml=p.dummy||p.lives>9?0:Math.max(p.lives,game.kind==='camp'?(CAMP[game.lvl].lives||3):game.lives||cfg.lives),hs=h*.27;
@@ -2019,5 +2030,5 @@ function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/
  if(state!=='over')draw()}
 $('intro').hidden=true;state='menu';show('menu');
 requestAnimationFrame(loop);
-window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP};
+window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP};
 })();
