@@ -492,7 +492,7 @@ window.SavrulStage = (() => {
       g.save(); g.translate(cx, cy); g.scale(sx * reveal, sy * reveal); g.translate(-cx, -cy);
       shadow(g, cx, cy, size * .42 * (1 - Math.min(.5, fx.lift / size)), size * .1, .3);
       const ch = cheer && t - cheer.t0 < art.CHEER_LEN ? cheer : null;
-      paintChar(g, setup, cx, cy - fx.lift, size, { yaw, frame, time: t, cheer: ch ? ch.id : null, cheerTime: ch ? t - ch.t0 : 0, maxX: w - 4 });
+      paintChar(g, setup, cx, cy - fx.lift, size, { yaw, frame, abilities: scene.abilities, time: t, cheer: ch ? ch.id : null, cheerTime: ch ? t - ch.t0 : 0, maxX: w - 4 });
       g.restore();
       fx.after?.();
     }

@@ -307,6 +307,121 @@ window.SavrulWorkshopArt = (() => {
     }else return false;
     return true;
   }
+  const relief = new Image(), pieces = new Image();
+  relief.src = 'assets/sc/imprint.webp';
+  pieces.src = 'assets/sc/parts.webp';
+  // Pixel bounds on the original 1254 square. The packaged atlas is smaller.
+  const bounds = {
+    damage:[37,38,363,365], duration:[448,62,359,311], perk:[826,103,420,227],
+    jump:[128,443,421,375], armor:[693,441,325,368], guard:[18,827,394,402],
+    swirl:[433,834,384,386], band:[841,852,361,356]
+  };
+  function part(g, key, x, y, width, level = 0) {
+    const [left, top, w, h] = bounds[key === 'speed' ? 'perk' : key];
+    const scale = pieces.naturalWidth / 1254, height = width * h / w;
+    if (!scale) { clay(g,x,y,width*.42,height*.42,'#f3bd25'); return; }
+    if (level) dot(g,x,y+height*.24,width*.46,height*.34,'rgba(75,27,8,.35)');
+    g.drawImage(pieces,left*scale,top*scale,w*scale,h*scale,x-width/2,y-height/2,width,height);
+    if (level) {
+      const r = width * .085;
+      const cy = y + height * .4;
+      for (let i = 0; i < level; i++) {
+        const cx = x+(i-(level-1)/2)*r*2.2;
+        dot(g,cx,cy,r*1.18,r*1.18,'#794118');
+        dot(g,cx,cy-r*.17,r*.86,r*.86,'#ffe55b');
+        dot(g,cx-r*.25,cy-r*.42,r*.37,r*.37,'#fff8d3');
+      }
+    }
+  }
+
+  // These sit outside the face so eyes, hair and the held toy stay readable.
+  function gear(g, levels, x, feet, size) {
+    if (!levels) return;
+    const {speed,jump,armor,guard} = levels;
+    g.save(); g.translate(x,feet); g.scale(size/100,size/100);
+    if (speed) part(g,'speed',-41,-47,29+speed*4,speed);
+    if (armor) part(g,'armor',-27,-25,19+armor*3,armor);
+    if (guard) part(g,'guard',19,-13,17+guard*3,guard);
+    if (jump) part(g,'jump',-15,-9,21+jump*3,jump);
+    g.restore();
+  }
+
+  // Faces and clothing remain editable. Turn the distinctive features with the head.
+  function friend(g, setup, add, S, P, cy, wave) {
+    const id = setup.body;
+    if (id === 'cat') {
+      for (const side of [-1,1]) {
+        if (setup.ears === 'none') {
+          const p = P(side*26,-34,1);
+          add(p.z, () => {
+            g.save();g.translate(p.x,p.y);g.rotate(side*.32*cy);
+            for(const [r,fill] of [[15,'#ff8932'],[9,'#fc9993']]){
+              if(r===9&&cy<=0)continue;
+              const shades=colors(fill),grad=g.createLinearGradient(-r,-r,r,r);
+              grad.addColorStop(0,shades.light);grad.addColorStop(.54,fill);grad.addColorStop(1,shades.dark);
+              g.fillStyle=grad;g.beginPath();g.moveTo(-r,4);
+              g.quadraticCurveTo(0,-r*2.85,r,4);g.quadraticCurveTo(r,12,0,11);
+              g.quadraticCurveTo(-r,10,-r,4);g.fill();
+            }
+            g.restore();
+          });
+        }
+        const p = S(side*.82,-.23);
+        if (p.z>0) add(p.z,()=>{
+          clay(g,p.x,p.y,8,5,'#ffcc90',0,false);
+          for (const k of [-1,1]) rope(g,'#673d32',2,[[p.x,p.y+k*2],[p.x+side*16*cy,p.y+k*5]]);
+        });
+      }
+      const nose=S(0,-.15);
+      if(nose.z>0)add(nose.z+2,()=>clay(g,nose.x,nose.y,4.5*cy,3.2,'#793b37'));
+      for(let i=-1;i<=1;i++){
+        const p=S(i*.46,.79);
+        if(p.z>0)add(p.z,()=>clay(g,p.x,p.y,3,8,'#c64e1a',i*.28,false));
+      }
+    } else if (id === 'bee') {
+      for(const side of [-1,1]){
+        const tip=P(side*23,-53+wave*2,3), root=P(side*12,-33,2);
+        add(tip.z,()=>{
+          rope(g,'#583321',4,[[root.x,root.y],[tip.x,tip.y]]);
+          clay(g,tip.x,tip.y,6,6,'#593127');
+        });
+        const wing=P(side*40,-10,-16);
+        add(wing.z,()=>clay(g,wing.x,wing.y,12,24,'#c1f5fe',side*cy*(.76+wave*.18),false));
+      }
+      for(const ph of [.68,-.68]){
+        const belt=[];
+        for(let i=0;i<=24;i++){
+          const point=S(i/24*TAU,ph,43);
+          point.y+=point.z*.11;belt.push(point);
+        }
+        add(3,()=>{for(const run of ringRuns(belt,true))rope(g,'#623526',8,run)});
+      }
+    } else if(id === 'dino') {
+      for(let k=-2;k<=2;k++){
+        const a=k*.45,p=P(Math.sin(a)*45,-45*Math.cos(a),-8);
+        add(-48,()=>clay(g,p.x,p.y,9,14-Math.abs(k)*2,'#ff7433',a*cy,false));
+      }
+      for(const side of [-1,1])for(let k=0;k<3;k++){
+        const p=S(side*(1.1+k*.21),k===1?.12:-.04);
+        if(p.z>0)add(5,()=>clay(g,p.x,p.y,2.5,3.2,'#e8f477',0,false));
+      }
+      const muzzle=S(0,-.31);
+      if(muzzle.z>0)add(4,()=>{
+        clay(g,muzzle.x,muzzle.y,22*Math.max(.4,cy),12,'#b0e873',0,false);
+        for(const s of [-1,1])clay(g,muzzle.x+s*5*cy,muzzle.y-5,2*cy,2,'#457946',0,false);
+      });
+    } else if(id === 'puffin') {
+      for(const side of [-1,1]){
+        const cheek=S(side*.35,-.02);
+        if(cheek.z>0)add(1,()=>clay(g,cheek.x,cheek.y,20*cheek.z/42,26,'#fff1d6',side*.17,false));
+        const wing=P(side*38,11,-7);
+        add(wing.z,()=>clay(g,wing.x,wing.y,10,20,'#283a85',-side*cy*(.5+wave*.12),false));
+      }
+      const bill=S(0,-.18,46);
+      if(bill.z>0)add(48,()=>clay(g,bill.x,bill.y,10*Math.max(.48,cy),5,'#ff9124'));
+    }
+  }
+
   function paint(ctx, setup, x, y, size, opts = {}) {
     const color=shop.pickColor(setup.body), pattern=PATTERNS[setup.body]?setup.body:null;
     const frame=opts.frame || 0, tick=opts.time || 0;
@@ -367,6 +482,7 @@ window.SavrulWorkshopArt = (() => {
     const layers=[];
     const add=(z,fn)=>layers.push({z,fn});
 
+    friend(ctx,setup,add,S,P,cy,wave);
     /* kulaklar */
     if(setup.ears==='round'){
       for(const side of [-1,1]){
@@ -502,7 +618,7 @@ window.SavrulWorkshopArt = (() => {
         add(e.z,()=>{
           const large=setup.eyes==='wide', sleepy=setup.eyes==='sleepy';
           if(frame!==5&&expressEye(ctx,expr,e,k,side,large,lidColor,browInk))return;
-          if(opts.imprint)dot(ctx,e.x+.6,e.y+2,(large?15:12)*k,large?17:sleepy?8:14,'rgba(47,18,8,.28)');
+          if(relief.naturalWidth)dot(ctx,e.x+.6,e.y+2,(large?15:12)*k,large?17:sleepy?8:14,'rgba(47,18,8,.28)');
           clay(ctx,e.x,e.y,(large?14:11)*k,large?17:sleepy?8:14,cream,0,false);
           const px=e.x+pupilShift*k;
           if(frame===5){
@@ -557,8 +673,9 @@ window.SavrulWorkshopArt = (() => {
     /* çiz: arkadakiler → kafa → öndekiler */
     layers.sort((a,b)=>a.z-b.z);
     for(const l of layers)if(l.z<0)l.fn();
-    clay(ctx,0,headY,R,R,color,0,true,pattern,opts.imprint);
+    clay(ctx,0,headY,R,R,color,0,true,pattern,relief);
     for(const l of layers)if(l.z>=0)l.fn();
+    gear(ctx,opts.abilities,0,14,100);
     const mouth={x:m.x,y:m.y};
     ctx.restore();
     if(opts.bubble&&pose&&CHEER_WORDS[opts.cheer]){
@@ -571,54 +688,27 @@ window.SavrulWorkshopArt = (() => {
   }
 
   /* ---------- silahlar ---------- */
-  /* Yükseltme parçalarının resim üzerindeki yerleri (0–1). ring: namlu halkası [x,y,yükseklik] */
+  // Coordinates are relative to each toy's silhouette. Apply the skin first,
+  // so the additions retain their colour even with animated rainbow skins.
   const ANCHOR = {
-    pistol: { ring:[.58,.3,.42], tip:[.92,.3], bat:null },
-    smg:    { ring:[.7,.44,.33], tip:[.95,.44], bat:[.6,.74] },
-    shot:   { ring:[.5,.42,.46], tip:[.93,.4], bat:[.27,.16] },
-    rocket: { ring:[.42,.33,.52], tip:[.98,.33], bat:[.62,.72] },
-    glove:  { ring:[.45,.4,.26], tip:[.86,.44], bat:[.14,.2] }
+    pistol: { perk:[.26,.19], damage:[.69,.46] },
+    smg:    { perk:[.21,.14], damage:[.61,.57], duration:[.39,.78] },
+    shot:   { perk:[.43,.22], damage:[.72,.49], duration:[.39,.73] },
+    rocket: { perk:[.29,.12], damage:[.59,.43], duration:[.35,.7] },
+    glove:  { perk:[.17,.16], damage:[.75,.46], duration:[.29,.68] },
+    gum:    { perk:[.37,.12], damage:[.36,.57], duration:[.61,.76] },
+    swirl:  { perk:[.49,.08], damage:[.78,.63], duration:[.4,.77] },
+    band:   { perk:[.27,.09], damage:[.76,.49], duration:[.39,.76] }
   };
-  const LEVEL_COLOR = ['', '#f08a24', '#e23b36', '#f3c13a'];
-  function decorate(ctx, name, x, y, w, h, up, t) {
-    const a = ANCHOR[name]; if (!a || !up) return;
-    const dmg = up.damage||0, dur = up.duration||0;
-    if (dmg) {
-      const c = LEVEL_COLOR[dmg], rw = Math.max(2.5,w*.045), rh = a.ring[2]*h*1.12;
-      for (let i=0;i<dmg;i++) {
-        const cx = x+a.ring[0]*w+(i-(dmg-1)/2)*rw*1.9, cy = y+a.ring[1]*h;
-        const g = ctx.createLinearGradient(cx-rw,0,cx+rw,0);
-        g.addColorStop(0,colors(c).dark);g.addColorStop(.45,colors(c).light);g.addColorStop(1,colors(c).dark);
-        ctx.fillStyle=g;roundRect(ctx,cx-rw/2,cy-rh/2,rw,rh,rw/2);ctx.fill();
-        ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(cx-rw*.15,cy-rh*.38,rw*.22,rh*.3);
-      }
-      if (dmg>=2) { // namlu üstünde hamur dikenleri
-        const cx=x+a.ring[0]*w, top=y+a.ring[1]*h-a.ring[2]*h*.56;
-        for(let i=-1;i<=1;i++){
-          ctx.fillStyle=i?colors(c).dark:c;ctx.beginPath();
-          const bx=cx+i*w*.07;ctx.moveTo(bx-w*.03,top+2);ctx.lineTo(bx,top-h*.13);ctx.lineTo(bx+w*.03,top+2);ctx.closePath();ctx.fill();
-        }
-      }
-      if (dmg>=3) { // altın namlu ucu ve kıvılcımlar
-        const tx=x+a.tip[0]*w, ty=y+a.tip[1]*h, r=Math.max(3,h*.1);
-        clay(ctx,tx,ty,r*.7,r*1.4,'#f3c13a',0,false);
-        if(!reducedMotion.matches)for(let k=0;k<4;k++){
-          const an=t*3+k*TAU/4, rr=h*.28;
-          ctx.globalAlpha=.55+.45*Math.sin(t*7+k);
-          star(ctx,tx+Math.cos(an)*rr*.6,ty+Math.sin(an)*rr,Math.max(2,h*.07),'#ffe07a');
-        }
-        ctx.globalAlpha=1;
-      }
-    }
-    if (dur && a.bat) { // yeşil hamur pil, dolu hücre sayısı = seviye
-      const bw=w*.2, bh=Math.max(5,h*.12), bx=x+a.bat[0]*w-bw/2, by=y+a.bat[1]*h-bh/2;
-      ctx.fillStyle='#1d6e40';roundRect(ctx,bx-1,by+1,bw+2,bh+1,bh/2);ctx.fill();
-      ctx.fillStyle='#2a9d5c';roundRect(ctx,bx,by,bw,bh,bh/2);ctx.fill();
-      ctx.fillStyle='#1d6e40';ctx.fillRect(bx+bw,by+bh*.3,Math.max(1.5,bw*.07),bh*.4);
-      for(let i=0;i<3;i++){
-        ctx.fillStyle=i<dur?'#ffe07a':'#145233';
-        roundRect(ctx,bx+bw*.1+i*bw*.28,by+bh*.22,bw*.22,bh*.56,1.5);ctx.fill();
-      }
+  function decorate(ctx,name,x,y,w,h,up) {
+    const a=ANCHOR[name];
+    if(!a)return;
+    for(const key of ['perk','damage','duration']){
+      const level=up[key];
+      if(!level||!a[key])continue;
+      const [u,v]=a[key];
+      const width=(key==='perk' ? .36 : .22)*w*(.89+.085*level);
+      part(ctx,key,x+u*w,y+v*h,width,level);
     }
   }
   function skinFilter(skin, extra) {
@@ -635,7 +725,7 @@ window.SavrulWorkshopArt = (() => {
     ctx.filter=skinFilter(skin,extra);
     ctx.drawImage(image,x,y,w,h);
     ctx.filter='none';
-    if(extra)decorate(ctx,extra.name,x,y,w,h,extra,extra.time||0);
+    if(extra)decorate(ctx,extra.name,x,y,w,h,extra);
     ctx.restore();
   }
   /* Kalınlığı olan, istenen açıda döndürülebilen silah. */
@@ -647,7 +737,7 @@ window.SavrulWorkshopArt = (() => {
     f.clearRect(0,0,W,H);
     f.filter=skinFilter(skin,extra);
     f.drawImage(image,pad,pad,w,h);f.filter='none';
-    if(extra)decorate(f,extra.name,pad,pad,w,h,extra,extra.time||0);
+    if(extra)decorate(f,extra.name,pad,pad,w,h,extra);
     d.clearRect(0,0,W,H);d.filter='brightness(.5) saturate(1.2)';d.drawImage(flat,0,0);d.filter='none';
     const c=Math.cos(yaw), s=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
     const sx=Math.sign(c||1)*Math.max(.07,Math.abs(c)), depth=w*.13, layers=Math.max(6,Math.round(depth/1.6));
@@ -684,5 +774,5 @@ window.SavrulWorkshopArt = (() => {
       ctx.restore();
     }
   }
-  return { paint, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
+  return { paint, part, gear, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
 })();
