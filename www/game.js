@@ -59,7 +59,7 @@ const DAILY=[{k:'ko_rocket',t:'Roketle 3 rakip düşür',n:3,c:15},{k:'ko_glove'
  {k:'win_hard',t:'Zor botlara karşı bir maç kazan',n:1,c:25},{k:'camp',t:'Kamp alanında bir bölüm kazan',n:1,c:15},{k:'multi',t:'Tek maçta 3 rakip düşür',n:1,c:15},
  {k:'win_timed',t:'Süreli bir maç kazan',n:1,c:12},{k:'online',t:'Çevrimiçi bir maç oyna',n:1,c:20}];
 const DAILY_N=3,DAILY_BONUS=15;
-const TUT=['Kolu sürükleyerek yürü','Sarı tuşla zıpla','Havadayken tekrar bas: çift zıplama','Kolu bırak, mavi tuşla kalkan aç','Yön verip mavi tuşla atıl','Kırmızı tuşla 3 kez ateş et','Kukla Mavi\'yi platformdan düşür'];
+const tutorial=SavrulTutorial,TUT=tutorial.steps;
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -206,7 +206,7 @@ function startGame(kind,lvl,opts){audio();demo=false;PC=COL.slice();$('intro').h
  tut=isTut?{step:0,moved:0,shots:0,done:0}:null;
  cam.x=W/2;cam.y=H/2;cam.z=1;applyCam();
  state='count';stT=3;sfx.beep();clearInput();
- hideAll();$('pz').hidden=false;$('trainBar').hidden=!isTrain;if(isTrain)trainMark();document.body.classList.add('playing')}
+ hideAll();if(isTut)tutorial.toggleHud(true);$('pz').hidden=false;$('trainBar').hidden=!isTrain;if(isTrain)trainMark();document.body.classList.add('playing')}
 /* antrenman alanı: kuklalar, sınırsız can, ödül yok; atölyeden gelen deneme seviyeleri yalnız burada geçerli */
 let trainOpts=null;
 function trainSetup(p,o){
@@ -513,7 +513,14 @@ function update(dt){
     if(p.remote)remoteInput(p);
     else if(inp[p.i])inp[p.i].move=null;
    }
-   p.rT-=dt;if(p.rT<=0&&live){p.dead=false;p.x=W/2+rnd(-140,140);p.y=-20;p.vx=0;p.vy=0;p.inv=1.8;p.stun=0;p.ground=null;p.lastSurface=null;p.stepFx=0;p.tilt=0;p.jumps=maxJumps(p);p.lastT=0;p.sp=.7}continue}
+   p.rT-=dt;if(p.rT<=0&&live){
+    p.dead=false;
+    // Keep the stationary tutorial dummy on the practice deck after an early fall.
+    if(tut&&p.dummy){
+     const deck=plats[0],side=P[0].x<W/2?1:-1;
+     p.x=deck.x+deck.w/2+side*(deck.w/2-80);p.y=deck.y-90;p.face=-side;
+    }else{p.x=W/2+rnd(-140,140);p.y=-20}
+    p.vx=0;p.vy=0;p.inv=1.8;p.stun=0;p.ground=null;p.lastSurface=null;p.stepFx=0;p.tilt=0;p.jumps=maxJumps(p);p.lastT=0;p.sp=.7}continue}
   const o=!live?{mx:0}:p.remote?remoteInput(p):p.human?humanInput(p.i):aiInput(p,dt);
   if(p.ground){p.x+=p.ground.dx;p.y+=p.ground.dy}
   p.sq*=Math.pow(.0004,dt);p.hT-=dt;p.kT-=dt;p.exT-=dt;p.sp-=dt;p.cd-=dt;p.dj-=dt;p.inv-=dt;p.stun-=dt;p.drop-=dt;p.lastT-=dt;p.punch-=dt;p.jb-=dt;p.trapT=(p.trapT||0)-dt;p.coy=p.ground?.1:p.coy-dt;
@@ -528,13 +535,13 @@ function update(dt){
   else if(p.guard>0){p.vx=0}
   else if(p.stun>0){p.vx*=Math.pow(.5,dt)}
   else{const tg=(o.mx||0)*340*(1+.06*AB(p,'speed')),a=p.ground?3200:1700;p.vx+=clamp(tg-p.vx,-a*dt,a*dt);if(p.human&&o.mx)p.face=Math.sign(o.mx)}
-  if(tut&&p.human&&tut.step===0&&p.ground){tut.moved+=Math.abs(p.vx)*dt;if(tut.moved>260)tutNext()}
+  if(tut&&p.human&&tut.step===0&&p.ground){tut.moved+=Math.abs(p.vx)*dt;if(tut.moved>TUT[0].distance)tutNext()}
   if(o.jump&&p.stun<.2){p.jb=.13;if(!p.ground&&p.coy<=0&&p.jumps>0){p.jumps--;p.jb=0;p.vy=-700*(1+.04*AB(p,'jump'));p.dj=.3;p.sq=.22;EV('j',p.x|0,p.y|0);if(p.human&&!p.remote&&!tut&&!demo&&game.kind!=='train')daily('dj',1);ring(p.x,p.y,46,'#ffffffaa',.25,4);sfx.jump();surfaceBurst(p.lastSurface,p.x,p.y,440);if(tut&&p.human&&tut.step===2)tutNext()}}
   if(p.jb>0&&(p.ground||p.coy>0)&&p.stun<.2){p.jb=0;p.coy=0;p.vy=-800*(1+.04*AB(p,'jump'));p.ground=null;p.sq=.25;sfx.jump();EV('J');surfaceBurst(p.lastSurface,p.x,p.y,360);if(tut&&p.human&&tut.step===1)tutNext()}
   if(o.down&&p.ground){p.drop=.25;p.ground=null}
   if(live&&Number.isFinite(p.weaponTime)&&(p.weaponTime-=dt/game.speed)<=0)equip(p,'pistol');
   if(o.fire&&p.cd<=0)shoot(p);
-  if(tut&&p.human&&tut.step===5&&tut.shots>=3)tutNext();
+  if(tut&&p.human&&tut.step===5&&tut.shots>=TUT[5].shots)tutNext();
   p.vy=Math.min(p.vy+G*dt,1500);
   const px=p.x,py=p.y,wasG=p.ground,lv=p.vy;
   actions.drift(p,weather,dt);
@@ -740,6 +747,12 @@ function spriteFace(ex,fr,row,dw,dh,over){const e=EYEP[fr];if(ex==='normal'||!e)
   ctx.fillStyle='#7fd0ff';ctx.beginPath();ctx.moveTo(x-34,y-26);ctx.quadraticCurveTo(x-28,y-16,x-34,y-12);ctx.quadraticCurveTo(x-40,y-16,x-34,y-26);ctx.fill();
   if(!noMouth){ctx.strokeStyle=ink;ctx.lineWidth=3;pl([0,1,2,3,4,5,6].map(q=>[mx+(q-3)*2.6,mouthY+(q%2?-2:2)]));ctx.stroke()}}
  ctx.restore()}
+function paintHat(g,hz,fr){
+ if(!hz||!ok('hat_'+hz.n))return;
+ const im=IMG['hat_'+hz.n],hh=hz.w*im.naturalHeight/im.naturalWidth;
+ const hx=HEAD[fr][1]*CS,hy=(HEAD[fr][0]-CCH)*CS+hz.sink;
+ g.drawImage(im,hx-hz.w/2,hy-hh,hz.w,hh);
+}
 function drawPlayer(p){if(p.dead)return;if(p.inv>0&&Math.floor(p.inv*14)%2)return;
  const f=p.face;let fr=0;
  if(p.falling)fr=6;else if(p.stun>0)fr=5;else if(!p.ground)fr=p.vy>450&&!support(p.x,p.y)?6:p.dj>0?4:3;else if(Math.abs(p.vx)>30)fr=[1,0,2,0][Math.floor(p.walk*.6)%4];
@@ -777,7 +790,7 @@ function drawPlayer(p){if(p.dead)return;if(p.inv>0&&Math.floor(p.inv*14)%2)retur
  if(p.appearance)workshopArt.paint(ctx,p.appearance,0,0,57,{frame:fr,time:T,expr:ex});
  else if(ok('chars')){ctx.drawImage(IMG.chars,fr*CCW,(p.row??p.i)*CCH,CCW,CCH,-dw/2,-dh,dw,dh);spriteFace(ex,fr,p.row??p.i,dw,dh,0);spriteFace(ex,fr,p.row??p.i,dw,dh,1)}
  else{ctx.fillStyle=PC[p.i];ctx.beginPath();ctx.ellipse(0,-26,19,22,0,0,7);ctx.fill()}
- const hz=p.appearance?null:HATS[p.hat];if(hz&&ok('hat_'+hz.n)){const im=IMG['hat_'+hz.n],hh=hz.w*im.naturalHeight/im.naturalWidth,hx=HEAD[fr][1]*CS,hy=-dh+HEAD[fr][0]*CS+hz.sink;ctx.drawImage(im,hx-hz.w/2,hy-hh,hz.w,hh)}
+ if(!p.appearance)paintHat(ctx,HATS[p.hat],fr);
  ctx.restore();
  if(fr!==6&&ok('w_'+p.wp))drawHeld(p,fr);
  ctx.restore();
@@ -906,18 +919,26 @@ function drawCard(p,x,y,w,h){const shk=p.hT>0&&!RM?Math.sin(T*90)*p.hT*10:0;x+=s
   workshopArt.paint(ctx,p.appearance,pcx,pcy+pr*1.4,pr*2.85,{front:true,frame:fk===1?5:0});ctx.restore();
  }else if(ok(fn)){const im=IMG[fn],fh=pr*1.75,fw=fh*im.naturalWidth/im.naturalHeight,b=fk===2&&!RM?1+Math.sin(T*18)*.07*Math.min(1,p.kT*2):1;ctx.save();ctx.beginPath();ctx.arc(pcx,pcy,pr-1,0,7);ctx.clip();ctx.translate(pcx,pcy+pr*.12);ctx.scale(b,b);ctx.drawImage(im,-fw/2,-fh/2,fw,fh);ctx.restore()}
  const compact=w<h*2.65,tx=x+h*.92,nm=game.kind==='online'?(p.i===meI()?'Sen':pname(p)):p.human&&!two()?'Sen':pname(p);ctx.fillStyle=BRN;ctx.font=`700 ${Math.round(h*.27)}px "Baloo 2",system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
- if(!compact)ctx.fillText(nm,tx,y+h*.31,Math.max(12,w-h*1.95));
+ if(!compact)ctx.fillText(nm,tx,y+h*(tut ? .5 : .31),Math.max(12,w-h*1.95));
  const ml=p.dummy||p.lives>9?0:Math.max(p.lives,game.kind==='camp'?(CAMP[game.lvl].lives||3):game.lives||cfg.lives),hs=h*.27;
  if(ml&&ml<=3&&!compact){for(let l=0;l<ml;l++)heart(tx+hs*.55+l*hs*1.12,y+h*.7,hs,l<p.lives)}
  else if(ml){heart(tx+hs*.55,y+h*.7,hs,true);ctx.fillStyle=BRN;ctx.font=`700 ${Math.round(h*.25)}px "Baloo 2",system-ui,sans-serif`;ctx.fillText('×'+p.lives,tx+hs*1.2,y+h*.72)}
- const d=Math.round(p.dmg),bump=p.hT>0&&!RM?1+p.hT*.25:1;ctx.save();ctx.translate(x+w-h*.14,y+h*(compact?.29:.5));ctx.scale(bump,bump);ctx.textAlign='right';ctx.textBaseline='middle';
- ctx.font=`800 ${Math.round(h*(compact?.34:.44))}px "Baloo 2",system-ui,sans-serif`;const txt=p.out?'×':d+'%';ctx.fillStyle=d<20?BRN:dmgCol(d);ctx.fillText(txt,0,0,Math.max(23,w-h*.95));ctx.restore();
+ const d=Math.round(p.dmg),bump=p.hT>0&&!RM?1+p.hT*.25:1;ctx.save();ctx.translate(x+w-h*.14,y+h*(compact&&!tut ? .29 : .5));ctx.scale(bump,bump);ctx.textAlign='right';ctx.textBaseline='middle';
+ ctx.font=`800 ${Math.round(h*(compact&&!tut ? .34 : .44))}px "Baloo 2",system-ui,sans-serif`;const txt=p.out?'×':d+'%';ctx.fillStyle=d<20?BRN:dmgCol(d);ctx.fillText(txt,0,0,Math.max(23,w-h*.95));ctx.restore();
  if(p.wp!=='pistol'&&ok('w_'+p.wp)&&!p.out){const im=IMG['w_'+p.wp],wh=h*.4,ww=wh*im.naturalWidth/im.naturalHeight,timed=Number.isFinite(p.weaponTime),cwid=ww+(timed?65:p.ammo!==Infinity?30:12),cx0=x+h*.7,cy=y+h+7;
   ctx.fillStyle='#cdb48c';rr(cx0,cy+2,cwid,wh+6,8);ctx.fill();ctx.fillStyle=clayTex();rr(cx0,cy,cwid,wh+6,8);ctx.fill();workshopArt.drawWeapon(ctx,im,cx0+5,cy+3,ww,wh,p.loadout?.[p.wp]?.skin);
   if(p.ammo!==Infinity){ctx.fillStyle=BRN;ctx.font='700 12px "Baloo 2",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(timed?p.ammo+' · '+Math.ceil(p.weaponTime)+' sn':p.ammo,cx0+ww+9,cy+3+wh/2)}}
  ctx.globalAlpha=1}
 function shade(hex,k){const n=parseInt(hex.slice(1),16),f=v=>clamp(Math.round(k<0?v*(1+k):v+(255-v)*k),0,255);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
 function drawHud(){
+ if(tut){
+  const left=SA.l+8,right=cw-SA.r-66,width=right-left;
+  const w=Math.min(150,width*.18),h=clamp(Math.min(ch*.105,w*.42),28,47);
+  drawCard(P[0],left,SA.t+8,w,h);
+  drawCard(P[1],right-w,SA.t+8,w,h);
+  tutorial.updateHud(tut,P[0]);
+  return;
+ }
  const n=P.length,y=SA.t+8,h=clamp(ch*.1,36,48),gap=8;
  const left=SA.l+8,right=cw-SA.r-8,middle=cw/2,reserve=28;
  const half=Math.min(middle-reserve-left,right-middle-reserve);
@@ -977,7 +998,7 @@ function moveButton(c,p,highlight,color){
  ctx.restore();
 }
 function drawControls(){const L=layout(),tp=two()&&state!=='layout',ts=tut&&tut.step<TUT.length?tut.step:-1;
- L.forEach((c,i)=>{btn(c.jump,c.r,'jump',inp[i].jump,tp&&PC[i],ts===1||ts===2);btn(c.fire,c.r*1.15,'fire',inp[i].fire,tp&&PC[i],ts===5);
+ L.forEach((c,i)=>{btn(c.jump,c.r,'jump',inp[i].jump,tp&&PC[i],ts===1||ts===2);btn(c.fire,c.r*1.15,'fire',inp[i].fire,tp&&PC[i],ts===5||ts===6);
   const behind=P.some(p=>!p.dead&&Math.hypot(ax+as*p.x-c.move.x,ay+as*(p.y-30)-c.move.y)<c.mr+26*as);
   ctx.globalAlpha=behind?.45:1;
   moveButton(c,P[tp?i:meI()],ts===3||ts===4,tp&&PC[i]);
@@ -985,7 +1006,7 @@ function drawControls(){const L=layout(),tp=two()&&state!=='layout',ts=tut&&tut.
   if(state==='layout')return;
   let st=null;for(const t of touches.values())if(t.p===i&&t.kind==='stick')st=t;const R=c.r*1.3;
   const ox=st?st.ox:(c.zone[0]+c.zone[1])/2,oy=st?st.oy:ch-SA.b-R-24;
-  if(ts===0){const s=1+.1*Math.sin(performance.now()/160);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(ox,oy,R*1.2*s,0,7);ctx.stroke()}
+  if(ts===0||ts===4){const s=FX()?1+.1*Math.sin(T*6):1;ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(ox,oy,R*1.2*s,0,7);ctx.stroke()}
   const kx=st?ox+clamp(st.x-ox,-R,R):ox,ky=st?oy+clamp(st.y-oy,-R,R):oy,kc=tp?PC[i]:PC[0];ctx.globalAlpha=falls.some(f=>Math.abs(ax+f.x*as-ox)<R+48)? .25 : st?.95:.6;
   ctx.fillStyle='#ffffff2e';ctx.beginPath();ctx.arc(ox,oy,R,0,7);ctx.fill();ctx.strokeStyle='#ffffffc8';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#b89c70';ctx.beginPath();ctx.arc(kx,ky+4,R*.46,0,7);ctx.fill();ctx.fillStyle=clayTex();ctx.beginPath();ctx.arc(kx,ky,R*.46,0,7);ctx.fill();
@@ -1011,7 +1032,6 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#fff';ctx.font='800 22px "Baloo 2",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('Son düşüş',SA.l+86,SA.t+31);
   ctx.font='600 13px "Baloo 2",system-ui,sans-serif';ctx.fillText('Geçmek için dokun',SA.l+86,SA.t+52);return}
  drawWorld(P,bullets,booms,crates);drawFg();drawOffscreen();drawControls();drawHud();
- if(tut&&tut.step<TUT.length)banner(TUT[tut.step],'Adım '+(tut.step+1)+' / '+TUT.length,SA.t+72);
  if(tut&&tut.step>=TUT.length)big('Harika!','#f3c13a');
  if(state==='count'&&!tut&&stT>1.05){
   ctx.save();ctx.translate(cw/2,ch*.69);ctx.scale(.88,.88);ctx.translate(-cw/2,0);
@@ -1036,10 +1056,9 @@ function recordAlbum(me,won){
  if(result.ok)endNote('+'+result.earned+' hamur',result.rewards.join(' · '));else endNote('',result.message);
 }
 function matchEnd(){if(state==='over')return;if(game.kind==='online'){onlineMatchEnd();return}state='over';$('menuB').textContent='Menü';$('again').disabled=false;$('again').hidden=false;$('pz').hidden=true;document.body.classList.remove('playing');
- const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';$('eE').hidden=true;$('end').classList.remove('tut');
+ const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';$('eE').hidden=true;
  const again=$('again');let w;
- if(tut){$('eT').textContent='Eğitim tamam!';$('eT').style.color=INK;$('eS').textContent='Artık hazırsın. Hızlı bir maçla dene.';$('eB').textContent='';$('podrow').hidden=true;$('badges').hidden=true;$('eC').hidden=true;$('eX').hidden=true;$('end').classList.add('tut');
-  again.textContent='Hızlı maç';again.onclick=()=>startGame('quick');$('end').hidden=false;confetti();return}
+ if(tut){openLessons(true);confetti();return}
  $('podrow').hidden=false;$('badges').hidden=false;
  const byLives=L=>L.slice().sort((a,b)=>b.lives-a.lives||a.dmg-b.dmg)[0];
  if(game.timeout)w=byLives(P);else if(!two()&&P[0].out)w=byLives(P.slice(1));else w=P.find(p=>!p.out)||byLives(P);
@@ -1099,10 +1118,10 @@ function endNote(big,small){const e=$('eD');let b=e.querySelector('b'),s=e.query
 function endChip(txt,cls,med){const e=mk('span',cls||'');if(med){const im=mk('img');im.src='assets/med_'+med+'.webp';im.alt='';e.append(im)}e.append(txt);$('badges').append(e)}
 function star2(g,x,y,R1,R2,c){g.fillStyle=c;g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R2:R1;g[k?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke()}
 function pause(){if(!['play','count','ending'].includes(state))return;clearInput();if(game.kind==='online'){$('restart').hidden=true;$('quit').textContent='Odadan çık';$('pause').hidden=false;return}$('restart').hidden=false;$('quit').textContent=game.kind==='train'?'Atölyeye dön':'Menü';saved=state;state='paused';$('pause').hidden=false}
-const SCREENS=['menu','custom','camp','set','atelier','events','online','profile','pause','end'];
+const SCREENS=['menu','tutorial','custom','camp','set','atelier','events','online','profile','pause','end'];
 let menuOpen=false;
-function hideAll(){menuOpen=false;SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
-function show(id){hideAll();$(id).hidden=false;menuOpen=id==='menu'||id==='atelier';refresh();if(menuOpen||id==='camp'||id==='custom'||id==='set'||id==='online'||id==='profile'){state='menu';document.body.classList.remove('playing');$('pz').hidden=true;$('lay').hidden=true;if(!demo&&!menuOpen)startDemo()}}
+function hideAll(){menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
+function show(id){hideAll();$(id).hidden=false;menuOpen=id==='menu'||id==='atelier'||id==='tutorial';refresh();if(menuOpen||id==='camp'||id==='custom'||id==='set'||id==='online'||id==='profile'){state='menu';document.body.classList.remove('playing');$('pz').hidden=true;$('lay').hidden=true;if(!demo&&!menuOpen)startDemo()}}
 function enterMenu(){const it=$('intro');if(state!=='intro'||loaded<FILES.length||it.classList.contains('out'))return;audio();sfx.go();it.classList.add('out');
  show('menu');$('quick').focus({preventScroll:true});setTimeout(()=>{it.hidden=true},RM?0:460)}
 $('intro').addEventListener('click',enterMenu);
@@ -1124,7 +1143,31 @@ $('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});$('t
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
  $('atelier').querySelector('[data-atelier-tab]').focus({preventScroll:true});
-});$('toTut').addEventListener('click',()=>startGame('tut'));
+});
+function openLessons(finished){
+ if(finished){hideAll();$('tutorial').hidden=false}
+ else show('tutorial');
+ arenaThumb($('lessonSky'),MAPS[0].bg);
+ const appearance=workshop.character(0);
+ const hat=!appearance&&unlocked().has(cfg.hat0)?HATS[cfg.hat0]:null;
+ tutorial.open(finished,(g,size,frame,time,cheer)=>{
+  if(appearance||!ok('chars')){
+   workshopArt.paint(g,appearance||LOOK0,0,0,size,{frame,time,cheer,cheerTime:time});
+   return;
+  }
+  const scale=size/(hat?78:57);
+  g.scale(scale,scale);
+  g.drawImage(IMG.chars,frame*CCW,0,CCW,CCH,-CCW*CS/2,-CCH*CS,CCW*CS,CCH*CS);
+  paintHat(g,hat,frame);
+ });
+ $('lessonStart').onclick=()=>startGame(finished?'quick':'tut');
+ $('lessonStart').focus({preventScroll:true});
+}
+$('toTut').addEventListener('click',()=>{audio();openLessons(false)});
+$('lessonRetry').addEventListener('click',()=>startGame('tut'));
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('tutorial').hidden)show('menu');
+});
 $('mCoin').addEventListener('click',()=>openAtelierTab('coins'));
 $('mProf').addEventListener('click',()=>{audio();openProfile()});
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('menu')));
@@ -1639,7 +1682,7 @@ function onlineMatchEnd(){if(state==='over')return;state='over';if(!ON){show('me
  ON.endRes={w:w.i,P:P.map(p=>[p.ko,p.falls,p.lives,p.out?1:0,r0(p.dmg)])};ON.sendT=0;ON.endShown=ON.mid;showOnlineEnd(w.i)}
 function showOnlineEnd(wi){$('pz').hidden=true;$('pause').hidden=true;document.body.classList.remove('playing');daily('online',1);
  const w=P[wi],me=meI(),youWon=wi===me;if(w&&youWon)cheer(w.appearance?.cheer);showCoins(matchCoins(P[me],youWon,false));showXP(award(youWon),false);
- const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';$('podrow').hidden=false;$('badges').hidden=false;$('end').classList.remove('tut');
+ const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';$('podrow').hidden=false;$('badges').hidden=false;
  $('eT').textContent=youWon?'Kazandın!':pname(w)+' kazandı!';$('eT').style.color=PC[wi]||INK;$('eS').textContent='Çevrimiçi maç · Oda '+(ON?ON.code:'')+(game.timeout?' · Süre doldu':'');
  recordAlbum(P[me],youWon);
  if(dailyJustDone.length)endNote('','Günlük görev tamam: '+dailyJustDone.join(' · '));
@@ -1673,6 +1716,7 @@ $('onCopyCode').addEventListener('click',()=>{if(ON)copyTxt(ON.code,$('onCopyCod
 const coarse=matchMedia('(pointer:coarse)');let last=performance.now();
 function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/61;if(t-last<minDt-1)return;
  const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
+ if(!$('tutorial').hidden){tutorial.draw(t,IMG,cfg.saver);return}
  const portrait=ch>cw&&state!=='menu'&&coarse.matches&&!document.body.classList.contains('force');
  if(state==='intro')introT+=dt;irisT=Math.max(0,irisT-dt);flashA=Math.max(0,flashA-dt*2.8);
  if(ON&&ON.role==='client'&&game.kind==='online'&&['play','count','ending'].includes(state)){if(hitstop>0)hitstop=Math.max(0,hitstop-dt);netStep(dt)}
