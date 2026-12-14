@@ -44,17 +44,18 @@ const HATS=[{n:'party',t:'Parti şapkası',w:32,sink:7},{n:'chef',t:'Aşçı şa
  {n:'crown',t:'Taç',w:36,sink:7},{n:'propeller',t:'Pervaneli kep',w:48,sink:14},{n:'headphones',t:'Kulaklık',w:60,sink:29},{n:'band',t:'Ter bandı',w:52,sink:17}];
 const FREE_HATS=[0,1,2];
 const HEAD=[[42,-5],[38,-5],[38,-4],[21,-2],[17,0],[77,0],[19,0]],CCW=150,CCH=140,CS=.6;
+// sk scales how often the level's bots use their smarter habits (tuned so a steady player wins ~95% of level 1 and ~45% of the final).
 const CAMP=[
  {n:'İlk adım',d:'Kolay bir bota karşı ısın.',bots:1,diff:0,map:3},
- {n:'Sadece roket',d:'Herkesin elinde sınırsız roket var.',bots:1,diff:1,map:0,wp:'rocket',reward:3},
- {n:'Çok hızlı',d:'Oyun yüzde 40 daha hızlı akıyor.',bots:1,diff:1,map:1,speed:1.4},
- {n:'Ay yürüyüşü',d:'Yerçekimi yarıya indi, iki bot var.',bots:2,diff:0,map:2,grav:.55,reward:4},
- {n:'Eldiven düellosu',d:'Sadece yaylı eldiven.',bots:1,diff:1,map:1,wp:'glove'},
- {n:'Tek can',d:'Herkesin tek canı var.',bots:2,diff:1,map:0,lives:1,reward:5},
+ {n:'Sadece roket',d:'Herkesin elinde sınırsız roket var.',bots:1,diff:1,map:0,wp:'rocket',reward:3,sk:.1},
+ {n:'Çok hızlı',d:'Oyun yüzde 40 daha hızlı akıyor.',bots:1,diff:1,map:1,speed:1.4,sk:.3},
+ {n:'Ay yürüyüşü',d:'Yerçekimi yarıya indi, iki bot var.',bots:2,diff:0,map:2,grav:.55,reward:4,sk:.2},
+ {n:'Eldiven düellosu',d:'Sadece yaylı eldiven.',bots:1,diff:1,map:1,wp:'glove',sk:.4},
+ {n:'Tek can',d:'Herkesin tek canı var.',bots:2,diff:1,map:0,lives:1,reward:5,sk:.15},
  {n:'Kalabalık',d:'Üç bota karşı tek başına.',bots:3,diff:0,map:3},
- {n:'Ağır vuruş',d:'Her vuruş 1,6 kat uzağa savurur.',bots:2,diff:1,map:2,knock:1.6,reward:6},
- {n:'Baloncuk fırtınası',d:'Herkeste sınırsız makineli.',bots:2,diff:2,map:1,wp:'smg'},
- {n:'Final',d:'Üç zor bot. Son kalan sen ol.',bots:3,diff:2,map:2,reward:7}];
+ {n:'Ağır vuruş',d:'Her vuruş 1,6 kat uzağa savurur.',bots:2,diff:1,map:2,knock:1.6,reward:6,sk:.3},
+ {n:'Baloncuk fırtınası',d:'Herkeste sınırsız makineli.',bots:2,diff:2,map:1,wp:'smg',sk:.62},
+ {n:'Final',d:'Üç zor bot. Son kalan sen ol.',bots:3,diff:2,map:2,reward:7,sk:.38}];
 const DAILY=[{k:'ko_rocket',t:'Roketle 3 rakip düşür',n:3,c:15},{k:'ko_glove',t:'Yaylı eldivenle 2 rakip düşür',n:2,c:15},{k:'ko_smg',t:'Makineliyle 3 rakip düşür',n:3,c:12},
  {k:'win',t:'Bilgisayara karşı 2 maç kazan',n:2,c:15},{k:'flawless',t:'Bir maçı hiç düşmeden kazan',n:1,c:20},{k:'ko',t:'Toplam 8 rakip düşür',n:8,c:10},{k:'crate',t:'5 sandık topla',n:5,c:10},
  {k:'ko_shot',t:'Pompalıyla 3 rakip düşür',n:3,c:12},{k:'ko_pistol',t:'Tabancayla 4 rakip düşür',n:4,c:10},{k:'ko_air',t:'Havadayken 2 rakip düşür',n:2,c:15},
@@ -449,7 +450,7 @@ const AIR={pistol:[300,650],smg:[260,620],shot:[140,250],rocket:[380,700],glove:
 function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jump:false};p.ai.jt-=dt;
  if(p.dummy)return o;
  // sk: how often a bot uses the smarter habits (guard, dash, spacing); ai.smart=false gives the old bot for tests.
- const sk=p.ai.smart===false||demo?0:[.35,.7,1][game.diff];
+ const sk=p.ai.smart===false||demo?0:p.ai.sk??[.35,.7,1][game.diff]*(game.kind==='camp'?CAMP[game.lvl].sk??1:1);
  if(p.hang){p.ai.ht=(p.ai.ht||0)+dt;if(p.ai.ht>[.75,.4,.18][game.diff]+Math.random()*.2){p.ai.ht=0;if(Math.random()<.5)o.jump=true;else o.mx=-p.hang.side}return o}
  if(!demo&&game.diff>0&&p.recovery<=0&&p.ground&&
     bullets.some(b=>b.o!==p.i&&Math.abs(b.y-p.y+24)<28&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<165)&&
@@ -460,7 +461,10 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
   if((punch||rk)&&Math.random()<sk*dt*12)o.move=0;
  }
  if(sk&&p.ground&&p.recovery>0&&p.ai.jt<=0&&bullets.some(b=>b.o!==p.i&&Math.abs(b.y-p.y+24)<30&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<140)&&Math.random()<sk*dt*5){o.jump=true;p.ai.jt=.5}
- if(!support(p.x,p.y)){let best=null,bd=1e9;for(const pl of plats){const cx=clamp(p.x,pl.x+30,pl.x+pl.w-30),y=terrain.height(pl,cx),d=Math.abs(cx-p.x)+Math.max(0,p.y-y)*.5;if(d<bd){bd=d;best={x:cx,y}}}
+ p.ai.gt=(p.ai.gt||0)-dt;
+ if(!support(p.x,p.y)){let best=null,bd=1e9;
+  if(p.ai.gt>0){const pl=plats.find(q=>terrain.contains(q,p.ai.gx,-20));if(pl){best={x:clamp(p.ai.gx,pl.x+30,pl.x+pl.w-30),y:terrain.height(pl,p.ai.gx)};bd=-1}}
+  if(bd>=0)for(const pl of plats){const cx=clamp(p.x,pl.x+30,pl.x+pl.w-30),y=terrain.height(pl,cx),d=Math.abs(cx-p.x)+Math.max(0,p.y-y)*.5;if(d<bd){bd=d;best={x:cx,y}}}
   o.mx=Math.sign(best.x-p.x);p.face=o.mx||p.face;if(p.vy>0&&p.y>best.y-30&&p.jumps>0&&p.ai.jt<=0){o.jump=true;p.ai.jt=.25}
   else if(sk&&p.jumps===0&&p.recovery<=0&&!p.airUsed&&p.stun<=0&&Math.abs(best.x-p.x)>120&&p.y>best.y-60&&Math.random()<sk*dt*10)o.move=o.mx;
   return o}
@@ -475,7 +479,12 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  if(Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
  if(o.mx&&p.ai.jt<=0&&trapAhead(p,Math.sign(o.mx))){o.jump=true;p.ai.jt=.5}
  const ahead=p.x+Math.sign(o.mx)*50;
- if(o.mx&&!(p.ground&&terrain.contains(p.ground,ahead,-6))&&!support(ahead,p.y)){if(ty<p.y-60&&p.ground&&p.ai.jt<=0){o.jump=true;p.ai.jt=.7}else o.mx=0}
+ if(o.mx&&!(p.ground&&terrain.contains(p.ground,ahead,-6))&&!support(ahead,p.y)){
+  // Smart bots jump a gap when a platform within jumping reach lies toward the target.
+  const dir=Math.sign(o.mx),reach=p.jumps>0?420:250;let gx=null;
+  if(sk&&p.ground&&p.ai.jt<=0)for(let d=90;d<=reach&&gx==null;d+=25){const x=p.x+dir*d;if(plats.some(pl=>pl!==p.ground&&terrain.contains(pl,x,-20)&&terrain.height(pl,x)>p.y-140&&terrain.height(pl,x)<p.y+160))gx=x}
+  if(gx!=null&&Math.abs(tx-p.x)>Math.abs(gx-p.x)*.6){o.jump=true;p.ai.jt=.7;p.ai.gx=gx;p.ai.gt=1.2}
+  else if(ty<p.y-60&&p.ground&&p.ai.jt<=0){o.jump=true;p.ai.jt=.7}else o.mx=0}
  if(ty<p.y-70&&p.ground&&p.ai.jt<=0&&Math.random()<D.jump*dt*4){o.jump=true;p.ai.jt=.7}
  else if(ty>p.y+70&&p.ground&&plats.some(pl=>terrain.contains(pl,p.x,-10)&&terrain.height(pl,p.x)>p.y+10))o.down=true;
  if(tgt){p.face=Math.sign(tgt.x-p.x)||p.face;const w=WP[p.wp];
@@ -2050,5 +2059,5 @@ function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/
  if(state!=='over')draw()}
 $('intro').hidden=true;state='menu';show('menu');
 requestAnimationFrame(loop);
-window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP};
+window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP,CAMP};
 })();
