@@ -8,6 +8,7 @@ const SavrulActions = (() => {
   function reset(p) {
     p.guard = p.dash = p.recovery = p.dashDir = 0;
     p.airUsed = false;
+    p.hang = null; p.grabbed = 0; p.ledgeLock = 0;
   }
 
   function advance(p, dt) {
