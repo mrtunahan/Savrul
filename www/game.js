@@ -1255,52 +1255,77 @@ const EVI=n=>{const e=mk('img');e.src=n.includes('/')?n:'assets/ev/'+n+'.webp';e
 const DICON={win:'trophy_s',win_hard:'bot',win_timed:'trophy_s',flawless:'boot',online:'globe',play:'bot',camp:'trophy_s',ko_rocket:'rocket',ko_glove:'assets/w_glove.webp',ko_smg:'assets/w_smg.webp',
  ko_shot:'assets/w_shot.webp',ko_pistol:'assets/w_pistol.webp',ko:'target',multi:'star',ko_air:'star',dmg150:'target',crate:'assets/crate.webp',dj:'boot'};
 const BICON={win:'trophy',triple:'star',perfect:'boot',world:'globe'};
-function evBar(v,n,cls,label){const b=mk('div','evbar'+(cls?' '+cls:'')),f=mk('i',v<=0?'z':'');f.style.width=Math.min(100,v/n*100)+'%';b.append(f,mk('span','',label??(Math.min(v,n)+'/'+n)));
+function evBar(v,n,name,label){const b=mk('div','evbar'),f=mk('i');f.style.width=Math.min(100,v/n*100)+'%';b.append(f);
+ b.setAttribute('aria-label',name);if(label)b.append(mk('span','',label));
  b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax',String(n));b.setAttribute('aria-valuenow',String(Math.min(v,n)));return b}
-let evTab='daily';
-function evBadge(){const b=$('evBadge');b.replaceChildren();
- if(evTab==='daily'){const n=prog.streak.n&&prog.streak.last>=yesterday()?prog.streak.n:0;if(n)b.append(mk('div','evstreak','Seri: '+n+' gün'))}
- else if(evTab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
+function evBadge(tab){const b=$('evBadge');b.replaceChildren();
+ if(tab==='daily'){const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;b.append(mk('div','evstreak','Seri: '+n+' gün'))}
+ else if(tab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
  else{const p=mk('div','evclaypill');p.append(EVI('clay'),workshop.album().clay+' hamur');b.append(p)}}
 function albumUI(){const book=workshop.album(),box=$('albumContent');box.replaceChildren();const cards=mk('div','evcards');
- MAPS.forEach((level,index)=>{const won=book.cards.includes(level.bg),it=mk('button','evcard'+(won?' won':''));it.type='button';const im=mk('img');im.src='assets/'+level.bg+'.webp';im.alt='';
+ // arenas.webp: 5 columns, 3 rows. Keep thumbnail identity independent of map ordering.
+ const tiles=['bg_sunset','bg_lake','bg_night','bg_meadow','bg_istanbul',
+  'bg_cappadocia','bg_kyoto','bg_paris','bg_venice','bg_rio',
+  'bg_cairo','bg_newyork','bg_iceland','bg_singapore'];
+ MAPS.forEach((level,index)=>{const won=book.cards.includes(level.bg),it=mk('button','evcard'+(won?' won':''));it.type='button';
+  const im=mk('i','evscene'),tile=tiles.indexOf(level.bg);
+  if(tile>=0)im.style.backgroundPosition=(tile%5)*25+'% '+Math.floor(tile/5)*50+'%';
+  else im.style.background='url(assets/'+level.bg+'.webp) center/cover';
   it.append(im,mk('span','',level.n));it.setAttribute('aria-label',level.n+(won?' · toplandı':' · toplanmadı')+' · Özel maçta seç');
   it.onclick=()=>{cfg.map=index;cfg.mode='ai';saveCfg();show('custom')};cards.append(it)});
- box.append(cards,mk('p','evfoot','Kartı kazanmak için arenada bir maç tamamla. Haritayı seçmek için karta dokun.'))}
+ box.append(cards,mk('p','evfoot',book.cards.length===MAPS.length?'Tüm kartları topladın! Haritayı seçmek için karta dokun.':'Kartı kazanmak için arenada bir maç tamamla.'))}
 function seasonUI(){const book=workshop.album(),box=$('seasonContent');box.replaceChildren();
  const date=new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toLocaleUpperCase('tr-TR'));
  const h=mk('div','evh');h.append(mk('h3','',date),mk('span','m',book.matches+' maç'),mk('span','','Her maç +1 hamur'));
  const ms=mk('div','evms');
  for(const goal of workshop.milestones){const done=book.matches>=goal,c=mk('div','evm'+(done?' ok':'')),rw=mk('div','rw');rw.append(EVI('clay'),'+3');const pg=mk('div','pg');
-  if(done)pg.append(mk('i','evok'),goal+' maç');else pg.append(mk('span','',Math.min(book.matches,goal)+'/'+goal+' maç'),evBar(book.matches,goal,'pur'));
+  if(done)pg.append(mk('i','evok'),goal+' maç');else pg.append(mk('span','',book.matches+'/'+goal+' maç'),evBar(book.matches,goal,goal+' maç hedefi'));
   c.setAttribute('aria-label',goal+' maç hedefi'+(done?', tamamlandı':', '+book.matches+'/'+goal)+', ödül 3 hamur');c.append(rw,pg);ms.append(c)}
  const h2=mk('div','evh');h2.append(mk('h3','','Başarımlar'),mk('span','','Her başarım +2 hamur'));
  const bd=mk('div','evbd');
  for(const badge of workshop.badges){const done=book.badges.includes(badge.id),c=mk('div','evb'+(done?' ok':'')),t=mk('b');
   if(done)t.append(mk('i','evok'));t.append(mk('span','',badge.name));c.append(EVI(BICON[badge.id]||'star'),t);
-  if(badge.id==='world'&&!done){c.classList.add('has-bar');c.append(evBar(book.cards.length,MAPS.length,'pur'),mk('span','cnt',book.cards.length+'/'+MAPS.length))}
+  if(badge.id==='world'&&!done){const progress=mk('div','evworld');
+   progress.append(evBar(book.cards.length,MAPS.length,badge.name),mk('span','cnt',book.cards.length+'/'+MAPS.length));c.append(progress)}
   c.setAttribute('aria-label',badge.name+(done?', kazanıldı':''));bd.append(c)}
  box.append(h,ms,h2,bd)}
-function eventPage(tab){if(tab===true)tab='album';if(!tab)tab='daily';evTab=tab;
- for(const [k,id,pane] of [['daily','dailyTab','dailyContent'],['season','seasonTab','seasonContent'],['album','albumTab','albumContent']]){
-  const on=k===tab;$(pane).hidden=!on;$(id).setAttribute('aria-pressed',String(on));$(id).setAttribute('aria-selected',String(on))}
- if(tab==='album')albumUI();else if(tab==='season')seasonUI();else dailyUI();evBadge();fitEv()}
-$('dailyTab').onclick=()=>{audio();eventPage('daily')};
-$('seasonTab').onclick=()=>{audio();eventPage('season')};
-$('albumTab').onclick=()=>{audio();eventPage('album')};
-function fitEv(){const e=$('events');if(e.hidden)return;const w=innerWidth,h=innerHeight,v=w/h<1.05;e.classList.toggle('vert',v);
- const bw=v?420:1040,bh=v?880:600,aw=w-SA.l-SA.r-(v?16:24),ah=h-Math.max(SA.t,0)-SA.b-(v?16:12);
- const k=Math.max(.3,Math.min(aw/bw,ah/bh,1.5));$('evscale').style.setProperty('--es',k)}
-addEventListener('resize',()=>fitEv());
-function dailyUI(){ensureDaily();const d=prog.daily,el=$('daily');el.textContent='';let nd=0;
- d.list.forEach(it=>{const m=DAILY[it.id];if(it.done)nd++;const row=mk('div','evrow'+(it.done?' ok':''));
-  const et=mk('div','et');et.append(mk('b','',m.t),evBar(it.done?m.n:it.p,m.n,'',it.done?'Tamamlandı':null));
+const eventTabs=['daily','season','album'];
+function eventPage(tab){
+ $('events').dataset.tab=tab;
+ for(const key of eventTabs){
+  const active=key===tab,button=$(key+'Tab');
+  $(key+'Content').hidden=!active;
+  button.setAttribute('aria-selected',String(active));
+  button.tabIndex=active?0:-1;
+ }
+ if(tab==='album')albumUI();else if(tab==='season')seasonUI();else dailyUI();
+ evBadge(tab);
+}
+eventTabs.forEach((key,i)=>{
+ const button=$(key+'Tab');
+ button.onclick=()=>{audio();eventPage(key)};
+ button.onkeydown=e=>{
+  const count=eventTabs.length;
+  const index={ArrowLeft:(i+count-1)%count,ArrowRight:(i+1)%count,Home:0,End:count-1}[e.key];
+  if(index==null)return;
+  e.preventDefault();e.stopPropagation();
+  const next=$(eventTabs[index]+'Tab');next.click();next.focus({preventScroll:true});
+ };
+});
+function dailyUI(){ensureDaily();const d=prog.daily,el=$('daily');el.textContent='';
+ d.list.forEach(it=>{const m=DAILY[it.id];const row=mk('div','evrow'+(it.done?' ok':''));
+  const et=mk('div','et');et.append(mk('b','',m.t),evBar(it.done?m.n:it.p,m.n,m.t,it.done?'Tamamlandı':it.p+'/'+m.n));
   const cn=mk('div','evcoin');cn.append(EVI('coin'),'+'+m.c);row.setAttribute('aria-label',m.t+', '+(it.done?'tamamlandı':it.p+'/'+m.n)+', ödül '+m.c+' Hamur Coin');
   row.append(EVI(DICON[m.k]||'target'),et,cn);el.append(row)});
- const all=nd===d.list.length,bo=mk('div','evbonus'+(all?' ok':''));
+ const all=d.list.every(it=>it.done),bo=mk('div','evbonus'+(all?' ok':''));
  bo.append(EVI('gift'),mk('b','',all?'Bonus alındı':'Hepsini bitir'),mk('span','pill','+'+DAILY_BONUS+' Hamur Coin'));
- if(all){const k=mk('i','evok st');bo.append(k)}else bo.append(Object.assign(EVI('lock'),{className:'st'}));el.append(bo);
- const ep=$('evProg');if(ep){ep.textContent=all?'✓':nd+'/'+d.list.length;ep.classList.toggle('done',all)}}
+ if(all){const k=mk('i','evok st');bo.append(k)}else bo.append(Object.assign(EVI('lock'),{className:'st'}));el.append(bo)}
+function eventCounter(){
+ ensureDaily();
+ const list=prog.daily.list,done=list.filter(it=>it.done).length,ep=$('evProg');
+ ep.textContent=done===list.length?'✓':done+'/'+list.length;
+ ep.classList.toggle('done',done===list.length);
+}
 function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);$('inBar').style.width=pc+'%';$('scBar').style.width=pc+'%';$('scLoad').hidden=loaded>=FILES.length;
  if(loaded>=FILES.length&&$('inGo').hidden){$('inGo').hidden=false;$('inBarW').hidden=true;$('inHint').textContent='veya ekranın herhangi bir yerine dokun'}
  if(loaded<FILES.length){q.disabled=true;$('quickT').textContent='Yükleniyor… '+Math.round(loaded/FILES.length*100)+'%';return}
@@ -1356,7 +1381,7 @@ setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI()},1000);
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
 function refresh(){document.querySelectorAll('.seg[data-key]').forEach(el=>el.querySelectorAll('button').forEach(b=>{const on=String(cfg[el.dataset.key])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
  document.querySelectorAll('[data-ai]').forEach(e=>e.style.display=cfg.mode==='ai'?'':'none');document.querySelectorAll('[data-2p]').forEach(e=>e.style.display=cfg.mode==='2p'?'':'none');
- $('hl0').textContent=cfg.mode==='2p'?'Kırmızının şapkası':'Şapkan';hatUI('h0','hat0');hatUI('h1','hat1');levelsUI();dailyUI();paintQuick();
+ $('hl0').textContent=cfg.mode==='2p'?'Kırmızının şapkası':'Şapkan';hatUI('h0','hat0');hatUI('h1','hat1');levelsUI();eventCounter();paintQuick();
  const cp=Math.min(prog.camp,CAMP.length);$('campProg').textContent=cp+'/'+CAMP.length;$('tutTag').hidden=!!prog.tut;$('sndB').classList.toggle('off',!cfg.music);$('sndB').setAttribute('aria-pressed',String(Boolean(cfg.music)));profileUI()}
 document.querySelectorAll('.ico[data-ico]').forEach(e=>{e.style.backgroundImage=`url(assets/ico_${e.dataset.ico}.webp)`});
 refresh();

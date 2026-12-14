@@ -176,23 +176,6 @@
 
 .at-recipe .ic { width: 42px; height: 46px; }
 .recipe-price { font-size: 12px; font-weight: 800; color: #754208; }
-#events .event-tabs { display: flex; gap: 8px; margin: 8px 0 16px; }
-#events .event-tabs button { flex: 1; font-size: 15px; padding: 4px 6px; line-height: 1.1; }
-#events .event-tabs button[aria-pressed=true] { background: var(--grain), #7941c6; color: white; box-shadow: 0 4px #4d2c87; }
-#albumContent { color: #553016; }
-#albumContent h3 { margin: 6px 0; }
-.album-title { display: flex; align-items: center; justify-content: space-between; }
-.album-title b { background: #ffdc75; border-radius: 14px; padding: 3px 12px; }
-.album-goals, .album-cards { display: grid; gap: 8px; margin-bottom: 16px; }
-.album-goals { grid-template-columns: repeat(3,1fr); }
-.album-goals.album-badges { grid-template-columns: 1fr 1fr; }
-.album-goals span { background: #f1dfcb; padding: 6px 2px; border-radius: 14px; font-weight: 800; font-size: 13px; text-align: center; }
-.album-goals .won { color: #175331; background: #acf0b1; }
-.album-cards { grid-template-columns: repeat(4,1fr); }
-#events .album-cards button { padding: 4px; font-size: 13px; line-height: 1.2; background: #fffaf1; }
-.album-cards img { display: block; width: 100%; border-radius: 10px; aspect-ratio: 16/9; object-fit: cover; margin-bottom: 4px; }
-.album-cards button:not(.won) img { filter: grayscale(.88); opacity: .65; }
-#events .album-cards .won { background: #ffdf85; }
 @media (max-width: 720px) and (orientation: landscape) {
   .at-up { padding: 8px 5px; gap: 5px; }
   .at-up button, .at-buy button { padding: 0 7px; font-size: 12px; }
