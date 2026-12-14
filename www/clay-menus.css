@@ -425,3 +425,21 @@
 @media (max-aspect-ratio: 11/10) {
   .screen-options #fs { font-size: 3.8cqw; padding: 0; }
 }
+
+.atelier-panel .at-grid.at-friends { grid-template-columns: repeat(4, minmax(0,1fr)); gap: .8cqw; }
+.at-friends .at-tile { background: var(--evgrain), linear-gradient(#fff9e8,#ffdca3); }
+.at-friends .at-tile b { font-size: clamp(12px,1.75cqw,17px); }
+.at-friends .at-tile .own { font-size: clamp(10px,1.52cqw,13px); }
+.atelier-panel .at-parts { display:flex; align-items:center; justify-content:space-between; gap:5px; }
+.at-parts button { font-size:clamp(12px,1.65cqw,16px); min-height:36px; padding:0 12px; background:var(--evgrain),linear-gradient(#fff28d,#ffc125); box-shadow:0 3px #d7890e; }
+.at-parts button[aria-pressed=true] { background:var(--evgrain),var(--plum); color:white; box-shadow:0 3px #581488; }
+.atelier-panel .at-ups { grid-template-columns:1fr; }
+.atelier-panel .at-chips button:has(img) { white-space:normal; font-size:clamp(11px,1.6cqw,16px); }
+#trainBar { max-width:calc(100% - var(--sal) - var(--sar) - 12px); }
+#trainBar button[data-w] { min-width:0; }
+#trainBar button[data-w] img { max-width:100%; }
+@media(max-width:520px) {
+  #trainBar { width:95vw; gap:3px; }
+  #trainBar b { display:none; }
+  #trainBar #trainEnd { padding:0 5px; }
+}

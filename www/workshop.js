@@ -42,12 +42,17 @@ window.SavrulWorkshop = (() => {
   ];
   const recipeOpen = (recipe, date = new Date()) => !recipe.season || recipe.season === seasonOf(date);
   for (const recipe of recipes) parts[recipe.part].items.push(recipe);
+  // Keep the original recipe indices stable for previously shared characters.
+  const friends = [option('cat', 'Mırmır', 0, '#ff8536'), option('bee', 'Vızvız', 0, '#ffcd26'),
+    option('dino', 'Çıtır', 0, '#23c098'), option('puffin', 'Pofin', 0, '#3451a1')];
+  parts.body.items.push(...friends);
   const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a'),
     option('ice', 'Buz', 35, '#9fd8ff'), option('lava', 'Lav', 70, '#ff6a2a'), option('rainbow', 'Gökkuşağı', 150, '#f08a24')];
   /* rainbow: çizimde zamanla dönen renk (bkz. SavrulWorkshopArt.drawWeapon) */
   const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)',
     ice: 'sepia(1) saturate(1.5) hue-rotate(165deg) brightness(1.12)', lava: 'sepia(1) saturate(4.2) hue-rotate(-28deg) brightness(.92) contrast(1.1)', rainbow: 'saturate(1.5)' };
-  const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven' };
+  const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven',
+    gum: 'Sakız Balığı', swirl: 'Şeker Çarkı', band: 'Bulut Bandosu' };
   const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80], perk: [0, 40, 75, 120] };
   const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
   /* silaha özel yükseltme: her silahta oyunu değiştiren tek bir özellik */
@@ -56,7 +61,10 @@ window.SavrulWorkshop = (() => {
     smg: { name: 'Dengeli namlu', effect: l => `%${25 * l} daha az sekme · %${8 * l} hızlı mermi` },
     shot: { name: 'Geniş saçma', effect: l => `+${l} saçma tanesi` },
     rocket: { name: 'Büyük patlama', effect: l => `%${15 * l} geniş patlama` },
-    glove: { name: 'Uzun yay', effect: l => `+${14 * l} uzanma · %${10 * l} sert itiş` }
+    glove: { name: 'Uzun yay', effect: l => `+${14 * l} uzanma · %${10 * l} sert itiş` },
+    gum: { name: 'Zıp zıp', effect: l => `Toplam ${1 + l} sekme`, hint: 'Sakız topu yere çarpınca seker.' },
+    swirl: { name: 'Geniş tur', effect: l => `%${12 * l} daha uzağa gider`, hint: 'Şeker çarkı isabet etmezse geri döner.' },
+    band: { name: 'Hızlı ritim', effect: l => `%${10 * l} daha hızlı nota`, hint: 'Notalar dalga çizerek ilerler.' }
   };
   /* karakter yetenekleri: bilgisayara karşı maçlarda bedene işler */
   const abilities = {
@@ -323,7 +331,7 @@ window.SavrulWorkshop = (() => {
   }
 
   function extraUses(name, loadout) {
-    const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2 };
+    const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2, gum: 3, swirl: 2, band: 4 };
     return (perLevel[name] || 0) * clipGrade(loadout?.duration);
   }
 
@@ -343,7 +351,7 @@ window.SavrulWorkshop = (() => {
   function multiplier(loadout) { return 1 + (loadout?.damage || 0) * .08; }
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
-  return { parts, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
+  return { parts, friends, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
     rarities, rarityOf, seasons, seasonOf, seasonDaysLeft, recipeOpen,
     characterName, nameCharacter, designs, saveDesign, deleteDesign, wearDesign, wearSetup, shareCode, readCode, DESIGN_SLOTS,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),

@@ -237,3 +237,43 @@ test('a shared setup is worn part by part and unowned parts keep the current loo
   assert.equal(shop.wearSetup(1, shop.standard).ok, false);
   assert.equal(shop.wearSetup(0, null).ok, false);
 });
+
+test('the four free clay friends preserve customization, saved designs and sharing', () => {
+  const storage = new Map();
+  const shop = open(storage);
+  const balance = shop.coins();
+  assert.equal(shop.friends.length,4);
+  for (const [i, f] of shop.friends.entries()) {
+    assert.equal(shop.selectPart(0, 'body', f.id).ok, true);
+    assert.equal(shop.selectPart(0, 'eyes', 'round').ok, true);
+    assert.equal(shop.saveDesign(i, f.name).ok, true);
+    const restored = open(storage);
+    assert.equal(restored.designs()[i].setup.body, f.id);
+    assert.equal(restored.readCode(shop.shareCode()).setup.body, f.id);
+    assert.equal(restored.snapshot(0, false).appearance.body, f.id);
+    assert.equal(restored.coins(), balance);
+  }
+});
+
+test('eight toys keep network order, apply new attachments in solo play and keep only skins in competitive play', () => {
+  const storage = new Map();
+  const shop = open(storage);
+  assert.deepEqual(Object.keys(shop.arms),['pistol','smg','shot','rocket','glove','gum','swirl','band']);
+  shop.credit([{id:'toy-test',amount:3000}]);
+  for (const [id,uses] of Object.entries({gum:3,swirl:2,band:4})) {
+    assert.equal(shop.selectSkin(0,id,'mint').ok,true);
+    for (const key of ['perk','damage','duration']) {
+      for (let level=1;level<=3;level++) assert.equal(shop.upgrade(0,id,key).ok,true);
+      assert.equal(shop.upgrade(0,id,key).ok,false);
+    }
+    const restored=open(storage);
+    const solo=restored.snapshot(0,true).loadout[id];
+    assert.equal(solo.perk,3);
+    assert.equal(restored.extraUses(id,solo),uses*3);
+    assert.equal(restored.extraSeconds(solo),30);
+    assert.equal(restored.multiplier(solo),1.24);
+    assert.deepEqual({...restored.snapshot(0,false).loadout[id]},
+      {skin:'mint',perk:0,damage:0,duration:0});
+    assert.equal(restored.snapshot(1,true).loadout[id].perk,0);
+  }
+});

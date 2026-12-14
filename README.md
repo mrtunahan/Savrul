@@ -50,12 +50,24 @@ App Store için Xcode simülatöründen ayrıca 6,7 inç ekran görüntüsü alm
 
 ## Hamur Atölyesi
 
-Ana menüden iki yerel oyuncunun hamurunu ayrı ayrı şekillendirebilirsin. Parça ve kaplama
-kilitleri aynı cihazda ortaktır. Silah kaplamaları her modda görünür. Hasar ve kullanım
-süresi yükseltmeleri bilgisayara karşı Hızlı başlat ve Özel maç modlarında uygulanır.
-Bu modlarda oyuncunun sandıktan aldığı silah, cephanesi bitince veya 45 saniye dolunca
-tabancaya döner. Her süre seviyesi 10 saniye, her hasar seviyesi %8 hasar ekler.
-Mevcut kampanya bölümleri korunur. On yeni arena Özel maç ve Rastgele seçiminde bulunur.
+**Karakter → Hamur dostları** bölümünden Mırmır, Vızvız, Çıtır veya Pofin’i ücretsiz
+seçebilirsin. Gözleri, saçları ve aksesuarları değiştirebilir, tasarımını kaydedip kodla
+paylaşabilirsin. Yetenekler geliştikçe karaktere kanat, yaylı ayakkabı, zırh ve can simidi takılır.
+
+**Silahlar** bölümünde sekiz oyuncak var. Sakız Balığı’nın topları yüzeyden seker,
+Şeker Çarkı isabet etmezse geri döner, Bulut Bandosu dalga çizerek ilerleyen notalar çıkarır.
+Üçü de maç sandıklarında, antrenmanda ve çevrimiçi başlangıç seçiminde yer alır.
+
+**Eklentileri dene** düğmesi sonraki seviyeyi ücretsiz gösterir. Yükseltmeyi satın aldığında
+parça takılır. Üzerindeki sarı noktalar seviyeyi gösterir. Kanat oyuncağın özel yeteneğini,
+yıldız hasarı, pil ise süre ve kullanım sayısını artırır. Her hasar seviyesi %8 hasar ekler.
+Sandık oyuncağının başlangıç süresi 45 saniyedir. Her pil seviyesi 10 saniye ekler.
+Süre veya kullanım hakkı bitince tabancaya dönersin.
+
+Güç yükseltmeleri bilgisayara karşı Hızlı Oyna ve Özel Maç’ta etkindir. Antrenmanda
+satın aldığın yükseltmelerle sekiz oyuncağı da deneyebilirsin. Çevrimiçi ve aynı cihazda iki kişilik maçlarda yalnızca
+görünüş ve kaplamalar korunur. Çevrimiçi bir odada 2–5 oyuncu yer alabilir.
+Karakter ve silahını seçtikten sonra oda açabilir veya 5 karakterli kodla katılabilirsin.
 
 ### Ödüllü reklam ve Coin paketlerini etkinleştirme
 
