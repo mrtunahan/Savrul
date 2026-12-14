@@ -1846,7 +1846,7 @@ function onPeerLeave(id){if(!ON||ON.role!=='host')return;ON.cs.delete(id);
  if(ON.st==='game'&&!ON.endRes&&game.kind==='online'){const p=P.find(p=>p.id===id);if(p&&!p.left){p.left=true;p.out=true;p.dead=true;p.lives=0;feed.unshift({t:pname(p)+' oyundan ayrıldı',l:3.5});feed.length=Math.min(feed.length,3)}}
  else{ON.pl.splice(k,1);if(ON.st==='go')ON.st='wait';lobbyUI()}}
 function onRecv(from,st){if(!ON||!st||typeof st!=='object')return;
- if(ON.role==='host'){if(from===ON.net.id)return;ON.cs.set(from,st);
+ if(ON.role==='host'){if(from===ON.net.id)return;st.rt=performance.now();ON.cs.set(from,st);
   const k=ON.pl.findIndex(q=>q.id===from);
   if(ON.st==='wait'||ON.st==='go'){if(st.p){if(k>=0){ON.pl[k]={id:from,...sanProf(st.p)}}else if(ON.pl.length<ON.cfg.n){ON.pl.push({id:from,...sanProf(st.p)})}}}
   return}
@@ -1858,7 +1858,7 @@ function onRecv(from,st){if(!ON||!st||typeof st!=='object')return;
   else if($('online').hidden&&!$('end').hidden){$('end').hidden=true;showOnline()}
   lobbyUI();return}
  if(st.k==='game'){if(st.pl)ON.pl=sanPl(st.pl);ON.me=ON.pl.findIndex(q=>q.id===ON.net.id);if(ON.me<0){ON.st='game';return}
-  const g=st.g||{};if(st.mid!==ON.mid||game.kind!=='online'||state==='menu'||state==='over'){if(state==='over'&&st.mid===ON.mid)return;ON.mid=st.mid;ON.buf=[];ON.seenB.clear();ON.cfg=ON.cfg||{};
+  const g=st.g||{};if(st.mid!==ON.mid||game.kind!=='online'||state==='menu'||state==='over'){if(state==='over'&&st.mid===ON.mid)return;ON.mid=st.mid;ON.buf=[];ON.pr=null;ON.seenB.clear();ON.cfg=ON.cfg||{};
    beginOnline(ON.pl,MAPS[g.mi]?g.mi:0,clamp(g.lives|0,1,9),[0,120,180,300].includes(g.time)?g.time:0)}
   if(st.s&&Array.isArray(st.s.P)){ON.buf.push({at:performance.now(),s:st.s});if(ON.buf.length>4)ON.buf.shift()}return}
  if(st.k==='end'){if(st.mid!==ON.mid||ON.endShown===st.mid||game.kind!=='online')return;ON.endShown=st.mid;const r=st.r||{};
@@ -1885,11 +1885,13 @@ function remoteInput(p){const st=ON&&ON.cs.get(p.id),i=st&&st.i;if(!i||p.left||(
  }
  return{move,mx:clamp(+i.mx||0,-1,1),down:!!i.dn,fire:!!i.f,jump}}
 const r0=v=>Math.round(v),r2=v=>Math.round(v*100)/100;
+// Client clock time whose locally predicted state this host state matches: input send time + how long the host has applied it.
+function ackOf(p){const st=p.remote&&ON.cs.get(p.id),i=st&&st.i;return i&&Number.isFinite(+i.t)&&st.rt?Math.round(+i.t+performance.now()-st.rt):-1}
 function hostState(){const c=ON.cfg;
  if(ON.st!=='game')return{v:1,k:'lobby',st:ON.st,go:r2(ON.go),cfg:c,pl:ON.pl};
  if(ON.endRes)return{v:1,k:'end',mid:ON.mid,r:ON.endRes};
  const st={v:1,k:'game',mid:ON.mid,g:{mi:ON.mi,lives:game.lives,time:game.time},s:{st:state,stT:r2(stT),ck:r2(game.clock),to:game.timeout?1:0,
-  P:P.map(p=>[r0(p.x),r0(p.y),r0(p.vx),r0(p.vy),p.face,(p.dead?1:0)|(p.out?2:0)|(p.ground?4:0)|(p.left?8:0)|(p.hang?16:0)|(p.hang?.side>0?32:0),r2(p.dmg),p.lives,WPK.indexOf(p.wp),p.ammo===Infinity?-1:p.ammo,p.ko,p.falls,r2(p.walk),r2(p.sq),r2(p.tilt),r2(Math.max(0,p.stun)),r2(Math.max(0,p.inv)),r2(Math.max(0,p.punch)),r2(Math.max(0,p.dj)),r2(Math.max(0,p.sp)),r2(Math.max(0,p.hT)),r2(Math.max(0,p.kT)),r2(p.guard),r2(p.dash),r2(p.recovery),EXN.indexOf(exprOf(p))]),
+  P:P.map(p=>[r0(p.x),r0(p.y),r0(p.vx),r0(p.vy),p.face,(p.dead?1:0)|(p.out?2:0)|(p.ground?4:0)|(p.left?8:0)|(p.hang?16:0)|(p.hang?.side>0?32:0),r2(p.dmg),p.lives,WPK.indexOf(p.wp),p.ammo===Infinity?-1:p.ammo,p.ko,p.falls,r2(p.walk),r2(p.sq),r2(p.tilt),r2(Math.max(0,p.stun)),r2(Math.max(0,p.inv)),r2(Math.max(0,p.punch)),r2(Math.max(0,p.dj)),r2(Math.max(0,p.sp)),r2(Math.max(0,p.hT)),r2(Math.max(0,p.kT)),r2(p.guard),r2(p.dash),r2(p.recovery),EXN.indexOf(exprOf(p)),ackOf(p)]),
   B:bullets.slice(-48).map(b=>[b.id,r0(b.x),r0(b.y),r0(b.vx),r0(b.vy),WPK.indexOf(b.t),b.o]),
   C:crates.map(q=>[r0(q.x),r0(q.y),q.ground?1:0,WPK.indexOf(q.w),r2(q.t)]),L:plats.map(pl=>[r0(pl.x),r0(pl.y)]),E:evLog.slice(-30)}};
  if(state==='count'||game.clock<2)st.pl=ON.pl;
@@ -1905,9 +1907,39 @@ function onlineTick(dt){if(!ON||!ON.net)return;ON.uiT-=dt;
   if(game.kind==='online'&&['count','play','ending'].includes(state)){const o=humanInput(0);if(o.jump)ON.jc++;
    if(o.move!=null&&state==='play'){ON.mc++;ON.move=o.move}
    const i={mid:ON.mid,mc:ON.mc,move:ON.move,mx:r2(o.mx),dn:o.down?1:0,f:o.fire?1:0,jc:ON.jc},k=JSON.stringify(i);ON.inT-=dt;
-   if(k!==ON.lastIn||ON.inT<=0){if(k!==ON.lastIn||ON.inT<=0){ON.lastIn=k;ON.inT=.5;ON.net.send({p:myProfile(),i})}}}
+   ON.lastO=o;if(k!==ON.lastIn||ON.inT<=0){ON.lastIn=k;ON.inT=.5;i.t=Math.round(performance.now());ON.net.send({p:myProfile(),i})}}
   else{ON.inT-=dt;if(ON.inT<=0){ON.inT=1;ON.net.send({p:myProfile()})}}}
  if(ON&&ON.uiT<=0&&!$('online').hidden){ON.uiT=.25;lobbyUI()}}
+// Client-side prediction: the local player moves at once with the same walk/jump/land rules as update(),
+// then is nudged toward the host. ack (Q[26]) says which local moment a host state matches, so the
+// host's old position is compared with where we were then, not with where we are now.
+const PRED={snap:150,dy:36,pull:.3,hist:90};
+function predictMe(L,dt,now){const p=P[ON.me],Q=L.s.P[ON.me];if(!p||!Array.isArray(Q))return;
+ const f=Q[5]|0,ack=+Q[26],o=ON.lastO||{mx:0};
+ let r=ON.pr;if(!r)r=ON.pr={x:Q[0],y:Q[1],vx:Q[2],vy:Q[3],face:p.face,ground:null,jumps:maxJumps(p),coy:0,jb:0,drop:0,walk:p.walk,h:[],seen:0};
+ const auth=state!=='play'||!(ack>0)||f&(1|2|16)||+Q[15]>.02||+Q[22]>0||+Q[23]>0||p.hang||p.dead;
+ if(auth){// Host-driven moment (respawn, knockback, guard, dash, ledge): follow the newest host state, extrapolated.
+  const age=Math.min(.1,(now-L.at)/1000),tx=Q[0]+Q[2]*age,ty=Q[1]+(f&4?0:Q[3]*age),k=Math.hypot(tx-r.x,ty-r.y)>PRED.snap?1:Math.min(1,dt*18);
+  r.x+=(tx-r.x)*k;r.y+=(ty-r.y)*k;r.vx=Q[2];r.vy=Q[3];r.face=Q[4]<0?-1:1;r.ground=null;r.coy=0;r.jb=0;r.drop=0;r.jumps=f&4?maxJumps(p):Math.min(r.jumps,maxJumps(p));r.h.length=0;r.seen=L.at;r.walk=p.walk;
+ }else{
+  if(r.seen!==L.at){r.seen=L.at;const h=r.h;let i=h.length-1;while(i>0&&h[i].t>ack)i--;
+   if(h.length&&h[0].t<=ack){const e=h[i],ex=Q[0]-e.x,ey=Q[1]-e.y,big=Math.hypot(ex,ey)>PRED.snap||Math.abs(ey)>PRED.dy,k=big?1:PRED.pull;
+    for(const q of h){q.x+=ex*k;q.y+=ey*k}r.x+=ex*k;r.y+=ey*k;if(big){r.vx=Q[2];r.vy=Q[3];r.ground=null}}}
+  if(r.ground&&!plats.includes(r.ground))r.ground=null;
+  if(r.ground){r.x+=r.ground.dx||0;r.y+=r.ground.dy||0}
+  r.coy=r.ground?.1:r.coy-dt;r.jb-=dt;r.drop-=dt;
+  const tg=(o.mx||0)*340*(1+.06*AB(p,'speed')),a=r.ground?3200:1700;r.vx+=clamp(tg-r.vx,-a*dt,a*dt);if(o.mx)r.face=Math.sign(o.mx);
+  if(o.jump){r.jb=.13;if(!r.ground&&r.coy<=0&&r.jumps>0){r.jumps--;r.jb=0;r.vy=-700*(1+.04*AB(p,'jump'))}}
+  if(r.jb>0&&(r.ground||r.coy>0)){r.jb=0;r.coy=0;r.vy=-800*(1+.04*AB(p,'jump'));r.ground=null}
+  if(o.down&&r.ground){r.drop=.25;r.ground=null}
+  r.vy=Math.min(r.vy+G*dt,1500);
+  const px=r.x,py=r.y,wasG=r.ground;r.x+=r.vx*dt;r.y+=r.vy*dt;r.ground=null;
+  if(r.vy>=0&&r.drop<=0){const fl=wasG&&terrain.contains(wasG,r.x,8)?wasG:terrain.landing(plats,px,py,r.x,r.y,8);if(fl){r.y=terrain.height(fl,r.x);r.vy=0;r.ground=fl;r.jumps=maxJumps(p)}}
+  if(r.ground&&Math.abs(r.vx)>30)r.walk+=dt*Math.abs(r.vx)/30;
+  r.h.push({t:now,x:r.x,y:r.y});while(r.h.length>PRED.hist)r.h.shift();
+ }
+ p.x=r.x;p.y=r.y;p.vx=r.vx;p.vy=r.vy;p.face=r.face;p.walk=r.walk;if(!auth)p.ground=r.ground;
+ if(!auth){const sl=r.ground?Math.atan2(terrain.height(r.ground,r.x+12)-terrain.height(r.ground,r.x-12),24):0;p.tilt=sl*.58}}
 function netStep(dt){T+=dt;fxTick(dt);const B=ON.buf;if(!B.length)return;const now=performance.now(),L=B[B.length-1],s=L.s;
  if(s.st!==state){if(s.st==='play'&&state==='count')sfx.go();if(['count','play','ending'].includes(s.st))state=s.st}
  const pb=Math.ceil(stT);stT=+s.stT||0;if(state==='count'&&Math.ceil(stT)!==pb&&stT>0)sfx.beep();game.clock=+s.ck||0;game.timeout=!!s.to;
@@ -1917,7 +1949,8 @@ function netStep(dt){T+=dt;fxTick(dt);const B=ON.buf;if(!B.length)return;const n
   const wasDead=p.dead;p.x=li(0);p.y=li(1);p.vx=Q[2];p.vy=Q[3];p.face=Q[4]<0?-1:1;const f=Q[5]|0;p.dead=!!(f&1);p.out=!!(f&2);p.ground=f&4?(plats[0]||null):null;p.left=!!(f&8);p.hang=f&16?{side:f&32?1:-1}:null;
   p.dmg=+Q[6]||0;p.lives=Q[7]|0;p.wp=WPK[Q[8]]||'pistol';p.ammo=Q[9]<0?Infinity:Q[9];p.ko=Q[10]|0;p.falls=Q[11]|0;p.walk=+Q[12]||0;p.sq=+Q[13]||0;p.tilt=+Q[14]||0;
   p.stun=+Q[15]||0;p.inv=+Q[16]||0;p.punch=+Q[17]||0;p.dj=+Q[18]||0;p.sp=+Q[19]||0;p.hT=+Q[20]||0;p.kT=+Q[21]||0;p.guard=+Q[22]||0;p.dash=+Q[23]||0;p.recovery=+Q[24]||0;p.exS=Q[25]==null?null:+Q[25]});
- (s.L||[]).forEach((l,k)=>{const pl=plats[k],A=a.s.L&&a.s.L[k];if(!pl||!Array.isArray(l))return;pl.x=A?A[0]+(l[0]-A[0])*al:l[0];pl.y=A?A[1]+(l[1]-A[1])*al:l[1]});
+ (s.L||[]).forEach((l,k)=>{const pl=plats[k],A=a.s.L&&a.s.L[k];if(!pl||!Array.isArray(l))return;const ox=pl.x,oy=pl.y;pl.x=A?A[0]+(l[0]-A[0])*al:l[0];pl.y=A?A[1]+(l[1]-A[1])*al:l[1];pl.dx=pl.x-ox;pl.dy=pl.y-oy});
+ predictMe(L,dt,now);
  const age=Math.min(.12,(now-L.at)/1000);let shot=false;
  bullets=(s.B||[]).map(q=>{const t=WPK[q[5]]||'pistol',id=q[0];if(!ON.seenB.has(id)){ON.seenB.add(id);const sh=P[q[6]];if(sh&&!sh.dead){parts.push({x:sh.x+sh.face*36,y:sh.y-24,vx:0,vy:0,l:.09,c:'#fff3c4',r:t==='rocket'?18:11,star:true});shot=true}}
   let rot=ON.rot.get(id)||Math.random()*6;ON.rot.set(id,rot);return{id,x:q[1]+q[3]*age,y:q[2]+q[4]*age,vx:q[3],vy:q[4],t,o:q[6],rocket:t==='rocket',rot,l:1}});
