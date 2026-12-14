@@ -1,0 +1,287 @@
+/* Kamp defteri, menü panosunun kullanılabilir alanına oturur. */
+#campTitle { font-size: min(5cqw, 8.9cqh); }
+#camp .camp-progress {
+  display: flex;
+  align-items: center;
+  gap: .65cqw;
+  height: 9.7cqh;
+  padding-inline: 1cqw 1.5cqw;
+  border-radius: 6cqh;
+  font-size: min(2.7cqw,5.2cqh);
+}
+.camp-progress img { width: min(5.6cqw,10.5cqh); }
+#camp .clay-body {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) 11.7cqh;
+  gap: 3.4cqh;
+}
+.bwrap { position: relative; min-height: 0; }
+.book {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 2.4cqw 1fr;
+  padding: 1cqh .65cqw 1.5cqh;
+  border-radius: 5cqh;
+  background: var(--evgrain), linear-gradient(#fc5a48,#cd3422);
+  box-shadow: inset 0 .4cqh .7cqh #ffafa3, 0 .7cqh .25cqh #922718, 0 1.2cqh 1.8cqh #8c3a205c;
+  touch-action: pan-y;
+}
+.page {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  --inner: to left;
+  border-radius: 4.3cqh 1.8cqh 1.8cqh 4.3cqh;
+  background: var(--evgrain), linear-gradient(var(--inner),#e3bc826e,transparent 9%), var(--face);
+  box-shadow: inset 0 .4cqh .6cqh white, inset 0 -.4cqh .6cqh #c0722721, 0 .6cqh #dfb177;
+  text-shadow: 0 .12cqh #fff9;
+}
+.pg-art {
+  padding: 1cqh 2cqw 1.95cqh 1.6cqw;
+  grid-template-rows: 8.8cqh minmax(0,1fr);
+  gap: 1.3cqh;
+}
+.pg-task {
+  padding: 1cqh 1.6cqw 2.1cqh 2cqw;
+  --inner: to right;
+  border-radius: 1.8cqh 4.3cqh 4.3cqh 1.8cqh;
+  grid-template-rows: 8.8cqh minmax(0,1fr) 8.6cqh 8.2cqh 11cqh;
+  gap: 1.5cqh;
+}
+.rings {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  pointer-events: none;
+  background: linear-gradient(90deg,#a11f1c55,transparent 44%,#a11f1c55);
+}
+.rings i {
+  width: 4.8cqw;
+  height: 3.25cqh;
+  border-radius: 99px;
+  background: var(--evgrain), linear-gradient(#ffbd24,#fff689 32%,#ffc310 64%,#e18100);
+  box-shadow: inset 0 .24cqh .4cqh #fffb9b, 0 .4cqh .2cqh #a35208, 0 .9cqh .85cqh #62160855;
+}
+#camp :is(.chap,.gh,.loc,.ltab,.camp-prize,.camp-prize span,.rules li,.pgbtn,.bn) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chap, .gh { gap: 1cqw; }
+#camp :is(.chap,.gh) { justify-content: flex-start; }
+.chap .bn, .stamp, .ltab, .pgbtn, .camp-prize, .rules li {
+  color: inherit;
+  background: var(--evgrain),var(--tint,var(--face));
+  border-radius: 3cqh;
+  box-shadow: inset .2cqh .35cqh .45cqh #fffd, inset 0 -.55cqh .65cqh #7f310b1c,
+    0 .5cqh .15cqh var(--edge), 0 .9cqh .9cqh var(--shade);
+  font: inherit;
+  min-height: 0;
+  padding: 0;
+}
+#camp :is(.bn,.ltab[aria-selected=true]) {
+  --tint: var(--plum);
+  --edge: #5f1a97;
+  color: white;
+  text-shadow: 0 .25cqh .22cqh #4a0965;
+}
+.chap .bn { height: 83%; border-radius: 5cqh; padding-inline: 1.3cqw; white-space: nowrap; }
+.chap .ttl, .pg-task .gh { color: #502008; font: 800 min(3.17cqw,6.35cqh)/1.05 var(--fd); }
+.chap .ttl { white-space: nowrap; }
+.photo {
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0,1fr) 7.6cqh / 1fr auto 1fr;
+  align-items: center;
+  border-radius: 3.2cqh;
+  padding: 1cqh .6cqw .6cqh;
+  background: var(--evgrain),linear-gradient(#fffdf7,#fff9ef);
+  box-shadow: inset 0 .4cqh .45cqh white, 0 .5cqh .1cqh #d9ac74, 0 1cqh 1.5cqh #8f4a2b55;
+}
+.camp-scene {
+  position: relative;
+  align-self: stretch;
+  grid-column: 1/-1;
+  border-radius: 2.35cqh;
+  overflow: hidden;
+  background: #9edced;
+}
+/* Align the scenic part of each atlas tile behind the fighters. */
+.camp-scene .evscene {
+  --anchor: 36%;
+  position: absolute;
+  inset: var(--anchor) 0 auto;
+  min-height: 100%;
+  aspect-ratio: 1.32;
+  transform: translateY(calc(0% - var(--anchor))) scale(1.04);
+  clip-path: none;
+}
+.camp-scene[data-bg=bg_meadow] .evscene { --anchor: 0%; }
+.camp-scene[data-bg=bg_night] .evscene { --anchor: 12%; }
+.camp-scene[data-bg=bg_sunset] .evscene { --anchor: 31%; }
+.camp-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.photo .loc { gap: .5cqw; font-size: min(2.35cqw,4.8cqh); }
+.loc img { height: 1.15em; }
+.photo .pgbtn {
+  position: relative;
+  width: 6cqh;
+  height: 5.7cqh;
+  justify-self: start;
+  margin-inline: .35cqw;
+  border-radius: 50%;
+  font-size: 5.6cqh;
+  line-height: .9;
+}
+.photo .pgbtn:last-child { justify-self: end; }
+.photo .pgbtn::after { content: ""; position: absolute; inset: -1cqh -.9cqw; }
+.photo .pgbtn:first-of-type::after { right: min(-.9cqw, 100% - 40px); }
+.photo .pgbtn:last-of-type::after { left: min(-.9cqw, 100% - 40px); }
+.photo .pgbtn:disabled { visibility: hidden; }
+#camp .stamp {
+  position: absolute;
+  right: 2%;
+  top: 5%;
+  padding: .5cqh 1cqw;
+  font-size: .85em;
+}
+.pg-task .gh img { height: 100%; object-fit: contain; }
+.pg-task .gh::after { content: ""; height: 1cqh; flex: 1; border-radius: 1cqh; background: #ffcd47; box-shadow: inset 0 .25cqh .25cqh #c38017; }
+.pg-task .gd { margin: 0; align-self: center; font-size: min(2.15cqw,4.35cqh); font-weight: 700; }
+.rules { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: .65cqw; list-style: none; padding: 0; margin: 0; }
+.rules li { gap: .4cqw; font-size: min(1.96cqw,3.96cqh); white-space: nowrap; }
+.rules .clay-icon { width: min(4.1cqw,7.5cqh); }
+.bars { height: 60%; display: flex; align-items: flex-end; gap: .24cqw; }
+.bars i {
+  height: 43%; width: .92cqw; border-radius: .55cqw;
+  box-shadow: inset 0 .3cqh .3cqh #ffffff9c,0 .24cqh .12cqh #6d370553;
+  background: #e7d0af;
+}
+.bars i:nth-child(2) { height: 70%; }
+.bars i:nth-child(3) { height: 100%; }
+.bars .on { background: var(--evgrain), linear-gradient(#8ee750,#4fb036); }
+.difficulty-1 .on { background: var(--evgrain), linear-gradient(#ffdf38,#ff9507); }
+.difficulty-2 .on { background: var(--evgrain), linear-gradient(#fa7469,#d5281d); }
+.camp-prize, .ltab.current, .pgbtn {
+  --tint: linear-gradient(160deg,#fff395,#ffcb28);
+  --edge: #db9216;
+}
+.camp-prize { font-size: min(1.92cqw,3.85cqh); gap: .8cqw; }
+.camp-prize span { gap: .42cqw; height: 100%; white-space: nowrap; }
+.camp-prize span + span::before { content: ""; margin-right: .32cqw; width: .24cqw; height: 62%; background: #d98d17; border-radius: 1cqh; }
+.camp-prize img { width: min(4.1cqw,7.45cqh); height: 93%; object-fit: contain; }
+#camp .clay-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: min(3.45cqw,6.75cqh);
+  --depth: .75cqh;
+}
+#camp .clay-play:disabled {
+  --tint: linear-gradient(#f0d6b4,#d9b281);
+  --edge: #ad7a43;
+  color: #5d3217;
+  opacity: 1;
+  text-shadow: 0 .2cqh #ffedc7;
+  font-size: min(2.32cqw,4.65cqh);
+}
+#camp .clay-play:disabled::before { display: none; }
+#camp .clay-play img { height: 78%; margin-right: 1cqw; }
+.ltabs { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 1cqw; }
+.ltab { position: relative; font-size: min(3.45cqw,6.5cqh); }
+.ltab::before { content: ""; position: absolute; inset: min(0px, 50% - 22px) 0; }
+.ltab.lock { color: #865331; padding-right: 1.65cqw; }
+.ltab.lock img { width: 2.7cqw; position: absolute; top: 6%; right: 3%; }
+.ltab.done, .stamp { --tint: linear-gradient(155deg,#e6ffcd,#a0ed77); --edge: #5eac3d; color: #204817; }
+.ltab.done::after {
+  content: "✓"; position: absolute; right: 1%; top: -8%;
+  color: white; font: 900 min(1.5cqw,3.1cqh)/1 system-ui;
+  padding: .32em;
+  border-radius: 50%;
+  background: #2eae3a;
+  box-shadow: inset 0 .3cqh .4cqh #fffa,0 .3cqh #176e32;
+}
+#camp .ltab[aria-selected=true] { transform: translateY(-.55cqh); outline: .45cqh solid #fffaf0; }
+#camp button:focus-visible { outline: 3px solid #10369c; }
+/* page turn + cover */
+.leaf,.ghost{position:absolute;z-index:3;pointer-events:none}
+.leaf{transform-style:preserve-3d}
+.leaf>.page,.ghost>.page{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf>.bk{transform:rotateY(180deg)}#camp.vert .leaf>.bk{transform:rotateX(180deg)}
+.leaf .shade{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#5a3a2033,transparent 60%);opacity:0;backface-visibility:hidden}
+.cover{position:absolute;z-index:5;left:50%;right:-6px;top:-6px;bottom:-6px;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
+#camp.vert .cover{left:-6px;top:50%;transform-origin:50% 0}
+.cover>div{position:absolute;inset:0;border-radius:6px 26px 26px 6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#camp.vert .cover>div{border-radius:6px 6px 26px 26px}
+.cvf{background:var(--evgrain),radial-gradient(circle at 60% 35%,#ef5a4f,#c4332d 70%);box-shadow:inset 0 3px 0 #ffffff40,inset 0 -6px 0 #0003,inset 10px 0 0 #9e2420,0 7px 0 #7c1d19,0 16px 26px #0b3a4a66;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cvf::before{content:"";position:absolute;inset:14px 18px 14px 26px;border:3px dashed #ffe0a466;border-radius:16px}
+.cvf::after{content:"";position:absolute;right:30px;top:0;bottom:0;width:16px;background:var(--grain),linear-gradient(90deg,#e8a920,#ffe28a 50%,#e8a920);box-shadow:0 0 0 1px #8a5d0855}
+.cvf img{width:42%;max-height:52%;object-fit:contain;filter:drop-shadow(0 5px 0 #7c1d19)}
+.cvf h2{margin:0;font-size:min(5.3cqw,9.2cqh);color:#fff1d6;text-shadow:0 3px 0 #8c1f1b}
+.cvf span{font:700 13px var(--fd);color:#ffe0a4}
+.cvb{transform:rotateY(180deg);border-radius:26px 6px 6px 26px!important;background:var(--grain),linear-gradient(90deg,#b5302b,#9e2420);box-shadow:inset 0 0 0 10px #c4332d}
+#camp.vert .cvb{transform:rotateX(180deg);border-radius:26px 26px 6px 6px!important}
+#camp.vert .cvf{box-shadow:inset 0 3px 0 #ffffff40,inset 0 10px 0 #9e2420,0 7px 0 #7c1d19,0 16px 26px #0b3a4a66}
+#camp.vert .cvf::after{right:auto;left:0;top:auto;bottom:30px;width:100%;height:16px;background:var(--grain),linear-gradient(#e8a920,#ffe28a 50%,#e8a920)}
+#camp.vert .cvf img{width:34%}
+
+@media (max-aspect-ratio: 11/10) {
+  #camp:not(.vert) .clay-body { font-size: 2.1cqw; inset: 14cqw 4cqw max(4cqw,var(--sab)); max-height: 74cqw; margin-block: auto; }
+  #camp .clay-head h2 { font-size: 6.7cqw; }
+  #camp .camp-progress { height: 8cqw; font-size: 3.6cqw; }
+  #camp:not(.vert) .pg-art { grid-template-rows: 7cqw minmax(0,1fr); }
+}
+/* Dikey pencerede iki yaprak üst üste, bölüm düğmeleri iki sırada. */
+@media (max-aspect-ratio: 4/5) {
+  #campTitle { font-size: 6.65cqw; }
+  #camp .camp-progress { height: 8.6cqw; padding-inline: 2cqw; font-size: 4cqw; }
+  .camp-progress img { width: 8cqw; }
+  #camp .clay-body { grid-template-rows: minmax(0,1fr) min(15cqh,29cqw); gap: 2.4cqh; }
+  .book {
+    grid-template: minmax(0,1fr) 2.1cqh minmax(0,1fr) / minmax(0,1fr);
+    padding: .6cqh 1.3cqw 1cqh;
+    border-radius: 6cqw;
+  }
+  .pg-art, .pg-task { padding: .65cqh 3cqw 1.5cqh; gap: .8cqh; }
+  .pg-art {
+    --inner: to bottom;
+    grid-template-rows: 5.1cqh minmax(0,1fr);
+    border-radius: 5cqw 5cqw 2cqw 2cqw;
+  }
+  .pg-task {
+    --inner: to top;
+    padding-top: 1.4cqh;
+    grid-template-rows: 5cqh minmax(0,1fr) 5cqh 5cqh 6cqh;
+    border-radius: 2cqw 2cqw 5cqw 5cqw;
+  }
+  .rings { flex-direction: row; background: linear-gradient(#a11f1c55,transparent 44%,#a11f1c55); }
+  .rings i { width: 2.25cqh; height: 3.8cqh; background: var(--evgrain),linear-gradient(90deg,#ffbd24,#fff689 32%,#ffc310 64%,#e18100); }
+  .chap, .gh { gap: 2.3cqw; }
+  .chap .ttl,.pg-task .gh { font-size: min(6.75cqw,4.3cqh); }
+  .chap .bn { padding-inline: 3cqw; font-size: min(4cqw,2.6cqh); }
+  .photo {
+    border-radius: 4cqw;
+    grid-template-rows: minmax(0,1fr) 5cqh;
+    padding: 1.5cqw 1.5cqw .45cqh;
+  }
+  .photo .loc { font-size: min(5.2cqw,3.2cqh); }
+  .photo .pgbtn { width: 4cqh; height: 4cqh; font-size: 4cqh; }
+  .camp-scene { border-radius: 3cqw; }
+  .pg-task .gd { font-size: min(4.35cqw,2.65cqh); text-wrap: balance; }
+  .rules { gap: 1.6cqw; }
+  .rules li, .camp-prize { font-size: min(4cqw,2.5cqh); gap: 1cqw; }
+  .camp-prize img,.rules .clay-icon { width: min(8.4cqw,4.4cqh); }
+  .bars i { width: 2cqw; }
+  .bars { gap: .5cqw; }
+  #camp .clay-play { font-size: min(6.3cqw,4cqh); }
+  #camp .clay-play:disabled { font-size: min(4.4cqw,3.3cqh); }
+  .ltabs { grid-template: repeat(2,minmax(0,1fr)) / repeat(5,minmax(0,1fr)); gap: 1.4cqh 1.8cqw; }
+  .ltab { font-size: min(6.7cqw,4.5cqh); border-radius: 3.5cqw; }
+  .ltab.lock { padding-right: 3cqw; }
+  .ltab.lock img { width: min(5.5cqw,3.2cqh); }
+  .ltab.done::after { font-size: min(3.5cqw,2cqh); }
+}
