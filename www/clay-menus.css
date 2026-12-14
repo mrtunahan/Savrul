@@ -1,4 +1,4 @@
-/* Ayarlar, Özel maç ve Atölye. Kurdele çizimin parçası, tüm yazılar canlı. */
+/* Ayarlar, Özel maç, Atölye ve Kamp alanı. Kurdele çizimin parçası, tüm yazılar canlı. */
 .ov.clay-menu {
   padding: var(--sat) 0 0;
   grid-template: minmax(0,1fr) / minmax(0,1fr);
@@ -45,7 +45,7 @@
 }
 .clay-body { inset: 19.7cqh var(--side) max(8.4cqh, var(--sab) + 1.5cqh); }
 .clay-menu :is(.clay-head button, .seg button, .hats button, .atelier-tabs button,
-    .clay-gold, :where(#mapPick, #go, #guidePanel article), .clay-wallet output),
+    .clay-gold, :where(#mapPick, .clay-play, #guidePanel article), .clay-wallet output),
 .clay-menu .opt {
   background: var(--evgrain), var(--tint, var(--face));
   box-shadow: inset .16cqh .32cqh .45cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
@@ -235,7 +235,7 @@
   box-shadow: inset 0 .3cqh .5cqh #fffa, 0 .5cqh var(--edge), 0 .9cqh 1.2cqh #66370980;
 }
 .map-change i { width: min(3.5cqw,7cqh); }
-#go {
+.clay-menu button.clay-play {
   --depth: 1cqh;
   --round: 8cqh;
   --edge: #ad2620;
@@ -244,7 +244,7 @@
   font-size: min(4.2cqw,8.3cqh);
   text-shadow: 0 .35cqh .25cqh #a31913;
 }
-#go::before { content: ""; display: inline-block; border: .34em solid transparent; border-left: .52em solid; margin-right: .03em; }
+.clay-play::before { content: ""; display: inline-block; border: .34em solid transparent; border-left: .52em solid; margin-right: .03em; }
 #map-options {
   display: grid;
   grid-template: repeat(3,minmax(0,1fr)) / repeat(5,minmax(0,1fr));
@@ -403,7 +403,7 @@
   #mapScene { grid-row: span 2; clip-path: inset(1.6% round 4cqw); }
   .map-name { font-size: 4.7cqw; }
   .map-change { position: static; transform: none; justify-self: center; padding: 0 3cqw 0 1cqw; font-size: 3.6cqw; }
-  #go { font-size: 6.5cqw; }
+  .clay-menu button.clay-play { font-size: 6.5cqw; }
   #map-options { grid-template: repeat(5,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap: 1.5cqh 2cqw; }
   #map-options button { grid-template-rows: minmax(0,1fr) 5.6cqw; padding: 1cqw 1cqw 0; --round: 3cqw; font-size: 3.1cqw; }
   #map-options .evscene { clip-path: inset(1.6% round 2.8cqw); }
