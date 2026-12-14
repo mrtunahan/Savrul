@@ -40,10 +40,10 @@ for(const level of MAPS){
  level.scene=scenes.theme(level.bg);
  level.n=level.scene.name;
 }
-const HATS=[{n:'party',t:'Parti şapkası',w:32,sink:7},{n:'chef',t:'Aşçı şapkası',w:38,sink:9},{n:'viking',t:'Viking miğferi',w:52,sink:17},{n:'bucket',t:'Balıkçı şapkası',w:50,sink:14},
- {n:'crown',t:'Taç',w:36,sink:7},{n:'propeller',t:'Pervaneli kep',w:48,sink:14},{n:'headphones',t:'Kulaklık',w:60,sink:29},{n:'band',t:'Ter bandı',w:52,sink:17}];
+const HATS=[{n:'party',t:'Parti şapkası',w:32,sink:7},{n:'chef',t:'Aşçı şapkası',w:38,sink:9},{n:'viking',t:'Viking miğferi',w:52,sink:13},{n:'bucket',t:'Balıkçı şapkası',w:50,sink:14},
+ {n:'crown',t:'Taç',w:36,sink:7},{n:'propeller',t:'Pervaneli kep',w:48,sink:14},{n:'headphones',t:'Kulaklık',w:65,sink:39},{n:'band',t:'Ter bandı',w:52,sink:17}];
 const FREE_HATS=[0,1,2];
-const HEAD=[[42,-5],[38,-5],[38,-4],[21,-2],[17,0],[77,0],[19,0]],CCW=150,CCH=140,CS=.6;
+const HEAD=[[38,-5],[35,-5],[34,-5],[15,-5],[18,-2],[71,-1],[20,-4]],CCW=150,CCH=140,CS=.6;
 // sk scales how often the level's bots use their smarter habits (tuned so a steady player wins ~95% of level 1 and ~45% of the final).
 const CAMP=[
  {n:'İlk adım',d:'Kolay bir bota karşı ısın.',bots:1,diff:0,map:3},
@@ -95,13 +95,13 @@ if(!unlocked().has(cfg.hat0))cfg.hat0=0;if(!unlocked().has(cfg.hat1))cfg.hat1=1;
 const IMG={};let loaded=0;
 const FILES=[...MAPS.map(level=>level.bg),...['sandstone','ice','soil','meadow','wood','limestone','roof'].map(n=>'terrain_'+n),'chars','crate','heart','heart_e','btn_jump','btn_fire','b_ball','b_bubble','b_confetti','b_rocket','b_boom','lock',
  ...Object.keys(WP).map(w=>'w_'+w),...HATS.map(h=>'hat_'+h.n),...['l','m','r'].map(k=>`p_cloud_${k}`),
- ...[0,1,2,3].flatMap(i=>[0,1,2].map(k=>`face_${i}_${k}`)),'sc/podium2','sc/imprint','sc/parts',...['ko','safe','light','dizzy'].map(m=>'med_'+m),
+ ...[0,1,2,3].flatMap(i=>[0,1,2].map(k=>`face_${i}_${k}`)),'sc/podium2','sc/imprint','sc/parts','sc/studio',...['ko','safe','light','dizzy'].map(m=>'med_'+m),
  ...['wood','stone','cloud'].flatMap(t=>[`fg_${t}_l`,`fg_${t}_r`,...[0,1,2,3,4,5].map(k=>`deco_${t}_${k}`)])];
 const ok=n=>{const i=IMG[n];return!!(i&&i.complete&&i.naturalWidth>0)};
 const BGT={wood:'#3a143a2a',stone:'#08203c26',cloud:'#0c063016',clay:'#00000000'};
 FILES.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
  loaded++;paintQuick();
- if((f==='sc/imprint'||f==='sc/parts')&&!$('menu').hidden)lobbyPlayer();
+ if((f==='sc/imprint'||f==='sc/parts'||f==='sc/studio')&&!$('menu').hidden)lobbyPlayer();
  if(loaded===FILES.length&&!$('online').hidden&&!ON)onSetupUI();
 };i.src='assets/'+f+'.webp';IMG[f]=i});
 
@@ -222,7 +222,17 @@ function trainSetup(p,o){
  if(o.ability&&Object.hasOwn(workshop.abilities,o.ability.key))p.abilities={...p.abilities,[o.ability.key]:lv(o.ability.level)};
  if(o.weapon&&WP[o.weapon.name]){const cur=p.loadout?.[o.weapon.name]||{};p.loadout={...p.loadout,[o.weapon.name]:{...cur,damage:lv(o.weapon.damage??cur.damage),duration:o.weapon.name==='pistol'?0:lv(o.weapon.duration??cur.duration),perk:lv(o.weapon.perk??cur.perk)}}}
  const w=WP[o.wp]?o.wp:'pistol';p.wp0=w;equip(p,w)}
-function trainMark(){const w=P[0]?.wp0||'pistol';document.querySelectorAll('#trainBar [data-w]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===w)))}
+function trainMark(){
+ const player=P[0];
+ for(const b of document.querySelectorAll('#trainBar [data-w]')){
+  const id=b.dataset.w,skin=player?.loadout?.[id]?.skin||'original';
+  b.setAttribute('aria-pressed',String(id===player?.wp0));
+  if(b.dataset.skin!==skin){
+   b.replaceChildren(workshopArt.toyIcon(IMG['w_'+id],skin));
+   b.dataset.skin=skin;
+  }
+ }
+}
 
 /* ---------- input ---------- */
 const inp=[0,1].map(()=>({mx:0,down:false,fire:false,jump:false,jp:false,move:null})),touches=new Map(),keys={};
@@ -809,14 +819,14 @@ function exprOf(p){
  if(p.falling||(p.stun>0&&sp>650)||(!p.ground&&p.vy>200&&p.y>H-150))return'korku';
  if(p.exT>0)return p.ex;if((p.streak||0)>=2)return'havali';return'normal'}
 /* sprite karelerinde göz merkezleri (hücre pikseli); 5. kare baş dönmesi, ifadesiz */
-const EYEP=[[92,71],[92,68],[94,68],[91,48],[82,40],null,[87,48]];let SKIN=null;
+const EYEP=[[90,78],[91,76],[90,74],[90,57],[88,56],null,[83,63]];let SKIN=null;
 function skinOf(row){if(!SKIN){SKIN=[];try{const c=document.createElement('canvas');c.width=CCW;c.height=IMG.chars.naturalHeight;const g=c.getContext('2d');g.drawImage(IMG.chars,0,0,CCW,c.height,0,0,CCW,c.height);
-  for(let r=0;r*CCH<c.height;r++){const d=g.getImageData(90,r*CCH+50,3,3).data;SKIN[r]='#'+[d[16],d[17],d[18]].map(n=>n.toString(16).padStart(2,'0')).join('')}}catch(e){}}
+  for(let r=0;r*CCH<c.height;r++){const d=g.getImageData(56,r*CCH+67,3,3).data;SKIN[r]='#'+[d[16],d[17],d[18]].map(n=>n.toString(16).padStart(2,'0')).join('')}}catch(e){}}
  return SKIN[row]||PC[row]||'#e63946'}
-function spriteFace(ex,fr,row,dw,dh,over){const e=EYEP[fr];if(ex==='normal'||!e)return;
+function spriteFace(ctx,ex,fr,row,over){const e=EYEP[fr];if(ex==='normal'||!e)return;
  /* over=0: ten rengi yamalar (silahın altında kalır), over=1: çizgiler, gözlük, ağız (silahın üstünde) */
  const [x,y]=e,L=x-11.5,Rx=x+11.5,skin=skinOf(row),ink='#2a2118',brow='#3a2418',mx=x-8,mouthY=y+23,noMouth=fr===6;
- ctx.save();ctx.translate(-dw/2,-dh);ctx.scale(CS,CS);ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.save();ctx.translate(-CCW/2,-CCH);ctx.lineCap='round';ctx.lineJoin='round';
  const pl=pts=>{ctx.beginPath();pts.forEach(([a,b],k)=>ctx[k?'lineTo':'moveTo'](a,b))};
  const eyeClip=(cx,fn)=>{ctx.save();ctx.beginPath();ctx.ellipse(cx,y,11.5,13,0,0,7);ctx.clip();ctx.fillStyle=skin;fn();ctx.restore()};
  if(!over){
@@ -842,11 +852,23 @@ function spriteFace(ex,fr,row,dw,dh,over){const e=EYEP[fr];if(ex==='normal'||!e)
   ctx.fillStyle='#7fd0ff';ctx.beginPath();ctx.moveTo(x-34,y-26);ctx.quadraticCurveTo(x-28,y-16,x-34,y-12);ctx.quadraticCurveTo(x-40,y-16,x-34,y-26);ctx.fill();
   if(!noMouth){ctx.strokeStyle=ink;ctx.lineWidth=3;pl([0,1,2,3,4,5,6].map(q=>[mx+(q-3)*2.6,mouthY+(q%2?-2:2)]));ctx.stroke()}}
  ctx.restore()}
-function paintHat(g,hz,fr){
- if(!hz||!ok('hat_'+hz.n))return;
- const im=IMG['hat_'+hz.n],hh=hz.w*im.naturalHeight/im.naturalWidth;
- const hx=HEAD[fr][1]*CS,hy=(HEAD[fr][0]-CCH)*CS+hz.sink;
- g.drawImage(im,hx-hz.w/2,hy-hh,hz.w,hh);
+// Use sprite-cell coordinates everywhere so hats and expressions stay in
+// register in the game, on the podium and in smaller lobby portraits.
+function paintStock(g,row,fr,hz,scale=1,ex='normal'){
+ const im=hz&&ok('hat_'+hz.n)?IMG['hat_'+hz.n]:null;
+ const width=im?hz.w/CS:0,height=im?width*im.naturalHeight/im.naturalWidth:0;
+ const x=HEAD[fr][1]-width/2,y=HEAD[fr][0]-CCH+(im?hz.sink/CS:0)-height;
+ const wrap=im&&hz.n==='headphones';
+ g.save();g.scale(scale,scale);
+ // Only the near earcup should cover the head. The other is behind it.
+ if(wrap)g.drawImage(im,x,y,width,height);
+ g.drawImage(IMG.chars,fr*CCW,row*CCH,CCW,CCH,-CCW/2,-CCH,CCW,CCH);
+ if(ex!=='normal'){spriteFace(g,ex,fr,row,0);spriteFace(g,ex,fr,row,1)}
+ if(im){
+  const visible=wrap ? .5 : 1;
+  g.drawImage(im,0,0,im.naturalWidth*visible,im.naturalHeight,x,y,width*visible,height);
+ }
+ g.restore();
 }
 // Called inside drawPlayer's local space: +x faces the platform, y=0 is the feet.
 function drawHands(p){const c=p.appearance?workshop.pickColor?.(p.appearance.body)||PC[p.i]:PC[p.i];
@@ -854,7 +876,7 @@ function drawHands(p){const c=p.appearance?workshop.pickColor?.(p.appearance.bod
 function drawPlayer(p){if(p.dead)return;if(p.inv>0&&Math.floor(p.inv*14)%2)return;
  const f=p.face;let fr=0;
  if(p.hang&&!p.falling)fr=4;else if(p.falling)fr=6;else if(p.stun>0)fr=5;else if(!p.ground)fr=p.vy>450&&!support(p.x,p.y)?6:p.dj>0?4:3;else if(Math.abs(p.vx)>30)fr=[1,0,2,0][Math.floor(p.walk*.6)%4];
- const dw=CCW*CS,dh=CCH*CS,sp=Math.hypot(p.vx,p.vy);
+ const sp=Math.hypot(p.vx,p.vy);
  if(p.sp>0){const a=clamp(p.sp/.7,0,1),g=ctx.createLinearGradient(0,p.y-700,0,p.y);g.addColorStop(0,PC[p.i]+'00');g.addColorStop(1,PC[p.i]+'88');
   ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(p.x-26*a-6,p.y-700,52*a+12,700);ctx.globalAlpha=1}
  if(p.stun>0&&sp>650&&FX()){ctx.save();ctx.strokeStyle='#ffffffb0';ctx.lineCap='round';const ux=p.vx/sp,uy=p.vy/sp;
@@ -885,11 +907,10 @@ function drawPlayer(p){if(p.dead)return;if(p.inv>0&&Math.floor(p.inv*14)%2)retur
  ctx.scale(f*(1-sq*.6),1+sq);
  ctx.save();ctx.rotate(f*(p.tilt||0));
  const ex=exprOf(p);
- if(p.appearance)workshopArt.paint(ctx,p.appearance,0,0,57,{frame:fr,time:T,expr:ex});
- else if(ok('chars')){ctx.drawImage(IMG.chars,fr*CCW,(p.row??p.i)*CCH,CCW,CCH,-dw/2,-dh,dw,dh);spriteFace(ex,fr,p.row??p.i,dw,dh,0);spriteFace(ex,fr,p.row??p.i,dw,dh,1)}
+ if(p.appearance)workshopArt.paint(ctx,p.appearance,0,0,57,{frame:fr,time:T,expr:ex,abilities:p.abilities});
+ else if(ok('chars'))paintStock(ctx,p.row??p.i,fr,HATS[p.hat],CS,ex);
  else{ctx.fillStyle=PC[p.i];ctx.beginPath();ctx.ellipse(0,-26,19,22,0,0,7);ctx.fill()}
- if(!p.appearance)paintHat(ctx,HATS[p.hat],fr);
- workshopArt.gear(ctx,p.abilities,0,0,57);
+ if(!p.appearance)workshopArt.gear(ctx,p.abilities,0,fr===4?-7:0,57);
  ctx.restore();
  if(p.hang&&!p.falling)drawHands(p);else if(fr!==6&&ok('w_'+p.wp))drawHeld(p,fr);
  ctx.restore();
@@ -899,13 +920,13 @@ function drawPlayer(p){if(p.dead)return;if(p.inv>0&&Math.floor(p.inv*14)%2)retur
   if(me){ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x-6,p.y-84);ctx.lineTo(p.x+6,p.y-84);ctx.lineTo(p.x,p.y-77);ctx.fill()}}
  else if(p.human&&!two()){ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x-7,p.y-92);ctx.lineTo(p.x+7,p.y-92);ctx.lineTo(p.x,p.y-84);ctx.fill()}}
 /* silah elde: kabza karın hizasındaki hamur ele oturur, yüz açık kalır */
-const GRIP={pistol:[.23,.82,0],smg:[.18,.83,.55],shot:[.21,.83,.52],rocket:[.17,.84,.49],
- glove:[.14,.8,0],gum:[.22,.86,0],swirl:[.21,.85,.55],band:[.16,.83,0]};
+const GRIP={pistol:[.15,.82,0],smg:[.1,.83,.46],shot:[.11,.82,.48],rocket:[.1,.84,.5],
+ glove:[.1,.82,0],gum:[.19,.86,0],swirl:[.21,.85,.48],band:[.1,.83,0]};
 function drawHeld(p,fr){const im=IMG['w_'+p.wp],w=WP[p.wp],g=GRIP[p.wp]||GRIP.pistol;
- const wh=p.wp==='pistol'?30:33,ww=wh*im.naturalWidth/im.naturalHeight;
+ const wh=p.wp==='pistol'?28:31,ww=wh*im.naturalWidth/im.naturalHeight;
  const ext=p.wp==='glove'&&p.punch>0?18:0,kick=w.melee?0:clamp((p.cd-(w.rate-.1))/.1,0,1)*4;
  const bob=!RM&&p.ground&&Math.abs(p.vx)>30?Math.sin(p.walk*1.3)*1.3:0,air=fr===3||fr===4?-3:fr===5?3:0;
- const hx=21+ext-kick,hy=-11+bob+air,x0=hx-ww*g[0],y0=hy-wh*g[1];
+ const hx=24+ext-kick,hy=-8+bob+air,x0=hx-ww*g[0],y0=hy-wh*g[1];
  const skin=p.appearance?workshop.pickColor(p.appearance.body):(skinOf(p.row??p.i)||PC[p.i]);
  const hand=(x,y,r)=>{ctx.fillStyle='#2a211840';ctx.beginPath();ctx.ellipse(x+.6,y+1.6,r,r*.9,0,0,7);ctx.fill();
   workshopArt.clay(ctx,x,y,r,r*.9,skin,0,true,p.appearance&&workshopArt.PATTERNS[p.appearance.body]?p.appearance.body:null);
@@ -1145,8 +1166,13 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.save();ctx.translate(cw/2,ch*.69);ctx.scale(.88,.88);ctx.translate(-cw/2,0);
   banner(map.n,map.place,0);ctx.restore();
  }
- if(boostNote&&!tut&&(state==='count'||(state==='play'&&game.clock<2.2))){const k=state==='count'?1:clamp((2.2-game.clock)/.4,0,1);
-  ctx.save();ctx.globalAlpha=k;ctx.font='700 13px "Baloo 2",system-ui,sans-serif';const t=(game.kind==='train'?'Antrenman · ':'Yükseltmeler etkin · ')+boostNote,w=Math.min(cw-40,ctx.measureText(t).width+28),x=cw/2-w/2,y=SA.t+Math.min(104,ch*.24)+(game.kind==='train'?44:0);
+ // Keep the upgrade list clear of the opening title on short screens.
+ const training=game.kind==='train',compact=training&&ch<=430;
+ const showBoost=compact ? state==='play'&&game.clock>=.9 : state==='count'||state==='play';
+ const until=compact?3.1:2.2;
+ if(boostNote&&!tut&&showBoost&&(state==='count'||game.clock<until)){
+  const k=state==='count'?1:clamp((until-game.clock)/.4,0,1);
+  ctx.save();ctx.globalAlpha=k;ctx.font='700 13px "Baloo 2",system-ui,sans-serif';const t=(game.kind==='train'?'Antrenman · ':'Yükseltmeler etkin · ')+boostNote,w=Math.min(cw-40,ctx.measureText(t).width+28),x=cw/2-w/2,y=SA.t+(training?(compact?100:114):Math.min(104,ch*.24));
   ctx.fillStyle='#4b2380';rr(x,y+3,w,26,13);ctx.fill();ctx.fillStyle='#8b46d8';rr(x,y,w,26,13);ctx.fill();ctx.fillStyle='#fff6e6';ctx.textAlign='center';ctx.textBaseline='middle';
   let tt=t;while(ctx.measureText(tt).width>w-20&&tt.length>12)tt=tt.slice(0,-2);if(tt!==t)tt=tt.slice(0,-1)+'…';ctx.fillText(tt,cw/2,y+13.5);ctx.restore()}
  if(state==='count'){const fr=stT-Math.floor(stT),k=1-fr;if(FX())rays(cw/2,ch*.45,Math.max(cw,ch),16,T*.6,'#fff6e214');
@@ -1210,8 +1236,7 @@ function drawPod(t){const c=$('pod'),r=c.getBoundingClientRect(),d=Math.min(2,de
   g.fillStyle='#2a211830';g.beginPath();g.ellipse(cx,cy+hop,charH*.42*(1-hop/(charH*.6)),charH*.07,0,0,7);g.fill();
   if(p.appearance){const dance=rank===0&&workshopArt.CHEER_WORDS[p.appearance.cheer];workshopArt.paint(g,p.appearance,cx,cy+2+(dance?hop:0),charH,dance?{frame:0,time:t,yaw:0,cheer:p.appearance.cheer,cheerTime:t,bubble:true}:{frame:fr,time:t,front:true})}
   else if(ok('chars')){g.save();g.translate(cx,cy+2);g.scale(sc,sc*(rank===0&&hop<2&&!RM?.94:1));
-   g.drawImage(IMG.chars,fr*CCW,(p.row??p.i)*CCH,CCW,CCH,-CCW/2,-CCH,CCW,CCH);
-   const hz=rank===0?HATS[4]:HATS[p.hat];if(hz&&ok('hat_'+hz.n)){const hi=IMG['hat_'+hz.n],hw=hz.w/CS,hh=hw*hi.naturalHeight/hi.naturalWidth;g.drawImage(hi,HEAD[fr][1]-hw/2,-CCH+HEAD[fr][0]+hz.sink/CS-hh,hw,hh)}
+   paintStock(g,p.row??p.i,fr,rank===0?HATS[4]:HATS[p.hat]);
    g.restore()}
   if(rank===0&&!RM){for(let k=0;k<5;k++){const a=t*1.5+k*1.2566,rr2=charH*.95;g.globalAlpha=.65+.35*Math.sin(t*5+k);star2(g,cx+Math.cos(a)*rr2,cy-charH*.6+Math.sin(a)*rr2*.35,charH*.075,charH*.032,'#f3c13a')}g.globalAlpha=1}
 })}
@@ -1243,7 +1268,7 @@ $('quit').addEventListener('click',()=>{if(game.kind==='online'){$('pause').hidd
 function backToAtelier(){audio();show('atelier');window.SavrulAtelier.open(cheer)}
 for(const [id,toy] of Object.entries(WP)){
  const button=document.createElement('button');button.type='button';button.dataset.w=id;button.setAttribute('aria-label',toy.n);
- const icon=document.createElement('img');icon.src='assets/w_'+id+'.webp';icon.alt='';button.append(icon);$('trainEnd').before(button);
+ $('trainEnd').before(button);
 }
 $('trainBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||game.kind!=='train')return;b.blur();
  if(b.dataset.w){const p=P[0];if(!p)return;p.wp0=b.dataset.w;equip(p,b.dataset.w);sfx.step();buzz(15);trainMark();return}
@@ -1269,8 +1294,7 @@ function openLessons(finished){
   }
   const scale=size/(hat?78:57);
   g.scale(scale,scale);
-  g.drawImage(IMG.chars,frame*CCW,0,CCW,CCH,-CCW*CS/2,-CCH*CS,CCW*CS,CCH*CS);
-  paintHat(g,hat,frame);
+  paintStock(g,0,frame,hat,CS);
  });
  $('lessonStart').onclick=()=>startGame(finished?'quick':'tut');
  $('lessonStart').focus({preventScroll:true});
@@ -1363,7 +1387,7 @@ function lobbyPlayer(){
   if(!cv.hidden)workshopArt.gear(g,abilities,s*.5,s*.98,s*.76);
   return;
  }
- const tall=character.ears==='bunny'||['crown','halo','beanie'].includes(character.accessory)||character.hair!=='none';
+ const tall=character.ears==='bunny'||['crown','halo','beanie','sunhat'].includes(character.accessory)||character.hair!=='none';
  const size=character.accessory==='wizard' ? .55 : tall ? .63 : .78;
  g.clearRect(0,0,s,s);
  workshopArt.paint(g,character,s*.5,s*.96,s*size,{yaw:.34,abilities});
@@ -1727,7 +1751,7 @@ function paintChar(cv,ch,wp,skin){
  const g=cv.getContext('2d'),w=cv.width,h=cv.height,x=wp?w*.35:w/2;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
  if(ch.a){
-  const tall=ch.a.ears==='bunny'||ch.a.hair!=='none'||['crown','halo','beanie'].includes(ch.a.accessory);
+  const tall=ch.a.ears==='bunny'||ch.a.hair!=='none'||['crown','halo','beanie','sunhat'].includes(ch.a.accessory);
   const size=ch.a.accessory==='wizard' ? .56 : tall ? .7 : .85;
   workshopArt.paint(g,ch.a,x,h*.95,h*size,{yaw:wp ? .42 : .16});
  }else if(ok('chars')){
@@ -1735,11 +1759,7 @@ function paintChar(cv,ch,wp,skin){
   const hatHeight=hi?.naturalWidth?hz.w/CS*hi.naturalHeight/hi.naturalWidth:0;
   const s=h*.92/Math.max(118,CCH-HEAD[0][0]+hatHeight-(hz?.sink||0));
   g.save();g.translate(x,h*.97);g.scale(s,s);
-  g.drawImage(IMG.chars,0,ch.r*CCH,CCW,CCH,-CCW/2,-CCH,CCW,CCH);
-  if(hatHeight){
-   const hw=hz.w/CS,hh=hatHeight;
-   g.drawImage(hi,HEAD[0][1]-hw/2,-CCH+HEAD[0][0]+hz.sink/CS-hh,hw,hh);
-  }
+  paintStock(g,ch.r,0,hz);
   g.restore();
  }
  if(wp&&ok('w_'+wp)){
@@ -1795,9 +1815,7 @@ function onSetupUI(){
  }
  const we=$('onWp');we.replaceChildren();
  for(const w of WPK){
-  const b=onChoice(we,'wp',w,WP[w].n),im=mk('img');
-  im.src='assets/w_'+w+'.webp';im.alt='';
-  im.style.filter=workshop.filters[workshop.weapon(0,w).skin]||'';
+  const b=onChoice(we,'wp',w,WP[w].n),im=workshopArt.toyIcon(IMG['w_'+w],workshop.weapon(0,w).skin);
   b.append(im,mk('span','',WP[w].n));
  }
  onPortrait();
@@ -1830,8 +1848,7 @@ function lobbyUI(){
    const q=pl[k],row=mk('div','onslot'+(q?'':' empty'));
    if(q){
     const cv=mk('canvas');cv.width=cv.height=124;paintChar(cv,q.ch);
-    const im=mk('img');im.src='assets/w_'+q.wp+'.webp';im.alt=WP[q.wp].n;
-    im.style.filter=workshop.filters[q.sk[q.wp]]||'';
+    const im=workshopArt.toyIcon(IMG['w_'+q.wp],q.sk[q.wp],WP[q.wp].n);
     row.append(cv,mk('span','nm',q.nm));
     if(k===0)row.append(mk('span','tag','Kurucu'));
     if(q.id===ON.net.id)row.append(mk('span','tag','Sen'));

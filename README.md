@@ -50,6 +50,8 @@ App Store için Xcode simülatöründen ayrıca 6,7 inç ekran görüntüsü alm
 
 ## Hamur Atölyesi
 
+[Karakterler](docs/menuler/hamur-karakterler.webp) · [Şapkalar](docs/menuler/hamur-sapkalar.webp) · [Oyuncaklar ve eklentiler](docs/menuler/hamur-oyuncaklar.webp)
+
 **Karakter → Hamur dostları** bölümünden Mırmır, Vızvız, Çıtır veya Pofin’i ücretsiz
 seçebilirsin. Gözleri, saçları ve aksesuarları değiştirebilir, tasarımını kaydedip kodla
 paylaşabilirsin. Yetenekler geliştikçe karaktere kanat, yaylı ayakkabı, zırh ve can simidi takılır.
@@ -59,8 +61,9 @@ paylaşabilirsin. Yetenekler geliştikçe karaktere kanat, yaylı ayakkabı, zı
 Üçü de maç sandıklarında, antrenmanda ve çevrimiçi başlangıç seçiminde yer alır.
 
 **Eklentileri dene** düğmesi sonraki seviyeyi ücretsiz gösterir. Yükseltmeyi satın aldığında
-parça takılır. Üzerindeki sarı noktalar seviyeyi gösterir. Kanat oyuncağın özel yeteneğini,
-yıldız hasarı, pil ise süre ve kullanım sayısını artırır. Her hasar seviyesi %8 hasar ekler.
+parça takılır. Üzerindeki sarı noktalar seviyeyi gösterir. Her oyuncağın özel yeteneğini
+farklı bir parça temsil eder. Sakız Balığı’na yüzgeç, Bulut Bandosu’na nota takılır.
+Yıldız hasarı, pil ise süre ve kullanım sayısını artırır. Her hasar seviyesi %8 hasar ekler.
 Sandık oyuncağının başlangıç süresi 45 saniyedir. Her pil seviyesi 10 saniye ekler.
 Süre veya kullanım hakkı bitince tabancaya dönersin.
 

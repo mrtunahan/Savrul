@@ -79,16 +79,17 @@ window.SavrulAtelier = (() => {
 
   function thumb(cv, drawFn) {
     const d = Math.min(2, devicePixelRatio || 1);
-    requestAnimationFrame(() => {
+    art.ready.then(()=>requestAnimationFrame(() => {
       const r = cv.getBoundingClientRect(); if (!r.width) return;
       cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
       const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); drawFn(g, r.width, r.height);
-    });
+    }));
   }
   function partIcon(kind, level) {
     const cv = el('canvas', '', 'ic');
     cv.setAttribute('aria-hidden', 'true');
-    thumb(cv, (g,w,h) => art.part(g,kind,w/2,h/2-1,Math.min(w,h)*.93,level));
+    const toy = kind === 'perk' ? weapon : null;
+    thumb(cv, (g,w,h) => art.part(g,kind,w/2,h/2-1,Math.min(w,h)*.93,level,toy));
     return cv;
   }
   function clayIcon(kind, opts) {
@@ -454,7 +455,7 @@ window.SavrulAtelier = (() => {
           const s = thumbSetup(part, item.id);
           if (part === 'body') { kit.shadow(g, w / 2, h * .86, h * .34, h * .08, .28); art.clay(g, w / 2, h / 2, h * .38, h * .36, item.color, 0, true, art.PATTERNS[item.id] ? item.id : null); return; }
           const big = ['eyes', 'mouth', 'accessory', 'hair', 'ears'].includes(part);
-          const size = big ? h * .84 : h * .6;
+          const size = s.accessory==='wizard'?h*.62:big?h*.8:h*.6;
           art.paint(g, s, w / 2, big ? h * 1.02 : h * .97, size, { yaw: part === 'ears' || part === 'hair' ? .5 : .25, frame: 0, time: 0,
             cheer: part === 'cheer' && item.id !== 'none' ? item.id : null, cheerTime: 0 });
           if (part === 'cheer' && art.CHEER_WORDS[item.id]) { g.font = '800 11px "Baloo 2",sans-serif'; g.fillStyle = '#8b46d8'; g.textAlign = 'left'; g.fillText(art.CHEER_WORDS[item.id], 4, 12); }
@@ -479,7 +480,7 @@ window.SavrulAtelier = (() => {
     const chips = el('div', '', 'at-chips');
     for (const [key, name] of Object.entries(shop.arms)) {
       const b = btn('', () => { weapon = key; previewParts = false; trial = null; choices.scrollTop = 0; pop(); render(); }, { pressed: weapon === key, value: key });
-      const im = el('img'); im.src = 'assets/w_' + key + '.webp'; im.alt = ''; b.append(im, name); chips.append(b);
+      b.append(art.toyIcon(pictures[key],shop.weapon(PLAYER,key).skin), name); chips.append(b);
     }
     const current = shop.weapon(PLAYER, weapon);
     const h2 = el('div', '', 'at-h at-parts');
@@ -498,7 +499,7 @@ window.SavrulAtelier = (() => {
       if (type === 'duration' && weapon === 'pistol') continue;
       const level = current[type], next = shop.grades[type][level + 1];
       tryLevels[type] = Math.min(3, level + 1);
-      const piece = { perk:'Kanat', damage:'Yıldız', duration:'Pil' }[type];
+      const piece = { perk:art.motifs[weapon], damage:'Yıldız', duration:'Pil' }[type];
       ups.append(upRow({ kind, label: piece + ' · ' + label, level, next, value: type,
         now: level ? effect(level) : 'Henüz açılmadı', after: next ? effect(level + 1) : '',
         onBuy: () => {
@@ -523,7 +524,7 @@ window.SavrulAtelier = (() => {
         onClick: choose, onDrop: choose,
         draw: (g, w, h) => {
           const im = pictures[weapon]; const go = () => { const k = Math.min(w * .8 / im.naturalWidth, h * .9 / im.naturalHeight);
-            art.drawWeapon(g, im, (w - im.naturalWidth * k) / 2, (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k, item.id, { ...current, name:weapon, time: 1 }); };
+            art.drawWeapon(g, im, (w - im.naturalWidth * k) / 2, (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k, item.id, { time:1 }); };
           im.complete && im.naturalWidth ? go() : im.addEventListener('load', go, { once: true });
         }
       });
