@@ -364,9 +364,14 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <section id="menu" class="ov" aria-label="Ana menü" hidden>
  <img id="lobbySky" alt="" fetchpriority="high" src="assets/sc/valley.webp">
  <div class="lobby">
-  <img class="lobby-logo" src="assets/wordmark_clay.webp" alt="Savrul!">
+  <div class="lobby-logo" role="img" aria-label="Savrul!">
+   <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
   <button type="button" id="mProf" aria-label="Profil">
-   <canvas id="mAv" width="128" height="128" aria-hidden="true"></canvas>
+   <span class="lobby-portrait">
+    <canvas id="mAv" width="128" height="128" aria-hidden="true"></canvas>
+    <span id="profileEdit" aria-hidden="true"><i class="lobby-icon pencil"></i></span>
+   </span>
    <span class="lobby-stats">
     <b id="mName">Oyuncu</b>
     <span class="lobby-level"><b id="mLv">1</b><span class="lobby-xp"><i id="mXpBar"></i><small id="mXpT" class="sr"></small></span></span>
@@ -379,11 +384,13 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <button id="toSet" class="sq" type="button" aria-label="Ayarlar"><img src="assets/sc/i_set.webp" alt=""></button>
   </div>
   <div class="lobby-rock"></div>
-  <button type="button" id="lobbyHero" aria-label="Karakteri zıplat">
-   <span id="lobbyMascot" class="lobby-mascot"></span>
-   <canvas id="lobbyAvatar" width="512" height="512" aria-hidden="true" hidden></canvas>
-  </button>
-  <button type="button" id="lobbyEdit" aria-label="Karakteri özelleştir"><i class="lobby-icon pencil"></i></button>
+  <div class="lobby-character">
+   <button type="button" id="lobbyHero" aria-label="Karakteri zıplat">
+    <span id="lobbyMascot" class="lobby-mascot"></span>
+    <canvas id="lobbyAvatar" width="512" height="512" aria-hidden="true" hidden></canvas>
+   </button>
+   <button type="button" id="lobbyEdit" aria-label="Karakteri özelleştir"><i class="lobby-icon pencil"></i></button>
+  </div>
   <div class="arena-switch" role="group" aria-label="Hızlı oyun haritası">
    <button type="button" id="arenaPrev" aria-label="Önceki harita"></button>
    <button type="button" id="arenaCard" aria-label="Harita seç" aria-describedby="arenaName">
@@ -393,6 +400,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <button type="button" id="arenaNext" aria-label="Sonraki harita"></button>
   </div>
   <button type="button" id="quick" aria-describedby="quickSub" disabled>
+   <img class="quick-art" src="assets/sc/play.webp" alt="">
    <span id="quickT">Yükleniyor…</span>
    <small class="sr" id="quickSub"></small>
    <span id="scLoad"><i id="scBar"></i></span>

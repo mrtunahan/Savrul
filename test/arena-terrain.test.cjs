@@ -17,6 +17,30 @@ test('the ridge surface has a crest, and is sampled in world coordinates', () =>
   assert.equal(terrain.effect(platform('bg_venice')).shape, 'drop');
 });
 
+test('Hoplak Tepe turf follows the playable slope and reuses its canvas as the hill moves', t => {
+  const hill = platform('bg_meadow', 100, 400, 345);
+  assert.equal(terrain.textureName(hill), 'meadow');
+  assert.equal(terrain.height(hill, 100 + .47 * hill.w), 371);
+  const texture = { naturalWidth: 1024, naturalHeight: 200 };
+  const columns = [];
+  const brush = { drawImage: (...args) => columns.push(args) };
+  global.document = { createElement: () => ({ getContext: () => brush }) };
+  t.after(() => { delete global.document; });
+  const frames = [];
+  const screen = { drawImage: (...args) => frames.push(args) };
+  terrain.draw(screen, hill, texture);
+  hill.x += 23;
+  hill.y -= 11;
+  terrain.draw(screen, hill, texture);
+  assert.equal(columns.length, hill.w);
+  assert.equal(frames[1][0], frames[0][0]);
+  const [, left, top] = frames[1];
+  for (const [image, , , , , x, y] of columns) {
+    assert.equal(image, texture);
+    assert.ok(Math.abs(top + y - terrain.height(hill, left + x)) < 1.01);
+  }
+});
+
 test('a falling fighter lands on the first surface crossed, regardless of platform order', () => {
   const upper = platform('bg_cappadocia');
   const lower = platform('bg_night', 0, 470);

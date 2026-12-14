@@ -54,7 +54,7 @@ const SavrulTerrain = (() => {
     dock: ['deck', decks.boardwalk, 'flat', 35, 'wood', 'grit'],
     bank: ['cliff', stones.bank, 'shore', 73, 'soil', 'sprig'],
     bridge: ['bridge', decks.stone, 'arch', 62, 'limestone', 'water'],
-    meadow: ['cliff', stones.soil, 'hill', 68, 'soil', 'sprig'],
+    meadow: ['cliff', stones.soil, 'hill', 68, 'meadow', 'sprig'],
     pier: ['deck', decks.pier, 'flat', 49, 'wood', 'water'],
     sandstoneBridge: ['bridge', decks.warmStone, 'arch', 64, 'limestone', 'water'],
     mesa: ['cliff', stones.sand, 'ridge', 108, 'sandstone', 'dust'],
@@ -257,6 +257,23 @@ const SavrulTerrain = (() => {
     ctx.restore();
   }
 
+  // Bake the turf once, following exactly the same height samples used for landings.
+  function meadowPicture(p,texture) {
+    const canvas=document.createElement('canvas');
+    const depth=Math.min(145,Math.max(54,Math.round(p.w*.19)));
+    const offsets=p.points.map(point=>point[1]);
+    const top=Math.floor(Math.min(...offsets))-2;
+    canvas.width=Math.ceil(p.w);
+    canvas.height=Math.ceil(Math.max(...offsets))+depth-top;
+    const g=canvas.getContext('2d');
+    const scale=texture.naturalWidth/canvas.width;
+    for(let x=0;x<canvas.width;x++){
+      const y=height(p,p.x+x)-p.y-top;
+      g.drawImage(texture,x*scale,0,scale,texture.naturalHeight,x,y-1,1,depth);
+    }
+    return {canvas,top,pad:0};
+  }
+
   function picture(p,texture) {
     const [kind,palette,,baseDepth]=materials[p.material];
     const depth=Math.min(baseDepth,Math.max(31,p.w*.34));
@@ -281,7 +298,12 @@ const SavrulTerrain = (() => {
   function draw(ctx,p,texture,tile) {
     if(p.material==='cloud'){tile('cloud',p.x,p.y,p.w,31);return;}
     let art=rebound.get(p);
-    if(!art){art=picture(p,texture);rebound.set(p,art);}
+    const turf = p.material === 'meadow' && !!texture?.naturalWidth;
+    if (!art || (turf && !art.turf)) {
+      art = turf ? meadowPicture(p,texture) : picture(p,texture);
+      art.turf = turf;
+      rebound.set(p,art);
+    }
     ctx.drawImage(art.canvas,p.x-art.pad,p.y+art.top);
   }
   function textureName(p) { return materials[p.material]?.[4]; }

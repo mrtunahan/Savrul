@@ -100,8 +100,8 @@ const SavrulScenes = (() => {
         line(g,'#674653',18,x-21,edge-8,x+21,edge-8);
       }
     }
-    if(bg==='bg_lake'||bg==='bg_rio'||bg==='bg_meadow'||bg==='bg_cappadocia'||bg==='bg_cairo'||bg==='bg_iceland'){
-      const rockColor={bg_lake:'#4d6157',bg_rio:'#465041',bg_meadow:'#6a4939',bg_cappadocia:'#85493d',bg_cairo:'#af663b',bg_iceland:'#365781'};
+    if(bg==='bg_lake'||bg==='bg_rio'||bg==='bg_cappadocia'||bg==='bg_cairo'||bg==='bg_iceland'){
+      const rockColor={bg_lake:'#4d6157',bg_rio:'#465041',bg_cappadocia:'#85493d',bg_cairo:'#af663b',bg_iceland:'#365781'};
       for(const base of platforms.slice(0,bg==='bg_lake'?2:1)){
         const n=Math.ceil(base.w/88);
         for(let i=0;i<n;i++){
