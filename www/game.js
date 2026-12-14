@@ -10,7 +10,7 @@ const WP={
  pistol:{n:'Tabanca',rate:.32,spd:1000,kn:240,dm:6,ammo:Infinity,life:.9,rc:30},
  smg:{n:'Makineli',rate:.085,spd:1100,kn:165,dm:3,ammo:40,life:.8,spread:.07,rc:12},
  shot:{n:'Pompalı',rate:.75,spd:1050,kn:170,dm:4,ammo:7,life:.24,pellets:5,spread:.11,rc:240},
- rocket:{n:'Roket',rate:1.1,spd:620,kn:0,dm:0,ammo:4,life:2.2,rocket:true,rc:200},
+ rocket:{n:'Roket',rate:1.1,spd:620,kn:0,dm:0,blast:600,ammo:4,life:2.2,rocket:true,rc:200},
  glove:{n:'Yaylı eldiven',rate:.65,melee:true,kn:520,dm:12,ammo:8,rc:0},
  gum:{n:workshop.arms.gum,rate:.49,spd:570,kn:320,dm:9,ammo:12,life:2.4,rc:50,color:'#ff71b0'},
  swirl:{n:workshop.arms.swirl,rate:.67,spd:720,kn:410,dm:12,ammo:9,life:1,rc:65,color:'#ffc12a'},
@@ -355,10 +355,10 @@ function fxHit(x,y,qi,dx,km,dm,mine){shk(Math.min(16,2+km/180));burst(x,y-24,P[q
  if(km>520){stop(Math.min(.09,km/9000));ring(x,y-26,40+km/14,'#fff',.3,7)}{const ex=texts.find(t=>t.pi===qi&&t.l>.35);if(ex){ex.v+=dm;ex.txt='+'+Math.round(ex.v)+'%';ex.l=.9;ex.x=x;ex.y=y-60}else texts.push({x,y:y-60,txt:'+'+Math.round(dm)+'%',c:PC[qi],l:.9,pi:qi,v:dm})}sfx.hit();if(mine)buzz(25)}
 function fxBoom(x,y,k){k=k||1;booms.push({x,y,l:.45,k});ring(x,y,170*k,'#ffd166',.45,10);ring(x,y,110,'#fff',.25,6);flash(.25);stop(.05);burst(x,y,'#f3c13a',26,420,7);burst(x,y,'#e63946',14,300,6);shk(18);sfx.boom();buzz(50)}
 function explode(x,y,o,damageScale,rad){const R=rad||140;fxBoom(x,y,R/140);EV('x',x|0,y|0);
- for(const q of P){if(q.dead)continue;const ex=q.x-x,ey=q.y-24-y,d=Math.hypot(ex,ey);if(d<R){const f=1-d/R*.5,l=d||1,own=q.i===o?.5:1;hit(q,ex/l,ey/l-.4,600*f*own*(1+(R-140)/420),q.i===o?0:18*f*damageScale,o,'rocket')}}}
+ for(const q of P){if(q.dead)continue;const ex=q.x-x,ey=q.y-24-y,d=Math.hypot(ex,ey);if(d<R){const f=1-d/R*.5,l=d||1,own=q.i===o?.5:1;hit(q,ex/l,ey/l-.4,WP.rocket.blast*f*own*(1+(R-140)/420),q.i===o?0:18*f*damageScale,o,'rocket')}}}
 function autoAim(p){let best=null,bd=900;for(const q of P){if(q===p||q.dead)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(Math.abs(dy)<260&&d<bd){bd=d;best=q}}
  if(!best)return 0;p.face=Math.sign(best.x-p.x)||p.face;return clamp(Math.atan2(best.y-p.y,Math.abs(best.x-p.x)),-.45,.45)}
-function shoot(p){const w=WP[p.wp],pk=PK(p);p.cd=w.rate*(p.wp==='pistol'?1-.12*pk:1);const ang=p.human&&(p.remote?p.aimOn:cfg.aim)?autoAim(p):0;if(tut&&p.human&&tut.step===5)tut.shots++;
+function shoot(p){const w=WP[p.wp],pk=PK(p);p.cd=w.rate*(p.wp==='pistol'?1-.12*pk:1);const ang=p.human&&(p.remote?p.aimOn:cfg.aim)||!p.human&&p.ai?.aimNow?autoAim(p):0;if(tut&&p.human&&tut.step===5)tut.shots++;
  const damageScale=workshop.multiplier(p.loadout?.[p.wp]),lvl=p.loadout?.[p.wp]?.damage||0;
  if(w.melee){p.punch=.16;fxPunch(p.x,p.y,p.face);EV('m',p.x|0,p.y|0,p.face);
   const reach=84+14*pk;
@@ -444,18 +444,33 @@ function equip(p,name){
 }
 
 /* ---------- AI ---------- */
+// Preferred distance and firing reach per weapon, for bots.
+const AIR={pistol:[300,650],smg:[260,620],shot:[140,250],rocket:[380,700],glove:[40,84],gum:[280,520],swirl:[300,560],band:[300,560]};
 function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jump:false};p.ai.jt-=dt;
  if(p.dummy)return o;
+ // sk: how often a bot uses the smarter habits (guard, dash, spacing); ai.smart=false gives the old bot for tests.
+ const sk=p.ai.smart===false||demo?0:[.35,.7,1][game.diff];
  if(p.hang){p.ai.ht=(p.ai.ht||0)+dt;if(p.ai.ht>[.75,.4,.18][game.diff]+Math.random()*.2){p.ai.ht=0;if(Math.random()<.5)o.jump=true;else o.mx=-p.hang.side}return o}
  if(!demo&&game.diff>0&&p.recovery<=0&&p.ground&&
     bullets.some(b=>b.o!==p.i&&Math.abs(b.y-p.y+24)<28&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<165)&&
     Math.random()<dt*(game.diff===2?6:2))o.move=0;
+ if(sk&&p.recovery<=0&&o.move==null){
+  const punch=P.some(q=>q!==p&&!q.dead&&q.wp==='glove'&&Math.abs(q.x-p.x)<115&&Math.abs(q.y-p.y)<60&&(p.x-q.x)*q.face>0&&q.cd<.15);
+  const rk=bullets.some(b=>b.o!==p.i&&b.rocket&&Math.hypot(b.x-p.x,b.y-p.y+24)<190&&(p.x-b.x)*b.vx>0);
+  if((punch||rk)&&Math.random()<sk*dt*12)o.move=0;
+ }
+ if(sk&&p.ground&&p.recovery>0&&p.ai.jt<=0&&bullets.some(b=>b.o!==p.i&&Math.abs(b.y-p.y+24)<30&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<140)&&Math.random()<sk*dt*5){o.jump=true;p.ai.jt=.5}
  if(!support(p.x,p.y)){let best=null,bd=1e9;for(const pl of plats){const cx=clamp(p.x,pl.x+30,pl.x+pl.w-30),y=terrain.height(pl,cx),d=Math.abs(cx-p.x)+Math.max(0,p.y-y)*.5;if(d<bd){bd=d;best={x:cx,y}}}
-  o.mx=Math.sign(best.x-p.x);p.face=o.mx||p.face;if(p.vy>0&&p.y>best.y-30&&p.jumps>0&&p.ai.jt<=0){o.jump=true;p.ai.jt=.25}return o}
+  o.mx=Math.sign(best.x-p.x);p.face=o.mx||p.face;if(p.vy>0&&p.y>best.y-30&&p.jumps>0&&p.ai.jt<=0){o.jump=true;p.ai.jt=.25}
+  else if(sk&&p.jumps===0&&p.recovery<=0&&!p.airUsed&&p.stun<=0&&Math.abs(best.x-p.x)>120&&p.y>best.y-60&&Math.random()<sk*dt*10)o.move=o.mx;
+  return o}
  let tgt=null,td=1e9;for(const q of P)if(q!==p&&!q.dead){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<td){td=d;tgt=q}}
- const cr=p.wp==='pistol'?crates.find(c=>c.ground&&Math.abs(c.x-p.x)<380&&Math.abs(c.y-p.y)<160):null;
+ const cr=p.wp==='pistol'||sk&&p.ammo!==Infinity&&p.ammo<=2?crates.find(c=>c.ground&&Math.abs(c.x-p.x)<380&&Math.abs(c.y-p.y)<160):null;
  let tx=p.x,ty=p.y;
- if(cr){tx=cr.x;ty=cr.y}else if(tgt){const w=WP[p.wp],rg=w.melee?40:w.pellets?140:300;tx=tgt.x-Math.sign(tgt.x-p.x||1)*rg;ty=tgt.y;
+ if(cr){tx=cr.x;ty=cr.y}else if(tgt){const w=WP[p.wp],rg=sk?(AIR[p.wp]||AIR.pistol)[0]:w.melee?40:w.pellets?140:300;tx=tgt.x-Math.sign(tgt.x-p.x||1)*rg;ty=tgt.y;
+  // Stand on the stage-centre side of the target, so hits push it outward and us inward.
+  p.ai.st=(p.ai.st||0)-dt;if(p.ai.st<=0){p.ai.st=.8;p.ai.in=Math.random()<sk}
+  if(p.ai.in){const c=Math.sign(W/2-tgt.x)||1,ix=tgt.x+c*rg;if(support(ix,tgt.y)||support(ix,p.y))tx=ix}
   if(!support(tx,p.y)&&!support(tx,ty))tx=clamp(tx,W*.25,W*.75)}
  if(Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
  if(o.mx&&p.ai.jt<=0&&trapAhead(p,Math.sign(o.mx))){o.jump=true;p.ai.jt=.5}
@@ -464,7 +479,12 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  if(ty<p.y-70&&p.ground&&p.ai.jt<=0&&Math.random()<D.jump*dt*4){o.jump=true;p.ai.jt=.7}
  else if(ty>p.y+70&&p.ground&&plats.some(pl=>terrain.contains(pl,p.x,-10)&&terrain.height(pl,p.x)>p.y+10))o.down=true;
  if(tgt){p.face=Math.sign(tgt.x-p.x)||p.face;const w=WP[p.wp];
-  if(Math.abs(tgt.y-p.y)<D.aim&&(!w.melee||Math.abs(tgt.x-p.x)<80)&&Math.random()<D.fire*dt*2)o.fire=true}
+  const dx=Math.abs(tgt.x-p.x),reach=sk?(AIR[p.wp]||AIR.pistol)[1]:1e9;
+  // Smart bots sometimes use the same auto-aim players can switch on, so they can hit a target above or below.
+  if(p.cd<=0)p.ai.aimNow=!w.melee&&!(w.rocket&&dx<360&&tgt.y>p.y+30)&&Math.random()<sk*.75;const aim=p.ai.aimNow?Math.min(240,dx*.48):D.aim*(p.wp==='gum'?1.6:1);
+  if(Math.abs(tgt.y-p.y)<aim&&(!w.melee||dx<80)&&dx<reach&&Math.random()<D.fire*dt*2*(1+sk*.6))o.fire=true;
+  const close=w.melee?[130,280]:w.pellets?[230,420]:null;
+  if(sk&&close&&o.move==null&&p.recovery<=0&&p.ground&&dx>close[0]&&dx<close[1]&&Math.abs(tgt.y-p.y)<50&&!tgt.dead&&support(p.x+Math.sign(tgt.x-p.x)*200,p.y)&&Math.random()<sk*dt*3)o.move=Math.sign(tgt.x-p.x)}
  return o}
 
 // Return the first time the projectile path intersects the target box.
