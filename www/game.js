@@ -81,9 +81,19 @@ const campBonus=first=>first?25:5;
 function matchCoins(me,won,campFirst){if(!me||!me.human||tut||two())return null;const items=[];
  if(won)items.push(['Galibiyet',game.kind!=='online'&&game.diff===2?15:10]);const ko=Math.min(5,me.ko|0);if(ko)items.push([ko+' KO',ko*2]);
  if(game.kind==='camp'&&won)items.push([campFirst?'Yeni bölüm':'Bölüm tekrarı',campBonus(campFirst)]);
- const sum=items.reduce((a,b)=>a+b[1],0);if(!sum)return null;const got=coinCredit('match:'+Date.now().toString(36)+':'+Math.random().toString(36).slice(2,8),sum);return got?{sum:got,items}:null}
-function showCoins(r){const e=$('eC');e.textContent='';e.hidden=!r;if(!r)return;const i=document.createElement('i');i.className='hc';const b=document.createElement('b');b.textContent='+'+r.sum+' Hamur Coin';
- const sm=document.createElement('small');sm.textContent=r.items.map(x=>x[0]+' +'+x[1]).join(' · ');const dv=document.createElement('div');dv.append(b,sm);e.append(i,dv)}
+ const sum=items.reduce((a,b)=>a+b[1],0);if(!sum)return null;const id=Date.now().toString(36)+':'+Math.random().toString(36).slice(2,8),got=coinCredit('match:'+id,sum);return got?{sum:got,items,id}:null}
+function showCoins(r){const e=$('eC');e.textContent='';e.className='reward ecoin';e.hidden=!r;if(!r)return;const i=document.createElement('i');i.className='hc';const b=document.createElement('b');b.textContent='+'+r.sum+' Hamur Coin';
+ const sm=document.createElement('small');sm.textContent=r.items.map(x=>x[0]+' +'+x[1]).join(' · ');const dv=document.createElement('div');dv.append(b,sm);e.append(i,dv);
+ // Rewarded ad: repeat this match's coins once. Hidden where ads are unavailable or used up today.
+ const store=window.SavrulCoinStore;if(!store?.canAdvertise||!store.adsLeft())return;
+ const x2=mk('button','edouble');x2.type='button';x2.append(mk('i','play'),mk('b','','2 kat'));
+ x2.setAttribute('aria-label','Reklam izle, '+r.sum+' Hamur Coin daha kazan');
+ x2.addEventListener('click',async ev=>{ev.stopPropagation();if(x2.disabled)return;x2.disabled=true;x2.querySelector('b').textContent='Reklam…';
+  try{const n=await store.doubleMatch(r);
+   if(n>0){x2.remove();b.textContent='+'+(r.sum+n)+' Hamur Coin';sm.textContent+=' · Reklam ×2';e.classList.remove('has-x2');e.classList.add('doubled');sfx.pick();buzz(30);confetti($('endConfetti'))}
+   else{x2.disabled=false;x2.querySelector('b').textContent='2 kat';toast('Reklam tamamlanmadı, ödül eklenmedi.')}}
+  catch(err){x2.remove();toast(err?.message||'Reklam şu anda açılamadı.')}});
+ e.classList.add('has-x2');dv.append(x2)}
 function coinCredit(id,amount){try{const r=workshop.credit([{id,amount}]);return r&&r.amount||0}catch(e){return 0}}
 function daily(k,n){ensureDaily();const d=prog.daily;let ch=false;
  for(const it of d.list){const m=DAILY[it.id];if(it.done||m.k!==k)continue;it.p=Math.min(m.n,it.p+n);ch=true;

@@ -9,6 +9,21 @@ window.SavrulCoinStore = (() => {
   const purchases = cap?.Plugins?.Purchases;
   const packs = { savrul_coin_100: 100, savrul_coin_300: 300, savrul_coin_800: 800 };
   const rewardCoins = 20;
+  // Rewarded ads per calendar day, shared by the reward box and the match bonus.
+  const dailyAds = 8, adKey = 'savrul-ads';
+  const today = () => new Date().toDateString();
+  function adLog() {
+    try {
+      const log = JSON.parse(localStorage.getItem(adKey) || 'null');
+      if (log && log.d === today() && Number.isSafeInteger(log.n) && log.n >= 0) return log;
+    } catch {}
+    return { d: today(), n: 0 };
+  }
+  const adsLeft = () => canAdvertise ? Math.max(0, dailyAds - adLog().n) : 0;
+  function countAd() {
+    const log = adLog(); log.n++;
+    try { localStorage.setItem(adKey, JSON.stringify(log)); } catch {}
+  }
   const canPurchase = Boolean(purchases && config.revenueCatKey);
   const canAdvertise = Boolean(ads && config.rewardedUnit);
   let configured, adInitialized, active = false;
@@ -66,9 +81,21 @@ window.SavrulCoinStore = (() => {
       }
     });
   }
-  async function watchAd() {
+  // The match bonus repeats coins already credited for one match. Its id is
+  // derived from that match, so the same result can never be doubled twice.
+  const doubled = new Set();
+  function doubleMatch(match) {
+    const amount = Math.min(60, Math.max(0, Math.floor(match?.sum || 0)));
+    if (!amount || !match.id || doubled.has(match.id)) return Promise.resolve(0);
+    return rewarded('double:' + match.id, amount).then(n => { if (n) doubled.add(match.id); return n; });
+  }
+  function watchAd() {
+    return rewarded('reward:'+Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-'), rewardCoins);
+  }
+  async function rewarded(id, amount) {
     return exclusive(async () => {
       if (!canAdvertise) throw new Error('Ödüllü reklam bu cihazda etkin değil.');
+      if (!adsLeft()) throw new Error('Bugünkü reklam hakkın doldu. Yarın yine gel!');
       let consent = await ads.requestConsentInfo();
       if (consent.status === 'REQUIRED' && consent.isConsentFormAvailable) consent = await ads.showConsentForm();
       if (!['NOT_REQUIRED', 'OBTAINED'].includes(consent.status)) {
@@ -91,7 +118,8 @@ window.SavrulCoinStore = (() => {
           new Promise(resolve => { timeout = setTimeout(() => resolve(false), 120000); })
         ]);
         if (!earned) return 0;
-        const result = shop.credit([{ id: 'reward:'+Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-'), amount: rewardCoins }]);
+        countAd();
+        const result = shop.credit([{ id, amount }]);
         if (!result.ok) throw new Error(result.message);
         return result.amount;
       } finally {
@@ -100,5 +128,5 @@ window.SavrulCoinStore = (() => {
       }
     });
   }
-  return { packs, rewardCoins, canPurchase, canAdvertise, products, checkTransactions, buy, watchAd };
+  return { packs, rewardCoins, dailyAds, adsLeft, canPurchase, canAdvertise, products, checkTransactions, buy, watchAd, doubleMatch };
 })();

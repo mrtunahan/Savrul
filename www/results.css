@@ -459,3 +459,39 @@
 @keyframes result-pop { from { transform: translateY(-25%) scale(.68); opacity: 0; } }
 @keyframes result-xp { from { transform: scaleX(0); } }
 @keyframes result-turn { from { transform: rotate(-220deg); } }
+
+/* Rewarded ad: doubles this match's coins once. Sits above the receipt button. */
+#end #eC.has-x2 small { display: none; }
+#end .erw .edouble {
+  margin-top: .25em;
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 0;
+  height: auto;
+  padding: .32em .7em .32em .42em;
+  border-radius: 99px;
+  color: #fff9e7;
+  font: 800 max(11px,.78em)/1 var(--fd);
+  text-shadow: 0 .08em .05em #3e0f5e;
+  background: var(--grain), linear-gradient(#b06ff0,#7b20bb);
+  box-shadow: inset 0 .12em .14em #fff7, 0 .2em #561793, 0 .35em .5em #49200d40;
+  touch-action: manipulation;
+}
+#end .erw .edouble .play {
+  width: 1.15em; height: 1.15em; flex: none; border-radius: 50%;
+  background: #fff9e7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 5.5v9l7-4.5z' fill='%237b20bb'/%3E%3C/svg%3E") center/100% no-repeat;
+}
+#end .erw .edouble:disabled { filter: saturate(.5); cursor: progress; }
+#end .erw .edouble:active:not(:disabled) { transform: translateY(.12em); }
+#end #eC.doubled b { color: #7b20bb; }
+@media (prefers-reduced-motion:no-preference) {
+  #end .erw .edouble:not(:disabled) { animation: double-nudge 1.6s .9s ease-in-out 2; }
+}
+@keyframes double-nudge { 0%,100% { transform: none; } 50% { transform: scale(1.08) rotate(-2deg); } }
+@container (max-aspect-ratio: 1/1) {
+  #end .erw .edouble { font-size: 2.8cqw; padding: .25em .55em .25em .3em; }
+}

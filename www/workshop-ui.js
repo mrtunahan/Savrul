@@ -619,10 +619,11 @@ window.SavrulAtelier = (() => {
       grid.append(b);
     }
     const ad = btn('', () => storeAction(coins.watchAd, n => n ? amount(n)+' eklendi.' : 'Reklam tamamlanmadı.'),
-      { cls:'reward-ad', value:'watch-ad', disabled:busy || !coins.canAdvertise });
+      { cls:'reward-ad', value:'watch-ad', disabled:busy || !coins.adsLeft() });
     const name = el('strong',busy ? 'İşlem sürüyor…' : 'Reklam izle');
     ad.append(prizeArt('ad'), name, coinLabel(coins.rewardCoins));
     if (!coins.canAdvertise) ad.append(el('small','Şu anda kullanılamıyor'));
+    else ad.append(el('small', coins.adsLeft() ? 'Bugün ' + coins.adsLeft() + ' hak kaldı' : 'Bugünkü hakların bitti · yarın yenilenir'));
     choices.append(grid,el('p','Hamur Coin ödülleri otomatik eklenir.','reward-caption'),ad);
   }
 

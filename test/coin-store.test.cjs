@@ -81,3 +81,34 @@ test('only a completed rewarded ad credits the advertised amount', async () => {
   assert.equal(balance(), initial + store.rewardCoins);
   assert.equal(listeners.size, 0);
 });
+
+test('a match bonus doubles once, needs a finished ad and stops at the daily limit', async () => {
+  let finish = true;
+  const listeners = new Map();
+  const AdMob = {
+    async requestConsentInfo() { return { status: 'NOT_REQUIRED' }; },
+    async initialize() {},
+    async prepareRewardVideoAd() {},
+    async addListener(name, callback) { listeners.set(name, callback); return { remove: () => listeners.delete(name) }; },
+    async showRewardVideoAd() {
+      if (finish) return { amount: 1 };
+      listeners.get('onRewardedVideoAdDismissed')();
+      return { amount: 0 };
+    }
+  };
+  const { store, balance } = open({ AdMob }, { rewardedUnit: 'test' });
+  const start = balance();
+  assert.equal(store.adsLeft(), store.dailyAds);
+  finish = false;
+  assert.equal(await store.doubleMatch({ sum: 14, id: 'm1' }), 0);
+  assert.equal(balance(), start);
+  assert.equal(store.adsLeft(), store.dailyAds);
+  finish = true;
+  assert.equal(await store.doubleMatch({ sum: 14, id: 'm1' }), 14);
+  assert.equal(await store.doubleMatch({ sum: 14, id: 'm1' }), 0);
+  assert.equal(await store.doubleMatch({ sum: 500, id: 'm2' }), 60);
+  assert.equal(balance(), start + 74);
+  while (store.adsLeft()) await store.watchAd();
+  await assert.rejects(store.doubleMatch({ sum: 10, id: 'm3' }), /hakkın doldu/);
+  await assert.rejects(store.watchAd(), /hakkın doldu/);
+});
