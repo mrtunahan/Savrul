@@ -337,7 +337,7 @@
   justify-content: center;
   scroll-snap-align: start;
 }
-.at-categories .at-chips img { max-width: 27%; object-fit: contain; }
+.at-categories .at-chips canvas { position:static; flex:none; height:22px; width:auto; max-width:27%; object-fit:contain; pointer-events:none; }
 @container chips (min-width: 300px) { .at-categories .at-chips button { --count: 3; } }
 @container chips (min-width: 410px) { .at-categories .at-chips button { --count: 4; } }
 @container chips (min-width: 530px) { .at-categories .at-chips button { --count: 5; } }
@@ -434,10 +434,10 @@
 .at-parts button { font-size:clamp(12px,1.65cqw,16px); min-height:36px; padding:0 12px; background:var(--evgrain),linear-gradient(#fff28d,#ffc125); box-shadow:0 3px #d7890e; }
 .at-parts button[aria-pressed=true] { background:var(--evgrain),var(--plum); color:white; box-shadow:0 3px #581488; }
 .atelier-panel .at-ups { grid-template-columns:1fr; }
-.atelier-panel .at-chips button:has(img) { white-space:normal; font-size:clamp(11px,1.6cqw,16px); }
+.atelier-panel .at-chips button:has(img,canvas) { white-space:normal; font-size:clamp(11px,1.6cqw,16px); }
 #trainBar { max-width:calc(100% - var(--sal) - var(--sar) - 12px); }
 #trainBar button[data-w] { min-width:0; }
-#trainBar button[data-w] img { max-width:100%; }
+#trainBar button[data-w] canvas { max-width:100%; }
 @media(max-width:520px) {
   #trainBar { width:95vw; gap:3px; }
   #trainBar b { display:none; }

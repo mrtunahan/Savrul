@@ -82,7 +82,7 @@ window.SavrulWorkshopArt = (() => {
     }
     /* geniş, yumuşak ışık (mat) */
     let gr = g.createRadialGradient(-r * .4, -r * .46, 0, -r * .4, -r * .46, r * 1.15);
-    gr.addColorStop(0, 'rgba(255,248,232,.55)'); gr.addColorStop(.45, 'rgba(255,248,232,.12)'); gr.addColorStop(1, 'rgba(255,248,232,0)');
+    gr.addColorStop(0, 'rgba(255,247,232,.38)'); gr.addColorStop(.45, 'rgba(255,248,232,.12)'); gr.addColorStop(1, 'rgba(255,248,232,0)');
     g.fillStyle = gr; g.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
     /* gövde gölgesi: sağ alta doğru koyulaşır */
     gr = g.createRadialGradient(-r * .22, -r * .28, r * .45, -r * .12, -r * .16, r * 1.22);
@@ -119,8 +119,8 @@ window.SavrulWorkshopArt = (() => {
     g.lineWidth = r * .07; g.strokeStyle = color.deep.replace('rgb', 'rgba').replace(')', ',.32)'); g.stroke();
     // Use the relief of the neutral clay model while keeping all chosen colours and patterns.
     if (imprint) {
-      g.globalCompositeOperation = 'hard-light';
-      g.globalAlpha = .92;
+      g.globalCompositeOperation = 'overlay';
+      g.globalAlpha = .66;
       g.drawImage(imprint, -r*1.045, -r*1.045, 2.09*r, 2.09*r);
     } else if (shine) {
       gr = g.createRadialGradient(-r * .36, -r * .44, 0, -r * .36, -r * .44, r * .34);
@@ -307,30 +307,72 @@ window.SavrulWorkshopArt = (() => {
     }else return false;
     return true;
   }
-  const relief = new Image(), pieces = new Image();
+  const relief = new Image(), pieces = new Image(), studio = new Image();
+  studio.src = 'assets/sc/studio.webp';
+  // Equal cells, optically centred. Fold a small contact shadow into the mask
+  // once to avoid running canvas filters for every character in every frame.
+  const stamps = {
+    bow:0, flower:1, tuft:2, curl:3, sunhat:4, leaf:5, spike:6, crown:7,
+    pistol:8, smg:9, shot:10, rocket:11, glove:12, gum:13, swirl:14, band:15,
+    ear:16, tail:17, wing:18, spikes:19, wizard:20, beanie:21, scarf:22, flipper:23
+  };
+  let shadeSheet;
+  function stamp(g,id,x,y,w,h=w,angle=0) {
+    if (!studio.naturalWidth || !w || !h) return;
+    const n=stamps[id], cell=studio.naturalWidth/4;
+    if (!shadeSheet) {
+      shadeSheet=document.createElement('canvas');
+      shadeSheet.width=studio.width/2; shadeSheet.height=studio.height/2;
+      const s=shadeSheet.getContext('2d');
+      s.drawImage(studio,0,0,shadeSheet.width,shadeSheet.height);
+      s.globalCompositeOperation='source-in';
+      s.fillStyle='rgba(64,21,7,.30)'; s.fillRect(0,0,shadeSheet.width,shadeSheet.height);
+    }
+    const sx=n%4*cell,sy=Math.floor(n/4)*cell;
+    g.save(); g.translate(x,y); g.rotate(angle); g.scale(w,h);
+    g.drawImage(shadeSheet,sx/2,sy/2,cell/2,cell/2,-.49,-.46,1,1);
+    g.drawImage(studio,sx,sy,cell,cell,-.5,-.5,1,1);
+    g.restore();
+  }
+  const motifs = {
+    pistol:'Şimşek', smg:'Köpük', shot:'Konfeti', rocket:'Gezegen',
+    glove:'Kuyruklu yıldız', gum:'Yüzgeç', swirl:'Nane şekeri', band:'Nota'
+  };
   relief.src = 'assets/sc/imprint.webp';
   pieces.src = 'assets/sc/parts.webp';
+  const ready=Promise.all([studio,pieces,relief].map(image=>new Promise(resolve=>{
+    if(image.complete)return resolve();
+    image.addEventListener('load',resolve,{once:true});
+    image.addEventListener('error',resolve,{once:true});
+  })));
   // Pixel bounds on the original 1254 square. The packaged atlas is smaller.
   const bounds = {
     damage:[37,38,363,365], duration:[448,62,359,311], perk:[826,103,420,227],
     jump:[128,443,421,375], armor:[693,441,325,368], guard:[18,827,394,402],
     swirl:[433,834,384,386], band:[841,852,361,356]
   };
-  function part(g, key, x, y, width, level = 0) {
+  function part(g, key, x, y, width, level = 0, toy = null) {
+    if (key==='perk' && motifs[toy] && studio.naturalWidth) {
+      stamp(g,toy,x,y,width);
+      if (level) studs(g,x,y+width*.34,width,level);
+      return;
+    }
     const [left, top, w, h] = bounds[key === 'speed' ? 'perk' : key];
     const scale = pieces.naturalWidth / 1254, height = width * h / w;
     if (!scale) { clay(g,x,y,width*.42,height*.42,'#f3bd25'); return; }
     if (level) dot(g,x,y+height*.24,width*.46,height*.34,'rgba(75,27,8,.35)');
     g.drawImage(pieces,left*scale,top*scale,w*scale,h*scale,x-width/2,y-height/2,width,height);
-    if (level) {
-      const r = width * .085;
-      const cy = y + height * .4;
-      for (let i = 0; i < level; i++) {
-        const cx = x+(i-(level-1)/2)*r*2.2;
-        dot(g,cx,cy,r*1.18,r*1.18,'#794118');
-        dot(g,cx,cy-r*.17,r*.86,r*.86,'#ffe55b');
-        dot(g,cx-r*.25,cy-r*.42,r*.37,r*.37,'#fff8d3');
-      }
+    if (level) studs(g,x,y+height*.39,width,level);
+  }
+
+  function studs(g,x,y,width,level) {
+    const r=width*.085;
+    for(let i=0;i<level;i++) {
+      const cx=x+(i-(level-1)/2)*r*2.24;
+      dot(g,cx,y,r*1.2,r*1.2,'#783613');
+      dot(g,cx,y-r*.16,r*.92,r*.92,'#ffba17');
+      dot(g,cx-r*.13,y-r*.39,r*.69,r*.61,'#ffe662');
+      dot(g,cx-r*.28,y-r*.58,r*.33,r*.33,'#fffbe1');
     }
   }
 
@@ -339,86 +381,99 @@ window.SavrulWorkshopArt = (() => {
     if (!levels) return;
     const {speed,jump,armor,guard} = levels;
     g.save(); g.translate(x,feet); g.scale(size/100,size/100);
-    if (speed) part(g,'speed',-41,-47,29+speed*4,speed);
-    if (armor) part(g,'armor',-27,-25,19+armor*3,armor);
-    if (guard) part(g,'guard',19,-13,17+guard*3,guard);
-    if (jump) part(g,'jump',-15,-9,21+jump*3,jump);
+    if (speed) part(g,'speed',-42,-52,29+speed*4,speed);
+    if (armor) part(g,'armor',-32,-29,19+armor*3,armor);
+    if (guard) part(g,'guard',20,-10,17+guard*3,guard);
+    if (jump) part(g,'jump',-16,-9,21+jump*3,jump);
     g.restore();
   }
 
   // Faces and clothing remain editable. Turn the distinctive features with the head.
   function friend(g, setup, add, S, P, cy, wave) {
     const id = setup.body;
+    // The tails sit behind the body and swing to the far side on rotation.
+    if (id==='cat'||id==='dino') {
+      const cat=id==='cat', turn=Math.max(.3,Math.abs(cy));
+      const tail=P(-39,19,-16);
+      add(tail.z-24,()=>stamp(g,cat?'tail':'spikes',tail.x,tail.y+wave*1.4,
+        (cy<0?-1:1)*turn*(cat?40:47),cat?42:39,cy*(.1+wave*.09)));
+    }
     if (id === 'cat') {
       for (const side of [-1,1]) {
-        if (setup.ears === 'none') {
-          const p = P(side*26,-34,1);
-          add(p.z, () => {
-            g.save();g.translate(p.x,p.y);g.rotate(side*.32*cy);
-            for(const [r,fill] of [[15,'#ff8932'],[9,'#fc9993']]){
-              if(r===9&&cy<=0)continue;
-              const shades=colors(fill),grad=g.createLinearGradient(-r,-r,r,r);
-              grad.addColorStop(0,shades.light);grad.addColorStop(.54,fill);grad.addColorStop(1,shades.dark);
-              g.fillStyle=grad;g.beginPath();g.moveTo(-r,4);
-              g.quadraticCurveTo(0,-r*2.85,r,4);g.quadraticCurveTo(r,12,0,11);
-              g.quadraticCurveTo(-r,10,-r,4);g.fill();
-            }
-            g.restore();
-          });
+        if (setup.ears==='none') {
+          const p=P(side*25,-34,0);
+          add(-5,()=>stamp(g,'ear',p.x,p.y-5,side<0?34:-34,41,side*.41*cy));
         }
-        const p = S(side*.82,-.23);
-        if (p.z>0) add(p.z,()=>{
-          clay(g,p.x,p.y,8,5,'#ffcc90',0,false);
-          for (const k of [-1,1]) rope(g,'#673d32',2,[[p.x,p.y+k*2],[p.x+side*16*cy,p.y+k*5]]);
-        });
+        const muzzle=S(side*.17,-.23);
+        if(muzzle.z>0) add(10,()=>clay(g,muzzle.x,muzzle.y+1,10*Math.max(.24,muzzle.z/42),7,'#ffdb9d',0,false));
+        for (let k=0;k<2;k++) {
+          const t=S(side*(1.24+k*.06),.14-k*.22);
+          if(t.z>0)add(2,()=>clay(g,t.x,t.y,6.8*Math.min(1,t.z/18),2.6,'#d35e1a',side*.23,false));
+          const w=S(side*.55,-.24-k*.085);
+          if(w.z>0)add(12,()=>rope(g,'#69321b',1.65,[[w.x,w.y],[w.x+side*15*cy,w.y+(k?3:-3)]]));
+        }
       }
       const nose=S(0,-.15);
-      if(nose.z>0)add(nose.z+2,()=>clay(g,nose.x,nose.y,4.5*cy,3.2,'#793b37'));
+      if(nose.z>0)add(34,()=>clay(g,nose.x,nose.y,4.4*cy,3.1,'#783837'));
       for(let i=-1;i<=1;i++){
-        const p=S(i*.46,.79);
-        if(p.z>0)add(p.z,()=>clay(g,p.x,p.y,3,8,'#c64e1a',i*.28,false));
+        const p=S(i*.43,.85);
+        if(p.z>0)add(1,()=>clay(g,p.x,p.y,3.5,7.3,'#d35e1a',i*.28,false));
       }
     } else if (id === 'bee') {
       for(const side of [-1,1]){
         const tip=P(side*23,-53+wave*2,3), root=P(side*12,-33,2);
-        add(tip.z,()=>{
-          rope(g,'#583321',4,[[root.x,root.y],[tip.x,tip.y]]);
-          clay(g,tip.x,tip.y,6,6,'#593127');
+        add(-1,()=>{
+          rope(g,'#583321',4,[[root.x,root.y],[tip.x-side*2,tip.y+3],[tip.x,tip.y]]);
+          clay(g,tip.x,tip.y,6.8,6.8,'#54252c');
         });
-        const wing=P(side*40,-10,-16);
-        add(wing.z,()=>clay(g,wing.x,wing.y,12,24,'#c1f5fe',side*cy*(.76+wave*.18),false));
+        const wing=P(side*40,-5,-16);
+        add(wing.z-12,()=>stamp(g,'wing',wing.x,wing.y,-side*cy*33,39,side*cy*(.18+wave*.21)));
       }
-      for(const ph of [.68,-.68]){
+      for(const ph of [.72,-.53]){
         const belt=[];
-        for(let i=0;i<=24;i++){
-          const point=S(i/24*TAU,ph,43);
-          point.y+=point.z*.11;belt.push(point);
+        for(let i=0;i<=32;i++){
+          const point=S(i/32*TAU,ph,ph>0?40:38);
+          point.y+=point.z*.15;belt.push(point);
         }
-        add(3,()=>{for(const run of ringRuns(belt,true))rope(g,'#623526',8,run)});
+        add(3,()=>{
+          // Start the strip at the back of the body to keep its seam hidden.
+          const start=belt.findIndex(p=>p.z<0);
+          const loop=belt.slice(start,-1).concat(belt.slice(0,start+1));
+          for(const run of ringRuns(loop,true))rope(g,'#673022',8.5,run);
+        });
+      }
+      for(const side of [-1,1]){
+        const cheek=S(side*.69,-.18);
+        if(cheek.z>0)add(4,()=>clay(g,cheek.x,cheek.y,5*cheek.z/42,3,'#ff8455',side*-.2,false));
       }
     } else if(id === 'dino') {
       for(let k=-2;k<=2;k++){
-        const a=k*.45,p=P(Math.sin(a)*45,-45*Math.cos(a),-8);
-        add(-48,()=>clay(g,p.x,p.y,9,14-Math.abs(k)*2,'#ff7433',a*cy,false));
+        const a=k*.45,p=P(Math.sin(a)*44,-43*Math.cos(a),-8);
+        add(-48,()=>clay(g,p.x,p.y,9.4,15-Math.abs(k)*2,'#ff742a',a*cy,false));
       }
       for(const side of [-1,1])for(let k=0;k<3;k++){
-        const p=S(side*(1.1+k*.21),k===1?.12:-.04);
-        if(p.z>0)add(5,()=>clay(g,p.x,p.y,2.5,3.2,'#e8f477',0,false));
+        const p=S(side*(1.04+k*.19),k===1?.09:-.08);
+        if(p.z>0)add(5,()=>clay(g,p.x,p.y,k===1?3.3:2.3,k===1?3.6:2.4,'#d3ed58',0,false));
       }
-      const muzzle=S(0,-.31);
+      const muzzle=S(0,-.34);
       if(muzzle.z>0)add(4,()=>{
-        clay(g,muzzle.x,muzzle.y,22*Math.max(.4,cy),12,'#b0e873',0,false);
-        for(const s of [-1,1])clay(g,muzzle.x+s*5*cy,muzzle.y-5,2*cy,2,'#457946',0,false);
+        clay(g,muzzle.x,muzzle.y+1,22*Math.max(.4,cy),12,'#c6f276',0,false);
+        for(const s of [-1,1])clay(g,muzzle.x+s*5*cy,muzzle.y-5,1.9*cy,2.2,'#33754c',0,false);
       });
     } else if(id === 'puffin') {
+      const chest=S(0,-.48);
+      if(chest.z>0)add(1,()=>clay(g,chest.x,chest.y,24*cy,18,'#fff4df',0,false));
       for(const side of [-1,1]){
         const cheek=S(side*.35,-.02);
-        if(cheek.z>0)add(1,()=>clay(g,cheek.x,cheek.y,20*cheek.z/42,26,'#fff1d6',side*.17,false));
-        const wing=P(side*38,11,-7);
-        add(wing.z,()=>clay(g,wing.x,wing.y,10,20,'#283a85',-side*cy*(.5+wave*.12),false));
+        if(cheek.z>0)add(2,()=>clay(g,cheek.x,cheek.y,21*cheek.z/42,27,'#fff4df',side*.17,false));
+        const wing=P(side*38,12,-7);
+        add(wing.z,()=>stamp(g,'flipper',wing.x,wing.y,-side*36,38,-side*cy*(.31+wave*.12)));
       }
-      const bill=S(0,-.18,46);
-      if(bill.z>0)add(48,()=>clay(g,bill.x,bill.y,10*Math.max(.48,cy),5,'#ff9124'));
+      const bill=S(0,-.21,46);
+      if(bill.z>0)add(48,()=>{
+        clay(g,bill.x,bill.y+2,8*cy,4,'#ea5918',0,false);
+        clay(g,bill.x,bill.y-1,10*cy,5,'#ffaf22');
+      });
     }
   }
 
@@ -436,7 +491,7 @@ window.SavrulWorkshopArt = (() => {
     let lift=air?(frame===4?7:3):setup.motion==='bounce'?Math.abs(wave)*(walking?5:2):0;
     const yaw=(opts.yaw ?? (opts.front?0:.45))+(pose?pose.yaw:0);
     const cy=Math.cos(yaw), sy=Math.sin(yaw);
-    const hairColor='#593644';
+    const footColor=({cat:'#ffcc8b',bee:'#65312c',dino:'#16ad87',puffin:'#ffa72b'})[setup.body]||color;
     if(pose)lift+=pose.lift;
     ctx.save();
     ctx.translate(x+(pose?pose.dx*size/100:0),y-lift*size/100);
@@ -467,11 +522,16 @@ window.SavrulWorkshopArt = (() => {
 
     /* ayaklar: derinliğe göre önce arkadaki */
     const feet=[-1,1].map(side=>{
-      const fx=side*20+(side<0?-movement*5:movement*5);
-      const lift=(side<0?(movement<0?-4:0):(movement>0?-4:0));
-      return { x: fx*cy, z: -fx*sy, y: -7+lift+glideBob, a: side*movement*.28*cy, rx: 15*Math.max(.62,Math.abs(cy)) };
+      const step=movement*side;
+      const fx=side*(20+movement*9);
+      return { x: fx*cy, z:-fx*sy, y:-8+glideBob+(step>0?-7:0),
+        a:side*movement*.42*cy, rx:16*Math.max(.62,Math.abs(cy)) };
     }).sort((a,b)=>a.z-b.z);
-    for(const f of feet){dot(ctx,f.x+1,f.y+5,f.rx*.9,3.5,'rgba(42,33,24,.18)');clay(ctx,f.x,f.y,f.rx,8,color,f.a,true,pattern)}
+    for(const f of feet){
+      if(frame===4)continue;
+      dot(ctx,f.x+1,f.y+5,f.rx*.9,3.5,'rgba(42,33,24,.18)');
+      clay(ctx,f.x,f.y,f.rx,8.5,footColor,f.a,true,pattern);
+    }
 
     ctx.translate(0,-14+glideBob);
     ctx.scale(rx,ry);
@@ -497,82 +557,55 @@ window.SavrulWorkshopArt = (() => {
       }
     }
     /* saç */
-    if(setup.hair==='tuft'){
-      [[-.35,1.2,-.7,15],[0,1.32,.12,17],[.35,1.18,.55,14]].forEach(([th,ph,a,h])=>{
-        const p=S(th,ph,R+8);add(p.z+30,()=>clay(ctx,p.x,p.y,8,h,hairColor,a*cy));
-      });
-    }else if(setup.hair==='curl'){
-      const spots=[[-.7,1],[-.25,1.15],[.2,1.15],[.65,1],[1.4,.9],[-1.4,.9],[2.2,.95],[-2.2,.95],[Math.PI,1]];
-      for(const [th,ph] of spots){const p=S(th,ph,R+3);add(p.z,()=>clay(ctx,p.x,p.y,12,12,hairColor))}
-    }else if(setup.hair==='spike'){
-      [-.4,0,.4].forEach((th,i)=>{
-        const a=S(th,1.15,R-4),b=S(th*1.5,1.35,R+20);
-        add(a.z+30+i,()=>{const mx=(a.x+b.x)/2+(i-1)*2,my=(a.y+b.y)/2;rope(ctx,hairColor,11,[[a.x,a.y],[mx,my],[b.x,b.y]]);clay(ctx,b.x,b.y,4.6,4.6,hairColor)});
-      });
+    const hairWidth={tuft:56,curl:84,spike:63}[setup.hair];
+    if(hairWidth){
+      const p=S(0,1.22,R);
+      const offset=setup.hair==='curl'?1:setup.hair==='spike'?-2:3;
+      add(p.z+12,()=>stamp(ctx,setup.hair,p.x*.66,p.y+offset,hairWidth*(.64+.36*Math.abs(cy)),setup.hair==='curl'?55:49,.04*wave));
     }
     else if(setup.hair==='flame'){
-      const still=reducedMotion.matches;
-      [[-.5,1.12,0],[-.18,1.3,1],[.16,1.3,2],[.48,1.12,3]].forEach(([th,ph,i])=>{
-        const p=S(th,ph,R-2),sw=still?0:Math.sin(tick*9+i*1.7)*.16,h=still?24:24+Math.sin(tick*12+i*2.3)*4;
-        add(p.z+30+i,()=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(th*cy*.7+sw);
-          for(const [c,sc] of [['#e23b36',1],['#f08a24',.72],['#ffd84d',.42]]){const g=ctx.createRadialGradient(-2*sc,-h*.3*sc,1,0,0,h*sc);const cc=colors(c);g.addColorStop(0,cc.light);g.addColorStop(1,cc.body);ctx.fillStyle=g;
-            ctx.beginPath();ctx.moveTo(-9*sc,2);ctx.quadraticCurveTo(-11*sc,-h*.45*sc,0,-h*sc-(sc<1?0:4));ctx.quadraticCurveTo(11*sc,-h*.45*sc,9*sc,2);ctx.quadraticCurveTo(0,7*sc,-9*sc,2);ctx.fill()}
-          ctx.restore()});
-      });
+      // Three nested rolls per lock, squished and stretched like warm clay.
+      for(const side of [-1,1,0]){
+        const p=S(side*.67,1.14,R+1), sway=reducedMotion.matches?0:Math.sin(tick*7+side);
+        add(36+(side===0?1:0),()=>{
+          ctx.save();ctx.translate(p.x,p.y);ctx.rotate(side*cy*.57+sway*.09);
+          const len=side?18:25;
+          for(const [k,c] of ['#e53d34','#ff8816','#ffdf40'].entries()){
+            const length=(len-5*k)*(1+sway*.09);
+            clay(ctx,0,-length*.46,10-k*2.6,length*.74,c,-.13,false);
+          }
+          ctx.restore();
+        });
+      }
     }
     /* aksesuarlar */
     const acc=setup.accessory;
     if(acc==='band'){
-      const ring=[];for(let k=0;k<=40;k++)ring.push(S(k/40*TAU,.62,R+1.5));
+      const ring=[];for(let k=0;k<=40;k++)ring.push(S(k/40*TAU,.69,R+2));
       const seg=(front)=>{
-        for(const run of ringRuns(ring,front))rope(ctx,front?'#d0324a':'#8e1f30',12,run);
-        if(front)for(let k=0;k<40;k+=5){const a=ring[k];if(a.z>4)clay(ctx,a.x,a.y,2.4*Math.max(.3,a.z/R),3,cream,0,false)}
+        const start=ring.findIndex(p=>p.z<0);
+        for(const run of ringRuns(ring.slice(start,-1).concat(ring.slice(0,start+1)),front)){
+          const band=run.map(([x,y])=>[x*1.04,y+4.5-x*x*.0035]);
+          rope(ctx,front?'#ea3839':'#8e1f30',13,band);
+          if(front)rope(ctx,cream,2.4,band);
+        }
       };
       add(-R,()=>seg(false));add(R*.62,()=>seg(true));
       const knot=S(Math.PI,.62,R+5);
       add(knot.z,()=>{clay(ctx,knot.x,knot.y,7,6,'#b8293e');clay(ctx,knot.x-5*cy,knot.y+12,4.5,12,'#b8293e',.3);clay(ctx,knot.x+5*cy,knot.y+13,4.5,12,'#b8293e',-.3)});
-    }else if(acc==='crown'){
-      const base=.98,gold='#f3c13a';
-      const ringPts=[];for(let k=0;k<=30;k++)ringPts.push(S(k/30*TAU,base,R+1));
-      const band=(front)=>{for(const run of ringRuns(ringPts,front))rope(ctx,front?'#e0a91e':'#a87210',10,run)};
-      add(-R*.5,()=>band(false));
-      for(let k=0;k<5;k++){
-        const th=k/5*TAU,b=S(th,base,R+1),t={x:b.x*1.15,y:b.y-21};
-        const w=7*Math.max(.35,Math.abs(Math.cos(th+yaw)));
-        add(b.z+(b.z>0?R:0),()=>{
-          const sg=ctx.createLinearGradient(b.x-w,0,b.x+w,0),sc=colors(b.z>0?gold:'#c98d14');sg.addColorStop(0,sc.light);sg.addColorStop(.55,sc.body);sg.addColorStop(1,sc.dark);
-          ctx.fillStyle=sg;ctx.beginPath();ctx.moveTo(b.x-w,b.y);ctx.quadraticCurveTo(t.x-2,t.y+8,t.x,t.y+3);ctx.quadraticCurveTo(t.x+2,t.y+8,b.x+w,b.y);ctx.closePath();ctx.fill();
-          ctx.strokeStyle=sc.deep;ctx.globalAlpha=.35;ctx.lineWidth=1.4;ctx.stroke();ctx.globalAlpha=1;
-          clay(ctx,t.x,t.y,4.5,4.5,b.z>0?'#ffd84d':'#d9a21c');
-        });
-      }
-      add(R*.7,()=>{band(true);for(let k=0;k<5;k++){const g=S(k/5*TAU+TAU/10,base,R+3);if(g.z>2)clay(ctx,g.x,g.y,3.6*Math.max(.4,g.z/R),3.8,k%2?'#2a9d5c':'#e23b36')}});
+    }else if(['crown','wizard','sunhat','beanie'].includes(acc)){
+      const [width,height,dy]={
+        crown:[54,48,-48],wizard:[82,78,-59],sunhat:[107,89,-47],beanie:[84,67,-49]
+      }[acc];
+      add(R+.4,()=>stamp(ctx,acc,sy*2,headY+dy,width,height,sy*.045));
     }else if(acc==='bow'){
-      const p=S(0,-.78,R+4),f=Math.max(.2,Math.cos(yaw));
-      add(p.z+5,()=>{clay(ctx,p.x-12*f,p.y,12*f,8,'#6d4cbc',.3);clay(ctx,p.x+12*f,p.y,12*f,8,'#6d4cbc',-.3);
-        line(ctx,'#4b2f8c',2,[[p.x-17*f,p.y-3],[p.x-8*f,p.y+1]]);line(ctx,'#4b2f8c',2,[[p.x+17*f,p.y-3],[p.x+8*f,p.y+1]]);
-        clay(ctx,p.x,p.y,5*f+1,6.5,'#f3c13a')});
-    }else if(acc==='flower'){
-      const p=S(-.95,.72,R+3),f=Math.max(.35,Math.abs(Math.cos(-.95+yaw)));
-      add(p.z+4,()=>{for(let k=0;k<5;k++){const a=k/5*TAU;clay(ctx,p.x+Math.cos(a)*8*f,p.y+Math.sin(a)*8,6*f+.5,6,'#f07aa8')}clay(ctx,p.x,p.y,5*f+.5,5,'#f3c13a')});
+      const p=S(0,-.86,R+3);
+      add(p.z+4,()=>stamp(ctx,acc,p.x,p.y+1,40*Math.max(.32,Math.abs(cy)),33,-sy*.08));
+    }else if(acc==='flower'||acc==='leaf'){
+      const p=S(-1.01,.78,R+5), f=Math.max(.45,Math.abs(Math.cos(yaw-1.01)));
+      add(p.z+11,()=>stamp(ctx,acc,p.x,p.y-2,35*f,33,-.33+wave*.065));
     }else if(acc==='scarf'){
-      const ring=[];for(let k=0;k<=36;k++)ring.push(S(k/36*TAU,-.72,R-1));
-      const seg=(front)=>{for(const run of ringRuns(ring,front))rope(ctx,front?'#2fae66':'#1d6e40',13,run);
-        if(front)for(let k=0;k<36;k+=3){const a=ring[k];if(a.z>3)rope(ctx,'#f3c13a',3,[[a.x,a.y-4],[a.x,a.y+4]])}};
-      add(-R,()=>seg(false));add(R*.75,()=>seg(true));
-      const t=S(-.55,-.8,R+2);
-      add(t.z+6,()=>{clay(ctx,t.x,t.y+12,6*Math.max(.4,Math.cos(-.55+yaw)),13,'#2a9d5c',.15)});
-    }
-    else if(acc==='wizard'){
-      const base=S(0,1.02,R),f=Math.max(.35,Math.abs(cy)),tipX=base.x+18*cy+(reducedMotion.matches?0:Math.sin(tick*2.2)*3);
-      add(R*.8,()=>{
-        clay(ctx,base.x,base.y+4,R*1.02,9,'#5b3aa8');
-        const g=ctx.createLinearGradient(base.x-22,0,base.x+22,0),c=colors('#6d4cbc');g.addColorStop(0,c.light);g.addColorStop(.5,c.body);g.addColorStop(1,c.deep);
-        ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(base.x-26*f,base.y+3);ctx.quadraticCurveTo(base.x-8,base.y-40,tipX,base.y-62);ctx.quadraticCurveTo(base.x+6,base.y-30,base.x+26*f,base.y+3);ctx.closePath();ctx.fill();
-        ctx.strokeStyle=c.deep;ctx.globalAlpha=.4;ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
-        rope(ctx,'#f3c13a',6,[[base.x-24*f,base.y-3],[base.x,base.y-6],[base.x+24*f,base.y-3]]);
-        star(ctx,base.x-6*cy,base.y-24,5,'#ffe07a');star(ctx,base.x+8*cy,base.y-40,3.6,'#ffe07a');clay(ctx,tipX,base.y-62,4,4,'#f3c13a');
-      });
+      add(R*.86,()=>stamp(ctx,acc,-9*cy,headY+36,cy<0?-91:91,49,-.055*cy));
     }else if(acc==='halo'){
       const hy=headY-R-16+(reducedMotion.matches?0:Math.sin(tick*2.6)*2.5),hw=R*.72,pts=[];for(let q=0;q<=40;q++){const a=q/40*TAU;pts.push({x:Math.cos(a+yaw)*hw,y:hy+Math.sin(a+yaw)*8,z:Math.sin(a+yaw)})}
       const halo=front=>{for(const run of ringRuns(pts.map(p=>({...p,z:p.z})),front))rope(ctx,front?'#ffd84d':'#d9a21c',6,run)};
@@ -591,35 +624,20 @@ window.SavrulWorkshopArt = (() => {
       const ring=[];for(let k=0;k<12;k++)ring.push({th:k/12*TAU,p:S(k/12*TAU,.95,R+3)});
       for(const {th,p} of ring){const f=Math.max(.4,Math.abs(Math.cos(th+yaw)));
         add(p.z,()=>{clay(ctx,p.x,p.y+2,7*f,4,'#3f9a4c',.4);const c=['#f07aa8','#fff2e6','#f3c13a'][Math.round(th*2)%3];for(let q=0;q<5;q++){const a=q/5*TAU;clay(ctx,p.x+Math.cos(a)*4*f,p.y-2+Math.sin(a)*4,3.4*f+.4,3.4,c,0,false)}clay(ctx,p.x,p.y-2,2.4*f+.3,2.4,'#f08a24',0,false)});}
-    }else if(acc==='sunhat'){
-      const by=headY-R*.62;
-      add(-R,()=>{ctx.save();ctx.beginPath();ctx.rect(-R*2,by-30,R*4,30);ctx.clip();clay(ctx,0,by,R*1.55,13,'#d9a85a',0,false);ctx.restore()});
-      add(R*.9,()=>{
-        ctx.save();ctx.beginPath();ctx.rect(-R*2,by,R*4,30);ctx.clip();clay(ctx,0,by,R*1.55,13,'#e8c372',0,true);ctx.restore();
-        clay(ctx,0,by-14,R*.78,19,'#e8c372');
-        rope(ctx,'#e23b36',6,[[-R*.74,by-6],[0,by-3],[R*.74,by-6]]);
-        ctx.strokeStyle='rgba(120,80,30,.25)';ctx.lineWidth=1;for(let q=1;q<5;q++){ctx.beginPath();ctx.ellipse(0,by,R*.3*q,2.4*q,0,0,Math.PI);ctx.stroke()}
-        clay(ctx,R*.62*cy,by-10,5,5,'#f3c13a');
-      });
-    }else if(acc==='leaf'){
-      const p=S(.55,1.05,R+4),sway=reducedMotion.matches?0:Math.sin(tick*2)*.12;
-      add(p.z+R,()=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(.55*cy+sway);
-        rope(ctx,'#7a4a20',3,[[0,4],[0,-6]]);
-        clay(ctx,0,-18,9,15,'#e8731c',0,true);clay(ctx,-7,-14,6,9,'#d9541a',-.7,false);clay(ctx,7,-14,6,9,'#f08a24',.7,false);
-        rope(ctx,'#b8501a',1.8,[[0,-6],[0,-28]],.8);ctx.restore()});
     }
     /* gözler */
-    const pupilShift=4*sy, expr=opts.expr||'normal', lidColor=colors(color).body, browInk='#3a2418';
+    const pupilShift=5.2*sy, expr=opts.expr||'normal', lidColor=colors(color).body, browInk='#3a2418';
     if(setup.eyes!=='none'){
       for(const side of [-1,1]){
         const e=S(side*.37,.14),f=Math.cos(side*.37+yaw);
         if(f<.18)continue;
-        const k=f;
+        const k=Math.sqrt(f);
         add(e.z,()=>{
           const large=setup.eyes==='wide', sleepy=setup.eyes==='sleepy';
           if(frame!==5&&expressEye(ctx,expr,e,k,side,large,lidColor,browInk))return;
-          if(relief.naturalWidth)dot(ctx,e.x+.6,e.y+2,(large?15:12)*k,large?17:sleepy?8:14,'rgba(47,18,8,.28)');
-          clay(ctx,e.x,e.y,(large?14:11)*k,large?17:sleepy?8:14,cream,0,false);
+          const ew=(large?14.8:12.7)*k,eh=large?17:sleepy?8.5:14.8;
+          dot(ctx,e.x+.7,e.y+2,ew*1.07,eh*1.05,'rgba(67,21,12,.24)');
+          clay(ctx,e.x,e.y,ew,eh,'#fff9ee',0,false);
           const px=e.x+pupilShift*k;
           if(frame===5){
             ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();
@@ -634,8 +652,10 @@ window.SavrulWorkshopArt = (() => {
             ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-11,-1,-7,-10,0,-4);ctx.bezierCurveTo(7,-10,11,-1,0,7);ctx.fill();
             ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-3.2,-3.6,1.8,1.2,-.5,0,TAU);ctx.fill();ctx.restore();
           }else{
-            clay(ctx,px,e.y+(frame===6?2:0),(large?6.2:4.8)*k,sleepy?4:6.4,'#2a2118',0,true);
-            dot(ctx,px-1.6*k,e.y-2.2,1.35*k,1.35,'rgba(255,255,255,.9)');
+            const py=e.y+(frame===6?2:0),pr=sleepy?4:large?7.6:6.5;
+            clay(ctx,px,py,pr*k,pr*1.1,'#2e1720',0,false);
+            dot(ctx,px-pr*.26*k,py-pr*.33,pr*.31*k,pr*.31,'#fff');
+            dot(ctx,px+pr*.31*k,py+pr*.22,pr*.13*k,pr*.13,'#ffecd9');
           }
           if(sleepy)line(ctx,colors(color).dark,2.5,[[e.x-10*k,e.y-6],[e.x+10*k,e.y-6]]);
           if(frame!==5)expressLid(ctx,expr,e,k,side,large,lidColor,browInk);
@@ -673,9 +693,17 @@ window.SavrulWorkshopArt = (() => {
     /* çiz: arkadakiler → kafa → öndekiler */
     layers.sort((a,b)=>a.z-b.z);
     for(const l of layers)if(l.z<0)l.fn();
-    clay(ctx,0,headY,R,R,color,0,true,pattern,relief);
+    clay(ctx,0,headY,R,R+1.6,color,0,true,pattern,relief);
     for(const l of layers)if(l.z>=0)l.fn();
-    gear(ctx,opts.abilities,0,14,100);
+    if(frame===4){
+      // In the second jump the feet curl up in front of the body.
+      for(const side of [-1,1]){
+        const foot=P(side*17,29,16);
+        clay(ctx,foot.x,foot.y,11,13,footColor,side*.39,true,pattern);
+      }
+    }
+    // Gear follows the character's motion, including crouches and jumps.
+    gear(ctx,opts.abilities,0,frame===4?3:14,100);
     const mouth={x:m.x,y:m.y};
     ctx.restore();
     if(opts.bubble&&pose&&CHEER_WORDS[opts.cheer]){
@@ -691,14 +719,14 @@ window.SavrulWorkshopArt = (() => {
   // Coordinates are relative to each toy's silhouette. Apply the skin first,
   // so the additions retain their colour even with animated rainbow skins.
   const ANCHOR = {
-    pistol: { perk:[.26,.19], damage:[.69,.46] },
-    smg:    { perk:[.21,.14], damage:[.61,.57], duration:[.39,.78] },
-    shot:   { perk:[.43,.22], damage:[.72,.49], duration:[.39,.73] },
-    rocket: { perk:[.29,.12], damage:[.59,.43], duration:[.35,.7] },
-    glove:  { perk:[.17,.16], damage:[.75,.46], duration:[.29,.68] },
-    gum:    { perk:[.37,.12], damage:[.36,.57], duration:[.61,.76] },
-    swirl:  { perk:[.49,.08], damage:[.78,.63], duration:[.4,.77] },
-    band:   { perk:[.27,.09], damage:[.76,.49], duration:[.39,.76] }
+    pistol: { perk:[.27,.14], damage:[.47,.42] },
+    smg:    { perk:[.63,.25], damage:[.33,.58], duration:[.58,.77] },
+    shot:   { perk:[.24,.19], damage:[.65,.47], duration:[.39,.68] },
+    rocket: { perk:[.22,.14], damage:[.61,.41], duration:[.37,.74] },
+    glove:  { perk:[.17,.16], damage:[.75,.53], duration:[.36,.73] },
+    gum:    { perk:[.43,.1], damage:[.29,.54], duration:[.56,.8] },
+    swirl:  { perk:[.785,.28], damage:[.36,.62], duration:[.64,.77] },
+    band:   { perk:[.31,.07], damage:[.12,.50], duration:[.36,.79] }
   };
   function decorate(ctx,name,x,y,w,h,up) {
     const a=ANCHOR[name];
@@ -706,14 +734,87 @@ window.SavrulWorkshopArt = (() => {
     for(const key of ['perk','damage','duration']){
       const level=up[key];
       if(!level||!a[key])continue;
-      const [u,v]=a[key];
-      const width=(key==='perk' ? .36 : .22)*w*(.89+.085*level);
-      part(ctx,key,x+u*w,y+v*h,width,level);
+      const [u,v]=a[key], px=x+u*w, py=y+v*h;
+      // Soft rolled mounts sit under the charm. A second and third layer
+      // grow with the level, leaving the face and hand positions clear.
+      const width=(key==='perk' ? .278 : .195)*w*(.91+.067*level);
+      const dir=key==='duration'?-1:1;
+      if(key!=='damage'){
+        const rail=key==='perk'?'#70307e':'#127c78';
+        for(let i=0;i<level;i++)
+          clay(ctx,px,py+dir*width*(.22+i*.063),width*(.42-i*.03),width*.115,i===1?'#ffc333':rail,0,false);
+      }else if(level>1){
+        clay(ctx,px,py,width*.54,width*.54,level===3?'#ffbd24':'#fff0c8',0,false);
+      }
+      part(ctx,key,px,py,width,level,name);
     }
   }
-  function skinFilter(skin, extra) {
-    if (skin === 'rainbow') { const t = extra?.time ?? performance.now() / 1000; return 'hue-rotate(' + Math.round(reducedMotion.matches ? 40 : t * 90 % 360) + 'deg) saturate(1.6)'; }
-    return shop.filters[skin] || 'none';
+
+  // Preserve sculpted shading, highlights and neutral details (e.g. the
+  // fish's eye). Primary, warm and cool pieces use different clays.
+  const claySkins={
+    mint:  [[34,145,145],[255,216,110],[45,224,175]],
+    berry: [[240,73,137],[255,181,194],[112,51,170]],
+    gold:  [[255,172,19],[255,227,103],[150,66,27]],
+    ice:   [[89,194,251],[198,251,255],[73,105,224]],
+    lava:  [[232,51,32],[255,161,16],[79,41,88]]
+  };
+  const finishes=new Map();
+  function finish(image,skin) {
+    const palette=claySkins[skin];
+    if(!Array.isArray(palette)||!image.naturalWidth)return image;
+    const key=image.src+'|'+skin;
+    if(finishes.has(key))return finishes.get(key);
+    const c=document.createElement('canvas');
+    c.width=Math.min(image.naturalWidth,400);
+    c.height=Math.round(c.width*image.naturalHeight/image.naturalWidth);
+    const g=c.getContext('2d',{willReadFrequently:true});
+    g.drawImage(image,0,0,c.width,c.height);
+    // Browsers can forbid sampling locally bundled images on file://.
+    let pixels;
+    try { pixels=g.getImageData(0,0,c.width,c.height); }
+    catch { finishes.set(key,image);return image; }
+    const d=pixels.data;
+    const weight=diff=>Math.min(1,Math.max(0,diff/76));
+    for(let i=0;i<d.length;i+=4){
+      if(!d[i+3])continue;
+      const r=d[i],v=d[i+1],b=d[i+2],max=Math.max(r,v,b),min=Math.min(r,v,b);
+      const mix=Math.min(1,Math.max(0,(max-min-28)/60));
+      if(!mix)continue;
+      // Blend around colour boundaries so even a tiny indentation in
+      // turquoise clay cannot switch the entire pixel to the warm palette.
+      const warm=weight(Math.min(r,v)-b-7);
+      const cool=weight(b-r+28)*(1-warm);
+      const shade=.07+max/255,glint=Math.max(0,min-62)*.57;
+      for(let j=0;j<3;j++){
+        const value=palette[0][j]*(1-warm-cool)+palette[1][j]*warm+palette[2][j]*cool;
+        d[i+j]+=(value*shade+glint-d[i+j])*mix;
+      }
+    }
+    g.putImageData(pixels,0,0);
+    if(finishes.size>=12)finishes.delete(finishes.keys().next().value);
+    finishes.set(key,c);
+    return c;
+  }
+  function mold(g,im,x,y,w,h,skin,extra){
+    const clayArt=finish(im,skin);
+    if(skin==='rainbow'){
+      const t=extra?.time??performance.now()/1000;
+      g.filter='hue-rotate('+Math.round(reducedMotion.matches?40:t*90%360)+'deg) saturate(1.3)';
+    }else if(clayArt===im)g.filter=shop.filters[skin]||'none';
+    g.drawImage(clayArt,x,y,w,h);
+    g.filter='none';
+  }
+  function toyIcon(im,skin,label=''){
+    const cv=document.createElement('canvas');
+    if(label){cv.setAttribute('role','img');cv.setAttribute('aria-label',label)}
+    else cv.setAttribute('aria-hidden','true');
+    const paint=()=>{
+      cv.width=208;cv.height=Math.round(cv.width*im.naturalHeight/im.naturalWidth);
+      mold(cv.getContext('2d'),im,0,0,cv.width,cv.height,skin,{time:.45});
+    };
+    if(im.naturalWidth)paint();else im.addEventListener('load',paint,{once:true});
+    return cv;
   }
   function drawWeapon(ctx, image, x, y, w, h, skin, extra) {
     ctx.save();
@@ -722,25 +823,35 @@ window.SavrulWorkshopArt = (() => {
       g.addColorStop(0,'rgba(255,224,122,'+(.35+.15*Math.sin(t*5))+')');g.addColorStop(1,'rgba(255,224,122,0)');
       ctx.fillStyle=g;ctx.fillRect(x-w*.2,y-h*.3,w*1.4,h*1.6);
     }
-    ctx.filter=skinFilter(skin,extra);
-    ctx.drawImage(image,x,y,w,h);
-    ctx.filter='none';
+    mold(ctx,image,x,y,w,h,skin,extra);
     if(extra)decorate(ctx,extra.name,x,y,w,h,extra);
     ctx.restore();
   }
   /* Kalınlığı olan, istenen açıda döndürülebilen silah. */
   const flat=document.createElement('canvas'), dark=document.createElement('canvas');
+  let lastModel;
   function drawWeapon3D(ctx, image, cx, cy, w, h, skin, extra, yaw = 0, pitch = 0) {
-    const pad=Math.round(w*.25), W=Math.ceil(w+pad*2), H=Math.ceil(h+pad*2);
-    for(const c of [flat,dark]){if(c.width!==W||c.height!==H){c.width=W;c.height=H}}
-    const f=flat.getContext('2d'), d=dark.getContext('2d');
-    f.clearRect(0,0,W,H);
-    f.filter=skinFilter(skin,extra);
-    f.drawImage(image,pad,pad,w,h);f.filter='none';
-    if(extra)decorate(f,extra.name,pad,pad,w,h,extra);
-    d.clearRect(0,0,W,H);d.filter='brightness(.5) saturate(1.2)';d.drawImage(flat,0,0);d.filter='none';
+    // Keep a single hi-DPI model. Rotation and idle bobbing reuse both faces.
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    const pad=Math.round(w*.23), W=Math.ceil(w+pad*2), H=Math.ceil(h+pad*2);
+    const key=[image.src,w,h,skin,extra?.name,extra?.perk,extra?.damage,extra?.duration,
+      studio.naturalWidth,pieces.naturalWidth,dpr].join('|');
+    if(key!==lastModel||(skin==='rainbow'&&!reducedMotion.matches)){
+      for(const c of [flat,dark]){
+        if(c.width!==Math.ceil(W*dpr)||c.height!==Math.ceil(H*dpr)){
+          c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);
+        }
+      }
+      const f=flat.getContext('2d'), d=dark.getContext('2d');
+      f.setTransform(dpr,0,0,dpr,0,0);f.clearRect(0,0,W+1,H+1);
+      mold(f,image,pad,pad,w,h,skin,extra);
+      if(extra)decorate(f,extra.name,pad,pad,w,h,extra);
+      d.clearRect(0,0,dark.width,dark.height);d.filter='brightness(.64) saturate(1.24)';
+      d.drawImage(flat,0,0);d.filter='none';
+      lastModel=key;
+    }
     const c=Math.cos(yaw), s=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
-    const sx=Math.sign(c||1)*Math.max(.07,Math.abs(c)), depth=w*.13, layers=Math.max(6,Math.round(depth/1.6));
+    const sx=Math.sign(c||1)*Math.max(.07,Math.abs(c)), depth=w*.12, layers=Math.max(1,Math.ceil(Math.hypot(s,sp)*depth/1.5));
     if(extra&&extra.damage>=3&&!reducedMotion.matches){
       const t=extra.time||0,g=ctx.createRadialGradient(cx,cy,1,cx,cy,w*.75);
       g.addColorStop(0,'rgba(255,224,122,'+(.4+.15*Math.sin(t*5))+')');g.addColorStop(1,'rgba(255,224,122,0)');
@@ -749,7 +860,7 @@ window.SavrulWorkshopArt = (() => {
     for(let k=layers;k>=0;k--){
       const q=k/layers, ox=-s*depth*q, oy=sp*depth*q;
       ctx.save();ctx.translate(cx+ox,cy+oy);ctx.scale(sx,Math.max(.2,cp));
-      ctx.drawImage(k?dark:flat,-W/2,-H/2);
+      ctx.drawImage(k?dark:flat,-W/2,-H/2,W,H);
       ctx.restore();
     }
   }
@@ -774,5 +885,5 @@ window.SavrulWorkshopArt = (() => {
       ctx.restore();
     }
   }
-  return { paint, part, gear, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
+  return { paint, part, gear, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
 })();

@@ -62,7 +62,7 @@
 }
 .on-tiles :is(canvas,img) { width:100%; max-height:100%; height:100%; object-fit:contain; min-height:0; filter:drop-shadow(0 .45cqh .22cqh #70351255); }
 #onWp button { font-size:min(1.53cqw,3.16cqh); gap:.6cqh; }
-#onWp img { padding:.7cqh .5cqw 0; }
+#onWp canvas { padding:.7cqh .5cqw 0; }
 #onHostSet { grid-template-rows:1.24fr repeat(3,1fr) 1.3fr; }
 #online .on-grid .opt { grid-template-columns:33% minmax(0,1fr); padding-left:.65cqw; }
 #online .opt .lbl { justify-content:start; font-size:.94em; }
