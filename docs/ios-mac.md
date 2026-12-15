@@ -1,0 +1,50 @@
+# iOS derlemesi (Mac)
+
+## Bir kere kurulacaklar
+- Xcode 26 veya üstü (App Store'dan). İlk açılışta ek bileşenleri kurmasına izin ver.
+- Node.js 22 (`brew install node@22` ya da nodejs.org).
+- Apple Developer Program üyeliği (yıllık). Yalnızca kendi telefonunda denemek için ücretsiz Apple hesabı da yeter.
+
+## Projeyi al ve aç
+```
+git clone https://github.com/mrtunahan/Savrul.git
+cd Savrul
+npm ci
+npx cap sync ios
+npx cap open ios
+```
+`npx cap sync ios` oyun dosyalarını (`www/`) iOS projesine kopyalar. Oyunda her değişiklikten sonra tekrar çalıştır.
+Xcode açılınca eklenti paketlerini (Swift Package Manager) kendisi indirir; ilk seferde birkaç dakika sürebilir.
+
+## İmza
+1. Sol listede **App** projesi > **App** hedefi > **Signing & Capabilities**.
+2. **Automatically manage signing** açık kalsın, **Team** olarak Apple hesabını seç.
+3. Bundle Identifier: `com.savrul.oyun` (Android ile aynı; değiştirme).
+4. Uygulama içi satın alma için **+ Capability** > **In-App Purchase** ekle.
+
+## Telefonda dene
+iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çalıştır.
+İlk seferde telefonda Ayarlar > Genel > VPN ve Aygıt Yönetimi'nden geliştiriciye güven.
+
+## App Store'a gönder
+1. App Store Connect'te `com.savrul.oyun` kimliğiyle uygulama kaydı aç.
+2. Xcode'da cihaz yerine **Any iOS Device (arm64)** seç.
+3. App hedefi > General: **Version** (ör. 1.0.0) ve **Build** (her yüklemede artır).
+4. **Product > Archive**, sonra açılan pencerede **Distribute App > App Store Connect**.
+5. Derleme birkaç dakika içinde App Store Connect > TestFlight'ta görünür.
+
+## Projede hazır olanlar
+- Yalnızca yatay ekran (iPhone ve iPad), tam ekran, gizli durum çubuğu.
+- Uygulama ikonu ve açılış ekranı (`assets/` klasöründen üretildi).
+- Şifreleme beyanı (`ITSAppUsesNonExemptEncryption = NO`): her yüklemede soru sorulmaz.
+- AdMob için `GADApplicationIdentifier` ve Google'ın SKAdNetwork kimliği.
+
+## Yayından önce değiştirilecekler
+- **AdMob uygulama kimliği:** App hedefi > Build Settings > arama kutusuna `SAVRUL_ADMOB_APP_ID`
+  yaz, değeri AdMob'daki **iOS** uygulamasının kimliğiyle değiştir (`ca-app-pub-...~...`).
+  Şu anki değer Google'ın test kimliğidir.
+- **`www/coin-config.js` > `ios`:** RevenueCat'in herkese açık iOS anahtarı (`appl_...`)
+  ve AdMob iOS ödüllü reklam birimi kimliği (`ca-app-pub-.../...`).
+- App Store Connect'te `savrul_coin_100`, `savrul_coin_300`, `savrul_coin_800` ve
+  `savrul_hamur_karti` tüketilebilir ürünlerini tanımla, RevenueCat'e bağla.
+- App Store Connect > App Privacy: reklam kimliği ve satın alma verisi için beyan.

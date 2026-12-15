@@ -21,16 +21,15 @@ Mağaza için: Build > Generate Signed App Bundle.
 Hazır olanlar: yatay ekran kilidi, uygulama ikonu ve açılış ekranı (`assets/` klasöründen üretildi).
 
 ## iOS (Mac üzerinde)
+iOS projesi `ios/` klasöründe hazır (Swift Package Manager, CocoaPods gerekmez).
+Ayrıntılı adımlar: `docs/ios-mac.md`.
 ```
-npm install
-npx cap add ios
-npm run icons
+npm ci
 npx cap sync ios
 npx cap open ios
 ```
-Xcode'da "Signing & Capabilities" bölümünden kendi Apple hesabınızı seçin.
-Sadece yatay çalışması için: proje ayarları > General > Device Orientation'da yalnızca
-Landscape Left ve Landscape Right işaretli kalsın.
+Xcode'da "Signing & Capabilities" bölümünden kendi Apple hesabınızı (Team) seçin.
+Yatay ekran, gizli durum çubuğu, ikon ve açılış ekranı projede ayarlı.
 
 ## Oyunu güncellemek
 `www/` içindeki dosyaları değiştirin, sonra `npx cap sync` çalıştırın.
@@ -130,8 +129,8 @@ Sandığı ilk dokunan oyuncu alır.
   kimliğini `www/coin-config.js` dosyasına gir. Gizli anahtarları bu dosyaya koyma.
 - Android’de gerçek AdMob uygulama kimliğini Gradle’a `-PsavrulAdMobAppId=...`
   ile ver veya yerel `gradle.properties` dosyasına `savrulAdMobAppId=...` ekle.
-  Varsayılan kimlik Google’ın örnek kimliğidir. iOS’ta Capacitor iOS projesi
-  oluşturulduktan sonra ilgili `Info.plist` dosyasına `GADApplicationIdentifier` ekle.
+  Varsayılan kimlik Google’ın örnek kimliğidir. iOS’ta Xcode > App hedefi >
+  Build Settings > `SAVRUL_ADMOB_APP_ID` değerini gerçek iOS uygulama kimliğiyle değiştir.
 - AdMob’da ilgili gizlilik ve mesaj ayarlarını yapılandır. Uygulama ödüllü reklamdan
   önce UMP izin durumunu kontrol eder. Tamamlanan reklam 20 Coin verir.
 - `npm install` ve `npx cap sync` çalıştır. Gerçek cihazda mağaza test hesabı ve
