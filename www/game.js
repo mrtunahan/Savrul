@@ -2247,7 +2247,7 @@ function clipPreview(){cancelAnimationFrame(CLIPUI.raf);const cv=$('clipCv'),g=c
 function clipOpen(){if(!best)return;audio();$('clipBox').hidden=false;$('clipImg').hidden=true;$('clipCv').hidden=false;
  const nat=!!window.Capacitor?.isNativePlatform?.();
  $('clipGif').hidden=false;$('clipGif').disabled=false;$('clipShare').hidden=true;$('clipSave').hidden=true;
- if(CLIPUI.url&&CLIPUI.for===best){$('clipImg').src=CLIPUI.url;$('clipImg').hidden=false;$('clipCv').hidden=true;$('clipGif').hidden=true;$('clipShare').hidden=!canShareGif();$('clipSave').hidden=nat;clipMsg('GIF hazır. Arkadaşlarına gönder!')}
+ if(CLIPUI.url&&CLIPUI.for===best){$('clipImg').src=CLIPUI.url;$('clipImg').hidden=false;$('clipCv').hidden=true;$('clipGif').hidden=true;$('clipShare').hidden=!canShareGif();$('clipSave').hidden=nat||(!!window.claude?.use&&!CLIPUI.dl);clipMsg('GIF hazır. Arkadaşlarına gönder!')}
  else{clipMsg(clipName(best.bi)+', '+clipName(best.vi)+' oyuncusunu %'+best.dmg+' hasarla savurdu.');clipPreview()}
  $('clipClose').focus({preventScroll:true})}
 function clipClose(){$('clipBox').hidden=true;cancelAnimationFrame(CLIPUI.raf);$('clipB').focus({preventScroll:true})}
@@ -2263,7 +2263,7 @@ async function clipGif(){if(!best||CLIPUI.busy)return;CLIPUI.busy=true;const b=$
   const bytes=await SavrulGif.encode(frames,w,h,{delays,onProgress:k=>clipMsg('GIF hazırlanıyor… %'+Math.round(k*100)),yield:idle});
   if(CLIPUI.url)URL.revokeObjectURL(CLIPUI.url);CLIPUI.blob=new Blob([bytes],{type:'image/gif'});CLIPUI.url=URL.createObjectURL(CLIPUI.blob);CLIPUI.for=best;
   $('clipImg').src=CLIPUI.url;$('clipImg').hidden=false;$('clipCv').hidden=true;cancelAnimationFrame(CLIPUI.raf);
-  $('clipSave').href=CLIPUI.url;const nat=!!window.Capacitor?.isNativePlatform?.();$('clipSave').hidden=nat;$('clipShare').hidden=!canShareGif();b.hidden=true;
+  $('clipSave').href=CLIPUI.url;const nat=!!window.Capacitor?.isNativePlatform?.();$('clipSave').hidden=nat||!!window.claude?.use;clipDl();$('clipShare').hidden=!canShareGif();b.hidden=true;
   clipMsg('GIF hazır ('+Math.max(1,Math.round(bytes.length/1024))+' KB). Arkadaşlarına gönder!');($('clipShare').hidden?$('clipSave'):$('clipShare')).focus({preventScroll:true})}
  catch(e){clipMsg('GIF hazırlanamadı. Tekrar dene.');b.disabled=false}
  finally{CLIPUI.busy=false}}
@@ -2273,6 +2273,13 @@ async function clipShare(){if(!CLIPUI.blob)return;const text='Savrul!\'da en iyi
   if(cap?.isNativePlatform?.()&&pl?.Filesystem&&pl?.Share){const r=await pl.Filesystem.writeFile({path:name,data:await blobB64(CLIPUI.blob),directory:'CACHE'});await pl.Share.share({title:'Savrul!',text,files:[r.uri],dialogTitle:'En iyi anı paylaş'});return}
   await navigator.share({files:[new File([CLIPUI.blob],name,{type:'image/gif'})],title:'Savrul!',text})}
  catch(e){if(e?.name!=='AbortError'&&!/cancel/i.test(e?.message||''))clipMsg('Paylaşılamadı. İndir düğmesiyle kaydedebilirsin.')}}
+// Claude görüntüleyicisinde dosya yalnızca downloads izniyle verilebilir.
+function clipDl(){if(!window.claude?.use||CLIPUI.dlAsked)return;CLIPUI.dlAsked=true;
+ window.claude.use('downloads').then(d=>{CLIPUI.dl=d;if(d&&CLIPUI.blob)$('clipSave').hidden=false}).catch(()=>{CLIPUI.dl=null})}
+$('clipSave').addEventListener('click',e=>{const d=CLIPUI.dl;if(!window.claude?.use)return;e.preventDefault();if(!d||!CLIPUI.blob)return;
+ d.save({filename:'savrul-en-iyi-an.gif',data:CLIPUI.blob}).then(()=>clipMsg('GIF kaydedildi.')).catch(err=>{const c=err?.code;
+  if(c==='declined')clipMsg('Kaydetme iptal edildi.');else if(c==='rate_limited')clipMsg('Biraz bekleyip tekrar dene.');
+  else if(c==='host_unavailable')clipMsg('Bu uygulama dosya kaydedemiyor; oyunu tarayıcıda aç.');else{clipMsg('Burada kaydedilemiyor.');$('clipSave').hidden=true}})});
 $('clipB').addEventListener('click',clipOpen);$('clipClose').addEventListener('click',clipClose);$('clipGif').addEventListener('click',clipGif);$('clipShare').addEventListener('click',clipShare);
 $('clipBox').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();clipClose()}});
 $('clipBox').addEventListener('click',e=>{if(e.target===$('clipBox'))clipClose()});
