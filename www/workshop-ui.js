@@ -1,7 +1,6 @@
 'use strict';
 
-/* Hamur Atölyesi arayüzü: solda (dikeyde üstte) ahşap tezgâh sahnesi, yanında seçim paneli.
-   Sahne her sekmede aynı boyuttadır; karakter/silah/coin hamur platformunda parmakla çevrilir. */
+/* Karakter ve silah sekmeleri tezgâhı paylaşır. Ödüller ve Dükkân tüm alanı kullanır. */
 window.SavrulAtelier = (() => {
   const shop = window.SavrulWorkshop, art = window.SavrulWorkshopArt, coins = window.SavrulCoinStore, kit = window.SavrulStage;
   const $ = id => document.getElementById(id);
@@ -14,11 +13,12 @@ window.SavrulAtelier = (() => {
   const PLAYER = 0;
   let previewParts = false;
   let tab = 'character', category = 'body', weapon = 'pistol', busy = false;
-  let products = null, loading = false, playCheer = () => {};
+  let reward = null, products = null, loading = false, playCheer = () => {};
   let trial = null;            // {kind:'part'|'skin'|'set', ...}
   let popNext = false, toastTimer = 0, treeSel = null, confirmSlot = -1, confirmTimer = 0, codeDraft = '';
-  const stage = kit.create($('atelier-stage'), { visible: () => !panel.hidden && !document.hidden, character: art.paint });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !panel.hidden) stage.start(); });
+  const bench = $('atelier-stage');
+  const stage = kit.create(bench, { visible: () => !bench.hidden && !panel.hidden && !document.hidden, character: art.paint });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !panel.hidden && !bench.hidden) stage.start(); });
 
   function el(tag, text, cls) {
     const n = document.createElement(tag);
@@ -543,60 +543,104 @@ window.SavrulAtelier = (() => {
   async function storeAction(fn, success) {
     if (busy) return;
     busy = true; render();
-    const before = shop.coins();
-    try { const n = await fn(); toast(success(n)); if (shop.coins() > before) { bumpBalance(shop.coins() - before); burst(40, ['#f3c13a', '#ffe07a', '#d39a1e']); stage.play('coins'); } }
+    try {
+      const n = await fn();
+      toast(success(n));
+      if (n > 0 && !panel.hidden) {
+        bumpBalance(n);
+        burst(40, ['#f3c13a', '#ffe07a', '#d39a1e']);
+      }
+    }
     catch (error) { toast(error?.message ? 'İşlem tamamlanamadı. ' + error.message : 'İşlem tamamlanamadı.'); }
-    finally { busy = false; render(); }
+    finally { busy = false; if (!panel.hidden) render(); }
   }
   async function loadProducts() {
     if (loading || products !== null || !coins.canPurchase) return;
     loading = true;
-    try { products = await coins.products(); } catch { products = []; toast('Mağaza ürünlerine ulaşılamadı.'); }
-    finally { loading = false; if (tab === 'coins') render(); }
+    try { products = await coins.products(); } catch { products = []; if (!panel.hidden && tab === 'coins') toast('Mağaza ürünlerine ulaşılamadı.'); }
+    finally { loading = false; if (!panel.hidden && tab === 'coins') render(); }
   }
-  function packArt(g, w, h, n) {
-    if (n >= 800) kit.box(g, w / 2, h * .94, Math.min(w * .5, h * .8), '#8b46d8', '#f3c13a', 0, true);
-    else if (n >= 300) kit.jar(g, w / 2, h * .95, Math.min(w * .5, h * .86), 'coins', '#2a9d5c', .85);
-    else kit.pouch(g, w / 2, h * .95, Math.min(w * .5, h * .82));
+  function prizeArt(id) {
+    const art = el('i', '', 'prize-art prize-' + id);
+    art.setAttribute('aria-hidden', 'true');
+    return art;
   }
+  // Match and mission rewards are credited by game.js. Opening a box
+  // only shows its rules and a shortcut, never a second payout.
+  const rewards = [
+    { id:'win', title:'Galibiyet', value:'10', note:'Zor modda +15',
+      detail:'Botlara karşı veya çevrimiçi bir maç kazan ve 10 Hamur Coin al. Zor botları yenersen 15 Hamur Coin kazanırsın.', action:'Özel maç', target:'toCustom' },
+    { id:'ko', title:'Her KO', value:'2', note:'Maç başına en çok 10',
+      detail:'Botlara karşı veya çevrimiçi maçlarda düşürdüğün her rakip için 2 Hamur Coin kazan. Bir maçta ilk 5 KO sayılır.', action:'Özel maç', target:'toCustom' },
+    { id:'camp', title:'Kamp alanı', value:'25', note:'Tekrarında +5',
+      detail:'Bir bölümü ilk kez kazandığında 25, tekrar kazandığında 5 Hamur Coin alırsın.', action:'Kamp alanı', target:'toCamp' },
+    { id:'daily', title:'Günlük görev', value:'8–25', note:'Üçü bitince +15',
+      detail:'Tamamladığın her görev 8–25 Hamur Coin kazandırır. Üçünü de bitirince 15 Hamur Coin daha alırsın.', action:'Görevleri gör', target:'toEvents' }
+  ];
+  function coinLabel(value) {
+    const badge = el('span','','prize-value');
+    badge.append(prizeArt('coin'), '+' + value);
+    badge.setAttribute('aria-label','+' + value + ' Hamur Coin');
+    return badge;
+  }
+  function renderRewards() {
+    if (reward) {
+      const box = reward;
+      const info = el('article','','reward-detail');
+      const body = el('div');
+      const actions = el('div','','reward-actions');
+      actions.append(btn('Kutulara dön', () => {
+        reward = null; render();
+        choices.querySelector('[data-choice="reward-' + box.id + '"]').focus({preventScroll:true});
+      }), btn(box.action, () => { reward = null; $(box.target).click(); }, {cls:'prize-go'}));
+      body.append(el('h3',box.title),el('p',box.detail),actions);
+      info.append(prizeArt(box.id),body);
+      choices.append(info);
+      actions.firstChild.focus({preventScroll:true});
+      return;
+    }
+    const grid = el('div','','prize-grid');
+    for (const box of rewards) {
+      const b = btn('', () => { reward = box; render(); },{cls:'prize-card',value:'reward-' + box.id});
+      b.setAttribute('aria-label',box.title+' · +'+box.value+' Hamur Coin. Ayrıntıları gör');
+      b.append(prizeArt(box.id),el('strong',box.title),coinLabel(box.value),el('small',box.note));
+      grid.append(b);
+    }
+    const ad = btn('', () => storeAction(coins.watchAd, n => n ? amount(n)+' eklendi.' : 'Reklam tamamlanmadı.'),
+      { cls:'reward-ad', value:'watch-ad', disabled:busy || !coins.canAdvertise });
+    const name = el('strong',busy ? 'İşlem sürüyor…' : 'Reklam izle');
+    ad.append(prizeArt('ad'), name, coinLabel(coins.rewardCoins));
+    if (!coins.canAdvertise) ad.append(el('small','Şu anda kullanılamıyor'));
+    choices.append(grid,el('p','Hamur Coin ödülleri otomatik eklenir.','reward-caption'),ad);
+  }
+
+  const bundleArt = {100:['purse','Coin kesesi'],300:['jar','Coin kavanozu'],800:['chest','Coin sandığı']};
   function renderCoinShop() {
-    const head = el('div', '', 'at-h'); head.append('Ödül kutuları', el('small', 'Oynadıkça Hamur Coin birikir'));
-    const earn = el('div', '', 'at-earn');
-    const ways = [['assets/med_ko.webp', 'Galibiyet', '+10 · zorda +15', '#e23b36'], ['assets/b_boom.webp', 'Her KO', '+2 · maçta 10’a kadar', '#f08a24'],
-      ['assets/ico_camp.webp', 'Hikâye bölümü', 'İlk kez +25', '#2563eb'], ['assets/ico_daily.webp', 'Günlük görev', '+8–25 · bonus +15', '#2a9d5c']];
-    ways.forEach(([src, t, v, color], i) => {
-      const d = el('div'); d.style.setProperty('--i', i);
-      const cv = el('canvas'); cv.setAttribute('aria-hidden', 'true');
-      const im = new Image(); im.src = src;
-      thumb(cv, (g, w, h) => {
-        kit.box(g, w / 2, h * .98, Math.min(w * .78, h * .8), color, '#f3c13a', .9);
-        const go = () => { const s = h * .52; g.drawImage(im, w / 2 - s / 2, h * .02, s, s); };
-        im.complete && im.naturalWidth ? go() : im.addEventListener('load', go, { once: true });
-      });
-      d.append(cv, el('b', t), el('span', v)); earn.append(d);
-    });
-    choices.append(head, earn);
-    const ad = btn('', () => storeAction(coins.watchAd, n => n ? amount(n) + ' eklendi.' : 'Reklam tamamlanmadı.'), { cls: 'at-wide ad', disabled: busy || !coins.canAdvertise });
-    ad.append('Reklam izle', coinIcon(), '+' + coins.rewardCoins);
-    choices.append(ad);
-    if (!coins.canAdvertise) choices.append(el('p', 'Ödüllü reklam yalnızca mobil uygulamada açılır.', 'at-note'));
-    const h2 = el('div', '', 'at-h'); h2.style.marginTop = '8px'; h2.append('Kese, kavanoz, sandık', el('small', 'Hamur Coin paketleri'));
-    const grid = el('div', '', 'at-grid');
-    const list = coins.canPurchase && products && products.length ? products.map(p => ({ n: coins.packs[p.identifier], price: p.priceString, p }))
-      : Object.values(coins.packs).map(n => ({ n, price: coins.canPurchase ? (loading || products === null ? 'Yükleniyor…' : '—') : 'Mobilde', p: null }));
-    list.forEach((it, i) => {
-      const b = btn('', () => it.p && storeAction(() => coins.buy(it.p), n => n === null ? 'Satın alma iptal edildi.' : n ? amount(n) + ' eklendi.' : 'İşlem kaydı bekleniyor.'),
-        { cls: 'at-tile at-pack', disabled: busy || !it.p });
-      b.style.setProperty('--i', i);
-      const cv = el('canvas'); b.append(cv, el('b', fmt.format(it.n) + ' Hamur Coin'), el('span', it.price, 'price'));
-      grid.append(b); thumb(cv, (g, w, h) => packArt(g, w, h, it.n));
-    });
-    choices.append(h2, grid);
-    if (coins.canPurchase) {
-      if (products !== null && !products.length) choices.append(btn('Ürünleri yeniden yükle', () => { products = null; render(); }, { cls: 'at-wide', disabled: busy }));
-      choices.append(btn('Satın alımlarımı kontrol et', () => storeAction(coins.checkTransactions, n => n ? amount(n) + ' eklendi.' : 'Yeni işlem kaydı yok.'), { cls: 'at-wide', disabled: busy }));
-      void loadProducts();
-    } else choices.append(el('p', 'Paketler mağaza bağlantısı olan mobil uygulamada satın alınır.', 'at-note'));
+    const grid = el('div', '', 'pack-grid'), footer = el('div', '', 'pack-footer');
+    const pending = coins.canPurchase && (products === null || loading);
+    let missing = false;
+    for (const [id, n] of Object.entries(coins.packs)) {
+      const [art, title] = bundleArt[n];
+      const product = products?.find(p => p.identifier === id && p.priceString?.trim());
+      if (!product) missing = true;
+      const b = btn('', () => product && storeAction(() => coins.buy(product),
+        value => value === null ? 'Satın alma iptal edildi.' : value ? amount(value) + ' eklendi.' : 'İşlem kaydı bekleniyor.'),
+        { cls:'pack-card', value:id, disabled:busy || !product });
+      const price = product?.priceString || (pending ? 'Yükleniyor…' : coins.canPurchase ? 'Kullanılamıyor' : 'Mağaza kapalı');
+      b.setAttribute('aria-label', amount(n) + ' · ' + (product ? 'Satın al · ' : '') + price);
+      const action = el('span', price, 'pack-price');
+      b.append(el('strong', title), prizeArt(art), el('span', amount(n), 'pack-amount'), action);
+      grid.append(b);
+    }
+    choices.append(grid, footer);
+    if (!coins.canPurchase) {
+      footer.append(el('p','Satın almak için mobil uygulamanın mağazaya bağlanması gerekir.'));
+      return;
+    }
+    if (missing && !pending) footer.append(btn('Tekrar yükle', () => { products = null; render(); }, { disabled:busy }));
+    footer.append(btn('Satın alımlarımı kontrol et', () => storeAction(coins.checkTransactions,
+      n => n ? amount(n) + ' eklendi.' : 'Yeni işlem kaydı yok.'), { disabled:busy || pending, value:'restore-coins' }));
+    void loadProducts();
   }
 
   function sceneFor() {
@@ -607,7 +651,6 @@ window.SavrulAtelier = (() => {
       }
       return { kind:'weapon', image:pictures[weapon], skin:weaponSkin(), extra };
     }
-    if (tab === 'coins') return { kind: 'coins' };
     const abilities = shop.ability(PLAYER);
     if (category === 'abilities' && treeSel) abilities[treeSel.key] = treeSel.k;
     return { kind: 'character', abilities, setup: currentSetup(), name: shop.characterName(), walk: category === 'motion',
@@ -618,11 +661,14 @@ window.SavrulAtelier = (() => {
     const focused = document.activeElement?.dataset?.choice;
     balance();
     panel.querySelectorAll('[data-atelier-tab]').forEach(b => b.setAttribute('aria-pressed', String(tab === b.dataset.atelierTab)));
+    panel.dataset.page = tab;
+    bench.hidden = tab === 'coins' || tab === 'rewards';
     choices.replaceChildren();
     if (tab === 'character') renderCharacter();
     else if (tab === 'weapons') renderWeapons();
+    else if (tab === 'rewards') renderRewards();
     else renderCoinShop();
-    stage.set(sceneFor());
+    if (!bench.hidden) stage.set(sceneFor());
     const selectedChip = choices.querySelector('.at-chips button[aria-pressed=true]');
     if (selectedChip) {
       const row = selectedChip.parentElement;
@@ -638,11 +684,11 @@ window.SavrulAtelier = (() => {
   }
 
   panel.querySelectorAll('[data-atelier-tab]').forEach(b => b.addEventListener('click', () => {
-    tab = b.dataset.atelierTab; previewParts = false; trial = null; choices.scrollTop = 0; render();
+    tab = b.dataset.atelierTab; reward = null; previewParts = false; trial = null; choices.scrollTop = 0; render();
   }));
   function open(callback) {
-    playCheer = callback; previewParts = false; trial = null;
-    render(); stage.start();
+    playCheer = callback; reward = null; previewParts = false; trial = null;
+    render();
   }
   return { open };
 })();

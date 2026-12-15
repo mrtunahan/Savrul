@@ -1,0 +1,83 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { runInNewContext } = require('node:vm');
+const { webcrypto } = require('node:crypto');
+
+function open(plugins, config) {
+  const data = new Map();
+  const context = {
+    window: {
+      Capacitor: { getPlatform: () => 'android', Plugins: plugins },
+      SavrulCoinConfig: { android: config }
+    },
+    localStorage: { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) },
+    crypto: webcrypto, setTimeout, clearTimeout
+  };
+  for (const name of ['workshop', 'coin-store']) {
+    runInNewContext(readFileSync(join(__dirname, '../www/' + name + '.js'), 'utf8'), context);
+  }
+  return { store: context.window.SavrulCoinStore, balance: context.window.SavrulWorkshop.coins };
+}
+
+test('installed plugins without mobile keys leave both actions unavailable', async () => {
+  const { store } = open({ Purchases: {}, AdMob: {} }, {});
+  assert.equal(store.canPurchase, false);
+  assert.equal(store.canAdvertise, false);
+  await assert.rejects(store.products(), /Mağaza/);
+  await assert.rejects(store.watchAd(), /reklam/);
+});
+
+test('cancelled purchases and previously credited receipts do not add coins', async () => {
+  const product = { identifier: 'savrul_coin_300', priceString: '₺24,99' };
+  const records = [];
+  let cancel = true;
+  const Purchases = {
+    async configure() {},
+    async getProducts() { return { products: [product, { identifier: 'unrelated' }] }; },
+    async purchaseStoreProduct({ product }) {
+      if (cancel) throw { userCancelled: true };
+      records.push({ transactionIdentifier: 'receipt', productIdentifier: product.identifier });
+      return this.getCustomerInfo();
+    },
+    async invalidateCustomerInfoCache() {},
+    async getCustomerInfo() { return { customerInfo: { nonSubscriptionTransactions: records } }; }
+  };
+  const { store, balance } = open({ Purchases }, { revenueCatKey: 'test' });
+  const initial = balance();
+  assert.deepEqual(await store.products(), [product]);
+  assert.equal(await store.buy(product), null);
+  assert.equal(balance(), initial);
+  cancel = false;
+  assert.equal(await store.buy(product), 300);
+  assert.equal(await store.checkTransactions(), 0);
+  assert.equal(balance(), initial + 300);
+});
+
+test('only a completed rewarded ad credits the advertised amount', async () => {
+  const listeners = new Map();
+  let dismiss = true;
+  const AdMob = {
+    async requestConsentInfo() { return { status: 'NOT_REQUIRED' }; },
+    async initialize() {},
+    async prepareRewardVideoAd() {},
+    async addListener(name, callback) {
+      listeners.set(name, callback);
+      return { remove: () => listeners.delete(name) };
+    },
+    async showRewardVideoAd() {
+      if (!dismiss) return { amount: 1 };
+      listeners.get('onRewardedVideoAdDismissed')();
+      return { amount: 0 };
+    }
+  };
+  const { store, balance } = open({ AdMob }, { rewardedUnit: 'test' });
+  const initial = balance();
+  assert.equal(await store.watchAd(), 0);
+  assert.equal(balance(), initial);
+  dismiss = false;
+  assert.equal(await store.watchAd(), store.rewardCoins);
+  assert.equal(balance(), initial + store.rewardCoins);
+  assert.equal(listeners.size, 0);
+});
