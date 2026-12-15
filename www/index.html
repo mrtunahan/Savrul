@@ -245,12 +245,12 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
   </div>
   <button type="button" id="mProf" aria-label="Profil">
-   <span class="lobby-portrait">
-    <canvas id="mAv" width="128" height="128" aria-hidden="true"></canvas>
-    <span id="profileEdit" aria-hidden="true"><i class="lobby-icon pencil"></i></span>
-   </span>
+   <canvas id="mAv" width="128" height="128" aria-hidden="true"></canvas>
    <span class="lobby-stats">
-    <b id="mName">Oyuncu</b>
+    <span class="lobby-name">
+     <b id="mName">Oyuncu</b>
+     <span id="profileEdit" aria-hidden="true"><i class="lobby-icon pencil"></i></span>
+    </span>
     <span class="lobby-level"><b id="mLv">1</b><span class="lobby-xp"><i id="mXpBar"></i><small id="mXpT" class="sr"></small></span></span>
     <span class="lobby-health"><span id="mHearts" aria-hidden="true"></span><small id="mHeartT"></small></span>
    </span>
@@ -265,6 +265,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <button type="button" id="lobbyHero" aria-label="Karakteri zıplat">
     <span id="lobbyMascot" class="lobby-mascot"></span>
     <canvas id="lobbyAvatar" width="512" height="512" aria-hidden="true" hidden></canvas>
+    <canvas id="lobbyOrbit" width="384" height="384" aria-hidden="true" hidden></canvas>
    </button>
    <button type="button" id="lobbyEdit" aria-label="Karakteri özelleştir"><i class="lobby-icon pencil"></i></button>
   </div>

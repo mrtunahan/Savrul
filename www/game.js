@@ -369,7 +369,14 @@ function hit(q,dx,dy,kn,dm,by,wp){if(q.inv>0||q.dead||actions.protectedNow(q))re
  setEx(q,'kizgin',1.1);if(P[by]&&P[by]!==q)setEx(P[by],'gul',.7);
  q.lastBy=by;q.lastT=4;q.lastWp=wp;q.lastKm=kn*m;q.lastHitT=T;if(recOn())hitLog.push({x:q.x|0,y:q.y-24|0,c:q.appearance?workshop.pickColor(q.appearance.body):PC[q.i],dx,k:kn*m|0});q.hT=.35;q.sq=-.18;fxHit(q.x,q.y,q.i,dx,kn*m,dm,q.human&&!q.remote);EV('h',q.i,q.x|0,q.y|0,dx>0?1:-1,kn*m|0,Math.round(dm*10)/10)}
 function fxHit(x,y,qi,dx,km,dm,mine){shk(Math.min(16,2+km/180));burst(x,y-24,P[qi]?.appearance?workshop.pickColor(P[qi].appearance.body):PC[qi],6,190,5);sparks(x,y-26,dx,8,'#fff3c4',520);
- if(km>520){stop(Math.min(.09,km/9000));ring(x,y-26,40+km/14,'#fff',.3,7)}{const ex=texts.find(t=>t.pi===qi&&t.l>.35);if(ex){ex.v+=dm;ex.txt='+'+Math.round(ex.v)+'%';ex.l=.9;ex.x=x;ex.y=y-60}else texts.push({x,y:y-60,txt:'+'+Math.round(dm)+'%',c:PC[qi],l:.9,pi:qi,v:dm})}sfx.hit();if(mine)buzz(25)}
+ if(km>520){stop(Math.min(.09,km/9000));ring(x,y-26,40+km/14,'#fff',.3,7)}
+ // Keep the hit number beside the orbit, opposite the knockback when possible.
+ const side=x<150?1:x>W-150?-1:dx>0?-1:1;
+ const tx=workshopArt.hasOrbit(P[qi]?.appearance)?x+side*96:x;
+ const ex=texts.find(t=>t.pi===qi&&t.l>.35);
+ if(ex){ex.v+=dm;ex.txt='+'+Math.round(ex.v)+'%';ex.l=.9;ex.x=tx;ex.y=y-60}
+ else texts.push({x:tx,y:y-60,txt:'+'+Math.round(dm)+'%',c:PC[qi],l:.9,pi:qi,v:dm});
+ sfx.hit();if(mine)buzz(25)}
 function fxBoom(x,y,k){k=k||1;booms.push({x,y,l:.45,k});ring(x,y,170*k,'#ffd166',.45,10);ring(x,y,110,'#fff',.25,6);flash(.25);stop(.05);burst(x,y,'#f3c13a',26,420,7);burst(x,y,'#e63946',14,300,6);shk(18);sfx.boom();buzz(50)}
 function explode(x,y,o,damageScale,rad){const R=rad||140;fxBoom(x,y,R/140);EV('x',x|0,y|0);
  for(const q of P){if(q.dead)continue;const ex=q.x-x,ey=q.y-24-y,d=Math.hypot(ex,ey);if(d<R){const f=1-d/R*.5,l=d||1,own=q.i===o?.5:1;hit(q,ex/l,ey/l-.4,WP.rocket.blast*f*own*(1+(R-140)/420),q.i===o?0:18*f*damageScale,o,'rocket')}}}
@@ -1107,18 +1114,19 @@ function drawPlayer(p){if(p.dead)return;if(p.inv>0&&Math.floor(p.inv*14)%2)retur
  ctx.scale(f*(1-sq*.6),1+sq);
  ctx.save();ctx.rotate(f*(p.tilt||0));
  const ex=exprOf(p);
- if(p.appearance)workshopArt.paint(ctx,p.appearance,0,0,57,{frame:fr,time:T,expr:ex,abilities:p.abilities});
+ let head=-48;
+ if(p.appearance)head=workshopArt.paint(ctx,p.appearance,0,0,57,{frame:fr,time:T,expr:ex});
  else if(ok('chars'))paintStock(ctx,p.row??p.i,fr,HATS[p.hat],CS,ex);
  else{ctx.fillStyle=PC[p.i];ctx.beginPath();ctx.ellipse(0,-26,19,22,0,0,7);ctx.fill()}
- if(!p.appearance)workshopArt.gear(ctx,p.abilities,0,fr===4?-7:0,57);
  ctx.restore();
  if(p.hang&&!p.falling)drawHands(p);else if(fr!==6&&ok('w_'+p.wp))drawHeld(p,fr);
  ctx.restore();
+ const orbitTop=workshopArt.drawOrbit(ctx,p.appearance,p.x,p.y+2+head*(1+sq),57,T);
  if(p.falling)return;
- if(p.say){const age=T-p.say.t0;if(age>1.7||p.out)p.say=null;else workshopArt.bubble(ctx,p.x+f*12,p.y-62,workshopArt.CHEER_WORDS[p.say.id],.62,age)}
- if(game.kind==='online'){const me=p.i===meI();ctx.font='700 15px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=INK;const nt=me?'Sen':pname(p);ctx.strokeText(nt,p.x,p.y-90);ctx.fillStyle=me?'#fff':PC[p.i];ctx.fillText(nt,p.x,p.y-90);
-  if(me){ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x-6,p.y-84);ctx.lineTo(p.x+6,p.y-84);ctx.lineTo(p.x,p.y-77);ctx.fill()}}
- else if(p.human&&!two()){ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x-7,p.y-92);ctx.lineTo(p.x+7,p.y-92);ctx.lineTo(p.x,p.y-84);ctx.fill()}}
+ if(p.say){const age=T-p.say.t0;if(age>1.7||p.out)p.say=null;else workshopArt.bubble(ctx,p.x+f*12,Math.min(p.y-62,orbitTop),workshopArt.CHEER_WORDS[p.say.id],.62,age)}
+ if(game.kind==='online'){const me=p.i===meI(),tag=Math.min(p.y-90,orbitTop-16);ctx.font='700 15px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle=INK;const nt=me?'Sen':pname(p);ctx.strokeText(nt,p.x,tag);ctx.fillStyle=me?'#fff':PC[p.i];ctx.fillText(nt,p.x,tag);
+  if(me){ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x-6,tag+6);ctx.lineTo(p.x+6,tag+6);ctx.lineTo(p.x,tag+13);ctx.fill()}}
+ else if(p.human&&!two()){const tip=Math.min(p.y-84,orbitTop-3);ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(p.x-7,tip-8);ctx.lineTo(p.x+7,tip-8);ctx.lineTo(p.x,tip);ctx.fill()}}
 /* silah elde: kabza karın hizasındaki hamur ele oturur, yüz açık kalır */
 const GRIP={pistol:[.15,.82,0],smg:[.1,.83,.46],shot:[.11,.82,.48],rocket:[.1,.84,.5],
  glove:[.1,.82,0],gum:[.19,.86,0],swirl:[.21,.85,.48],band:[.1,.83,0],rose:[.17,.75,0]};
@@ -1517,7 +1525,11 @@ function drawPod(t){const c=$('pod'),r=c.getBoundingClientRect(),d=Math.min(2,de
  podO.slice(0,3).forEach((p,rank)=>{const cx=px+POS[rank][0]*pw;let cy=py+POS[rank][1]*ph;
   const hop=rank===0&&!RM?Math.abs(Math.sin(t*4))*charH*.12:0,fr=rank===0?(hop>charH*.07?3:0):rank===podO.length-1&&podO.length>1?5:0;cy-=hop;
   g.fillStyle='#2a211830';g.beginPath();g.ellipse(cx,cy+hop,charH*.42*(1-hop/(charH*.6)),charH*.07,0,0,7);g.fill();
-  if(p.appearance){const dance=rank===0&&!RM&&workshopArt.CHEER_WORDS[p.appearance.cheer];workshopArt.paint(g,p.appearance,cx,cy+2+(dance?hop:0),charH,dance?{frame:0,time:t,yaw:0,cheer:p.appearance.cheer,cheerTime:t,bubble:true}:{frame:fr,time:t,front:true})}
+  if(p.appearance){
+   const dance=rank===0&&!RM&&workshopArt.CHEER_WORDS[p.appearance.cheer];
+   const room=workshopArt.headHeight(p.appearance)+workshopArt.orbitHeight+(dance?.5:.12);
+   const size=workshopArt.hasOrbit(p.appearance)?Math.min(charH,(cy-2)/room):charH;
+   workshopArt.paint(g,p.appearance,cx,cy+2+(dance?hop:0),size,dance?{frame:0,time:t,yaw:0,cheer:p.appearance.cheer,cheerTime:t,bubble:true,orbit:true}:{frame:fr,time:t,front:true,orbit:true})}
   else if(ok('chars')){g.save();g.translate(cx,cy+2);g.scale(sc,sc*(rank===0&&hop<2&&!RM?.94:1));
    paintStock(g,p.row??p.i,fr,rank===0?HATS[4]:HATS[p.hat]);
    g.restore()}
@@ -1687,23 +1699,33 @@ $('lobbyHero').onclick=()=>{
 $('lobbyHero').addEventListener('animationend',e=>{
  if(e.animationName==='lobby-hop')$('lobbyHero').classList.remove('hop');
 });
+// Keep the textured portrait cached. Only the transparent accessory layer moves.
+let lobbyOrbit=null;
+function drawLobbyOrbit(time){
+ const {g,character,head,size}=lobbyOrbit;
+ const s=g.canvas.width;
+ g.clearRect(0,0,s,s);
+ workshopArt.drawOrbit(g,character,s*.5,s*head,s*size,time);
+}
 function lobbyPlayer(){
- const character=workshop.character(0),cv=$('lobbyAvatar');
+ const character=workshop.character(0),cv=$('lobbyAvatar'),orbit=$('lobbyOrbit');
  $('menu').classList.toggle('quiet',!!cfg.saver);
  $('lobbyHero').classList.remove('hop');
- const abilities=cfg.mode==='ai'?workshop.ability(0):null;
- cv.hidden=!character&&!Object.values(abilities||{}).some(Boolean);
+ lobbyOrbit=null;
+ orbit.hidden=!workshopArt.hasOrbit(character);
+ cv.hidden=!character;
  $('lobbyMascot').hidden=!!character;
+ if(!character)return;
  const g=cv.getContext('2d'),s=cv.width;
- if(!character){
-  g.clearRect(0,0,s,s);
-  if(!cv.hidden)workshopArt.gear(g,abilities,s*.5,s*.98,s*.76);
-  return;
- }
  const tall=character.ears==='bunny'||['crown','halo','beanie','sunhat'].includes(character.accessory)||character.hair!=='none';
- const size=character.accessory==='wizard' ? .55 : tall ? .63 : .78;
+ const size=orbit.hidden ? (character.accessory==='wizard' ? .55 : tall ? .63 : .78) :
+   .93/(workshopArt.headHeight(character)+workshopArt.orbitHeight);
  g.clearRect(0,0,s,s);
- workshopArt.paint(g,character,s*.5,s*.96,s*size,{yaw:.34,abilities});
+ const head=workshopArt.paint(g,character,s*.5,s*.96,s*size,{yaw:.34})/s;
+ if(!orbit.hidden){
+  lobbyOrbit={g:orbit.getContext('2d'),character,head,size};
+  drawLobbyOrbit(FX()?performance.now()/1000:0);
+ }
 }
 let pickerSource=null;
 function mapPicker(open,source){
@@ -1777,8 +1799,9 @@ const BOT_LOOKS=[{body:'blue',eyes:'wide',mouth:'grin',accessory:'beanie'},{body
  {body:'mango',ears:'bunny',accessory:'scarf'},{body:'pumpkin',eyes:'wide',accessory:'wizard'},{body:'lagoon',mouth:'grin',accessory:'sunhat'}].map(o=>({...LOOK0,...o}));
 const botLook=(i,k)=>BOT_LOOKS[(i+k)%BOT_LOOKS.length];
 function clayChar(g,a,x,y,s,flip){g.save();if(flip){g.translate(x,0);g.scale(-1,1);g.translate(-x,0)}
+ if(workshopArt.hasOrbit(a))s=Math.min(s,(y-3)/(workshopArt.headHeight(a)+workshopArt.orbitHeight));
  g.fillStyle='#2a211833';g.beginPath();g.ellipse(x,y,s*.42,s*.07,0,0,7);g.fill();
- try{workshopArt.paint(g,a,x,y,s,{frame:0,time:0,yaw:.35})}catch(e){}g.restore()}
+ try{workshopArt.paint(g,a,x,y,s,{frame:0,time:0,yaw:.35,orbit:true})}catch(e){}g.restore()}
 /* A photo uses the same scene, ground profile and player look as the game. */
 function drawPhoto(cv,i){
  const w=cv.clientWidth,h=cv.clientHeight;
@@ -2091,8 +2114,8 @@ function paintChar(cv,ch,wp,skin){
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
  if(ch.a){
   const tall=ch.a.ears==='bunny'||ch.a.hair!=='none'||['crown','halo','beanie','sunhat'].includes(ch.a.accessory);
-  const size=ch.a.accessory==='wizard' ? .56 : tall ? .7 : .85;
-  workshopArt.paint(g,ch.a,x,h*.95,h*size,{yaw:wp ? .42 : .16});
+  const size=workshopArt.hasOrbit(ch.a) ? .93/(workshopArt.headHeight(ch.a)+workshopArt.orbitHeight) : ch.a.accessory==='wizard' ? .56 : tall ? .7 : .85;
+  workshopArt.paint(g,ch.a,x,h*.95,h*size,{yaw:wp ? .42 : .16,orbit:true});
  }else if(ok('chars')){
   const hz=HATS[ch.h],hi=hz&&IMG['hat_'+hz.n];
   const hatHeight=hi?.naturalWidth?hz.w/CS*hi.naturalHeight/hi.naturalWidth:0;
@@ -2498,6 +2521,7 @@ addEventListener('keydown',e=>{if(state==='replay'&&['Escape','Enter',' ','Space
 const coarse=matchMedia('(pointer:coarse)');let last=performance.now();
 function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/61;if(t-last<minDt-1)return;
  const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
+ if(lobbyOrbit&&FX()&&!$('menu').hidden)drawLobbyOrbit(t/1000);
  if(!$('tutorial').hidden){tutorial.draw(t,IMG,cfg.saver);return}
  const portrait=ch>cw&&state!=='menu'&&coarse.matches&&!document.body.classList.contains('force');
  if(state==='intro')introT+=dt;irisT=Math.max(0,irisT-dt);flashA=Math.max(0,flashA-dt*2.8);

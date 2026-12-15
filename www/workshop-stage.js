@@ -476,7 +476,7 @@ window.SavrulStage = (() => {
     }
 
     function drawCharacter(L, t) {
-      const { cx, cy, rx, ry, size } = L;
+      const { cx, cy, rx, ry } = L;
       turntable(g, cx, cy, rx, ry, yaw, '#f2e6cc', hover);
       const craft = anims.find(a => a.kind === 'craft');
       const setup = scene.setup;
@@ -486,15 +486,31 @@ window.SavrulStage = (() => {
       if (pop) { const k = pop.p; sy = 1 + Math.sin(k * Math.PI * 2.2) * .14 * (1 - k); sx = 1 - (sy - 1) * .7; }
       if (craft) reveal = craft.p < .72 ? 0 : backOut(seg(craft.p, .72, 1));
       if (reveal <= 0) return;
+      const pose = cheer && t - cheer.t0 < art.CHEER_LEN ? art.cheerPose(cheer.id,t-cheer.t0) : null;
+      const overhead = art.hasOrbit(setup);
+      let size = L.size;
+      if (overhead) {
+        // Leave room for the full orbit, even at the peak of a jump preview.
+        const walking = scene.walk || scene.ability?.key==='speed';
+        const extra = scene.ability?.key==='jump' ? .6 : walking && setup.motion==='spring' ? .34 : 0;
+        const body = art.headHeight(setup);
+        size = Math.min(size, (cy - h*.125)/(body + art.orbitHeight + extra));
+        if (pose) size = Math.min(size, (cy - h*.035)/(body*pose.sy + pose.lift/100 + art.orbitHeight));
+      }
       const fx = abilityFx(L, t, scene.ability, cx, cy, size);
       let frame = fx.frame;
       if (scene.walk && !fx.frame) frame = reduce.matches ? 0 : [1, 0, 2, 0][Math.floor(t * 7) % 4];
       g.save(); g.translate(cx, cy); g.scale(sx * reveal, sy * reveal); g.translate(-cx, -cy);
       shadow(g, cx, cy, size * .42 * (1 - Math.min(.5, fx.lift / size)), size * .1, .3);
-      const ch = cheer && t - cheer.t0 < art.CHEER_LEN ? cheer : null;
-      paintChar(g, setup, cx, cy - fx.lift, size, { yaw, frame, abilities: scene.abilities, time: t, cheer: ch ? ch.id : null, cheerTime: ch ? t - ch.t0 : 0, maxX: w - 4 });
+      paintChar(g, setup, cx, cy - fx.lift, size, { yaw, frame, time: t, pose, orbit:overhead });
       g.restore();
       fx.after?.();
+      // Show trained skills beside the workbench without covering the costume.
+      const badge = Math.min(w*.13, h*.094);
+      let row=0;
+      for (const [key,level] of Object.entries(scene.abilities)) {
+        if (level) art.part(g,key,w*.105,h*.192 + row++*badge*1.14,badge,level);
+      }
     }
     function drawWeapon(L, t) {
       const { cx, cy, rx, ry, size } = L;

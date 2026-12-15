@@ -14,7 +14,9 @@ window.SavrulWorkshop = (() => {
     accessory: { name: 'Aksesuar', items: [option('none', 'Yok'), option('band', 'Ter bandı', 20), option('bow', 'Papyon', 25), option('flower', 'Çiçek', 25), option('glasses', 'Gözlük', 30), option('scarf', 'Atkı', 30), option('crown', 'Taç', 40),
       option('wizard', 'Büyücü şapkası', 85), option('halo', 'Hamur hale', 160)] },
     cheer: { name: 'Sevinç dansı', items: [option('none', 'Yok'), option('yay', 'Zıpla · Yaşa!', 15), option('wow', 'Dön · Vay!', 20), option('ta', 'Poz · Ta da!', 25), option('slide', 'Kay · Kaydım!', 30)] },
-    hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30), option('flame', 'Alev saç', 140)] }
+    hair: { name: 'Saç', items: [option('none', 'Yok'), option('tuft', 'Perçem', 15), option('curl', 'Kıvırcık', 25), option('spike', 'Dik saç', 30), option('flame', 'Alev saç', 140)] },
+    orbit: { name: 'Baş üstü', items: [option('none', 'Yok'), option('bird', 'Kuş'), option('star', 'Yıldız'), option('daisy', 'Papatya'),
+      option('feather', 'Tüy'), option('bolt', 'Şimşek'), option('snow', 'Kar taneleri'), option('all', 'Hepsi')] }
   };
   /* nadirlik fiyattan gelir: 30+ Nadir, 60+ Destansı, 120+ Efsanevi */
   const rarities = { common: 'Sıradan', rare: 'Nadir', epic: 'Destansı', legendary: 'Efsanevi' };
@@ -267,6 +269,8 @@ window.SavrulWorkshop = (() => {
   function shareCode(setup) {
     const s = validSetup(setup || character(0) || { ...standard, body: 'red' });
     const idx = Object.entries(parts).map(([part, group]) => group.items.findIndex(item => item.id === s[part]));
+    // Keep the original eight-part codes unchanged when the optional orbit is off.
+    if (s.orbit === 'none') idx.pop();
     const sum = idx.reduce((a, n, i) => (a + n * (i + 3)) % 32, 7);
     const chars = idx.map(n => CODE_ABC[n]).join('');
     return 'SVR-' + chars.slice(0, 4) + '-' + chars.slice(4) + '-' + CODE_ABC[sum];
@@ -274,12 +278,13 @@ window.SavrulWorkshop = (() => {
   function readCode(code, date = new Date()) {
     const raw = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/^SVR/, '');
     const keys = Object.keys(parts);
+    if (raw.length === 9) keys.pop();
     if (raw.length !== keys.length + 1) return null;
     const idx = [...raw.slice(0, keys.length)].map(ch => CODE_ABC.indexOf(ch));
     if (idx.some((n, i) => n < 0 || n >= parts[keys[i]].items.length)) return null;
     const sum = idx.reduce((a, n, i) => (a + n * (i + 3)) % 32, 7);
     if (CODE_ABC[sum] !== raw[keys.length]) return null;
-    const setup = Object.fromEntries(keys.map((k, i) => [k, parts[k].items[idx[i]].id]));
+    const setup = { ...standard, ...Object.fromEntries(keys.map((k, i) => [k, parts[k].items[idx[i]].id])) };
     const missing = keys.map(k => ({ part: k, item: parts[k].items.find(i => i.id === setup[k]) }))
       .filter(({ part, item }) => !owned(state, part + ':' + item.id, item.cost))
       .map(({ part, item }) => ({ part, id: item.id, name: item.name, cost: item.cost, clay: item.clay || 0, closed: Boolean(item.clay && !recipeOpen(item, date)) }));
