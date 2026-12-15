@@ -55,6 +55,18 @@ veya 12 portreden birini seçebilirsin. **Çevrimiçi → Oda kur → Seç** ekr
 [14 arena ve rastgele harita](docs/menuler/oda-haritalari.webp) bulunur.
 Oda haritanı değiştirdiğinde Özel Maç seçimin korunur.
 
+## Maç sonu
+
+[Podyum ve sıralama](docs/menuler/mac-sonu.webp) · [Telefonda rövanş](docs/menuler/mac-sonu-mobil.webp) · [Çevrimiçi maç](docs/menuler/mac-sonu-oda.webp)
+
+Maç bitince podyumda ilk üç oyuncuyu, sıralamada herkesin KO ve düşüş sayılarını
+görebilirsin. Ödül şeridine dokunarak kazandığın Hamur Coin, XP ve hamurun
+ayrıntılarını açabilirsin. Ödüller maç sonunda otomatik eklenir.
+
+Bir tekrar kaydedildiyse **En iyi an** düğmesiyle izleyebilirsin. Çevrimiçi maçta
+rövanşı oda kurucusu başlatır. Kamp alanında kazandığın maçtan sonra sıradaki
+bölüme geçebilirsin.
+
 ## Hamur Atölyesi
 
 [Karakterler](docs/menuler/hamur-karakterler.webp) · [Şapkalar](docs/menuler/hamur-sapkalar.webp) · [Oyuncaklar ve eklentiler](docs/menuler/hamur-oyuncaklar.webp)
