@@ -67,7 +67,7 @@ const tutorial=SavrulTutorial,TUT=tutorial.steps;
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({mode:'ai',bots:1,diff:1,map:MAPS.findIndex(m=>m.bg==='bg_cappadocia'),hat0:0,hat1:1,lives:5,time:0,aim:1,btn:1,hand:0,vib:1,zoom:1,saver:0,music:1,sfx:1,lay:null},store.get('savrul-cfg',{}));
+const cfg=Object.assign({mode:'ai',bots:1,diff:1,map:MAPS.findIndex(m=>m.bg==='bg_cappadocia'),hat0:0,hat1:1,lives:5,time:0,ev:1,aim:1,btn:1,hand:0,vib:1,zoom:1,saver:0,music:1,sfx:1,lay:null},store.get('savrul-cfg',{}));
 const prog=Object.assign({camp:0,tut:false,daily:null,streak:{last:'',n:0}},store.get('savrul-prog',{}));
 const saveCfg=()=>store.set('savrul-cfg',cfg),saveProg=()=>store.set('savrul-prog',prog);
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dkey(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
@@ -198,7 +198,7 @@ function startDemo(){demo=true;PC=COL.slice();tut=null;game={kind:'demo',lvl:0,s
 function startGame(kind,lvl,opts){audio();demo=false;PC=COL.slice();$('intro').hidden=true;$('cf').textContent='';
  const L=kind==='camp'?CAMP[lvl]:{},isTut=kind==='tut',isTrain=kind==='train',tp=kind!=='camp'&&!isTut&&!isTrain&&cfg.mode==='2p';
  game={kind,lvl:lvl||0,speed:L.speed||1,knock:L.knock||1,wp:L.wp||'pistol',inf:!!L.wp,noCrate:!!L.wp||isTut||isTrain,diff:kind==='camp'?L.diff:cfg.diff,
-  time:kind==='quick'||kind==='custom'?cfg.time:0,clock:0,timeout:false,
+  time:kind==='quick'||kind==='custom'?cfg.time:0,noEv:(kind==='quick'||kind==='custom')&&cfg.ev===0,clock:0,timeout:false,
   upgrades:!tp&&(kind==='quick'||kind==='custom'||isTrain)};
  G=G0*(L.grav||1);
  const mi=kind==='camp'?L.map:isTut||isTrain?0:cfg.map;
@@ -1489,6 +1489,8 @@ function mapPreview(){
  arenaThumb($('mapScene'),level.bg);
  $('mapName').textContent=level.n;
  if(level.place)$('mapName').append(mk('small','',level.place));
+ const ev=MAPS[cfg.map]?actions.events[level.bg]:null;
+ $('mapName').append(mk('em','map-ev',cfg.ev===0?'Harita olayı kapalı':ev?'Olay: '+ev[1]:'Her haritanın kendi olayı var'));
 }
 // The lobby and custom match share the same saved selection, including Random.
 function lobbyArena(){
@@ -1803,7 +1805,7 @@ function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);
  if(loaded>=FILES.length&&$('inGo').hidden){$('inGo').hidden=false;$('inBarW').hidden=true;$('inHint').textContent='veya ekranın herhangi bir yerine dokun'}
  if(loaded<FILES.length){q.disabled=true;$('quickT').textContent='Yükleniyor… '+Math.round(loaded/FILES.length*100)+'%';return}
  q.disabled=false;$('quickT').textContent='Hızlı Oyna';
- $('quickSub').textContent=(cfg.mode==='2p'?'2 oyuncu':cfg.bots+' rakip · '+['Kolay','Orta','Zor'][cfg.diff])+' · '+(cfg.map<0?'Rastgele harita':(MAPS[cfg.map]?.n||'Rastgele harita'))+' · '+cfg.lives+' can'+(cfg.time?' · '+cfg.time/60+' dk':'')}
+ $('quickSub').textContent=(cfg.mode==='2p'?'2 oyuncu':cfg.bots+' rakip · '+['Kolay','Orta','Zor'][cfg.diff])+' · '+(cfg.map<0?'Rastgele harita':(MAPS[cfg.map]?.n||'Rastgele harita'))+' · '+cfg.lives+' can'+(cfg.time?' · '+cfg.time/60+' dk':'')+(cfg.ev===0?' · Olaysız':'')}
 /* ---------- XP ve canlar ---------- */
 const HMAX=5,HREG=10*60*1000,xpNeed=l=>100+l*50;
 function levelOf(x){let l=1;while(x>=xpNeed(l)){x-=xpNeed(l);l++}return{l,x,need:xpNeed(l)}}
