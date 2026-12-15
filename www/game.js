@@ -1567,7 +1567,7 @@ function star2(g,x,y,R1,R2,c){g.fillStyle=c;g.beginPath();for(let k=0;k<10;k++){
 function pause(){if(!['play','count','ending'].includes(state))return;clearInput();if(game.kind==='online'){$('restart').hidden=true;$('quit').textContent='Odadan çık';$('pause').hidden=false;return}$('restart').hidden=false;$('quit').textContent=game.kind==='train'?'Atölyeye dön':'Menü';saved=state;state='paused';$('pause').hidden=false}
 const SCREENS=['menu','tutorial','custom','camp','set','atelier','events','online','profile','pause','end'];
 let menuOpen=false;
-function hideAll(){if($('endReceipt').open)$('endReceipt').close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
+function hideAll(){for(const d of ['endReceipt','walletInfo'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
 function show(id){hideAll();$(id).hidden=false;menuOpen=id==='menu'||id==='atelier'||id==='tutorial';refresh();if(menuOpen||id==='camp'||id==='custom'||id==='set'||id==='online'||id==='profile'){state='menu';document.body.classList.remove('playing');$('pz').hidden=true;$('lay').hidden=true;if(!demo&&!menuOpen)startDemo()}}
 function enterMenu(){const it=$('intro');if(state!=='intro'||loaded<FILES.length||it.classList.contains('out'))return;audio();sfx.go();it.classList.add('out');
  show('menu');$('quick').focus({preventScroll:true});setTimeout(()=>{it.hidden=true},RM?0:460)}
@@ -1626,6 +1626,7 @@ addEventListener('keydown',e=>{
 $('mCoin').addEventListener('click',()=>openAtelierTab('coins'));
 $('mProf').addEventListener('click',()=>{audio();openProfile()});
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('menu')));
+$('walletHelp').addEventListener('click',()=>{audio();const d=$('walletInfo');d.showModal();d.scrollTop=0});
 $('fs').addEventListener('click',async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape').catch(()=>{})}else await document.exitFullscreen()}catch(e){$('fs').disabled=true;$('fs').title='Tam ekran desteklenmiyor'}});
 $('sndB').addEventListener('click',()=>{cfg.music=cfg.music?0:1;cfg.sfx=cfg.music;saveCfg();if(cfg.music)audio();else musicStop();refresh()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(game.kind!=='online')pause()}});

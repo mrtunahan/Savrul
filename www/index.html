@@ -322,6 +322,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <div class="clay-wallet">
     <output id="atelier-clay"></output>
     <output id="atelier-balance" class="hc-pill"></output>
+    <button type="button" id="walletHelp" aria-label="Hamur ve Hamur Coin nasıl kazanılır?" aria-haspopup="dialog" aria-controls="walletInfo">?</button>
    </div>
   </header>
   <div class="clay-body">
@@ -611,6 +612,33 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <table class="sr"><thead><tr><th>Oyuncu</th><th class="n">Düşürdü</th><th class="n">Düştü</th></tr></thead><tbody id="eB"></tbody></table>
  <div class="ebtns"><button id="menuB" type="button">Menü</button><button id="clipB" type="button" hidden>En iyi an</button><button id="again" type="button">Rövanş</button></div>
 </div></div>
+<dialog id="walletInfo" aria-labelledby="walletInfoTitle">
+ <h3 id="walletInfoTitle">Nasıl kazanılır?</h3>
+ <div class="wi-cols">
+  <section>
+   <h4><i class="hc" aria-hidden="true"></i>Hamur Coin</h4>
+   <dl>
+    <dt>Galibiyet</dt><dd>+10 · zor botlara karşı +15</dd>
+    <dt>Her KO</dt><dd>+2 · maçta en çok 5 KO</dd>
+    <dt>Kamp alanı bölümü</dt><dd>İlk kez +25 · tekrarında +5</dd>
+    <dt>Günlük görev</dt><dd>+8–25 · üçü bitince +15</dd>
+    <dt>Ödüllü reklam</dt><dd>+20 · mobil uygulamada</dd>
+   </dl>
+   <p><b>Harca:</b> yetenekler, silah yükseltmeleri, hamur renkleri, giysiler ve silah kaplamaları.</p>
+  </section>
+  <section>
+   <h4><i class="wi-clay" aria-hidden="true"></i>Hamur</h4>
+   <dl>
+    <dt>Her maç</dt><dd>+1</dd>
+    <dt>Ayın 3., 7. ve 14. maçı</dt><dd>+3</dd>
+    <dt>Yeni rozet</dt><dd>+2 · İlk zafer, Tek maçta 3 KO, Düşmeden kazan, 14 arenayı gez</dd>
+   </dl>
+   <p><b>Harca:</b> Karakter → Üret bölümündeki tarifler. Mevsimlik tarifler yalnızca kendi mevsiminde açılır. Hamur satın alınamaz, oynadıkça birikir.</p>
+  </section>
+ </div>
+ <p class="wi-note">Yetenek ve silah yükseltmeleri botlara karşı maçlarda ve antrenmanda işler. Çevrimiçi ve iki kişilik maçlarda yalnızca görünüş taşınır.</p>
+ <form method="dialog"><button type="submit" autofocus>Tamam</button></form>
+</dialog>
 <dialog id="endReceipt" aria-labelledby="receiptTitle">
  <h3 id="receiptTitle">Maç ödülleri</h3>
  <dl id="receiptList"></dl>
