@@ -570,6 +570,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <div class="opt"><div class="lbl"><i class="clay-icon zoom"></i>Kamera yakınlaştırma</div><div class="seg" role="group" aria-label="Kamera yakınlaştırma" data-key="zoom" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <div class="opt"><div class="lbl"><i class="clay-icon phone"></i>Titreşim</div><div class="seg" role="group" aria-label="Titreşim" data-key="vib" data-num><button data-v="0">Kapalı</button><button data-v="1">Hafif</button><button data-v="2">Güçlü</button></div></div>
     <div class="opt"><div class="lbl"><i class="clay-icon battery"></i>Pil tasarrufu</div><div class="seg" role="group" aria-label="Pil tasarrufu" data-key="saver" data-num><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+    <div class="opt" id="optNotif" hidden><div class="lbl"><i class="clay-icon phone"></i>Hediye hatırlatma</div><div class="seg" role="group" aria-label="Günlük hediye hatırlatma bildirimi" data-key="notif" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <div class="screen-options">
      <button id="editLay" class="clay-gold"><i class="clay-icon stick"></i>Tuşları yerleştir</button>
      <button id="fs" type="button">Tam ekran</button>
@@ -649,6 +650,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <h3 id="loginCalTitle">Hamur Takvimi</h3>
  <p class="lc-sub" id="loginSub"></p>
  <ol class="lc-days" id="loginDays"></ol>
+ <div class="lc-remind" id="loginRemind" hidden><span>Hediyen hazır olunca sana haber vereyim mi?</span><button type="button" id="remindYes">Evet</button><button type="button" id="remindNo">Hayır</button></div>
  <div class="lc-btns"><button type="button" id="loginGet">Hediyeni al</button><form method="dialog"><button type="submit" id="loginClose" class="lc-close">Sonra</button></form></div>
 </dialog>
 <dialog id="endReceipt" aria-labelledby="receiptTitle">

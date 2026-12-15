@@ -1597,10 +1597,30 @@ function loginUI(){const L=workshop.login(),ol=$('loginDays');ol.replaceChildren
   li.append(mk('b','',(i+1)+'. gün'),ic,mk('span','','+'+giftText(g)));if(done)li.append(mk('i','evok lc-ok'));
   li.setAttribute('aria-label',(i+1)+'. gün: '+giftText(g)+(done?', alındı':today?', bugün':''));ol.append(li)});
  $('loginSub').textContent=L.can?'Bugünkü hediyen hazır! Gün kaçırsan da sıran kaybolmaz.':'Hediyeni aldın. Yarın '+((L.day+1)%7+1)+'. günün hediyesi seni bekliyor.';
- $('loginGet').hidden=!L.can;$('loginClose').textContent=L.can?'Sonra':'Tamam'}
+ $('loginGet').hidden=!L.can;$('loginClose').textContent=L.can?'Sonra':'Tamam';
+ $('loginRemind').hidden=!(LN&&!L.can&&cfg.notif==null)}
+/* ---------- Hediye hatırlatma bildirimi (yalnız mobil uygulamada) ----------
+   Hediye hazır olduğunda saat 17:00'de bir hatırlatma; oyuncu gelmezse iki gün sonra bir tane daha.
+   İzin, ilk hediye alındıktan sonra sorulur; Ayarlar'dan kapatılabilir. */
+const LN=window.Capacitor?.Plugins?.LocalNotifications,REMIND_IDS=[4201,4202],REMIND_H=17;
+function remindPlan(now=new Date()){const L=workshop.login(now),at=new Date(now);at.setHours(REMIND_H,0,0,0);
+ if(!L.can||at<=now)at.setDate(at.getDate()+1);
+ const d=L.can?L.day:(L.day+1)%7,g=L.gifts[d],again=new Date(at);again.setDate(again.getDate()+2);
+ const body='Hamur Takvimi: '+(d+1)+'. günün hediyesi seni bekliyor (+'+giftText(g)+').';
+ return [{id:REMIND_IDS[0],title:d===6?'Büyük hediye günü!':'Hediyen hazır!',body,schedule:{at}},
+  {id:REMIND_IDS[1],title:'Takviminde hediye var!',body,schedule:{at:again}}]}
+async function stopRemind(){if(!LN)return;try{await LN.cancel({notifications:REMIND_IDS.map(id=>({id}))})}catch(e){}}
+async function planRemind(){if(!LN||cfg.notif!==1)return;try{await stopRemind();await LN.schedule({notifications:remindPlan()})}catch(e){}}
+async function askRemind(){if(!LN)return false;let ok=false;
+ try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();ok=p.display==='granted'}catch(e){}
+ cfg.notif=ok?1:0;saveCfg();refresh();if(ok){planRemind();toast('Hediyen hazır olunca saat 17:00’de haber vereceğim.')}
+ else toast('Bildirim izni verilmedi. İstersen Ayarlar’dan açabilirsin.');if($('loginCal').open)loginUI();return ok}
+$('remindYes').addEventListener('click',()=>{audio();askRemind()});
+$('remindNo').addEventListener('click',()=>{audio();cfg.notif=0;saveCfg();refresh();loginUI()});
+if(LN){$('optNotif').hidden=false;document.addEventListener('visibilitychange',()=>{if(document.hidden)planRemind()})}
 function openLogin(){loginUI();const d=$('loginCal');if(!d.open)d.showModal();(workshop.login().can?$('loginGet'):$('loginClose')).focus({preventScroll:true})}
 $('loginGet').addEventListener('click',()=>{audio();const r=workshop.claimLogin();if(!r.ok){toast(r.message);loginUI();return}
- sfx.pick();buzz(30);if(r.day===6)confetti();toast('Hediye alındı: '+giftText(r.gift));loginUI();refresh();eventCounter();
+ sfx.pick();buzz(30);if(r.day===6)confetti();toast('Hediye alındı: '+giftText(r.gift));loginUI();refresh();eventCounter();planRemind();
  const day=$('loginDays').children[r.day];if(day&&FX())day.animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'});$('loginClose').focus({preventScroll:true})});
 $('intro').addEventListener('click',enterMenu);
 function confetti(box=$('cf')){
@@ -1792,6 +1812,7 @@ addEventListener('keydown',e=>{
 document.querySelectorAll('.seg[data-key]').forEach(el=>{const key=el.dataset.key,num='num' in el.dataset;
  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{cfg[key]=num?+b.dataset.v:b.dataset.v;saveCfg();
   if(key==='saver')resize();
+  if(key==='notif'){if(cfg.notif)askRemind();else stopRemind()}
   if(key==='music'){if(cfg.music)audio();else musicStop()}
   refresh();
   if(key==='map')mapPicker(false);
@@ -2640,5 +2661,6 @@ $('intro').hidden=true;state='menu';show('menu');
 requestAnimationFrame(loop);
 // Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)
 setTimeout(()=>{if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100);
+planRemind();
 window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP,CAMP,get best(){return best},get clipP(){return clipP}};
 })();

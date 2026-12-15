@@ -545,3 +545,8 @@
 }
 .lc-day span { color: #50200e; }
 .lc-day.big b, .lc-day.big span { color: #6b3400; text-shadow: 0 1px 0 #fff8; }
+.lc-remind { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: -4px 0 12px; padding: 8px 12px; border-radius: 16px; background: #fffaf0; box-shadow: inset 0 2px 0 #fff,0 3px 0 #e0b98a; }
+#loginCal .lc-remind button { min-width: 84px; min-height: 40px; padding: 0 16px; font-size: 15px; }
+#loginCal #remindYes { color: #fff; text-shadow: 0 2px 0 #276100; background: var(--grain),linear-gradient(#b7f05a,#4fae16); box-shadow: inset 0 2px #fff6,0 4px #2f7a0c; }
+#loginCal #remindNo { color: #6b3a12; background: #f1dcc0; box-shadow: inset 0 2px #fff9,0 4px #cfa271; }
+@media (max-height: 460px) and (min-width: 561px) { .lc-remind { padding: 5px 10px; margin-bottom: 8px; } #loginCal .lc-remind button { min-height: 34px; } }
