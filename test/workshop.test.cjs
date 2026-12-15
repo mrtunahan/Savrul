@@ -17,7 +17,11 @@ function open(storage = new Map(), options = {}) {
     }
   };
   runInNewContext(source, context);
-  return context.window.SavrulWorkshop;
+  // The tests were written against the development balance; grant it here so they do not
+  // depend on SAVRUL_TEST_COINS, which is 0 in release builds.
+  const shop = context.window.SavrulWorkshop;
+  if (!options.rejectSave) shop.credit([{ id: 'test:grant-5000', amount: 5000 }]);
+  return shop;
 }
 
 test('the workshop belongs to the local profile and the guest uses a default character', () => {
