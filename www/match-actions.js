@@ -58,8 +58,36 @@ const SavrulActions = (() => {
     bg_singapore: ['Muson yağmuru', 'drop', '#97eaff']
   };
 
+  // Larger map events: one kind per map, timed by the shared match clock so
+  // every online device sees the same event at the same moment.
+  const events = {
+    bg_sunset: ['storm', 'Kule fırtınası'],
+    bg_lake: ['ice', 'Göl dondu'],
+    bg_night: ['storm', 'Bulut fırtınası'],
+    bg_meadow: ['crates', 'Piknik yağmuru'],
+    bg_istanbul: ['crates', 'Martı kargosu'],
+    bg_cappadocia: ['balloon', 'Balon iniyor'],
+    bg_kyoto: ['float', 'Fener şenliği'],
+    bg_paris: ['balloon', 'Balon geçiyor'],
+    bg_venice: ['storm', 'Lagün rüzgârı'],
+    bg_rio: ['crates', 'Karnaval yağmuru'],
+    bg_cairo: ['storm', 'Kum fırtınası'],
+    bg_newyork: ['quake', 'Metro sarsıntısı'],
+    bg_iceland: ['ice', 'Buz tuttu'],
+    bg_singapore: ['float', 'Işık şenliği']
+  };
+  const EVENT = { first: 35, every: 50, warn: 3, length: 11 };
+  function mapEvent(bg, clock) {
+    const e = events[bg], start = EVENT.first - EVENT.warn;
+    if (!e || !(clock >= start)) return null;
+    const n = Math.floor((clock - start) / EVENT.every), phase = clock - start - n * EVENT.every;
+    if (phase >= EVENT.warn + EVENT.length) return null;
+    return { kind: e[0], name: e[1], n, dir: n % 2 ? -1 : 1, warning: phase < EVENT.warn,
+      left: EVENT.warn - phase, t: phase - EVENT.warn, length: EVENT.length };
+  }
+
   function weather(bg, clock) {
-    if (!climates[bg] || clock < 12) return null;
+    if (!climates[bg] || clock < 12 || mapEvent(bg, clock)) return null;
     const phase = (clock - 12) % 22;
     if (phase >= 6) return null;
     const [name, shape, color, lift] = climates[bg];
@@ -73,6 +101,6 @@ const SavrulActions = (() => {
     else p.vy -= 620 * dt;
   }
 
-  return { cooldown, dashSpeed, reset, advance, activate, protectedNow, weather, drift };
+  return { cooldown, dashSpeed, reset, advance, activate, protectedNow, weather, drift, mapEvent, EVENT, events };
 })();
 if (typeof module !== 'undefined') module.exports = SavrulActions;

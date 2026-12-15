@@ -45,7 +45,7 @@ test('the host clock drives alternating gusts with a two-second warning', () => 
   assert.equal(p.x, 0);
   actions.drift(p, actions.weather('bg_kyoto', 14), .1);
   assert.ok(p.x > 0);
-  actions.drift(p, actions.weather('bg_kyoto', 36), .1);
+  actions.drift(p, actions.weather('bg_kyoto', 80), .1);
   assert.equal(p.x, 0);
   assert.equal(actions.weather('bg_kyoto', 18), null);
   const lift = actions.weather('bg_cappadocia', 15);
