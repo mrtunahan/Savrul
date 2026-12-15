@@ -48,6 +48,13 @@ Mağazaya göndermeden önce kendinize ait bir kimlikle değiştirin (örnek: `c
 Google Play yatay oyunlar için 16:9 ekran görüntüsü kabul eder.
 App Store için Xcode simülatöründen ayrıca 6,7 inç ekran görüntüsü almanız gerekir.
 
+## Profil ve oda ayarları
+
+Lobide [profiline](docs/menuler/profil.webp) dokunarak adını değiştirip karakterini
+veya 12 portreden birini seçebilirsin. **Çevrimiçi → Oda kur → Seç** ekranında
+[14 arena ve rastgele harita](docs/menuler/oda-haritalari.webp) bulunur.
+Oda haritanı değiştirdiğinde Özel Maç seçimin korunur.
+
 ## Hamur Atölyesi
 
 [Karakterler](docs/menuler/hamur-karakterler.webp) · [Şapkalar](docs/menuler/hamur-sapkalar.webp) · [Oyuncaklar ve eklentiler](docs/menuler/hamur-oyuncaklar.webp)
@@ -71,6 +78,13 @@ Güç yükseltmeleri bilgisayara karşı Hızlı Oyna ve Özel Maç’ta etkindi
 satın aldığın yükseltmelerle sekiz oyuncağı da deneyebilirsin. Çevrimiçi ve aynı cihazda iki kişilik maçlarda yalnızca
 görünüş ve kaplamalar korunur. Çevrimiçi bir odada 2–5 oyuncu yer alabilir.
 Karakter ve silahını seçtikten sonra oda açabilir veya 5 karakterli kodla katılabilirsin.
+
+[Ödül kutuları](docs/menuler/odul-kutulari.webp) sekmesinde galibiyet, KO, kamp ve
+günlük görev ödüllerini görebilirsin. Kutulara dokunarak koşulları oku ve ilgili
+oyun ekranına geç. Kazandığın Coin’ler otomatik eklenir. Ödüllü reklam da bu sekmededir.
+
+[Dükkân](docs/menuler/dukkan.webp) yalnızca 100, 300 ve 800 Hamur Coin paketlerini
+ve satın alma işlemlerini içerir. Bir paket için mağazadan fiyat gelene kadar o paketi satın alamazsın.
 
 ### Ödüllü reklam ve Coin paketlerini etkinleştirme
 

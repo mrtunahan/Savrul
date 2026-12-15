@@ -102,7 +102,13 @@ const BGT={wood:'#3a143a2a',stone:'#08203c26',cloud:'#0c063016',clay:'#00000000'
 FILES.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
  loaded++;paintQuick();
  if((f==='sc/imprint'||f==='sc/parts'||f==='sc/studio')&&!$('menu').hidden)lobbyPlayer();
- if(loaded===FILES.length&&!$('online').hidden&&!ON)onSetupUI();
+ if(loaded===FILES.length){
+  if(!$('online').hidden&&!ON&&$('onMapOptions').hidden)onSetupUI();
+  if(!$('profile').hidden){
+   for(const b of $('pfGrid').querySelectorAll('button'))drawAvatar(b.querySelector('canvas'),b.dataset.avatar);
+   drawAvatar($('pfAv'),onCfg.av);
+  }
+ }
 };i.src='assets/'+f+'.webp';IMG[f]=i});
 
 /* ---------- screen ---------- */
@@ -1426,7 +1432,7 @@ $('toCamp').addEventListener('click',()=>{audio();openBook()});$('toCustom').add
 $('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
- $('atelier').querySelector('[data-atelier-tab]').focus({preventScroll:true});
+ $('atelier').querySelector('[data-atelier-tab][aria-pressed=true]').focus({preventScroll:true});
 });
 function openLessons(finished){
  if(finished){hideAll();$('tutorial').hidden=false}
@@ -1476,14 +1482,18 @@ function arenaThumb(el,bg){
  el.style.backgroundPosition=tile<0?'center':(tile%5)*25+'% '+Math.floor(tile/5)*50+'%';
 }
 const randomMap={n:'Rastgele',bg:null};
-for(const [index,level] of [randomMap,...MAPS].entries()){
- const button=mk('button'),preview=mk('i','evscene');
- button.type='button';button.dataset.v=index-1;
- arenaThumb(preview,level.bg);
- button.append(preview,mk('span','',level.n));
- if(level.place)button.setAttribute('aria-label',level.n+' · '+level.place);
- $('map-options').append(button);
+function fillMapChoices(container){
+ for(const [index,level] of [randomMap,...MAPS].entries()){
+  const button=mk('button'),preview=mk('i','evscene');
+  button.type='button';button.dataset.v=index-1;
+  arenaThumb(preview,level.bg);
+  button.append(preview,mk('span','',level===randomMap?'Rastgele harita':level.n));
+  if(level.place)button.setAttribute('aria-label',level.n+' · '+level.place);
+  container.append(button);
+ }
 }
+fillMapChoices($('map-options'));
+fillMapChoices($('onMapOptions'));
 function mapPreview(){
  const level=MAPS[cfg.map]||randomMap;
  arenaThumb($('mapScene'),level.bg);
@@ -1568,6 +1578,7 @@ $('setGuide').onclick=()=>guide($('guidePanel').hidden);
 addEventListener('keydown',e=>{
  if(e.key!=='Escape')return;
  if(!$('custom').hidden&&!$('map-options').hidden)mapPicker(false);
+ if(!$('online').hidden&&!$('onMapOptions').hidden)onlineMaps(false);
  if(!$('set').hidden&&!$('guidePanel').hidden)guide(false);
 });
 document.querySelectorAll('.seg[data-key]').forEach(el=>{const key=el.dataset.key,num='num' in el.dataset;
@@ -1833,7 +1844,7 @@ function profileUI(){const L=levelOf(prog.xp||0);$('mLv').textContent=L.l;$('mXp
  drawAvatar($('mAv'),store.get('savrul-online',{}).av);
 }
 /* Menüde, profil önizlemesinde ve seçim ızgarasında aynı portreyi kullan. */
-const AVATARS=['char',...[0,1,2,3].flatMap(r=>[2,0,1].map(e=>`face_${r}_${e}`))];
+const AVATARS=['char',...[0,2,1].flatMap(e=>[0,1,2,3].map(r=>`face_${r}_${e}`))];
 function drawAvatar(cv,av){
  const g=cv.getContext('2d'),S=cv.width;
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);
@@ -1848,19 +1859,44 @@ function drawAvatar(cv,av){
  }catch(e){if(ok('face_0_2'))g.drawImage(IMG.face_0_2,S*.07,S*.07,S*.86,S*.86)}
  g.restore();
 }
-function openProfile(){show('profile');const o=store.get('savrul-online',{}),L=levelOf(prog.xp||0),h=hearts();
- $('pfName').value=o.nm||'';$('pfName').placeholder='Oyuncu';
- $('pfStat').textContent='Seviye '+L.l+' · '+L.x+'/'+L.need+' XP · Enerji '+h.n+'/'+HMAX+(h.n<HMAX?' · +1 '+heartWait():'');
- const cur=AVATARS.includes(o.av)?o.av:'char',grid=$('pfGrid');grid.textContent='';drawAvatar($('pfAv'),cur);
- for(const av of AVATARS){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(av===cur));
-  b.setAttribute('aria-label',av==='char'?'Karakterim':NAMES[+av[5]]+' hamur yüz');
-  const c=document.createElement('canvas');c.width=c.height=112;drawAvatar(c,av);b.append(c);
-  if(av==='char'){const t=document.createElement('b');t.textContent='Karakterim';b.append(t)}
-  b.addEventListener('click',()=>{onCfg.av=av;saveOn();grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawAvatar($('pfAv'),av);profileUI();buzz(10)});
-  grid.append(b)}}
-function saveName(){const v=$('pfName').value;if(!v.trim()){$('pfName').value=onCfg.nm;return}
+function profileEnergy(){
+ const h=hearts(), row=$('pfHearts');
+ if(row.dataset.count!==String(h.n)){
+  row.dataset.count=h.n;
+  row.replaceChildren(...Array.from({length:HMAX},(_,i)=>mk('i',i<h.n?'full':'empty')));
+ }
+ $('pfEnergy').textContent=h.n+'/'+HMAX+(h.n<HMAX?' · +1 '+heartWait():'');
+}
+function openProfile(){
+ show('profile');
+ const L=levelOf(prog.xp||0), balance=workshop.coins().toLocaleString('tr-TR');
+ $('pfName').value=onCfg.nm;
+ $('pfBalance').replaceChildren(mk('i','prize-art prize-coin'),balance);
+ $('pfBalance').setAttribute('aria-label',balance+' Hamur Coin');
+ $('pfLevel').textContent='Seviye '+L.l;
+ $('pfXP').textContent=L.x+' / '+L.need+' XP';
+ $('pfXP').previousElementSibling.style.width=(L.x/L.need*100)+'%';
+ profileEnergy();
+ const cur=AVATARS.includes(onCfg.av)?onCfg.av:'char',grid=$('pfGrid');
+ grid.replaceChildren(mk('h3','','Profil resmi'));
+ drawAvatar($('pfAv'),cur);
+ for(const av of AVATARS){
+  const b=mk('button','pf-choice');b.type='button';b.dataset.avatar=av;
+  b.setAttribute('aria-pressed',String(av===cur));
+  b.setAttribute('aria-label',av==='char'?'Karakterim':NAMES[+av[5]]+' · '+['normal','şaşkın','galip'][+av[7]]);
+  const c=mk('canvas');c.width=c.height=160;drawAvatar(c,av);b.append(c);
+  if(av==='char')b.append(mk('span','','Karakterim'));
+  b.addEventListener('click',()=>{
+   onCfg.av=av;saveOn();
+   for(const el of grid.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el===b));
+   drawAvatar($('pfAv'),av);profileUI();buzz(10);
+  });
+  grid.append(b);
+ }
+}
+function saveName(){const v=$('pfName').value;if(!v.trim()||v===onCfg.nm){$('pfName').value=onCfg.nm;return}
  onCfg.nm=sanProf({nm:v}).nm;$('pfName').value=onCfg.nm;saveOn();profileUI();toast('Adın kaydedildi: '+onCfg.nm)}
-setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI()},1000);
+setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI();else if(!$('profile').hidden)profileEnergy()},1000);
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
 function refresh(){document.querySelectorAll('.seg[data-key]').forEach(el=>el.querySelectorAll('button').forEach(b=>{const on=String(cfg[el.dataset.key])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
  document.querySelectorAll('[data-ai]').forEach(e=>e.style.display=cfg.mode==='ai'?'':'none');document.querySelectorAll('[data-2p]').forEach(e=>e.style.display=cfg.mode==='2p'?'':'none');
@@ -1878,7 +1914,7 @@ let evSeq=0,evLog=[];
 function EV(...a){if(!ON||ON.role!=='host'||game.kind!=='online')return;evLog.push([++evSeq,...a]);if(evLog.length>40)evLog.shift()}
 function onMsg(text){
  const status=$('onMsg'),tab=!ON&&onCfg.tab,box={join:'onJoinSet',quick:'onQuickSet'}[tab];
- const container=box?$(box).querySelector('.on-invite'):$('online').querySelector('.clay-body');
+ const container=box?$(box).querySelector('.on-invite'):$('onPages');
  if(status.parentElement!==container)container.append(status);
  status.textContent=text||'';
 }
@@ -1916,11 +1952,33 @@ function paintChar(cv,ch,wp,skin){
   workshopArt.drawWeapon(g,im,w*.45,h*.77-wh*.7,ww,wh,skin);
  }
 }
+// Online room settings remain independent of the local match and lobby.
+function onlineMaps(open){
+ const grid=$('onMapOptions');
+ $('onPages').hidden=open;
+ grid.hidden=!open;
+ $('onTitle').textContent=open?'Harita seç':'Çevrimiçi';
+ $('onCount').textContent=open?MAPS.length+' arena':'2–5 oyuncu';
+ $('onMap').setAttribute('aria-expanded',String(open));
+ if(open){
+  onMsg('');
+  for(const button of grid.children)onSelect(button,+button.dataset.v===onCfg.map);
+  grid.querySelector('.on')?.focus({preventScroll:true});
+ }else $('onMap').focus({preventScroll:true});
+}
+$('onMap').onclick=()=>onlineMaps(true);
+$('onMapOptions').onclick=e=>{
+ const button=e.target.closest('button[data-v]');
+ if(!button)return;
+ onCfg.map=+button.dataset.v;saveOn();onMapPreview();onlineMaps(false);buzz(10);
+};
 function onMapPreview(){
+ if(!Number.isInteger(onCfg.map)||!MAPS[onCfg.map])onCfg.map=-1;
  const m=MAPS[onCfg.map]||randomMap;
  arenaThumb($('onScene'),m.bg);
  $('onPrev').style.backgroundImage='url(assets/'+(m.bg||'bg_meadow')+'.webp)';
  $('onMapLabel').textContent=m===randomMap?'Rastgele harita':m.n;
+ $('onMap').setAttribute('aria-label','Harita seç, '+$('onMapLabel').textContent);
 }
 function onPortrait(){
  const profile=myProfile(),c=chOptions().find(c=>c.id===onCfg.ch);
@@ -1974,11 +2032,7 @@ function onSetupUI(){
  };
  seg('onN',[2,3,4,5],'n',String);seg('onLives',[1,3,5],'lives',String);
  seg('onTime',[0,120,180,300],'time',v=>v?v/60+' dk':'Sınırsız');
- const ms=$('onMap');
- if(!ms.options.length)[randomMap,...MAPS].forEach((m,i)=>{
-  const o=mk('option','',m.place?m.n+' · '+m.place:m.n);o.value=i-1;ms.append(o);
- });
- ms.value=String(onCfg.map);onMapPreview();
+ onMapPreview();
  for(const b of $('onTabs').children)onSelect(b,b.dataset.t===onCfg.tab);
  $('onHostSet').hidden=onCfg.tab!=='host';$('onJoinSet').hidden=onCfg.tab!=='join';$('onQuickSet').hidden=onCfg.tab!=='quick';
 }
@@ -2219,6 +2273,7 @@ function showOnlineEnd(wi){$('pz').hidden=true;$('pause').hidden=true;document.b
 $('menuB').addEventListener('click',()=>{if(ON){onlineLeave();return}},true);
 for(const id of ['toOnline','lobbyOnline'])$(id).addEventListener('click',()=>{audio();showOnline()});
 $('onBack').addEventListener('click',()=>{
+ if(!$('onMapOptions').hidden){onlineMaps(false);return}
  roomBusy(null);onMsg('');if(ON)onlineLeave();show('menu');
 });
 $('onLeave').addEventListener('click',()=>onlineLeave());
@@ -2229,7 +2284,6 @@ $('pfSave').addEventListener('click',saveName);
 $('pfName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();$('pfName').blur()}});
 $('pfName').addEventListener('change',()=>{if(sanProf({nm:$('pfName').value}).nm!==onCfg.nm)saveName()});
 $('onName').addEventListener('change',()=>{onCfg.nm=sanProf({nm:$('onName').value}).nm;$('onName').value=onCfg.nm;saveOn();onPortrait()});
-$('onMap').addEventListener('change',()=>{onCfg.map=+$('onMap').value;saveOn();onMapPreview()});
 $('onTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{onCfg.tab=b.dataset.t;saveOn();onMsg('');onSetupUI()}));
 $('onStartNow').addEventListener('click',()=>{if(ON&&ON.role==='host'&&ON.st==='wait'&&ON.pl.length>=2){ON.cfg.n=ON.pl.length;ON.st='go';ON.go=3;lobbyUI()}});
 const copyTxt=async(t,btn)=>{const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Kopyalandı'}catch(e){btn.textContent='Kopyalanamadı'}setTimeout(()=>{btn.textContent=old},1600)};

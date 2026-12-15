@@ -71,10 +71,18 @@
 #online .on-grid .on-map {
   position:relative; grid-template-columns:27% minmax(0,1fr) auto; text-align:center; padding:.8cqh .93cqw .8cqh .44cqw;
 }
-#online .on-map:focus-within { outline:3px solid #10369c; }
 .on-map .evscene { height:100%; clip-path:inset(1.9% round 2.4cqh); }
-.on-map select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font:700 16px var(--fd); }
-.on-change { display:grid; place-items:center; width:1.55em; height:1.55em; border-radius:50%; background:linear-gradient(#ffe260,#ffbd24); box-shadow:0 .35cqh #d78418; padding-bottom:.28em; }
+.on-change {
+ display:flex;align-items:center;justify-content:center;gap:.45em;
+ font-size:.92em;border-radius:2em;padding:.45em .85em;
+ background:var(--evgrain),linear-gradient(#ffe677,#ffb414);
+ box-shadow:inset 0 .12em .16em #fff9,0 .35cqh #d78418,0 .6cqh .8cqh #78361445;
+}
+.on-change i {
+ width:.42em;height:.42em;border-radius:.1em;background:currentColor;
+ box-shadow:.54em 0 currentColor,0 .54em currentColor,.54em .54em currentColor;
+ margin:0 .54em .54em 0;
+}
 #online button.clay-play { font-size:min(3.15cqw,6.1cqh); --tint:linear-gradient(170deg,#ff695b,#ef3237 60%,#d11d1a); }
 #onJoinSet, #onQuickSet { grid-template-rows:minmax(0,1fr) 21%; }
 #onQuickSet .on-invite { grid-template-rows:minmax(0,1fr) auto auto; text-align:center; overflow:hidden; }

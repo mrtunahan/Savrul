@@ -246,19 +246,19 @@
   text-shadow: 0 .35cqh .25cqh #a31913;
 }
 .clay-play::before { content: ""; display: inline-block; border: .34em solid transparent; border-left: .52em solid; margin-right: .03em; }
-#map-options {
+:is(#map-options,#onMapOptions) {
   display: grid;
   grid-template: repeat(3,minmax(0,1fr)) / repeat(5,minmax(0,1fr));
   gap: 2.1cqh 1.2cqw;
 }
-#map-options button {
+:is(#map-options,#onMapOptions) button {
   display: grid;
   grid-template-rows: minmax(0,1fr) 5.6cqh;
   padding: .95cqh .55cqw 0;
   font-size: min(1.86cqw,3.85cqh);
   --round: 3.3cqh;
 }
-#map-options span { align-self: center; }
+:is(#map-options,#onMapOptions) span { align-self: center; }
 
 /* Atölye */
 .clay-wallet { display: flex; align-items: center; gap: .8cqw; }
@@ -286,10 +286,10 @@
 }
 .atelier-tabs {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 1.4cqw;
+  grid-template-columns: 1fr 1fr 1.22fr 1fr;
+  gap: 1.05cqw;
 }
-.clay-menu .atelier-tabs button { font-size: min(2.62cqw,5.25cqh); --round: 6cqh; }
+.clay-menu .atelier-tabs button { font-size: min(2.23cqw,4.65cqh); --round: 6cqh; gap: .62cqw; }
 .atelier-body { gap: 1.6cqw; grid-template-columns: minmax(0,38fr) minmax(0,62fr); }
 #atelier .at-stage, .atelier-panel { border-radius: 4.7cqh; }
 .atelier-panel {
@@ -349,11 +349,6 @@
 .atelier-panel .at-tile canvas { height: clamp(44px,12.5cqh,80px); }
 .atelier-panel .at-tile { min-width: 0; }
 .atelier-panel .at-buy { z-index: 4; }
-.atelier-panel .at-earn { grid-template-columns: 1fr 1fr; }
-.atelier-panel .at-earn div:nth-child(1) { background: var(--evgrain), #ffeca7; }
-.atelier-panel .at-earn div:nth-child(2) { background: var(--evgrain), #ffd0b3; }
-.atelier-panel .at-earn div:nth-child(3) { background: var(--evgrain), #cdefff; }
-.atelier-panel .at-earn div:nth-child(4) { background: var(--evgrain), #d1f3b1; }
 #atelier-status { z-index: 5; top: 16cqh; }
 
 @media (max-aspect-ratio: 11/10) {
@@ -405,11 +400,11 @@
   .map-name { font-size: 4.7cqw; }
   .map-change { position: static; transform: none; justify-self: center; padding: 0 3cqw 0 1cqw; font-size: 3.6cqw; }
   .clay-menu button.clay-play { font-size: 6.5cqw; }
-  #map-options { grid-template: repeat(5,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap: 1.5cqh 2cqw; }
-  #map-options button { grid-template-rows: minmax(0,1fr) 5.6cqw; padding: 1cqw 1cqw 0; --round: 3cqw; font-size: 3.1cqw; }
-  #map-options .evscene { clip-path: inset(1.6% round 2.8cqw); }
+  :is(#map-options,#onMapOptions) { grid-template: repeat(5,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap: 1.5cqh 2cqw; }
+  :is(#map-options,#onMapOptions) button { grid-template-rows: minmax(0,1fr) 5.6cqw; padding: 1cqw 1cqw 0; --round: 3cqw; font-size: 3.1cqw; }
+  :is(#map-options,#onMapOptions) .evscene { clip-path: inset(1.6% round 2.8cqw); }
   #atelier .clay-body { grid-template-rows: min(11cqw,8cqh) minmax(0,1fr); gap: 2cqh; }
-  .clay-menu .atelier-tabs button { font-size: 3.7cqw; }
+  .clay-menu .atelier-tabs button { font-size: 3.22cqw; }
   .atelier-body { grid-template: minmax(0, 36fr) minmax(0,64fr) / 1fr; gap: 2cqh; }
   #atelier .at-stage, .atelier-panel { border-radius: 5cqw; }
 }
