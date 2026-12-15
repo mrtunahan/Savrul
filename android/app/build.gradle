@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+// Yayın imzası: android/keystore.properties (depoya girmez) storeFile, storePassword,
+// keyAlias ve keyPassword satırlarını içerir. Dosya yoksa release derlemesi imzasız kalır.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
 android {
     namespace = "com.savrul.oyun"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +13,9 @@ android {
         applicationId "com.savrul.oyun"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // Sürüm numaraları derlerken verilebilir: -PsavrulVersionCode=2 -PsavrulVersionName=1.0.1
+        versionCode providers.gradleProperty("savrulVersionCode").orElse("1").get().toInteger()
+        versionName providers.gradleProperty("savrulVersionName").orElse("1.0").get()
         manifestPlaceholders.adMobAppId = providers.gradleProperty("savrulAdMobAppId")
                 .orElse("ca-app-pub-3940256099942544~3347511713").get()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -18,8 +25,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystoreProps['storeFile']) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keystoreProps['storeFile']) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
