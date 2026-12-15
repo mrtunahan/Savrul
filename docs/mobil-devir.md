@@ -48,7 +48,7 @@ Kayıt sırasıyla İstanbul, Kyoto, İzlanda ve Bulutlar arenalarındaki kontro
 
 ## Doğrulama
 
-Proje kökünde Node.js, JDK 17 ve Android SDK 34 ile çalıştır.
+Proje kökünde Node.js 22, JDK 21 ve Android SDK 36 ile çalıştır (Capacitor 8, hedef API 36).
 
 ```sh
 npm ci

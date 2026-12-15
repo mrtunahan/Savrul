@@ -1612,8 +1612,9 @@ function remindPlan(now=new Date()){const L=workshop.login(now),at=new Date(now)
  if(!L.can||at<=now)at.setDate(at.getDate()+1);
  const d=L.can?L.day:(L.day+1)%7,g=L.gifts[d],again=new Date(at);again.setDate(again.getDate()+2);
  const body='Hamur Takvimi: '+(d+1)+'. günün hediyesi seni bekliyor (+'+giftText(g)+').';
- return [{id:REMIND_IDS[0],title:d===6?'Büyük hediye günü!':'Hediyen hazır!',body,schedule:{at}},
-  {id:REMIND_IDS[1],title:'Takviminde hediye var!',body,schedule:{at:again}}]}
+ return [{id:REMIND_IDS[0],title:d===6?'Büyük hediye günü!':'Hediyen hazır!',body,schedule:{at},isExactNotification:false},
+  {id:REMIND_IDS[1],title:'Takviminde hediye var!',body,schedule:{at:again},isExactNotification:false}]}
+// isExactNotification:false: hatırlatma dakikası dakikasına gerekmez; aksi halde Android 12+ 'Alarmlar' ayar ekranını açar.
 async function stopRemind(){if(!LN)return;try{await LN.cancel({notifications:REMIND_IDS.map(id=>({id}))})}catch(e){}}
 async function planRemind(){if(!LN||cfg.notif!==1)return;try{await stopRemind();await LN.schedule({notifications:remindPlan()})}catch(e){}}
 async function askRemind(){if(!LN)return false;let ok=false;

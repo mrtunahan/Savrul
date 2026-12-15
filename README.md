@@ -4,9 +4,10 @@ Bu klasör oyunu Capacitor ile telefona uygulama olarak kurmak için hazırland�
 Oyunun kendisi `www/` klasöründe; yazı tipleri de içinde olduğu için internetsiz çalışır.
 
 ## Bir kere kurulacaklar
-- Node.js 18 veya üstü
-- Android için: Android Studio
-- iOS için: bir Mac, Xcode ve CocoaPods (`sudo gem install cocoapods`)
+Proje Capacitor 8 kullanır (Android hedefi API 36 / Android 16, en düşük Android 7.0).
+- Node.js 22 veya üstü
+- Android için: JDK 21 ve Android SDK 36 (Android Studio Otter 2025.2.1 veya üstü ya da yalnızca komut satırı araçları)
+- iOS için: bir Mac, Xcode 26 veya üstü ve CocoaPods (`sudo gem install cocoapods`)
 
 ## Android
 ```
