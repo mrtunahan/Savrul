@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.ornek.savrul"
+    namespace "com.savrul.oyun"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.ornek.savrul"
+        applicationId "com.savrul.oyun"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

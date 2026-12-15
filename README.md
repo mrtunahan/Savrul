@@ -35,8 +35,8 @@ Landscape Left ve Landscape Right işaretli kalsın.
 `www/` içindeki dosyaları değiştirin, sonra `npx cap sync` çalıştırın.
 
 ## Uygulama kimliği
-`capacitor.config.json` içindeki `appId` şimdilik `com.ornek.savrul`.
-Mağazaya göndermeden önce kendinize ait bir kimlikle değiştirin (örnek: `com.sirketadi.savrul`).
+Uygulama kimliği `com.savrul.oyun` (Android `applicationId` ve iOS Bundle ID).
+Mağazaya yüklendikten sonra değiştirilemez.
 
 ## Uygulamada otomatik çalışanlar
 - Titreşim: Ayarlar'daki Hafif/Güçlü seçimi gerçek titreşim motorunu kullanır (Haptics).

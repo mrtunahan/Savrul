@@ -1,4 +1,4 @@
-package com.ornek.savrul;
+package com.savrul.oyun;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Savrul</string>
     <string name="title_activity_main">Savrul</string>
-    <string name="package_name">com.ornek.savrul</string>
-    <string name="custom_url_scheme">com.ornek.savrul</string>
+    <string name="package_name">com.savrul.oyun</string>
+    <string name="custom_url_scheme">com.savrul.oyun</string>
 </resources>
