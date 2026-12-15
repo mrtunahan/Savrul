@@ -304,10 +304,12 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <div class="evbadge" id="evBadge" aria-live="polite"></div>
    <div class="evtabs" role="tablist" aria-label="Etkinlik bölümleri">
     <button type="button" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyContent"><img src="assets/ev/cal.webp" alt=""><span>Günlük görevler</span></button>
+    <button type="button" id="cardTab" role="tab" aria-selected="false" aria-controls="cardContent"><img src="assets/ev/star.webp" alt=""><span>Hamur Kartı</span></button>
     <button type="button" id="seasonTab" role="tab" aria-selected="false" aria-controls="seasonContent"><img src="assets/ev/trophy_s.webp" alt=""><span>Sezon</span></button>
     <button type="button" id="albumTab" role="tab" aria-selected="false" aria-controls="albumContent"><img src="assets/ev/cards.webp" alt=""><span>Arena kartları</span></button>
    </div>
    <div class="evpane" id="dailyContent" role="tabpanel" aria-labelledby="dailyTab"><div class="dlist" id="daily"></div></div>
+   <div class="evpane" id="cardContent" role="tabpanel" aria-labelledby="cardTab" hidden></div>
    <div class="evpane" id="seasonContent" role="tabpanel" aria-labelledby="seasonTab" hidden></div>
    <div class="evpane" id="albumContent" role="tabpanel" aria-labelledby="albumTab" hidden></div>
   </div>
@@ -623,14 +625,16 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <dt>Kamp alanı bölümü</dt><dd>İlk kez +25 · tekrarında +5</dd>
     <dt>Günlük görev</dt><dd>+8–25 · üçü bitince +15</dd>
     <dt>Ödüllü reklam</dt><dd>+20 · mobil uygulamada</dd>
+    <dt>Hamur Kartı</dt><dd>Kademe ödülleri · Etkinlikler’de</dd>
    </dl>
-   <p><b>Harca:</b> yetenekler, silah yükseltmeleri, hamur renkleri, giysiler ve silah kaplamaları.</p>
+   <p><b>Harca:</b> yetenekler, silah yükseltmeleri, hamur renkleri, giysiler, silah kaplamaları ve Altın Kart.</p>
   </section>
   <section>
    <h4><i class="wi-clay" aria-hidden="true"></i>Hamur</h4>
    <dl>
     <dt>Her maç</dt><dd>+1</dd>
     <dt>Ayın 3., 7. ve 14. maçı</dt><dd>+3</dd>
+    <dt>Hamur Kartı</dt><dd>Bazı kademelerde +1–5</dd>
     <dt>Yeni rozet</dt><dd>+2 · İlk zafer, Tek maçta 3 KO, Düşmeden kazan, 14 arenayı gez</dd>
    </dl>
    <p><b>Harca:</b> Karakter → Üret bölümündeki tarifler. Mevsimlik tarifler yalnızca kendi mevsiminde açılır. Hamur satın alınamaz, oynadıkça birikir.</p>

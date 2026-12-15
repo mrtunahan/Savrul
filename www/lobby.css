@@ -450,3 +450,9 @@
   #arenaPrev, #arenaNext { width: 9.5cqw; }
   #arenaScene { clip-path: inset(1.6% round 1.2cqw); }
 }
+/* Hamur Kartı ödülü bekliyor */
+.mtiles #toEvents.card-ready::after {
+  content: ""; position: absolute; left: 1cqh; top: -.6cqh;
+  width: 2.6cqh; height: 2.6cqh; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #e8392f 60%); box-shadow: 0 .3cqh #9b1c14, 0 0 0 .4cqh #fff8e8;
+}

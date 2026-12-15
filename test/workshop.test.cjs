@@ -294,3 +294,60 @@ test('head accessories persist independently of clothing and abilities, includin
     assert.equal(saved.readCode(shop.shareCode()).setup.orbit,id);
   }
 });
+
+test('the Hamur Kartı levels with points, pays each tier once and resets monthly', () => {
+  const store = new Map();
+  const shop = open(store);
+  const day = new Date(2026, 11, 10), later = new Date(2027, 0, 2);
+  const coins = shop.coins();
+  assert.equal(shop.card(day).tier, 0);
+  assert.equal(shop.claimTier('free', 1, day).ok, false);
+  const up = shop.cardXp(450, day);
+  assert.deepEqual([up.before, up.after], [0, 2]);
+  assert.equal(shop.card(day).into, 50);
+  assert.equal(shop.card(day).ready, 2);
+  // Gold rewards wait for the card; free ones are claimed once.
+  assert.match(shop.claimTier('gold', 1, day).message, /Altın Kart/);
+  assert.deepEqual([...shop.claimTier('free', 1, day).rewards.map(r => r.coins)], [8]);
+  assert.equal(shop.claimTier('free', 1, day).ok, false);
+  assert.equal(shop.claimTier('free', 3, day).ok, false);
+  assert.equal(shop.coins(), coins + 8);
+  // Buying the gold card unlocks the tiers already passed.
+  assert.equal(shop.buyCard(day).ok, true);
+  assert.equal(shop.buyCard(day).ok, false);
+  assert.equal(shop.coins(), coins + 8 - 400);
+  assert.equal(shop.card(day).ready, 3);
+  const all = shop.claimAll(day);
+  assert.equal(all.rewards.length, 3);
+  assert.equal(open(store).card(day).ready, 0);
+  assert.equal(shop.album(day).clay, 1);
+  // The exclusive body needs tier 10 and cannot be bought in the workshop.
+  const body = shop.card(day).set.body;
+  assert.match(shop.selectPart(0, 'body', body).message, /Hamur Kartı/);
+  shop.cardXp(10000, day);
+  assert.equal(shop.card(day).tier, 30);
+  assert.equal(shop.card(day).into, 200);
+  const got = shop.claimTier('gold', 10, day).rewards[0];
+  assert.deepEqual([got.part, got.id], ['body', body]);
+  assert.equal(shop.selectPart(0, 'body', body).ok, true);
+  assert.equal(shop.rarityOf(shop.parts.body.items.find(i => i.id === body)), 'legendary');
+  // A new month starts a fresh card; owned parts stay.
+  const fresh = open(store).card(later);
+  assert.deepEqual([fresh.tier, fresh.gold, fresh.ready], [0, false, 0]);
+  assert.equal(open(store).owns('body:' + body, 150), true);
+});
+
+test('a card part that is already owned pays coins instead', () => {
+  const store = new Map();
+  const shop = open(store);
+  const a = new Date(2026, 11, 5), b = new Date(2027, 2, 5); // three months apart: same set
+  const first = shop.card(a).set.body;
+  assert.equal(shop.card(b).set.body, first);
+  shop.buyCard(a); shop.cardXp(10 * 200, a);
+  assert.equal(shop.claimTier('gold', 10, a).rewards[0].id, first);
+  shop.buyCard(b); shop.cardXp(10 * 200, b);
+  const before = shop.coins();
+  const second = shop.claimTier('gold', 10, b).rewards[0];
+  assert.equal(second.coins, 60);
+  assert.equal(shop.coins(), before + 60);
+});

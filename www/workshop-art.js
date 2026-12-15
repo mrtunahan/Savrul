@@ -29,7 +29,11 @@ window.SavrulWorkshopArt = (() => {
     galaxy: { base: '#3b2a78', dots: ['#ffffff', '#ffe07a', '#9fd8ff'], swirl: ['#7b4fd8', '#22185a'] },
     rainbow: { base: '#f3c13a', marble: ['#e23b36', '#f08a24', '#2a9d5c', '#2563eb', '#8b46d8'] },
     snow: { base: '#eaf6ff', dots: ['#ffffff', '#bfe6ff'], swirl: ['#ffffff', '#cfe6f7'] },
-    pumpkin: { base: '#e8731c', ribs: '#b8501a' }
+    pumpkin: { base: '#e8731c', ribs: '#b8501a' },
+    /* Hamur Kartı gövdeleri */
+    aurora: { base: '#1d3b5c', marble: ['#3ee6b0', '#7b4fd8', '#4cc3ff'], dots: ['#ffffff', '#c9fff0'] },
+    sprinkle: { base: '#fff1e0', dots: ['#e23b36', '#2563eb', '#2a9d5c', '#f3c13a', '#8b46d8', '#ff7fb6'] },
+    cherry: { base: '#c3284a', swirl: ['#ff8fae', '#6d0f27'], dots: ['#ffd6e0'] }
   };
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const hashOf = text => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };

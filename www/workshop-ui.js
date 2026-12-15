@@ -247,8 +247,8 @@ window.SavrulAtelier = (() => {
     if (trial.kind === 'set') {
       const open = trial.missing.filter(m => !m.closed);
       cost = open.reduce((a, m) => a + m.cost, 0);
-      const clay = open.reduce((a, m) => a + m.clay, 0), closed = trial.missing.length - open.length;
-      text = trial.missing.length + ' parça eksik' + (clay ? ' · ' + clay + ' hamur' : '') + (closed ? ' · ' + closed + ' mevsimi kapalı' : '');
+      const clay = open.reduce((a, m) => a + m.clay, 0), cards = trial.missing.filter(m => m.card).length, closed = trial.missing.length - open.length - cards;
+      text = trial.missing.length + ' parça eksik' + (clay ? ' · ' + clay + ' hamur' : '') + (closed ? ' · ' + closed + ' mevsimi kapalı' : '') + (cards ? ' · ' + cards + ' Hamur Kartı ödülü' : '');
       can = open.length > 0 && shop.coins() >= cost && shop.album().clay >= clay;
       label = 'Hepsini al';
     } else {
@@ -451,7 +451,7 @@ window.SavrulAtelier = (() => {
     const grid = el('div', '', category==='orbit' ? 'at-grid at-friends at-orbits' : 'at-grid');
     group.items.forEach((item, i) => {
       const owned = shop.owns(category + ':' + item.id, item.cost);
-      if (shop.friends.includes(item) || (item.clay && !owned)) return;
+      if (shop.friends.includes(item) || ((item.clay || item.card) && !owned)) return;
       const part = category;
       tile(grid, i, {
         label: item.name, cost: item.cost, owned, value: part + ':' + item.id, item,
@@ -523,7 +523,7 @@ window.SavrulAtelier = (() => {
     }
     const head = el('div', '', 'at-h'); head.style.marginTop = '10px'; head.append('Kaplama', el('small', 'Bir kez al, bütün silahlarda kullan'));
     const grid = el('div', '', 'at-grid');
-    shop.skins.forEach((item, i) => {
+    shop.skins.filter(item => !item.card || shop.owns('skin:' + item.id, item.cost)).forEach((item, i) => {
       const owned = shop.owns('skin:' + item.id, item.cost);
       const choose = () => {
         if (!owned) { trial = { kind: 'skin', weapon, id: item.id, cost: item.cost, name: item.name + ' kaplama' }; pop(); stage.play('pop'); render(); return; }

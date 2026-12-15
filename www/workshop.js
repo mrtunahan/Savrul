@@ -20,7 +20,7 @@ window.SavrulWorkshop = (() => {
   };
   /* nadirlik fiyattan gelir: 30+ Nadir, 60+ Destansı, 120+ Efsanevi */
   const rarities = { common: 'Sıradan', rare: 'Nadir', epic: 'Destansı', legendary: 'Efsanevi' };
-  const rarityOf = item => !item ? 'common' : item.clay ? (item.season ? 'epic' : 'rare') : item.cost >= 120 ? 'legendary' : item.cost >= 60 ? 'epic' : item.cost >= 30 ? 'rare' : 'common';
+  const rarityOf = item => !item ? 'common' : item.card ? 'legendary' : item.clay ? (item.season ? 'epic' : 'rare') : item.cost >= 120 ? 'legendary' : item.cost >= 60 ? 'epic' : item.cost >= 30 ? 'rare' : 'common';
   /* mevsimler: tarif yalnız kendi mevsiminde üretilir, üretilen parça kalıcıdır */
   const seasons = { kis: { name: 'Kış', months: [11, 0, 1] }, ilkbahar: { name: 'İlkbahar', months: [2, 3, 4] }, yaz: { name: 'Yaz', months: [5, 6, 7] }, sonbahar: { name: 'Sonbahar', months: [8, 9, 10] } };
   function seasonOf(date = new Date()) { return Object.keys(seasons).find(k => seasons[k].months.includes(date.getMonth())); }
@@ -48,11 +48,21 @@ window.SavrulWorkshop = (() => {
   const friends = [option('cat', 'Mırmır', 0, '#ff8536'), option('bee', 'Vızvız', 0, '#ffcd26'),
     option('dino', 'Çıtır', 0, '#23c098'), option('puffin', 'Pofin', 0, '#3451a1')];
   parts.body.items.push(...friends);
+  /* Hamur Kartı parçaları: yalnız Altın Kart kademelerinden kazanılır, atölyede satılmaz.
+     Paylaşım kodları liste sırasına dayandığı için listenin SONUNA eklenir. */
+  const cardBodies = [{ ...option('aurora', 'Kuzey ışığı', 150, '#1d3b5c'), card: true },
+    { ...option('sprinkle', 'Şeker serpme', 150, '#fff1e0'), card: true },
+    { ...option('cherry', 'Vişne girdabı', 150, '#c3284a'), card: true }];
+  parts.body.items.push(...cardBodies);
   const skins = [option('original', 'Orijinal'), option('mint', 'Nane', 20, '#52cda0'), option('berry', 'Orman meyvesi', 25, '#ed6289'), option('gold', 'Altın', 40, '#f3c13a'),
-    option('ice', 'Buz', 35, '#9fd8ff'), option('lava', 'Lav', 70, '#ff6a2a'), option('rainbow', 'Gökkuşağı', 150, '#f08a24')];
+    option('ice', 'Buz', 35, '#9fd8ff'), option('lava', 'Lav', 70, '#ff6a2a'), option('rainbow', 'Gökkuşağı', 150, '#f08a24'),
+    { ...option('neon', 'Neon', 150, '#b04cff'), card: true }, { ...option('choco', 'Çikolata', 150, '#7a4424'), card: true },
+    { ...option('pearl', 'İnci', 150, '#eef0f6'), card: true }];
   /* rainbow: çizimde zamanla dönen renk (bkz. SavrulWorkshopArt.drawWeapon) */
   const filters = { mint: 'sepia(1) saturate(2.4) hue-rotate(85deg)', berry: 'sepia(1) saturate(2.8) hue-rotate(286deg)', gold: 'sepia(1) saturate(2.5)',
-    ice: 'sepia(1) saturate(1.5) hue-rotate(165deg) brightness(1.12)', lava: 'sepia(1) saturate(4.2) hue-rotate(-28deg) brightness(.92) contrast(1.1)', rainbow: 'saturate(1.5)' };
+    ice: 'sepia(1) saturate(1.5) hue-rotate(165deg) brightness(1.12)', lava: 'sepia(1) saturate(4.2) hue-rotate(-28deg) brightness(.92) contrast(1.1)', rainbow: 'saturate(1.5)',
+    neon: 'sepia(1) saturate(5) hue-rotate(235deg) brightness(1.08)', choco: 'sepia(1) saturate(1.4) hue-rotate(-12deg) brightness(.62) contrast(1.15)',
+    pearl: 'grayscale(1) brightness(1.32) contrast(.86)' };
   const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven',
     gum: 'Sakız Balığı', swirl: 'Şeker Çarkı', band: 'Bulut Bandosu', rose: 'Gül Yayı' };
   const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80], perk: [0, 40, 75, 120] };
@@ -154,6 +164,7 @@ window.SavrulWorkshop = (() => {
     if (!playerIndex(player) || !item) return { ok: false, message: 'Bu parça bulunamadı.' };
     return change(next => {
       const crafting = item.clay && !owned(next, part+':'+id, item.cost);
+      if (item.card && !owned(next, part+':'+id, item.cost)) return 'Bu parça Hamur Kartı ödülü.';
       if (crafting && !recipeOpen(item, date)) return seasons[item.season].name + ' tarifi; mevsimi gelince üretilir.';
       if (crafting && (next.clay || 0) < item.clay) return 'Üretmek için daha fazla hamur topla.';
       const issue = unlock(next, part+':'+id, item.cost);
@@ -176,6 +187,7 @@ window.SavrulWorkshop = (() => {
     const item = skins.find(item => item.id === id);
     if (!playerIndex(player) || !Object.hasOwn(arms, name) || !item) return { ok: false, message: 'Bu kaplama bulunamadı.' };
     return change(next => {
+      if (item.card && !owned(next, 'skin:'+id, item.cost)) return 'Bu kaplama Hamur Kartı ödülü.';
       const issue = unlock(next, 'skin:'+id, item.cost);
       if (issue) return issue;
       const list = next.weapons[player] || (next.weapons[player] = {});
@@ -287,7 +299,8 @@ window.SavrulWorkshop = (() => {
     const setup = { ...standard, ...Object.fromEntries(keys.map((k, i) => [k, parts[k].items[idx[i]].id])) };
     const missing = keys.map(k => ({ part: k, item: parts[k].items.find(i => i.id === setup[k]) }))
       .filter(({ part, item }) => !owned(state, part + ':' + item.id, item.cost))
-      .map(({ part, item }) => ({ part, id: item.id, name: item.name, cost: item.cost, clay: item.clay || 0, closed: Boolean(item.clay && !recipeOpen(item, date)) }));
+      .map(({ part, item }) => ({ part, id: item.id, name: item.name, cost: item.cost, clay: item.clay || 0, card: Boolean(item.card),
+        closed: Boolean(item.card || item.clay && !recipeOpen(item, date)) }));
     return { setup, missing };
   }
 
@@ -336,6 +349,107 @@ window.SavrulWorkshop = (() => {
     return { ...result, earned: result.ok ? earned : 0, rewards: result.ok ? rewards : [] };
   }
 
+  /* ---------- Hamur Kartı: aylık iki yollu ödül kartı ----------
+     Maç XP'si ve günlük görevler kart puanı verir; her 200 puan bir kademe açar.
+     Ücretsiz yol herkese açıktır. Altın Kart o ayın kartını Hamur Coin ile açar ve
+     geçilmiş kademelerin altın ödüllerini de hemen alınabilir yapar. Ay bitince kart sıfırlanır,
+     kazanılan parçalar kalır. */
+  const CARD = { tiers: 30, step: 200, price: 400, dupe: 60 };
+  const cardSets = [{ body: 'aurora', skin: 'neon' }, { body: 'sprinkle', skin: 'choco' }, { body: 'cherry', skin: 'pearl' }];
+  const monthIndex = date => date.getFullYear() * 12 + date.getMonth();
+  const cardSet = month => cardSets[month % cardSets.length];
+  function cardReward(track, tier, month) {
+    if (track === 'free') {
+      if (tier === 30) return { coins: 60 };
+      if (tier === 20) return { clay: 5 };
+      if (tier === 10) return { coins: 25 };
+      return tier % 2 ? { coins: 8 } : { clay: 1 };
+    }
+    const set = cardSet(month);
+    if (tier === 1) return { coins: 40 };
+    if (tier === 10) return { part: 'body', id: set.body };
+    if (tier === 25) return { part: 'skin', id: set.skin };
+    if (tier === 30) return { coins: 80 };
+    return tier % 3 ? { coins: 12 } : { clay: 3 };
+  }
+  const tierList = list => Array.isArray(list) ? list.filter(n => Number.isInteger(n) && n >= 1 && n <= CARD.tiers) : [];
+  function cardOf(data, date) {
+    const month = monthIndex(date), saved = data.card && data.card.month === month ? data.card : {};
+    return { month, xp: positiveInt(saved.xp) ? Math.min(saved.xp, CARD.tiers * CARD.step) : 0, gold: saved.gold === true,
+      free: tierList(saved.free), goldClaimed: tierList(saved.goldClaimed) };
+  }
+  const tierOf = xp => Math.min(CARD.tiers, Math.floor(xp / CARD.step));
+  function cardReady(c) {
+    const reached = tierOf(c.xp), list = [];
+    for (let t = 1; t <= reached; t++) {
+      if (!c.free.includes(t)) list.push(['free', t]);
+      if (c.gold && !c.goldClaimed.includes(t)) list.push(['gold', t]);
+    }
+    return list;
+  }
+  function card(date = new Date()) {
+    const c = cardOf(state, date), tier = tierOf(c.xp), end = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+    return { ...c, tier, tiers: CARD.tiers, step: CARD.step, price: CARD.price, dupe: CARD.dupe,
+      into: tier >= CARD.tiers ? CARD.step : c.xp % CARD.step, ready: cardReady(c).length,
+      daysLeft: Math.max(1, Math.ceil((end - date) / 864e5)), set: cardSet(c.month),
+      reward: (track, t) => cardReward(track, t, c.month) };
+  }
+  function cardXp(amount, date = new Date()) {
+    let before = 0, after = 0;
+    if (!positiveInt(amount) || !amount) { const t = tierOf(cardOf(state, date).xp); return { ok: true, gained: 0, before: t, after: t }; }
+    const result = change(next => {
+      const c = cardOf(next, date);
+      before = tierOf(c.xp);
+      c.xp = Math.min(CARD.tiers * CARD.step, c.xp + amount);
+      after = tierOf(c.xp);
+      next.card = c;
+    });
+    return { ...result, gained: result.ok ? amount : 0, before, after: result.ok ? after : before };
+  }
+  /* ödülü kayda işler; zaten sahip olunan parça yerine coin verir */
+  function grant(next, reward) {
+    if (reward.part) {
+      const key = reward.part + ':' + reward.id;
+      if (!next.owned.includes(key)) { next.owned.push(key); return reward; }
+      next.coins += CARD.dupe;
+      return { coins: CARD.dupe, dupe: reward };
+    }
+    if (reward.coins) next.coins += reward.coins;
+    if (reward.clay) next.clay = (next.clay || 0) + reward.clay;
+    return reward;
+  }
+  function claimCard(list, date) {
+    const got = [];
+    const result = change(next => {
+      const c = cardOf(next, date), reached = tierOf(c.xp);
+      got.length = 0;
+      for (const [track, tier] of list) {
+        if (!Number.isInteger(tier) || tier < 1 || tier > reached) return 'Bu kademe henüz açılmadı.';
+        if (track === 'gold' && !c.gold) return 'Önce Altın Kartı aç.';
+        const claimed = track === 'gold' ? c.goldClaimed : track === 'free' ? c.free : null;
+        if (!claimed) return 'Bu ödül bulunamadı.';
+        if (claimed.includes(tier)) continue;
+        claimed.push(tier);
+        got.push({ track, tier, ...grant(next, cardReward(track, tier, c.month)) });
+      }
+      if (!got.length) return 'Alınacak ödül yok.';
+      next.card = c;
+    });
+    return { ...result, rewards: result.ok ? got : [] };
+  }
+  const claimTier = (track, tier, date = new Date()) => claimCard([[track, tier]], date);
+  const claimAll = (date = new Date()) => claimCard(cardReady(cardOf(state, date)), date);
+  function buyCard(date = new Date()) {
+    return change(next => {
+      const c = cardOf(next, date);
+      if (c.gold) return 'Altın Kart zaten açık.';
+      if (next.coins < CARD.price) return 'Hamur Coin bakiyen yetersiz.';
+      next.coins -= CARD.price;
+      c.gold = true;
+      next.card = c;
+    });
+  }
+
   function extraUses(name, loadout) {
     const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2, gum: 3, swirl: 2, band: 4, rose: 2 };
     return (perLevel[name] || 0) * clipGrade(loadout?.duration);
@@ -358,7 +472,7 @@ window.SavrulWorkshop = (() => {
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
   return { parts, friends, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
-    rarities, rarityOf, seasons, seasonOf, seasonDaysLeft, recipeOpen,
+    rarities, rarityOf, seasons, card, cardXp, claimTier, claimAll, buyCard, seasonOf, seasonDaysLeft, recipeOpen,
     characterName, nameCharacter, designs, saveDesign, deleteDesign, wearDesign, wearSetup, shareCode, readCode, DESIGN_SLOTS,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
     selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, train, credit, pickColor };
