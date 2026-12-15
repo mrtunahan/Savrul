@@ -1584,10 +1584,24 @@ function star2(g,x,y,R1,R2,c){g.fillStyle=c;g.beginPath();for(let k=0;k<10;k++){
 function pause(){if(!['play','count','ending'].includes(state))return;clearInput();if(game.kind==='online'){$('restart').hidden=true;$('quit').textContent='Odadan çık';$('pause').hidden=false;return}$('restart').hidden=false;$('quit').textContent=game.kind==='train'?'Atölyeye dön':'Menü';saved=state;state='paused';$('pause').hidden=false}
 const SCREENS=['menu','tutorial','custom','camp','set','atelier','events','online','profile','pause','end'];
 let menuOpen=false;
-function hideAll(){for(const d of ['endReceipt','walletInfo'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
+function hideAll(){for(const d of ['endReceipt','walletInfo','loginCal'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
 function show(id){hideAll();$(id).hidden=false;menuOpen=id==='menu'||id==='atelier'||id==='tutorial';refresh();if(menuOpen||id==='camp'||id==='custom'||id==='set'||id==='online'||id==='profile'){state='menu';document.body.classList.remove('playing');$('pz').hidden=true;$('lay').hidden=true;if(!demo&&!menuOpen)startDemo()}}
 function enterMenu(){const it=$('intro');if(state!=='intro'||loaded<FILES.length||it.classList.contains('out'))return;audio();sfx.go();it.classList.add('out');
  show('menu');$('quick').focus({preventScroll:true});setTimeout(()=>{it.hidden=true},RM?0:460)}
+/* ---------- Hamur Takvimi ---------- */
+const giftText=g=>[g.coins&&g.coins+' HC',g.clay&&g.clay+' hamur',g.points&&g.points+' kart puanı'].filter(Boolean).join(' + ');
+function loginUI(){const L=workshop.login(),ol=$('loginDays');ol.replaceChildren();
+ L.gifts.forEach((g,i)=>{const done=L.can?i<L.day:i<=L.day,today=L.can&&i===L.day;
+  const li=mk('li','lc-day'+(done?' got':'')+(today?' today':'')+(i===6?' big':'')),ic=mk('div','lc-ic');
+  if(g.coins)ic.append(EVI('coin'));if(g.clay)ic.append(EVI('clay'));if(g.points)ic.append(EVI('star'));
+  li.append(mk('b','',(i+1)+'. gün'),ic,mk('span','','+'+giftText(g)));if(done)li.append(mk('i','evok lc-ok'));
+  li.setAttribute('aria-label',(i+1)+'. gün: '+giftText(g)+(done?', alındı':today?', bugün':''));ol.append(li)});
+ $('loginSub').textContent=L.can?'Bugünkü hediyen hazır! Gün kaçırsan da sıran kaybolmaz.':'Hediyeni aldın. Yarın '+((L.day+1)%7+1)+'. günün hediyesi seni bekliyor.';
+ $('loginGet').hidden=!L.can;$('loginClose').textContent=L.can?'Sonra':'Tamam'}
+function openLogin(){loginUI();const d=$('loginCal');if(!d.open)d.showModal();(workshop.login().can?$('loginGet'):$('loginClose')).focus({preventScroll:true})}
+$('loginGet').addEventListener('click',()=>{audio();const r=workshop.claimLogin();if(!r.ok){toast(r.message);loginUI();return}
+ sfx.pick();buzz(30);if(r.day===6)confetti();toast('Hediye alındı: '+giftText(r.gift));loginUI();refresh();eventCounter();
+ const day=$('loginDays').children[r.day];if(day&&FX())day.animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'});$('loginClose').focus({preventScroll:true})});
 $('intro').addEventListener('click',enterMenu);
 function confetti(box=$('cf')){
  if(!FX())return;
@@ -1946,7 +1960,9 @@ function evBar(v,n,name,label){const b=mk('div','evbar'),f=mk('i');f.style.width
  b.setAttribute('aria-label',name);if(label)b.append(mk('span','',label));
  b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax',String(n));b.setAttribute('aria-valuenow',String(Math.min(v,n)));return b}
 function evBadge(tab){const b=$('evBadge');b.replaceChildren();
- if(tab==='daily'){const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;b.append(mk('div','evstreak','Seri: '+n+' gün'))}
+ if(tab==='daily'){const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;
+  const cal=mk('button','evcal'+(workshop.login().can?' ready':''));cal.type='button';cal.append(EVI('cal'),mk('span','','Takvim'));cal.setAttribute('aria-label','Hamur Takvimi'+(workshop.login().can?', hediye hazır':''));
+  cal.onclick=()=>{audio();openLogin()};b.append(cal,mk('div','evstreak','Seri: '+n+' gün'))}
  else if(tab==='card'){const p=mk('div','evclaypill evcoinpill');p.append(EVI('coin'),workshop.coins().toLocaleString('tr-TR')+' HC');b.append(p)}
  else if(tab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
  else{const p=mk('div','evclaypill');p.append(EVI('clay'),workshop.album().clay+' hamur');b.append(p)}}
@@ -2622,5 +2638,7 @@ function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/
  else if(podO&&!$('end').hidden&&$('clipBox').hidden&&!$('endReceipt').open)drawPod(RM?0:Math.max(0,t-podStart)/1000)}
 $('intro').hidden=true;state='menu';show('menu');
 requestAnimationFrame(loop);
+// Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)
+setTimeout(()=>{if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100);
 window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP,CAMP,get best(){return best},get clipP(){return clipP}};
 })();

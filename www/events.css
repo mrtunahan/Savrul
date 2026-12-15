@@ -551,3 +551,12 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   .evpane:not([hidden]) { animation: evEnter .2s ease-out; }
   @keyframes evEnter { from { opacity: .6; transform: translateY(.75cqh); } }
 }
+/* Hamur Takvimi entry beside the streak */
+.evbadge { gap: 1.2cqw; }
+.evboard .evcal { position: relative; gap: .6cqw; padding: 0 1.5cqw 0 1cqw; }
+.evboard .evcal img { width: 4.2cqw; height: 78%; }
+.evcal.ready::after {
+  content: ""; position: absolute; top: -.8cqh; right: -.4cqw; width: 2.6cqh; height: 2.6cqh; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #e8392f 60%); box-shadow: 0 .3cqh #9b1c14;
+}
+@media (max-aspect-ratio: 11/10) { .evboard .evcal img { width: 7cqw; } .evbadge { gap: 2cqw; } .evboard .evcal span { display: none; } }

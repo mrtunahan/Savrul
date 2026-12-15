@@ -496,3 +496,52 @@
   #trainBar b { display:none; }
   #trainBar #trainEnd { padding:0 5px; }
 }
+/* Hamur Takvimi: seven daily gifts, the seventh is the big one */
+#loginCal {
+  border: none; border-radius: 26px; padding: 16px 20px 14px; width: min(720px,94vw);
+  max-height: calc(94vh - var(--sat) - var(--sab)); overflow-y: auto; overscroll-behavior: contain;
+  color: #50200e; font: 700 14px/1.2 var(--fd); text-align: center;
+  background: var(--grain),linear-gradient(#fff9ea,#ffe3bf);
+  box-shadow: inset 0 3px 3px #fff,0 6px #d49242,0 14px 24px #49200d55;
+}
+#loginCal::backdrop { background: #210e31a6; }
+#loginCal h3 { margin: 0 0 4px; color: #ac1e23; font: 800 26px/1 var(--fd); }
+#loginCal .lc-sub { margin: 0 0 12px; color: #7a4520; }
+.lc-days { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)) minmax(0,1.35fr); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.lc-day {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px 9px; border-radius: 18px 20px 17px 19px;
+  background: #fffaf0; box-shadow: inset 0 2px 0 #fff,0 4px 0 #e0b98a;
+}
+.lc-day b { font-size: 13px; color: #8a5a35; }
+.lc-day span { font-size: 12.5px; line-height: 1.1; }
+.lc-ic { display: flex; justify-content: center; align-items: center; height: 46px; }
+.lc-ic img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 2px #60210640); }
+.lc-ic img + img { width: 34px; margin-left: -10px; }
+.lc-day.big { background: linear-gradient(#fff3a6,#ffd53e); box-shadow: inset 0 2px 0 #fffa,0 4px 0 #c07d00; }
+.lc-day.big .lc-ic img { width: 50px; height: 50px; }
+.lc-day.today { background: linear-gradient(#f0ddff,#d9b8ff); box-shadow: inset 0 2px 0 #fff9,0 4px 0 #7b20bb, 0 0 0 3px #a446f3; transform: translateY(-3px); }
+.lc-day.today b { color: #6d22c4; }
+.lc-day.got { opacity: .6; }
+.lc-day.got .lc-ic { filter: grayscale(.45); }
+.lc-day .lc-ok { position: absolute; top: 4px; right: 6px; }
+.lc-btns { display: flex; justify-content: center; gap: 12px; }
+.lc-btns form { display: contents; }
+#loginCal button { min-width: 140px; min-height: 44px; padding: 0 22px; border-radius: 1.5em; font: 800 17px var(--fd); }
+#loginGet { color: #fff; text-shadow: 0 2px 0 #276100; background: var(--grain),linear-gradient(#b7f05a,#4fae16); box-shadow: inset 0 2px #fff6,0 4px #2f7a0c; }
+#loginCal .lc-close { color: #fff6de; background: var(--grain),linear-gradient(#a358e4,#7b20bb); box-shadow: inset 0 2px #fff6,0 4px #561793; }
+@media (max-height: 460px) and (min-width: 561px) {
+  #loginCal { padding: 10px 16px 10px; }
+  #loginCal h3 { font-size: 21px; }
+  #loginCal .lc-sub { margin-bottom: 8px; font-size: 13px; }
+  .lc-days { margin-bottom: 10px; }
+  .lc-ic { height: 38px; } .lc-ic img { width: 36px; height: 36px; } .lc-day.big .lc-ic img { width: 42px; height: 42px; }
+  #loginCal button { min-height: 40px; }
+}
+@media (max-width: 560px) {
+  .lc-days { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .lc-day.big { grid-column: span 3; flex-direction: row; justify-content: center; gap: 12px; }
+  .lc-btns { flex-direction: column-reverse; align-items: stretch; }
+}
+.lc-day span { color: #50200e; }
+.lc-day.big b, .lc-day.big span { color: #6b3400; text-shadow: 0 1px 0 #fff8; }

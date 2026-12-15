@@ -463,6 +463,34 @@ window.SavrulWorkshop = (() => {
     return { ...saved, result: saved.ok ? result : 'skip' };
   }
 
+  /* ---------- Hamur Takvimi: her gün bir hediye ----------
+     Oyunu açtığın her gün sıradaki hediyeyi alırsın. Gün kaçırmak seriyi sıfırlamaz,
+     sadece takvim bekler. Yedi hediyede bir döngü tamamlanır, 7. gün büyük hediyedir. */
+  const loginGifts = [{ coins: 10 }, { clay: 2 }, { coins: 15 }, { points: 100 }, { coins: 20 }, { clay: 3 }, { coins: 50, clay: 3 }];
+  const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  function loginOf(data) {
+    const l = data.login && typeof data.login === 'object' ? data.login : {};
+    return { n: positiveInt(l.n) ? l.n : 0, last: typeof l.last === 'string' ? l.last : '' };
+  }
+  function login(date = new Date()) {
+    const l = loginOf(state), can = l.last !== dayKey(date);
+    // day: hediye sırası (0-6); bugün alındıysa son alınanı gösterir
+    return { n: l.n, can, day: can ? l.n % 7 : (l.n + 6) % 7, round: Math.floor((can ? l.n : l.n - 1) / 7) + 1, gifts: loginGifts };
+  }
+  function claimLogin(date = new Date()) {
+    let gift = null;
+    const result = change(next => {
+      const l = loginOf(next), key = dayKey(date);
+      if (l.last === key) return 'Bugünkü hediyeni aldın. Yarın yine gel!';
+      gift = loginGifts[l.n % 7];
+      if (gift.coins) next.coins += gift.coins;
+      if (gift.clay) next.clay = (next.clay || 0) + gift.clay;
+      if (gift.points) { const c = cardOf(next, date); c.xp = Math.min(CARD.tiers * CARD.step, c.xp + gift.points); next.card = c; }
+      next.login = { n: l.n + 1, last: key };
+    });
+    return { ...result, gift: result.ok ? gift : null, day: result.ok ? (loginOf(state).n - 1) % 7 : -1 };
+  }
+
   function extraUses(name, loadout) {
     const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2, gum: 3, swirl: 2, band: 4, rose: 2 };
     return (perLevel[name] || 0) * clipGrade(loadout?.duration);
@@ -485,7 +513,7 @@ window.SavrulWorkshop = (() => {
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
   return { parts, friends, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
-    rarities, rarityOf, seasons, card, cardXp, claimTier, claimAll, buyCard, giftCard, seasonOf, seasonDaysLeft, recipeOpen,
+    rarities, rarityOf, seasons, card, cardXp, claimTier, claimAll, buyCard, giftCard, login, claimLogin, seasonOf, seasonDaysLeft, recipeOpen,
     characterName, nameCharacter, designs, saveDesign, deleteDesign, wearDesign, wearSetup, shareCode, readCode, DESIGN_SLOTS,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
     selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, train, credit, pickColor };

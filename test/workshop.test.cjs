@@ -351,3 +351,26 @@ test('a card part that is already owned pays coins instead', () => {
   assert.equal(second.coins, 60);
   assert.equal(shop.coins(), before + 60);
 });
+
+test('the gift calendar pays once a day, waits over missed days and loops after seven', () => {
+  const store = new Map();
+  const shop = open(store);
+  const coins = shop.coins();
+  const day = n => new Date(2026, 11, 1 + n, 10);
+  assert.equal(shop.login(day(0)).can, true);
+  assert.equal(shop.claimLogin(day(0)).gift.coins, 10);
+  assert.equal(shop.claimLogin(day(0)).ok, false);
+  assert.equal(open(store).login(day(0)).can, false);
+  // Five days away: the next gift is still the second one.
+  assert.equal(shop.claimLogin(day(5)).gift.clay, 2);
+  assert.equal(shop.album(day(5)).clay, 2);
+  shop.claimLogin(day(6));
+  assert.equal(shop.claimLogin(day(7)).gift.points, 100);
+  assert.equal(shop.card(day(7)).xp, 100);
+  for (const n of [8, 9]) shop.claimLogin(day(n));
+  const big = shop.claimLogin(day(10));
+  assert.deepEqual([big.day, big.gift.coins, big.gift.clay], [6, 50, 3]);
+  assert.equal(shop.login(day(11)).day, 0);
+  assert.equal(shop.login(day(11)).round, 2);
+  assert.equal(shop.coins(), coins + 10 + 15 + 20 + 50);
+});

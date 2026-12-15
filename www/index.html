@@ -626,6 +626,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <dt>Günlük görev</dt><dd>+8–25 · üçü bitince +15</dd>
     <dt>Ödüllü reklam</dt><dd>+20 · mobil uygulamada</dd>
     <dt>Hamur Kartı</dt><dd>Kademe ödülleri · Etkinlikler’de</dd>
+    <dt>Hamur Takvimi</dt><dd>Her gün +10–50 · 7. gün büyük hediye</dd>
    </dl>
    <p><b>Harca:</b> yetenekler, silah yükseltmeleri, hamur renkleri, giysiler, silah kaplamaları ve Altın Kart.</p>
   </section>
@@ -635,6 +636,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <dt>Her maç</dt><dd>+1</dd>
     <dt>Ayın 3., 7. ve 14. maçı</dt><dd>+3</dd>
     <dt>Hamur Kartı</dt><dd>Bazı kademelerde +1–5</dd>
+    <dt>Hamur Takvimi</dt><dd>2., 6. ve 7. günde +2–3</dd>
     <dt>Yeni rozet</dt><dd>+2 · İlk zafer, Tek maçta 3 KO, Düşmeden kazan, 14 arenayı gez</dd>
    </dl>
    <p><b>Harca:</b> Karakter → Üret bölümündeki tarifler. Mevsimlik tarifler yalnızca kendi mevsiminde açılır. Hamur satın alınamaz, oynadıkça birikir.</p>
@@ -642,6 +644,12 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
  <p class="wi-note">Yetenek ve silah yükseltmeleri botlara karşı maçlarda ve antrenmanda işler. Çevrimiçi ve iki kişilik maçlarda yalnızca görünüş taşınır.</p>
  <form method="dialog"><button type="submit" autofocus>Tamam</button></form>
+</dialog>
+<dialog id="loginCal" aria-labelledby="loginCalTitle">
+ <h3 id="loginCalTitle">Hamur Takvimi</h3>
+ <p class="lc-sub" id="loginSub"></p>
+ <ol class="lc-days" id="loginDays"></ol>
+ <div class="lc-btns"><button type="button" id="loginGet">Hediyeni al</button><form method="dialog"><button type="submit" id="loginClose" class="lc-close">Sonra</button></form></div>
 </dialog>
 <dialog id="endReceipt" aria-labelledby="receiptTitle">
  <h3 id="receiptTitle">Maç ödülleri</h3>
