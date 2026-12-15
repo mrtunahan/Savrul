@@ -89,7 +89,9 @@ window.SavrulCoinStore = (() => {
       await connect();
       try {
         const { customerInfo } = await purchases.purchaseStoreProduct({ product });
-        return reconcile(customerInfo?.nonSubscriptionTransactions);
+        const n = reconcile(customerInfo?.nonSubscriptionTransactions);
+        if (n) window.SavrulStats?.track('purchase', { product: product.identifier, coins: n });
+        return n;
       } catch (error) {
         if (error?.userCancelled || String(error?.code) === '1') return null;
         throw error;
@@ -102,7 +104,9 @@ window.SavrulCoinStore = (() => {
       await connect();
       try {
         const { customerInfo } = await purchases.purchaseStoreProduct({ product });
-        return reconcileCard(customerInfo?.nonSubscriptionTransactions);
+        const opened = reconcileCard(customerInfo?.nonSubscriptionTransactions);
+        if (opened) window.SavrulStats?.track('purchase', { product: cardProduct });
+        return opened;
       } catch (error) {
         if (error?.userCancelled || String(error?.code) === '1') return null;
         throw error;
@@ -147,6 +151,7 @@ window.SavrulCoinStore = (() => {
         ]);
         if (!earned) return 0;
         countAd();
+        window.SavrulStats?.track('ad_reward', { place: id.split(':')[0], amount });
         const result = shop.credit([{ id, amount }]);
         if (!result.ok) throw new Error(result.message);
         return result.amount;

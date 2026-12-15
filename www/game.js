@@ -90,20 +90,20 @@ function showCoins(r){const e=$('eC');e.textContent='';e.className='reward ecoin
  x2.setAttribute('aria-label','Reklam izle, '+r.sum+' Hamur Coin daha kazan');
  x2.addEventListener('click',async ev=>{ev.stopPropagation();if(x2.disabled)return;x2.disabled=true;x2.querySelector('b').textContent='Reklam…';
   try{const n=await store.doubleMatch(r);
-   if(n>0){x2.remove();b.textContent='+'+(r.sum+n)+' Hamur Coin';sm.textContent+=' · Reklam ×2';e.classList.remove('has-x2');e.classList.add('doubled');sfx.pick();buzz(30);confetti($('endConfetti'))}
+   if(n>0){stat('match_double',{amount:n});x2.remove();b.textContent='+'+(r.sum+n)+' Hamur Coin';sm.textContent+=' · Reklam ×2';e.classList.remove('has-x2');e.classList.add('doubled');sfx.pick();buzz(30);confetti($('endConfetti'))}
    else{x2.disabled=false;x2.querySelector('b').textContent='2 kat';toast('Reklam tamamlanmadı, ödül eklenmedi.')}}
   catch(err){x2.remove();toast(err?.message||'Reklam şu anda açılamadı.')}});
  e.classList.add('has-x2');dv.append(x2)}
 /* Hamur Kartı puanı: maç XP'si + günlük görevler. Kademe atlayınca maç sonunda duyurulur. */
 const CARD_DAILY=40,CARD_BONUS=60;let cardJust=null;
 function cardPoints(n){try{const r=workshop.cardXp(n);if(!r.ok||!r.gained)return;
- if(!cardJust)cardJust={g:0,before:r.before,after:r.after};cardJust.g+=r.gained;cardJust.after=r.after;eventCounter()}catch(e){}}
+ if(r.after>r.before)stat('card_tier',{tier:r.after,gold:workshop.card().gold});if(!cardJust)cardJust={g:0,before:r.before,after:r.after};cardJust.g+=r.gained;cardJust.after=r.after;eventCounter()}catch(e){}}
 function cardNote(){const c=cardJust;cardJust=null;if(!c)return;
  endNote('',c.after>c.before?'Hamur Kartı '+c.after+'. kademe açıldı! Ödülünü Etkinlikler’den al':'Hamur Kartı +'+c.g+' puan')}
 function coinCredit(id,amount){try{const r=workshop.credit([{id,amount}]);return r&&r.amount||0}catch(e){return 0}}
 function daily(k,n){ensureDaily();const d=prog.daily;let ch=false;
  for(const it of d.list){const m=DAILY[it.id];if(it.done||m.k!==k)continue;it.p=Math.min(m.n,it.p+n);ch=true;
-  if(it.p>=m.n){it.done=true;const got=coinCredit('daily:'+d.date+':'+m.k,m.c);dailyJustDone.push(m.t+(got?' (+'+got+' Hamur Coin)':''));if(got)cardPoints(CARD_DAILY);const s=prog.streak;s.n=s.last===yesterday()?s.n+1:s.last===today()?s.n:1;s.last=today();
+  if(it.p>=m.n){it.done=true;stat('daily_task',{task:m.k});const got=coinCredit('daily:'+d.date+':'+m.k,m.c);dailyJustDone.push(m.t+(got?' (+'+got+' Hamur Coin)':''));if(got)cardPoints(CARD_DAILY);const s=prog.streak;s.n=s.last===yesterday()?s.n+1:s.last===today()?s.n:1;s.last=today();
    if(d.list.every(x=>x.done)){const b=coinCredit('daily:'+d.date+':all',DAILY_BONUS);if(b){dailyJustDone.push('Tüm günlük görevler (+'+b+' Hamur Coin bonus)');cardPoints(CARD_BONUS)}}}}
  if(ch)saveProg()}
 if(!unlocked().has(cfg.hat0))cfg.hat0=0;if(!unlocked().has(cfg.hat1))cfg.hat1=1;
@@ -218,7 +218,8 @@ function startDemo(){demo=true;PC=COL.slice();tut=null;game={kind:'demo',lvl:0,s
  buildMap(3);const sx=[W/2-240,W/2+240,W/2-80,W/2+80];
  P=sx.map((x,i)=>mkP(i,x,{lives:99,dmg:rnd(0,60),hat:Math.random()*HATS.length|0}));resetFx();crateT=1.5;
  cam.x=W/2;cam.y=H/2;cam.z=1;applyCam()}
-function startGame(kind,lvl,opts){audio();demo=false;PC=COL.slice();$('intro').hidden=true;$('cf').textContent='';
+const stat=(n,p)=>{try{window.SavrulStats?.track(n,p)}catch(e){}};
+function startGame(kind,lvl,opts){audio();demo=false;stat('match_start',{kind,bots:kind==='quick'||kind==='custom'?cfg.bots:0,two:kind!=='camp'&&kind!=='train'&&kind!=='tut'&&cfg.mode==='2p'});PC=COL.slice();$('intro').hidden=true;$('cf').textContent='';
  const L=kind==='camp'?CAMP[lvl]:{},isTut=kind==='tut',isTrain=kind==='train',tp=kind!=='camp'&&!isTut&&!isTrain&&cfg.mode==='2p';
  game={kind,lvl:lvl||0,speed:L.speed||1,knock:L.knock||1,wp:L.wp||'pistol',inf:!!L.wp,noCrate:!!L.wp||isTut||isTrain,diff:kind==='camp'?L.diff:cfg.diff,
   time:kind==='quick'||kind==='custom'?cfg.time:0,noEv:(kind==='quick'||kind==='custom')&&cfg.ev===0,clock:0,timeout:false,
@@ -622,7 +623,7 @@ function ko(p){if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions.reset(p);p.rT
  bestKO(p,by,ex,ey);
  
  if(demo||game.kind==='train')p.lives=99;if(p.lives<=0)p.out=true;p.dmg=p.dummy&&tut?70:0;equip(p,p.wp0||game.wp);p.vx=p.vy=0;lastKO={i:p.i,t:T}}
-function tutNext(){tut.step++;sfx.step();buzz(20);const p=P[0];burst(p.x,p.y-30,'#f3c13a',20,300,6);if(tut.step>=TUT.length){tut.done=1.4;prog.tut=true;saveProg()}}
+function tutNext(){tut.step++;sfx.step();buzz(20);const p=P[0];burst(p.x,p.y-30,'#f3c13a',20,300,6);if(tut.step>=TUT.length){tut.done=1.4;if(!prog.tut)stat('tutorial_complete');prog.tut=true;saveProg()}}
 function snapshot(){return{falls:falls.map(f=>({...f})),P:P.map(p=>({i:p.i,x:p.x,y:p.y,face:p.face,stun:p.stun,ground:!!p.ground,vx:p.vx,vy:p.vy,dj:p.dj,walk:p.walk,abilities:p.abilities,hat:p.hat,wp:p.wp,punch:p.punch,appearance:p.appearance,loadout:p.loadout,guard:p.guard,dash:p.dash,tilt:p.tilt,dead:p.dead,inv:0,human:p.human,sq:p.sq,hT:0,sp:0})),
  B:bullets.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,t:b.t,rot:b.rot,o:b.o,rocket:b.rocket})),O:booms.map(q=>({x:q.x,y:q.y,l:q.l})),C:crates.map(c=>({x:c.x,y:c.y,support:c.support,ground:c.ground,t:c.t,w:c.w})),L:plats.filter(pl=>!pl.ev).map(pl=>[pl.x,pl.y]),t:T,ck:game.clock,E:evSnap()}}
 /* ---------- en iyi an: son 10 sn kaydı, KO puanı, ağır çekim tekrar ---------- */
@@ -1491,9 +1492,10 @@ function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='onli
  $('eS').textContent=(game.kind==='camp'?'Bölüm '+(game.lvl+1)+': '+CAMP[game.lvl].n:'')+(game.timeout?(game.kind==='camp'?' · ':'')+'Süre doldu':'');
  daily('play',1);if(!two()&&P[0].ko>=3)daily('multi',1);if(youWon){daily('win',1);if(P[0].falls===0)daily('flawless',1);if(game.diff===2&&game.kind!=='camp')daily('win_hard',1);if(game.kind==='camp')daily('camp',1);if(game.time)daily('win_timed',1)}
  const campFirst=game.kind==='camp'&&game.lvl>=prog.camp;showCoins(matchCoins(P[0],youWon,campFirst));
+ stat('match_end',{kind:game.kind,won:youWon,ko:P[0].ko|0,falls:P[0].falls|0,secs:T|0,diff:game.diff,two:two(),timeout:!!game.timeout});
  if(!two()){const lost=needHeart(game.kind)&&!youWon?loseHeart():false;showXP(award(youWon),lost)}else $('eX').hidden=true;
  if(game.kind==='camp'){const L=CAMP[game.lvl];
-  if(youWon){const before=unlocked();prog.camp=Math.max(prog.camp,game.lvl+1);saveProg();
+  if(youWon){const before=unlocked();if(game.lvl>=prog.camp)stat('camp_clear',{level:game.lvl+1});prog.camp=Math.max(prog.camp,game.lvl+1);saveProg();
    if(L.reward!=null&&!before.has(L.reward)){const im=document.createElement('img');im.src='assets/hat_'+HATS[L.reward].n+'.webp';im.alt='';eR.append(im,'Yeni şapka açıldı: '+HATS[L.reward].t);eR.hidden=false}
    const nx=game.lvl+1<CAMP.length;again.textContent=nx?'Sonraki bölüm':'Tekrar oyna';again.onclick=()=>startGame('camp',nx?game.lvl+1:game.lvl)}
   else{again.textContent='Tekrar dene';again.onclick=()=>startGame('camp',game.lvl)}}
@@ -1613,7 +1615,7 @@ async function stopRemind(){if(!LN)return;try{await LN.cancel({notifications:REM
 async function planRemind(){if(!LN||cfg.notif!==1)return;try{await stopRemind();await LN.schedule({notifications:remindPlan()})}catch(e){}}
 async function askRemind(){if(!LN)return false;let ok=false;
  try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();ok=p.display==='granted'}catch(e){}
- cfg.notif=ok?1:0;saveCfg();refresh();if(ok){planRemind();toast('Hediyen hazır olunca saat 17:00’de haber vereceğim.')}
+ cfg.notif=ok?1:0;saveCfg();refresh();stat('notif_optin',{ok});if(ok){planRemind();toast('Hediyen hazır olunca saat 17:00’de haber vereceğim.')}
  else toast('Bildirim izni verilmedi. İstersen Ayarlar’dan açabilirsin.');if($('loginCal').open)loginUI();return ok}
 $('remindYes').addEventListener('click',()=>{audio();askRemind()});
 $('remindNo').addEventListener('click',()=>{audio();cfg.notif=0;saveCfg();refresh();loginUI()});
@@ -2122,7 +2124,8 @@ function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);
 const HMAX=5,HREG=10*60*1000,xpNeed=l=>100+l*50;
 function levelOf(x){let l=1;while(x>=xpNeed(l)){x-=xpNeed(l);l++}return{l,x,need:xpNeed(l)}}
 function matchXP(end,won){const k=mxp.ko*10+Math.min(40,Math.floor(mxp.dmg/8));return end?k+20+(won?30:0):k}
-function award(won){const before=levelOf(prog.xp||0).l,g=matchXP(true,won);prog.xp=(prog.xp||0)+g;saveProg();cardPoints(g);return{g,before,after:levelOf(prog.xp).l}}
+function award(won){const before=levelOf(prog.xp||0).l,g=matchXP(true,won);prog.xp=(prog.xp||0)+g;saveProg();cardPoints(g);const after=levelOf(prog.xp).l;
+ if(after>before){stat('level_up',{level:after});window.SavrulStats?.setProperty('level',after)}return{g,before,after}}
 function hearts(){let h=prog.hearts;if(!h||typeof h.n!=='number')h=prog.hearts={n:HMAX,t:Date.now()};
  if(h.n>=HMAX){h.n=HMAX;h.t=Date.now();return h}const k=Math.floor((Date.now()-h.t)/HREG);if(k>0){h.n=Math.min(HMAX,h.n+k);h.t=h.n>=HMAX?Date.now():h.t+k*HREG;saveProg()}return h}
 const needHeart=kind=>(kind==='quick'||kind==='custom'||kind==='camp')&&!(kind!=='camp'&&cfg.mode==='2p');
@@ -2558,6 +2561,7 @@ function onlineMatchEnd(){if(state==='over')return;state='over';if(!ON){show('me
  const w=game.timeout?byLives(P):alive.length===1?alive[0]:byLives(P);
  ON.endRes={w:w.i,P:P.map(p=>[p.ko,p.falls,p.lives,p.out?1:0,r0(p.dmg)])};ON.sendT=0;ON.endShown=ON.mid;showOnlineEnd(w.i)}
 function showOnlineEnd(wi){$('pz').hidden=true;$('pause').hidden=true;document.body.classList.remove('playing');daily('online',1);
+ stat('match_end',{kind:'online',won:wi===meI(),ko:P[meI()]?.ko|0,players:P.length,secs:T|0});
  const w=P[wi],me=meI(),youWon=wi===me;if(w&&youWon)cheer(w.appearance?.cheer);showCoins(matchCoins(P[me],youWon,false));showXP(award(youWon),false);
  const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';
  $('eT').textContent=youWon?'Kazandın!':pname(w)+' kazandı!';$('eS').textContent='Çevrimiçi maç · Oda '+(ON?ON.code:'')+(game.timeout?' · Süre doldu':'');
@@ -2662,5 +2666,6 @@ requestAnimationFrame(loop);
 // Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)
 setTimeout(()=>{if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100);
 planRemind();
+stat('app_open',{day:window.SavrulStats?.summary().daysSinceFirst||0,level:levelOf(prog.xp||0).l,camp:prog.camp|0});
 window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP,CAMP,get best(){return best},get clipP(){return clipP}};
 })();

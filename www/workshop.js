@@ -123,11 +123,15 @@ window.SavrulWorkshop = (() => {
   function owned(data, id, cost) {
     return !cost || data.owned.includes(id);
   }
+  /* analitik: varsa olay katmanına bildir (testlerde ve eski sayfalarda yoktur) */
+  const stat = (name, params) => { try { window.SavrulStats?.track(name, params); } catch {} };
+  const spendKind = id => { const head = id.split(':')[0]; return /^\d+$/.test(head) ? 'weapon_' + id.split(':')[2] : head; };
   function unlock(data, id, cost) {
     if (owned(data, id, cost)) return '';
     if (data.coins < cost) return 'Hamur Coin bakiyen yetersiz.';
     data.coins -= cost;
     data.owned.push(id);
+    stat('coins_spend', { item: spendKind(id), amount: cost });
     return '';
   }
   function character(player) {
@@ -217,6 +221,8 @@ window.SavrulWorkshop = (() => {
         next.coins += amount;
         next.credited[id] = true;
         total += amount;
+        const source = id.split(':')[0];
+        if (source !== 'test') stat('coins_earn', { source: ['android', 'ios', 'web'].includes(source) ? 'store' : source, amount });
       }
     });
     return { ...result, amount: result.ok ? total : 0 };
@@ -410,11 +416,12 @@ window.SavrulWorkshop = (() => {
   function grant(next, reward) {
     if (reward.part) {
       const key = reward.part + ':' + reward.id;
-      if (!next.owned.includes(key)) { next.owned.push(key); return reward; }
+      if (!next.owned.includes(key)) { next.owned.push(key); stat('card_item', { item: reward.id }); return reward; }
       next.coins += CARD.dupe;
+      stat('coins_earn', { source: 'card', amount: CARD.dupe });
       return { coins: CARD.dupe, dupe: reward };
     }
-    if (reward.coins) next.coins += reward.coins;
+    if (reward.coins) { next.coins += reward.coins; stat('coins_earn', { source: 'card', amount: reward.coins }); }
     if (reward.clay) next.clay = (next.clay || 0) + reward.clay;
     return reward;
   }
@@ -445,6 +452,8 @@ window.SavrulWorkshop = (() => {
       if (c.gold) return 'Altın Kart zaten açık.';
       if (next.coins < CARD.price) return 'Hamur Coin bakiyen yetersiz.';
       next.coins -= CARD.price;
+      stat('coins_spend', { item: 'card', amount: CARD.price });
+      stat('card_gold', { via: 'coins' });
       c.gold = true;
       next.card = c;
     });
@@ -457,8 +466,8 @@ window.SavrulWorkshop = (() => {
       if (typeof id !== 'string' || !id || Object.hasOwn(next.credited, id)) return;
       const c = cardOf(next, date);
       next.credited[id] = true;
-      if (c.gold) { next.coins += CARD.price; result = 'coins'; }
-      else { c.gold = true; next.card = c; result = 'card'; }
+      if (c.gold) { next.coins += CARD.price; result = 'coins'; stat('coins_earn', { source: 'card_refund', amount: CARD.price }); }
+      else { c.gold = true; next.card = c; result = 'card'; stat('card_gold', { via: 'store' }); }
     });
     return { ...saved, result: saved.ok ? result : 'skip' };
   }
@@ -483,10 +492,11 @@ window.SavrulWorkshop = (() => {
       const l = loginOf(next), key = dayKey(date);
       if (l.last === key) return 'Bugünkü hediyeni aldın. Yarın yine gel!';
       gift = loginGifts[l.n % 7];
-      if (gift.coins) next.coins += gift.coins;
+      if (gift.coins) { next.coins += gift.coins; stat('coins_earn', { source: 'login', amount: gift.coins }); }
       if (gift.clay) next.clay = (next.clay || 0) + gift.clay;
       if (gift.points) { const c = cardOf(next, date); c.xp = Math.min(CARD.tiers * CARD.step, c.xp + gift.points); next.card = c; }
       next.login = { n: l.n + 1, last: key };
+      stat('login_gift', { day: l.n % 7 + 1, total: l.n + 1 });
     });
     return { ...result, gift: result.ok ? gift : null, day: result.ok ? (loginOf(state).n - 1) % 7 : -1 };
   }
