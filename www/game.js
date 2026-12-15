@@ -116,7 +116,10 @@ const FILES=[...MAPS.map(level=>level.bg),...['sandstone','ice','soil','meadow',
  ...['wood','stone','cloud'].flatMap(t=>[`fg_${t}_l`,`fg_${t}_r`,...[0,1,2,3,4,5].map(k=>`deco_${t}_${k}`)])];
 const ok=n=>{const i=IMG[n];return!!(i&&i.complete&&i.naturalWidth>0)};
 const BGT={wood:'#3a143a2a',stone:'#08203c26',cloud:'#0c063016',clay:'#00000000'};
-FILES.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
+FILES.forEach(f=>{const i=new Image();i.decoding='async';
+ // Resmi yüklenirken çöz: ilk maç karesinde çözme takılması ve geç görünme olmasın.
+ i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(done)};i.onerror=()=>done();
+ let counted=false;function done(){if(counted)return;counted=true;
  loaded++;paintQuick();
  if((f==='sc/imprint'||f==='sc/parts'||f==='sc/studio')&&!$('menu').hidden)lobbyPlayer();
  if(loaded===FILES.length){
@@ -126,7 +129,7 @@ FILES.forEach(f=>{const i=new Image();i.onload=i.onerror=()=>{
    drawAvatar($('pfAv'),onCfg.av);
   }
  }
-};i.src='assets/'+f+'.webp';IMG[f]=i});
+}i.src='assets/'+f+'.webp';IMG[f]=i});
 
 /* ---------- screen ---------- */
 let cw,ch,dpr,as0,as,ax,ay;const SA={t:0,r:0,b:0,l:0},cam={x:W/2,y:H/2,z:1};
@@ -2115,7 +2118,25 @@ function eventCounter(){
  const ready=workshop.card().ready;$('toEvents').classList.toggle('card-ready',ready>0);
  const ct=$('cardTab');if(ct)ct.dataset.ready=ready>9?'9+':ready||'';
 }
+/* Ekranların CSS arka plan resimleri ancak ekran ilk açılınca indirilir ve çözülür; bu da
+   atölye, etkinlikler ve maç sonunda resimlerin geç gelmesine yol açıyordu. Oyun resimleri
+   yüklendikten sonra kalanları boş zamanlarda, üçer üçer indirip çözüyoruz. */
+let warmed=false;const warmKeep=[];
+function warmUi(){if(warmed)return;warmed=true;const seen=new Set(),urls=[];
+ const add=u=>{if(!u||seen.has(u)||!/\.(webp|png|jpe?g)(\?|$)/i.test(u))return;seen.add(u);urls.push(u)};
+ for(const sheet of document.styleSheets){let rules;try{rules=sheet.cssRules}catch(e){continue}
+  const walk=list=>{for(const r of list){if(r.cssRules)walk(r.cssRules);const t=r.style?.cssText;if(!t||!t.includes('url('))continue;
+   for(const m of t.matchAll(/url\(["']?([^"')]+)["']?\)/g))if(!m[1].startsWith('data:'))add(new URL(m[1],sheet.href||location.href).href)}};
+  walk(rules)}
+ document.querySelectorAll('img[src]').forEach(im=>{if(!im.complete)add(im.src)});
+ // JS ile sonradan eklenen simgeler (EVI)
+ ['gift','lock','cal','coin','clay','star','trophy','trophy_s','bot','boot','globe','rocket','target','cards'].forEach(n=>add(new URL('assets/ev/'+n+'.webp',location.href).href));
+ add(new URL('assets/sc/pin.webp',location.href).href);
+ let i=0;const next=()=>{if(i>=urls.length)return;const im=new Image();im.decoding='async';im.src=urls[i++];warmKeep.push(im);
+  (im.decode?im.decode():Promise.resolve()).catch(()=>{}).finally(()=>setTimeout(next,16))};
+ for(let k=0;k<3;k++)next()}
 function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);$('inBar').style.width=pc+'%';$('scBar').style.width=pc+'%';$('scLoad').hidden=loaded>=FILES.length;
+ if(loaded>=FILES.length&&!warmed)(window.requestIdleCallback||(f=>setTimeout(f,400)))(warmUi,{timeout:1500});
  if(loaded>=FILES.length&&$('inGo').hidden){$('inGo').hidden=false;$('inBarW').hidden=true;$('inHint').textContent='veya ekranın herhangi bir yerine dokun'}
  if(loaded<FILES.length){q.disabled=true;$('quickT').textContent='Yükleniyor… '+Math.round(loaded/FILES.length*100)+'%';return}
  q.disabled=false;$('quickT').textContent='Hızlı Oyna';
