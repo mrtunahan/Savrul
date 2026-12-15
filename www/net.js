@@ -9,7 +9,7 @@
 window.SavrulNet = (() => {
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const ARTIFACT_URL = 'https://claude.ai/artifact/HjD4R1J3Tb9FMNU68oXN3f';
-  const WEB_URL = 'https://mrtunahan.github.io/Savrul/';
+  const WEB_URL = 'https://oyun.dolcefarniente.com.tr/';
   const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ALPHA[b % ALPHA.length]).join('');
   const cleanCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   const host0 = () => {
