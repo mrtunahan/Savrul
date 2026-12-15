@@ -18,7 +18,7 @@ function open(plugins, config) {
   for (const name of ['workshop', 'coin-store']) {
     runInNewContext(readFileSync(join(__dirname, '../www/' + name + '.js'), 'utf8'), context);
   }
-  return { store: context.window.SavrulCoinStore, balance: context.window.SavrulWorkshop.coins };
+  return { store: context.window.SavrulCoinStore, balance: context.window.SavrulWorkshop.coins, shop: context.window.SavrulWorkshop };
 }
 
 test('installed plugins without mobile keys leave both actions unavailable', async () => {
@@ -111,4 +111,39 @@ test('a match bonus doubles once, needs a finished ad and stops at the daily lim
   while (store.adsLeft()) await store.watchAd();
   await assert.rejects(store.doubleMatch({ sum: 10, id: 'm3' }), /hakkın doldu/);
   await assert.rejects(store.watchAd(), /hakkın doldu/);
+});
+
+test('a gold card bought in the store opens only this month and is never applied twice', async () => {
+  const product = { identifier: 'savrul_hamur_karti', priceString: '₺49,99' };
+  const now = new Date(), old = new Date(now.getFullYear(), now.getMonth() - 1, 15);
+  const records = [{ transactionIdentifier: 'last-month', productIdentifier: product.identifier, purchaseDate: old.toISOString() }];
+  let cancel = true;
+  const Purchases = {
+    async configure() {},
+    async getProducts() { return { products: [product] }; },
+    async purchaseStoreProduct() {
+      if (cancel) throw { userCancelled: true };
+      records.push({ transactionIdentifier: 'card-' + records.length, productIdentifier: product.identifier, purchaseDate: new Date().toISOString() });
+      return this.getCustomerInfo();
+    },
+    async invalidateCustomerInfoCache() {},
+    async getCustomerInfo() { return { customerInfo: { nonSubscriptionTransactions: records } }; }
+  };
+  const { store, balance, shop } = open({ Purchases }, { revenueCatKey: 'test' });
+  assert.equal((await store.products())[0].identifier, 'savrul_hamur_karti');
+  // A restore finds last month's card but does not open this month's.
+  assert.equal(await store.checkTransactions(), 0);
+  assert.equal(shop.card().gold, false);
+  assert.equal(await store.buyCard(product), null);
+  assert.equal(shop.card().gold, false);
+  cancel = false;
+  const coins = balance();
+  assert.equal(await store.buyCard(product), true);
+  assert.equal(shop.card().gold, true);
+  assert.equal(balance(), coins);
+  await store.checkTransactions();
+  assert.equal(balance(), coins);
+  // A second purchase while the card is open returns its price as coins.
+  assert.equal(await store.buyCard(product), true);
+  assert.equal(balance(), coins + 400);
 });

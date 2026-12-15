@@ -507,6 +507,8 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   color: #fff; background: #3f9a2f; box-shadow: 0 .3cqh #256b1b;
 }
 .cfoot { display: flex; align-items: center; gap: 1.6cqw; min-width: 0; }
+.cfoot .cash { height: 100%; --face: linear-gradient(160deg,#c98bff,#8b46d8 60%,#6d22c4); --edge: #4a1290; color: #fff9eb; text-shadow: 0 .2cqh .2cqh #3a0a70; font-size: min(1.9cqw,3.8cqh); }
+.cfoot .cash:disabled { opacity: .6; }
 .cfoot p { margin: 0; flex: 1; font-size: min(1.75cqw,3.3cqh); color: #7a4a24; line-height: 1.15; }
 .call {
   --face: linear-gradient(160deg,#b7f05a,#72cc2a 60%,#4fae16); --edge: #2f7a0c; --shade: #2d6a0a66;
@@ -541,7 +543,7 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   .ccell > img, .ccell > canvas { max-height: 15cqh; }
   .cfoot { flex-direction: column; align-items: stretch; gap: 1.2cqh; }
   .cfoot p { font-size: 3.4cqw; }
-  .call { height: 11cqw; justify-content: center; font-size: 4cqw; }
+  .call, .cfoot .cash { height: 11cqw; justify-content: center; font-size: 4cqw; }
   .evboard .call img { width: 7cqw; }
   #events .evtabs button { font-size: 3.1cqw; }
 }

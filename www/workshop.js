@@ -450,6 +450,19 @@ window.SavrulWorkshop = (() => {
     });
   }
 
+  /* mağazadan alınan Altın Kart: işlem kimliği bir kez işlenir; kart zaten açıksa bedeli coin olarak döner */
+  function giftCard(id, date = new Date()) {
+    let result = 'skip';
+    const saved = change(next => {
+      if (typeof id !== 'string' || !id || Object.hasOwn(next.credited, id)) return;
+      const c = cardOf(next, date);
+      next.credited[id] = true;
+      if (c.gold) { next.coins += CARD.price; result = 'coins'; }
+      else { c.gold = true; next.card = c; result = 'card'; }
+    });
+    return { ...saved, result: saved.ok ? result : 'skip' };
+  }
+
   function extraUses(name, loadout) {
     const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2, gum: 3, swirl: 2, band: 4, rose: 2 };
     return (perLevel[name] || 0) * clipGrade(loadout?.duration);
@@ -472,7 +485,7 @@ window.SavrulWorkshop = (() => {
   function extraSeconds(loadout) { return (loadout?.duration || 0) * 10; }
 
   return { parts, friends, recipes, badges, milestones, album, finishMatch, extraUses, skins, filters, arms, grades, perks, abilities, standard, character, weapon, ability, snapshot, multiplier, extraSeconds,
-    rarities, rarityOf, seasons, card, cardXp, claimTier, claimAll, buyCard, seasonOf, seasonDaysLeft, recipeOpen,
+    rarities, rarityOf, seasons, card, cardXp, claimTier, claimAll, buyCard, giftCard, seasonOf, seasonDaysLeft, recipeOpen,
     characterName, nameCharacter, designs, saveDesign, deleteDesign, wearDesign, wearSetup, shareCode, readCode, DESIGN_SLOTS,
     coins: () => state.coins, owns: (id, cost) => owned(state, id, cost),
     selectPart, blankCharacter, resetCharacter, selectSkin, upgrade, train, credit, pickColor };

@@ -8,6 +8,9 @@ window.SavrulCoinStore = (() => {
   const ads = cap?.Plugins?.AdMob;
   const purchases = cap?.Plugins?.Purchases;
   const packs = { savrul_coin_100: 100, savrul_coin_300: 300, savrul_coin_800: 800 };
+  // The gold Hamur Kartı as a consumable product: it opens the card of the month it was bought in.
+  const cardProduct = 'savrul_hamur_karti';
+  const sameMonth = (iso, now = new Date()) => { const d = new Date(iso); return !isNaN(d) && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); };
   const rewardCoins = 20;
   // Rewarded ads per calendar day, shared by the reward box and the match bonus.
   const dailyAds = 8, adKey = 'savrul-ads';
@@ -42,7 +45,19 @@ window.SavrulCoinStore = (() => {
     });
     await configured;
   }
+  function reconcileCard(transactions = []) {
+    let card = false;
+    for (const t of transactions) {
+      if (t?.productIdentifier !== cardProduct || typeof t.transactionIdentifier !== 'string' || !t.transactionIdentifier) continue;
+      if (!sameMonth(t.purchaseDate)) continue;
+      const r = shop.giftCard(platform + ':' + cardProduct + ':' + t.transactionIdentifier);
+      if (!r.ok) throw new Error(r.message);
+      if (r.result !== 'skip') card = true;
+    }
+    return card;
+  }
   function reconcile(transactions = []) {
+    reconcileCard(transactions);
     const entries = transactions.filter(transaction =>
       typeof transaction?.transactionIdentifier === 'string' &&
       transaction.transactionIdentifier && Object.hasOwn(packs, transaction.productIdentifier)
@@ -58,8 +73,8 @@ window.SavrulCoinStore = (() => {
 
   async function products() {
     await connect();
-    const response = await purchases.getProducts({ productIdentifiers: Object.keys(packs), type: 'NON_SUBSCRIPTION' });
-    return response.products.filter(product => Object.hasOwn(packs, product.identifier));
+    const response = await purchases.getProducts({ productIdentifiers: [...Object.keys(packs), cardProduct], type: 'NON_SUBSCRIPTION' });
+    return response.products.filter(product => Object.hasOwn(packs, product.identifier) || product.identifier === cardProduct);
   }
   async function checkTransactions() {
     return exclusive(async () => {
@@ -75,6 +90,19 @@ window.SavrulCoinStore = (() => {
       try {
         const { customerInfo } = await purchases.purchaseStoreProduct({ product });
         return reconcile(customerInfo?.nonSubscriptionTransactions);
+      } catch (error) {
+        if (error?.userCancelled || String(error?.code) === '1') return null;
+        throw error;
+      }
+    });
+  }
+  // Buys the gold card; true once this month's card is open (or its price came back as coins).
+  async function buyCard(product) {
+    return exclusive(async () => {
+      await connect();
+      try {
+        const { customerInfo } = await purchases.purchaseStoreProduct({ product });
+        return reconcileCard(customerInfo?.nonSubscriptionTransactions);
       } catch (error) {
         if (error?.userCancelled || String(error?.code) === '1') return null;
         throw error;
@@ -128,5 +156,5 @@ window.SavrulCoinStore = (() => {
       }
     });
   }
-  return { packs, rewardCoins, dailyAds, adsLeft, canPurchase, canAdvertise, products, checkTransactions, buy, watchAd, doubleMatch };
+  return { packs, cardProduct, buyCard, rewardCoins, dailyAds, adsLeft, canPurchase, canAdvertise, products, checkTransactions, buy, watchAd, doubleMatch };
 })();

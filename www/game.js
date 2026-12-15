@@ -1979,7 +1979,22 @@ function cardIcon(r){const it=cardItem(r);
  return EVI(r.coins?'coin':'clay')}
 function cardLabel(r){const it=cardItem(r);return it?it.name:'+'+(r.coins||r.clay)}
 function cardSay(r){const it=cardItem(r);return it?(r.part==='skin'?it.name+' kaplama':it.name+' hamuru'):r.coins?r.coins+' Hamur Coin':r.clay+' hamur'}
-let cardBuyArm=0,cardScroll=null;
+let cardBuyArm=0,cardScroll=null,cardShop=null,cardShopBusy=false;
+/* Altın Kartın mağaza ürünü (yalnız mobil uygulamada, RevenueCat ayarlıysa) */
+function cardShopLoad(){const st=window.SavrulCoinStore;if(cardShop||!st?.canPurchase)return;cardShop='loading';
+ st.products().then(list=>{cardShop=list.find(p=>p.identifier===st.cardProduct&&p.priceString?.trim())||'none'}).catch(()=>{cardShop=null})
+  .finally(()=>{if(!$('cardContent').hidden)cardUI(true)})}
+function cardCash(){const st=window.SavrulCoinStore;if(!st?.canPurchase)return null;cardShopLoad();
+ const b=mk('button','cgold cash');b.type='button';const ok=cardShop&&typeof cardShop==='object';
+ b.append(mk('i','cg-star'),mk('span','',cardShopBusy?'Bekleniyor…':ok?'Hemen al · '+cardShop.priceString:cardShop==='loading'?'Fiyat yükleniyor…':'Mağazada yok'));
+ b.disabled=!ok||cardShopBusy;b.setAttribute('aria-label',ok?'Altın Kartı '+cardShop.priceString+' karşılığında satın al':'Altın Kart mağazada şu an yok');
+ b.onclick=async()=>{audio();if(cardShopBusy)return;cardShopBusy=true;cardUI(true);
+  try{const r=await st.buyCard(cardShop);
+   if(r){const n=workshop.card().ready;toast('Altın Kart açıldı!'+(n?' '+n+' ödül seni bekliyor.':''));sfx.pick();buzz(40);confetti()}
+   else if(r===false)toast('Satın alma tamamlanmadı.')}
+  catch(err){toast(err?.message||'Satın alma şu anda yapılamadı.')}
+  finally{cardShopBusy=false;cardUI(true);evBadge('card');eventCounter()}};
+ return b}
 function cardGot(list){const it=list.map(g=>g.dupe?cardSay(g.dupe)+' sende vardı: +'+g.coins+' Hamur Coin':cardSay(g));
  toast(it.length>2?it.length+' ödül alındı: '+it.slice(0,2).join(', ')+'…':'Alındı: '+it.join(', '));sfx.pick();buzz(25);
  if(list.some(g=>g.part||g.dupe)||list.length>2)confetti()}
@@ -2018,6 +2033,7 @@ function cardUI(keep){const c=workshop.card(),box=$('cardContent'),old=box.query
   all.onclick=()=>{audio();const res=workshop.claimAll();if(!res.ok){toast(res.message);return}cardGot(res.rewards);cardUI(true);evBadge('card');eventCounter()};foot.append(all)}
  foot.append(mk('p','',c.gold?'Bu ayın özel ödülleri: '+cardSay({part:'body',id:c.set.body})+' (10. kademe) ve '+cardSay({part:'skin',id:c.set.skin})+' (25. kademe).'
   :'Altın Kart: '+cardSay({part:'body',id:c.set.body})+', '+cardSay({part:'skin',id:c.set.skin})+', 300+ Hamur Coin ve 27 hamur. Geçtiğin kademelerin ödülleri hemen açılır.'));
+ if(!c.gold){const cash=cardCash();if(cash)foot.append(cash)}
  box.append(head,track,foot);
  requestAnimationFrame(()=>{const col=track.children[Math.max(1,first||c.tier+1)];
   track.scrollLeft=cardScroll!=null?cardScroll:col?Math.max(0,col.offsetLeft-rows.offsetWidth-8):0;cardScroll=null})}
