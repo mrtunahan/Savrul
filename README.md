@@ -63,9 +63,12 @@ Oda haritanı değiştirdiğinde Özel Maç seçimin korunur.
 seçebilirsin. Gözleri, saçları ve aksesuarları değiştirebilir, tasarımını kaydedip kodla
 paylaşabilirsin. Yetenekler geliştikçe karaktere kanat, yaylı ayakkabı, zırh ve can simidi takılır.
 
-**Silahlar** bölümünde sekiz oyuncak var. Sakız Balığı’nın topları yüzeyden seker,
+**Silahlar** bölümünde dokuz oyuncak var. Sakız Balığı’nın topları yüzeyden seker,
 Şeker Çarkı isabet etmezse geri döner, Bulut Bandosu dalga çizerek ilerleyen notalar çıkarır.
-Üçü de maç sandıklarında, antrenmanda ve çevrimiçi başlangıç seçiminde yer alır.
+[Gül Yayı](docs/menuler/gul-yayi.webp) hafif bir kavis çizen gül okları atar.
+İsabet yerinde papatyalar açar. Bahar yeli eklentisi her seviyede menzili %10 artırır.
+Sandıktan çıkan yay 10 kez kullanılabilir. Her pil seviyesi 2 kullanım daha ekler.
+Bu dört oyuncağı da maç sandıklarında, antrenmanda ve [çevrimiçi başlangıç seçiminde](docs/menuler/gul-yayi-oda.webp) bulabilirsin.
 
 **Eklentileri dene** düğmesi sonraki seviyeyi ücretsiz gösterir. Yükseltmeyi satın aldığında
 parça takılır. Üzerindeki sarı noktalar seviyeyi gösterir. Her oyuncağın özel yeteneğini
@@ -75,7 +78,7 @@ Sandık oyuncağının başlangıç süresi 45 saniyedir. Her pil seviyesi 10 sa
 Süre veya kullanım hakkı bitince tabancaya dönersin.
 
 Güç yükseltmeleri bilgisayara karşı Hızlı Oyna ve Özel Maç’ta etkindir. Antrenmanda
-satın aldığın yükseltmelerle sekiz oyuncağı da deneyebilirsin. Çevrimiçi ve aynı cihazda iki kişilik maçlarda yalnızca
+satın aldığın yükseltmelerle dokuz oyuncağı da deneyebilirsin. Çevrimiçi ve aynı cihazda iki kişilik maçlarda yalnızca
 görünüş ve kaplamalar korunur. Çevrimiçi bir odada 2–5 oyuncu yer alabilir.
 Karakter ve silahını seçtikten sonra oda açabilir veya 5 karakterli kodla katılabilirsin.
 
@@ -85,6 +88,17 @@ oyun ekranına geç. Kazandığın Coin’ler otomatik eklenir. Ödüllü reklam
 
 [Dükkân](docs/menuler/dukkan.webp) yalnızca 100, 300 ve 800 Hamur Coin paketlerini
 ve satın alma işlemlerini içerir. Bir paket için mağazadan fiyat gelene kadar o paketi satın alamazsın.
+
+### Arena ipuçları
+
+[Pervanenin önündeki oklar](docs/menuler/arena-destek.webp) rüzgârın yönünü gösterir.
+Testere kesik çizgiyi izler. [Dikenler ve lav](docs/menuler/arena-tuzaklari.webp)
+yalnızca platforma bastığında etkili olur. Kalkan veya atılma sırasında tuzak hasarı almazsın.
+
+Hızlı Oyna, Özel Maç ve çevrimiçi maçlarda canın liderden azsa portrendeki yeşil
+kalp destek seviyeni gösterir. Daha az savrulursun ve geri döndüğünde daha uzun
+süre korunursun. Yeşil paraşütlü sandık sana yakın bir yere inmeye çalışır.
+Sandığı ilk dokunan oyuncu alır.
 
 ### Ödüllü reklam ve Coin paketlerini etkinleştirme
 

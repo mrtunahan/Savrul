@@ -1,10 +1,15 @@
 'use strict';
 
-/* The host simulates the three toys. Guests draw the positions and velocities
+/* The host simulates the toys. Guests draw the positions and velocities
    already sent in the match snapshot, including turns and bounces. */
 const SavrulToys = (() => {
   function launch(b, level) {
-    if (b.t === 'gum') {
+    if (b.t === 'rose') {
+      // A shallow arc relative to the aim line, even for shots to the left.
+      const wind = 1 + .1 * level;
+      b.vx *= wind;
+      b.vy = b.vy * wind - 92;
+    } else if (b.t === 'gum') {
       b.bounces = 1 + level;
       b.vy -= 115;
     } else if (b.t === 'swirl') {
@@ -21,9 +26,10 @@ const SavrulToys = (() => {
   }
 
   function step(b, dt) {
-    if (b.t === 'gum') {
-      const dy = b.vy * dt + 480 * dt * dt;
-      b.vy += 960 * dt;
+    if (b.t === 'gum' || b.t === 'rose') {
+      const gravity = b.t === 'rose' ? 250 : 960;
+      const dy = b.vy * dt + gravity * dt * dt / 2;
+      b.vy += gravity * dt;
       return { dx: b.vx * dt, dy };
     }
     if (b.t === 'swirl' && b.turn != null && b.l - dt <= b.turn) {

@@ -32,7 +32,7 @@
 .at-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 0; padding: 4px 4px 6px; min-height: 0;
   border-radius: 18px; font-size: 12px; line-height: 1.15; animation: atRise .35s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--i,0) * 35ms); }
 .at-tile canvas { position: static; width: 100%; height: 64px; display: block; pointer-events: none; }
-.at-tile b { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-tile b { font-weight: 700; max-width: 100%; white-space: normal; line-height:1.14; overflow-wrap:anywhere; text-wrap:balance; }
 .at-tile .price { display: inline-flex; align-items: center; gap: 3px; margin-top: 2px; font: 800 12px var(--fd); color: #6b4208;
   background: #f7c94866; border-radius: 10px; padding: 0 7px; }
 .at-tile .own { margin-top: 2px; font: 700 11px var(--fd); color: #2a7a40; }
@@ -55,14 +55,14 @@
 .at-up small { display: block; line-height: 1.2; }
 .at-up small.nx { color: #2a7a40; font-weight: 700; opacity: 1; }
 .at-chips button.chip-up:not([aria-pressed=true]) { background: var(--grain), linear-gradient(#ffe48a, #f7c948); box-shadow: inset 0 2px 0 #fff8, 0 3px 0 #c9971c; }
-.at-up strong { display: block; font-size: 14px; line-height: 1.1; }
-.at-up small { font-size: 12px; opacity: .8; }
+.at-up strong { display: block; font-size: clamp(14px,1.72cqw,18px); line-height: 1.12; text-wrap:balance; }
+.at-up small { font-size: clamp(12px,1.45cqw,16px); font-weight:600; opacity:.94; }
 .pips { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
 .pips i { width: 11px; height: 11px; border-radius: 50%; background: #e3d3b4; box-shadow: inset 0 1px 0 #0002; }
 .pips i.on { background: radial-gradient(circle at 35% 30%, #fff3b0, #f3a33a 60%, #d0641c); box-shadow: 0 1px 0 #9a4a10; }
 .at-up button { min-height: 38px; padding: 0 10px; font-size: 13px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
-.at-note { font-size: 12px; opacity: .8; margin: 2px 4px 6px; line-height: 1.3; }
-.at-wide { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; margin: 4px 0 8px; }
+.at-note { font-size: clamp(12px,1.52cqw,16px); font-weight:650; opacity:.95; margin: 2px 4px 6px; line-height: 1.3; }
+.at-wide { width: 100%; padding: 6px 8px; line-height: 1.16; text-wrap:balance; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; margin: 4px 0 8px; }
 /* dokunma kırıntıları (sahnesiz geri bildirim) */
 .at-bit { position: fixed; z-index: 80; pointer-events: none; border-radius: 50%; box-shadow: inset -1px -2px 0 #0000002a, inset 1px 1px 0 #ffffff66; }
 /* yükseltme bölümleri tam genişlikte iki sütun */
@@ -125,9 +125,9 @@
 .tn.off { opacity: .8; }
 .tn[aria-pressed=true]::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; box-shadow: 0 0 0 4px #8b46d8, 0 0 14px #8b46d8aa; pointer-events: none; }
 @keyframes atSpin { to { transform: rotate(360deg); } }
-.tl { position: absolute; transform: translate(-50%, calc(-100% - 7px)); font: 800 11px/1 var(--fd); color: #7b3a12; white-space: nowrap; pointer-events: none;
+.tl { position: absolute; transform: translate(-50%, -50%); font: 800 clamp(11px,1.65cqw,16px)/1.1 var(--fd); color: #7b3a12; white-space: nowrap; pointer-events: none;
   padding: 2px 6px; border-radius: 8px; background: #fff6e6d9; }
-.at-node { position: sticky; bottom: -14px; z-index: 2; margin-bottom: 6px; box-shadow: inset 0 2px 0 #fff, 0 -3px 10px #7b3a1222, 0 3px 0 var(--clayd); }
+.at-node { position: relative; margin-bottom: 6px; box-shadow: inset 0 2px 0 #fff, 0 -3px 10px #7b3a1222, 0 3px 0 var(--clayd); }
 .at-wide.at-train { min-height: 42px; color: #1d4e2c; background: var(--grain), linear-gradient(#d8f5c8, #aee59a); box-shadow: inset 0 2px 0 #fff9, 0 4px 0 #5fa04a; }
 .at-wide.at-train canvas.ic { width: 26px; height: 26px; position: static; pointer-events: none; }
 /* tasarımlarım */
@@ -147,7 +147,7 @@
 .at-slot .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 4px; }
 .at-slot .acts button { min-height: 32px; padding: 0 9px; font-size: 12px; border-radius: 11px; }
 .at-code { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.at-code .code { flex: 1; min-width: 0; height: 40px; display: grid; place-items: center; border-radius: 12px; font: 800 18px/1 var(--fd); letter-spacing: .08em;
+.at-code .code { flex: 1; min-width: 0; height: 40px; display: grid; place-items: center; border-radius: 12px; font: 800 clamp(13px,1.96cqw,18px)/1 var(--fd); letter-spacing: .015em;
   color: #4b2380; background: var(--grain), linear-gradient(#f3e8ff, #e4d2fb); box-shadow: inset 0 2px 0 #fff, 0 3px 0 #b9a0dc;
   user-select: all; -webkit-user-select: all; overflow: hidden; white-space: nowrap; }
 .at-code input { text-transform: uppercase; letter-spacing: .06em; }
@@ -163,20 +163,20 @@
 .at-season.sonbahar { background: var(--grain), linear-gradient(100deg, #b8501a, #e8731c); }
 @media (prefers-reduced-motion: reduce) { .rar.legendary, .tn.next::after { animation: none; } }
 @media (max-height: 430px) and (orientation: landscape) {
-  .at-tree { height: 152px; }
+  .at-tree { height: 192px; }
   .tn, .tn canvas.ic { width: 34px; height: 34px; } .tn { margin: -17px 0 0 -17px; }
   .tn i { min-width: 15px; height: 15px; font-size: 10px; line-height: 15px; }
-  .tl { font-size: 10px; transform: translate(-50%, calc(-100% - 4px)); }
-  .at-abil-note { display: none; }
+  .tl { font-size: 11px; }
+  .at-abil-note { margin-bottom: 6px; }
   .at-node { padding: 4px 8px; } .at-node small.was { display: none; }
 }
 /* antrenman: silah seçimi + bitir */
-#trainBar { position: fixed; left: 50%; top: calc(58px + var(--sat, 0px)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 5px;
+#trainBar { position: fixed; width:max-content; left:calc((100% + var(--sal) - var(--sar)) / 2); top: calc(58px + var(--sat, 0px)); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 5px;
   padding: 4px 6px 4px 12px; border-radius: 18px; background: #2a2118cc; box-shadow: 0 4px 12px #0005; }
 #trainBar[hidden] { display: none; }
 #trainBar b { font: 800 13px var(--fd); color: #fff6e6; margin-right: 4px; }
 #trainBar button { min-height: 38px; height: 38px; width: 44px; padding: 0; border-radius: 12px; border-width: 2px; box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center; }
 #trainBar button canvas { position:static; width: 34px; height: 26px; object-fit: contain; pointer-events: none; }
 #trainBar button[aria-pressed=true] { background: #ffe48a; box-shadow: 0 3px 0 var(--ink), 0 0 0 2px #f3c13a; }
-#trainBar #trainEnd { width: auto; padding: 0 12px; font-size: 14px; color: #fff; background: var(--green); }
+#trainBar #trainEnd { flex:none; width: auto; padding: 0 12px; font-size: 14px; color: #fff; background: var(--green); }
 @media (max-height: 430px) { #trainBar { top: calc(54px + var(--sat, 0px)); padding: 3px 5px; } #trainBar b { display: none; } #trainBar button { height: 34px; min-height: 34px; width: 40px; } #trainBar b { font-size: 12px; } }
