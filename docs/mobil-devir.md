@@ -44,7 +44,7 @@ Kayıt sırasıyla İstanbul, Kyoto, İzlanda ve Bulutlar arenalarındaki kontro
 - Etkinlikler → Sezon ve koleksiyon ekranında 14 kart ve dört kalıcı başarım var. Tek kişilik ve çevrimiçi tamamlanan maçlar birer hamur verir. Aynı ayın 3., 7. ve 14. maçında üçer ek hamur, her yeni başarımda iki ek hamur kazanılır. Ay cihazın yerel takvimine göre değişir. Hamur, kartlar ve başarımlar kalıcıdır.
 - Atölye → Karakter → Üret bölümünde Yay adımı 3 hamur ve 10 Hamur Coin, Lagün 5 hamur ve 15 Hamur Coin, Çifte dönüş 7 hamur ve 20 Hamur Coin gerektirir. Satın alma, malzeme tüketimi ve kuşanma aynı yerel kayıt işleminde yapılır.
 - Kayıtlar `savrul-workshop-v1`, `savrul-prog`, `savrul-online` ve `savrul-cfg` anahtarlarında tutulur. Atölye cihazdaki ana profile aittir. İkinci yerel oyuncu misafir olarak oynar.
-- Geliştirme sürümünde mevcut tek seferlik 5.000 test coini açık. Yayına hazırlıkta `www/workshop.js` içindeki `SAVRUL_TEST_COINS` değerini ve önceden verilmiş test bakiyelerini gözden geçir. `www/coin-config.js` canlı reklam ve satın alma kimliklerini bekliyor.
+- Test coini kapalı (`www/workshop.js` içinde `SAVRUL_TEST_COINS = 0`). Daha önce 5.000 test coini almış cihazlar bu bakiyeyi korur; temiz bir deneme için uygulama verisini sil. `www/coin-config.js` canlı reklam ve satın alma kimliklerini bekliyor.
 
 ## Doğrulama
 

@@ -530,5 +530,5 @@ window.SavrulWorkshop = (() => {
 })();
 
 // Deneme bakiyesi: her cihaza bir kez eklenir. Yayından önce 0 yap.
-const SAVRUL_TEST_COINS = 5000;
+const SAVRUL_TEST_COINS = 0;
 if (SAVRUL_TEST_COINS) window.SavrulWorkshop.credit([{ id: 'test:grant-5000', amount: SAVRUL_TEST_COINS }]);
