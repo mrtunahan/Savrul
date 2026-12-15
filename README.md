@@ -50,8 +50,9 @@ App Store için Xcode simülatöründen ayrıca 6,7 inç ekran görüntüsü alm
 
 ## Profil ve oda ayarları
 
-Lobide [profiline](docs/menuler/profil.webp) dokunarak adını değiştirip karakterini
-veya 12 portreden birini seçebilirsin. **Çevrimiçi → Oda kur → Seç** ekranında
+[Lobide](docs/menuler/lobi-mobil.webp) adının yanındaki kaleme veya profil kartına
+dokunarak [profilini](docs/menuler/profil.webp) açabilirsin. Adını değiştirebilir,
+karakterini veya 12 portreden birini seçebilirsin. **Çevrimiçi → Oda kur → Seç** ekranında
 [14 arena ve rastgele harita](docs/menuler/oda-haritalari.webp) bulunur.
 Oda haritanı değiştirdiğinde Özel Maç seçimin korunur.
 
@@ -73,7 +74,14 @@ bölüme geçebilirsin.
 
 **Karakter → Hamur dostları** bölümünden Mırmır, Vızvız, Çıtır veya Pofin’i ücretsiz
 seçebilirsin. Gözleri, saçları ve aksesuarları değiştirebilir, tasarımını kaydedip kodla
-paylaşabilirsin. Yetenekler geliştikçe karaktere kanat, yaylı ayakkabı, zırh ve can simidi takılır.
+paylaşabilirsin. Öğrendiğin yeteneklerin simgeleri tezgâhın solunda görünür.
+
+**Karakter → [Baş üstü](docs/menuler/bas-ustu.webp)** bölümünden kuş, yıldız, papatya,
+tüy, şimşek veya kar tanelerini ücretsiz seçebilirsin. **Hepsi** altı süsü birlikte
+[başının üzerinde döndürür](docs/menuler/bas-ustu.gif). **Yok** ile süsleri kaldırabilirsin.
+Şapkan ve diğer giysilerin değişmez. Seçimin tasarımına ve paylaşım koduna kaydedilir.
+Çevrimiçi maçta kendi tasarımını kullanmak için **Atölyem**’i seç.
+Cihazın hareketi azalt ayarı açıkken süsler sabit durur.
 
 **Silahlar** bölümünde dokuz oyuncak var. Sakız Balığı’nın topları yüzeyden seker,
 Şeker Çarkı isabet etmezse geri döner, Bulut Bandosu dalga çizerek ilerleyen notalar çıkarır.

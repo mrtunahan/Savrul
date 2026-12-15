@@ -426,6 +426,11 @@
 .at-friends .at-tile { background: var(--evgrain), linear-gradient(#fff9e8,#ffdca3); }
 .at-friends .at-tile b { font-size: clamp(12px,1.75cqw,17px); }
 .at-friends .at-tile .own { font-size: clamp(10px,1.52cqw,13px); }
+.atelier-panel .at-orbits .at-tile canvas { width:min(98%,clamp(45px,13.5cqh,99px)); height:clamp(30px,9cqh,66px); object-fit:contain; }
+.atelier-panel .at-orbits .at-tile { padding: .5cqh .3cqw; }
+@media (orientation:landscape) and (max-height: 370px) {
+  .atelier-panel .at-orbits .own { display:none; }
+}
 .atelier-panel .at-parts { display:flex; align-items:center; justify-content:space-between; gap:5px; }
 .at-parts button { font-size:clamp(12px,1.65cqw,16px); min-height:36px; padding:0 12px; background:var(--evgrain),linear-gradient(#fff28d,#ffc125); box-shadow:0 3px #d7890e; }
 .at-parts button[aria-pressed=true] { background:var(--evgrain),var(--plum); color:white; box-shadow:0 3px #581488; }

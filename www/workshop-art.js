@@ -391,16 +391,135 @@ window.SavrulWorkshopArt = (() => {
     }
   }
 
-  // These sit outside the face so eyes, hair and the held toy stay readable.
-  function gear(g, levels, x, feet, size) {
-    if (!levels) return;
-    const {speed,jump,armor,guard} = levels;
-    g.save(); g.translate(x,feet); g.scale(size/100,size/100);
-    if (speed) part(g,'speed',-42,-52,29+speed*4,speed);
-    if (armor) part(g,'armor',-32,-29,19+armor*3,armor);
-    if (guard) part(g,'guard',20,-10,17+guard*3,guard);
-    if (jump) part(g,'jump',-16,-9,21+jump*3,jump);
-    g.restore();
+  // Headroom in multiples of the character's drawing size, measured from the feet.
+  const hatTop = { crown:1.21, wizard:1.47, sunhat:1.41, beanie:1.32, halo:1.2, flower:1.04, leaf:1.04 };
+  function headHeight(setup) {
+    return Math.max(.93, hatTop[setup.accessory] || 0,
+      setup.ears==='bunny' ? 1.31 : 0,
+      setup.hair && setup.hair!=='none' ? 1.21 : 0,
+      setup.body==='bee' || setup.body==='cat' ? 1.12 : setup.body==='dino' ? 1.08 : 0);
+  }
+
+  // Sculpt each accessory once and reuse its transparent sprite on every screen.
+  const orbitSprites = new Map();
+  const orbitPieces = ['bird','star','daisy','feather','bolt','snow'];
+  function orbitSprite(id, flap) {
+    const key = id==='bird' ? id+flap : id;
+    if (orbitSprites.has(key)) return orbitSprites.get(key);
+    const cv = document.createElement('canvas');
+    cv.width=cv.height=128;
+    const g=cv.getContext('2d');
+    g.translate(64,64);
+    if (id==='bird') {
+      clay(g,-36,7,21,9,'#1262bc',.55);
+      clay(g,-33,14,19,8,'#20bfff',.08);
+      clay(g,6,5,39,33,'#159ce9',-.35);
+      clay(g,18,19,25,17,'#ffefc0',-.48);
+      clay(g,21,-13,27,26,'#24b9fa');
+      clay(g,15,-37,8,13,'#16a7e5',-.8);
+      clay(g,46,-7,13,8,'#ff9420');
+      clay(g,27,-15,8,10,ink);
+      dot(g,29,-18,3,3,'#fff');
+      clay(g,15,-4,8,5,'#ff8585');
+      clay(g,-13,2-flap*7,26,15,'#1959d3',.15+flap*.55);
+      clay(g,-13,-3-flap*7,18,8,'#53d7ff',.15+flap*.55);
+    } else if (id==='daisy') {
+      for (let i=0;i<8;i++) {
+        const a=i*TAU/8;
+        clay(g,Math.cos(a)*31,Math.sin(a)*31,26,15,'#fff6e5',a);
+      }
+      clay(g,0,0,24,24,'#ffab09',0,true,null,relief);
+    } else if (id==='feather') {
+      g.rotate(.68);
+      for (const side of [-1,1]) {
+        for (let i=0;i<5;i++) {
+          clay(g,side*(i===0?8:14),-35+i*14,i===0?10:12,22,
+            ['#f691ee','#e267f7','#c044e7','#a030d0','#8622bd'][i],side*(i===0?.25:.65));
+        }
+      }
+      rope(g,'#ffe2fe',8,[[0,-39],[0,28],[-4,54]]);
+    } else if (id==='snow') {
+      for (let i=0;i<6;i++) {
+        rope(g,'#149ddd',15,[[0,0],[0,-51]]);
+        rope(g,'#51dafa',11,[[-14,-40],[0,-26],[14,-40]]);
+        rope(g,'#e6fdff',5,[[0,0],[0,-49]]);
+        g.rotate(TAU/6);
+      }
+      clay(g,0,0,15,15,'#acfbff');
+    } else {
+      const bolt = id==='bolt';
+      const points = bolt ? [[-5,-48],[33,-48],[5,-8],[38,-8],[-28,49],[-10,8],[-38,8]] :
+        Array.from({length:10},(_,i)=>{
+          const a=i*TAU/10-Math.PI/2, r=i%2?26:50;
+          return [r*Math.cos(a),r*Math.sin(a)];
+        });
+      g.lineJoin='round';g.lineWidth=16;
+      for (const raised of [false,true]) {
+        g.beginPath();
+        for (const [x,y] of points) g.lineTo(x,y+(raised?-2:4));
+        g.closePath();
+        const gold=g.createLinearGradient(0,-52,8,44);
+        gold.addColorStop(0,'#fff380');gold.addColorStop(.38,'#ffdc23');gold.addColorStop(1,'#ff9b07');
+        g.fillStyle=g.strokeStyle=raised?gold:'#cd5611';g.stroke();g.fill();
+      }
+      rope(g,'#fff7b4',6,bolt ? [[-17,-20],[-4,-43],[14,-43]] : [[-34,-13],[-15,-16],[-6,-34]]);
+      if (!bolt) {
+        for(const x of [-12,12]) clay(g,x,-3,4,7,ink);
+        groove(g,4,()=>{g.beginPath();g.moveTo(-6,9);g.quadraticCurveTo(0,17,6,9)});
+      }
+    }
+    orbitSprites.set(key,cv);
+    return cv;
+  }
+
+  function orbitIcon(g,id,x,y,size,flap=0) {
+    if (id==='none') {
+      g.save();g.translate(x,y);g.scale(size/100,size/100);
+      const ring=Array.from({length:33},(_,i)=>[Math.cos(i*TAU/32)*36,Math.sin(i*TAU/32)*36]);
+      rope(g,'#ee5354',13,ring);rope(g,'#ee5354',13,[[-25,25],[25,-25]]);
+      g.restore();
+    } else if (id==='all') {
+      orbitPieces.forEach((k,i)=>orbitIcon(g,k,x+(i%3-1)*size*.47,y+(i<3?-.24:.24)*size,size*.49));
+    } else {
+      g.drawImage(orbitSprite(id,flap),x-size/2,y-size/2,size,size);
+    }
+  }
+
+  // A circle seen from the side. The front half is slightly larger and drawn last.
+  const orbitHeight=.85;
+  function hasOrbit(setup) {
+    return setup?.orbit==='all' || orbitPieces.includes(setup?.orbit);
+  }
+  function orbitLayout(id,time) {
+    const t=reducedMotion.matches ? 0 : time;
+    const count=id==='all' ? orbitPieces.length : id==='bird' ? 1 : 3;
+    const items=[];
+    for(let i=0;i<count;i++){
+      const key=id==='all'?orbitPieces[i]:id;
+      const angle=t*TAU/4+i*TAU/count, depth=Math.sin(angle);
+      const width=(id==='all'?.25:key==='bird'?.39:.32)*(1+.1*depth);
+      items.push({key, angle, x:.61*Math.cos(angle), y:-.45+.22*depth, width});
+    }
+    return items.sort((a,b)=>a.y-b.y);
+  }
+  function drawOrbit(g,setup,x,head,size,time=0) {
+    if (!hasOrbit(setup)) return Infinity;
+    const t=reducedMotion.matches ? 0 : time;
+    for (const item of orbitLayout(setup.orbit,t)) {
+      const {key,angle,width}=item;
+      if (!reducedMotion.matches && setup.orbit!=='all') {
+        for(let i=0;i<3;i++) {
+          const a=angle-.39-i*.16, r=size*(.03-i*.008);
+          dot(g,x+size*.61*Math.cos(a),head+size*(-.45+.22*Math.sin(a)),r,r,'#fff2a5');
+        }
+      }
+      g.save();g.translate(x+item.x*size,head+item.y*size);
+      if (key==='bird' && Math.sin(angle)>.001) g.scale(-1,1);
+      g.rotate(key==='snow'||key==='daisy' ? t*TAU/4 : .14*Math.sin(angle*2));
+      orbitIcon(g,key,0,0,size*width,Math.round(Math.sin(t*TAU*3)));
+      g.restore();
+    }
+    return head-size*orbitHeight;
   }
 
   // Faces and clothing remain editable. Turn the distinctive features with the head.
@@ -495,7 +614,7 @@ window.SavrulWorkshopArt = (() => {
   function paint(ctx, setup, x, y, size, opts = {}) {
     const color=shop.pickColor(setup.body), pattern=PATTERNS[setup.body]?setup.body:null;
     const frame=opts.frame || 0, tick=opts.time || 0;
-    const pose=opts.cheer ? cheerPose(opts.cheer, opts.cheerTime ?? tick) : null;
+    const pose=opts.pose ?? (opts.cheer ? cheerPose(opts.cheer, opts.cheerTime ?? tick) : null);
     const walking=frame===1||frame===2, air=frame===3||frame===4||frame===6;
     const wave=reducedMotion.matches?0:Math.sin(tick*9);
     const slide=setup.motion==='slide';
@@ -513,10 +632,12 @@ window.SavrulWorkshopArt = (() => {
     ctx.scale(size/100,size/100);
     if(pose)ctx.scale(pose.sx,pose.sy);
     if(setup.motion==='wobble'&&frame!==5)ctx.rotate(wave*.085);
+    let springLift=0, squash=1;
     if(setup.motion==='spring'&&!air&&frame!==5&&!reducedMotion.matches){
       const hop=Math.abs(Math.sin(tick*8));
-      const squash=1+(hop-.55)*(walking?.32:.10);
-      ctx.translate(0,-hop*(walking?12:3));
+      squash=1+(hop-.55)*(walking?.32:.10);
+      springLift=hop*(walking?12:3);
+      ctx.translate(0,-springLift);
       ctx.scale(1/squash,squash);
     }
     if(frame===4)ctx.rotate(.28);
@@ -717,8 +838,6 @@ window.SavrulWorkshopArt = (() => {
         clay(ctx,foot.x,foot.y,11,13,footColor,side*.39,true,pattern);
       }
     }
-    // Gear follows the character's motion, including crouches and jumps.
-    gear(ctx,opts.abilities,0,frame===4?3:14,100);
     const mouth={x:m.x,y:m.y};
     ctx.restore();
     if(opts.bubble&&pose&&CHEER_WORDS[opts.cheer]){
@@ -728,6 +847,10 @@ window.SavrulWorkshopArt = (() => {
         bubble(ctx,x+(pose.dx+mouth.x*pose.sx)*sc,y-(lift+14)*sc+mouth.y*sc,CHEER_WORDS[opts.cheer],sc*.9,age,opts.maxX);
       }
     }
+    const height = .14 + (headHeight(setup)-.14)*ry;
+    const top = y - size*(lift/100 + (pose?.sy ?? 1)*(springLift/100 + height*squash));
+    if (opts.orbit) drawOrbit(ctx,setup,x+(pose?.dx || 0)*size/100,top,size,tick);
+    return top;
   }
 
   /* ---------- silahlar ---------- */
@@ -901,5 +1024,5 @@ window.SavrulWorkshopArt = (() => {
       ctx.restore();
     }
   }
-  return { paint, part, gear, garden, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
+  return { paint, part, drawOrbit, orbitLayout, orbitIcon, hasOrbit, orbitHeight, headHeight, garden, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
 })();

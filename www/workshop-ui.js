@@ -336,7 +336,11 @@ window.SavrulAtelier = (() => {
       } else acts.append(btn('Buraya kaydet', store, { value: 'save:' + i }));
       card.append(acts); slots.append(card);
       thumb(cv, (g, w, h) => {
-        if (d) { kit.shadow(g, w / 2, h * .93, w * .26, h * .06, .3); art.paint(g, d.setup, w / 2, h * .94, h * .66, { frame: 0, time: 0, yaw: .35 }); }
+        if (d) {
+          kit.shadow(g, w / 2, h * .93, w * .26, h * .06, .3);
+          const size=art.hasOrbit(d.setup) ? .92/(art.headHeight(d.setup)+art.orbitHeight) : .66;
+          art.paint(g, d.setup, w / 2, h * .94, h * size, { frame: 0, time: 0, yaw: .35, orbit:true });
+        }
         else { g.setLineDash([6, 5]); g.lineWidth = 2; g.strokeStyle = '#c9a77a'; g.beginPath(); g.ellipse(w / 2, h * .55, h * .3, h * .3, 0, 0, 7); g.stroke();
           g.font = '800 22px "Baloo 2",sans-serif'; g.fillStyle = '#c9a77a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+', w / 2, h * .56); }
       });
@@ -392,7 +396,7 @@ window.SavrulAtelier = (() => {
     buyBar();
   }
 
-  const CHIP_DOT = { eyes: '#2b2118', ears: '#f07aa8', mouth: '#e23b36', motion: '#2563eb', accessory: '#f3c13a', cheer: '#8b46d8', hair: '#593644' };
+  const CHIP_DOT = { orbit: '#14b9ec', eyes: '#2b2118', ears: '#f07aa8', mouth: '#e23b36', motion: '#2563eb', accessory: '#f3c13a', cheer: '#8b46d8', hair: '#593644' };
   // Dar ekranlarda yatay kaydırmaya ek olarak tek dokunuşla kategori değiştir.
   function categories(chips) {
     const bar = el('div', '', 'at-categories');
@@ -418,7 +422,9 @@ window.SavrulAtelier = (() => {
     special('Yetenekler', 'abilities', 'chip-up', '#8b46d8');
     special('Üret', 'recipes', '', '#2a9d5c');
     special('Tasarımlarım', 'designs', '', '#f08a24');
-    for (const [key, group] of Object.entries(shop.parts)) {
+    const tabs = ['body','orbit',...Object.keys(shop.parts).filter(k => k!=='body' && k!=='orbit')];
+    for (const key of tabs) {
+      const group = shop.parts[key];
       const b = btn(group.name, () => { category = key; trial = null; choices.scrollTop = 0; render(); }, { pressed: category === key, cls: 'tubchip', value: 'cat:' + key });
       b.style.setProperty('--dot', key === 'body' ? shop.pickColor(savedSetup().body) : CHIP_DOT[key]); chips.append(b);
     }
@@ -440,8 +446,9 @@ window.SavrulAtelier = (() => {
       choices.append(el('div','Hamur dostları','at-h'),friends);
     }
     const head = el('div', '', 'at-h');
-    head.append(group.name, el('small', category === 'cheer' ? 'Kazanınca dans eder ve bağırır' : category === 'motion' ? 'Tezgâhta yürüyüşünü izle' : 'Dokun ya da tezgâha sürükle'));
-    const grid = el('div', '', 'at-grid');
+    const hints = { cheer:'Kazanınca dans eder ve bağırır', motion:'Tezgâhta yürüyüşünü izle' };
+    head.append(group.name, el('small', hints[category] || 'Dokun ya da tezgâha sürükle'));
+    const grid = el('div', '', category==='orbit' ? 'at-grid at-friends at-orbits' : 'at-grid');
     group.items.forEach((item, i) => {
       const owned = shop.owns(category + ':' + item.id, item.cost);
       if (shop.friends.includes(item) || (item.clay && !owned)) return;
@@ -452,6 +459,10 @@ window.SavrulAtelier = (() => {
         trialOn: trial && trial.part === part && trial.id === item.id,
         onClick: () => select(part, item), onDrop: () => select(part, item),
         draw: (g, w, h) => {
+          if (part === 'orbit') {
+            art.orbitIcon(g,item.id,w/2,h/2,Math.min(w/(item.id==='all'?1.5:1),h)*.98);
+            return;
+          }
           const s = thumbSetup(part, item.id);
           if (part === 'body') { kit.shadow(g, w / 2, h * .86, h * .34, h * .08, .28); art.clay(g, w / 2, h / 2, h * .38, h * .36, item.color, 0, true, art.PATTERNS[item.id] ? item.id : null); return; }
           const big = ['eyes', 'mouth', 'accessory', 'hair', 'ears'].includes(part);
@@ -462,7 +473,8 @@ window.SavrulAtelier = (() => {
         }
       });
     });
-    choices.append(head, grid);
+    if (category !== 'orbit') choices.append(head);
+    choices.append(grid);
     const row = el('div', '', 'at-chips'); row.style.marginTop = '10px';
     if (shop.character(PLAYER)) row.append(btn('Hazır karaktere dön', () => { trial = null; shop.resetCharacter(PLAYER); pop(); stage.play('pop'); render(); }));
     else row.append(btn('Boş hamurla başla', () => { trial = null; shop.blankCharacter(PLAYER); pop(); burst(10); stage.play('pop'); render(); }));

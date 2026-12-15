@@ -277,3 +277,20 @@ test('nine toys keep network order, apply new attachments in solo play and keep 
     assert.equal(restored.snapshot(1,true).loadout[id].perk,0);
   }
 });
+
+test('head accessories persist independently of clothing and abilities, including old share codes', () => {
+  const storage = new Map(), shop = open(storage);
+  assert.equal(shop.readCode('SVR-2222-2222-9').setup.orbit, 'none');
+  assert.equal(shop.selectPart(0,'accessory','bow').ok,true);
+  const before = shop.coins();
+  for (const id of ['bird','star','daisy','feather','bolt','snow','all','none']) {
+    assert.equal(shop.selectPart(0,'orbit',id).ok,true);
+    assert.equal(shop.saveDesign(0,'Baş üstü').ok,true);
+    const saved = open(storage);
+    assert.equal(saved.designs()[0].setup.orbit,id);
+    assert.equal(saved.snapshot(0,false).appearance.orbit,id);
+    assert.equal(saved.character(0).accessory,'bow');
+    assert.equal(saved.coins(),before);
+    assert.equal(saved.readCode(shop.shareCode()).setup.orbit,id);
+  }
+});
