@@ -504,7 +504,7 @@ window.SavrulStage = (() => {
       const hm = anims.find(a => a.kind === 'hammer');
       let squash = 1;
       if (hm) { for (const hit of [.28, .52, .76]) { const d = hm.p - hit; if (d > 0 && d < .1) squash = Math.min(squash, 1 - .12 * (1 - d / .1)); } }
-      const fit = Math.min(w * .58 / im.naturalWidth, (cy - L.top * .35) * .56 / im.naturalHeight);
+      const fit = Math.min(w * .58 / im.naturalWidth, (cy - L.top * .35) * (im.naturalHeight>im.naturalWidth ? .93 : .56) / im.naturalHeight);
       const bob = reduce.matches ? 0 : Math.sin(t * 2) * 3, ww = im.naturalWidth * fit, hh = im.naturalHeight * fit;
       const wy = cy - ry * .6 - hh * .72 + bob;
       art.rope(g, '#c9b48e', Math.max(5, size * .07), [[cx, cy], [cx, wy + hh * .3]]);

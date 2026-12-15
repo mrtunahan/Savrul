@@ -284,7 +284,7 @@ window.SavrulAtelier = (() => {
         b.setAttribute('aria-label', info.name + ', ' + k + '. seviye, ' + (own ? 'açık' : next ? amount(info.cost[k]) : 'kilitli'));
         b.append(clayIcon(key, { dim: !own }), el('i', String(k)));
         wrap.append(b);
-        if (k === 1) { const t = el('span', info.name, 'tl'); t.style.left = '37%'; t.style.top = y * 100 + '%'; wrap.append(t); }
+        if (k === 1) { const t = el('span', info.name, 'tl'); t.style.left = '28%'; t.style.top = y * 100 + '%'; wrap.append(t); }
       });
     }
     choices.append(wrap);
@@ -485,7 +485,7 @@ window.SavrulAtelier = (() => {
     const current = shop.weapon(PLAYER, weapon);
     const h2 = el('div', '', 'at-h at-parts');
     const complete = current.perk===3 && current.damage===3 && (weapon==='pistol'||current.duration===3);
-    h2.append(el('strong',shop.arms[weapon]),btn(complete ? 'Tümü takılı' : previewParts ? 'Takılı parçaları gör' : 'Eklentileri dene', () => {
+    h2.append(el('strong',shop.arms[weapon]),btn(complete ? 'Tümü takılı' : previewParts ? 'Takılı parçalar' : 'Eklentileri dene', () => {
       previewParts = !previewParts; stage.play('pop'); render();
     }, { value:'preview-parts', pressed:previewParts, disabled:complete }));
     const ups = el('div', '', 'at-ups'), perk = shop.perks[weapon];
@@ -530,7 +530,7 @@ window.SavrulAtelier = (() => {
       });
     });
     choices.append(categories(chips), h2);
-    if (previewParts) choices.append(el('p','Önizleme · Bir sonraki seviyenin parçaları gösteriliyor.','at-note'));
+    if (previewParts) choices.append(el('p','Önizleme · Sonraki seviye','at-note'));
     else if (perk.hint) choices.append(el('p',perk.hint,'at-note'));
     choices.append(ups,
       trainButton('Antrenmanda dene · sonraki seviyelerle', { wp: weapon, weapon: { name: weapon, ...tryLevels } }),
@@ -656,6 +656,16 @@ window.SavrulAtelier = (() => {
     return { kind: 'character', abilities, setup: currentSetup(), name: shop.characterName(), walk: category === 'motion',
       ability: category === 'abilities' && treeSel ? { key: treeSel.key, level: treeSel.k } : null };
   }
+  // Keep the selected tab in view when the phone rotates or the panel resizes.
+  function alignSelection() {
+    const chip = choices.querySelector('.at-chips button[aria-pressed=true]');
+    if (!chip || !chip.offsetWidth) return;
+    const row = chip.parentElement;
+    if (chip.offsetLeft >= row.scrollLeft && chip.offsetLeft + chip.offsetWidth <= row.scrollLeft + row.clientWidth) return;
+    row.scrollLeft = Math.max(0, chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2);
+  }
+  if (window.ResizeObserver) new ResizeObserver(alignSelection).observe(choices);
+
   function render() {
     const keepScroll = choices.scrollTop;
     const focused = document.activeElement?.dataset?.choice;
@@ -669,14 +679,7 @@ window.SavrulAtelier = (() => {
     else if (tab === 'rewards') renderRewards();
     else renderCoinShop();
     if (!bench.hidden) stage.set(sceneFor());
-    const selectedChip = choices.querySelector('.at-chips button[aria-pressed=true]');
-    if (selectedChip) {
-      const row = selectedChip.parentElement;
-      const index = [...row.children].indexOf(selectedChip);
-      const visible = Math.round(row.clientWidth / selectedChip.offsetWidth);
-      const first = index < visible ? 0 : index - Math.floor(visible / 2);
-      row.scrollLeft = row.children[first].offsetLeft;
-    }
+    alignSelection();
     choices.scrollTop = keepScroll;
     const again = focused && [...choices.querySelectorAll('[data-choice]')].find(b => b.dataset.choice === focused);
     if (again) { again.focus({ preventScroll: true }); if (popNext && !reduce.matches) again.classList.add('pop'); }

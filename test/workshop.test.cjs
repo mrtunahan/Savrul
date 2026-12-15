@@ -255,12 +255,12 @@ test('the four free clay friends preserve customization, saved designs and shari
   }
 });
 
-test('eight toys keep network order, apply new attachments in solo play and keep only skins in competitive play', () => {
+test('nine toys keep network order, apply new attachments in solo play and keep only skins in competitive play', () => {
   const storage = new Map();
   const shop = open(storage);
-  assert.deepEqual(Object.keys(shop.arms),['pistol','smg','shot','rocket','glove','gum','swirl','band']);
+  assert.deepEqual(Object.keys(shop.arms),['pistol','smg','shot','rocket','glove','gum','swirl','band','rose']);
   shop.credit([{id:'toy-test',amount:3000}]);
-  for (const [id,uses] of Object.entries({gum:3,swirl:2,band:4})) {
+  for (const [id,uses] of Object.entries({gum:3,swirl:2,band:4,rose:2})) {
     assert.equal(shop.selectSkin(0,id,'mint').ok,true);
     for (const key of ['perk','damage','duration']) {
       for (let level=1;level<=3;level++) assert.equal(shop.upgrade(0,id,key).ok,true);

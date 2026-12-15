@@ -336,11 +336,21 @@ window.SavrulWorkshopArt = (() => {
   }
   const motifs = {
     pistol:'Şimşek', smg:'Köpük', shot:'Konfeti', rocket:'Gezegen',
-    glove:'Kuyruklu yıldız', gum:'Yüzgeç', swirl:'Nane şekeri', band:'Nota'
+    glove:'Kuyruklu yıldız', gum:'Yüzgeç', swirl:'Nane şekeri', band:'Nota', rose:'Papatya'
   };
   relief.src = 'assets/sc/imprint.webp';
   pieces.src = 'assets/sc/parts.webp';
-  const ready=Promise.all([studio,pieces,relief].map(image=>new Promise(resolve=>{
+  const gardenSheet = new Image();
+  gardenSheet.src='assets/sc/garden.webp';
+  // Centered cells of the 4 × 2 clay sheet. Padding keeps neighbouring sprites out.
+  const gardenIds = { arrow:0, daisy:1, spikes:2, saw:3, fan:4, lava:5, crate:6, help:7 };
+  function garden(g, id, x, y, w, h=w) {
+    const i=gardenIds[id], s=gardenSheet.naturalWidth/4;
+    if (!s || i==null) return false;
+    g.drawImage(gardenSheet,i%4*s,Math.floor(i/4)*s,s,s,x-w/2,y-h/2,w,h);
+    return true;
+  }
+  const ready=Promise.all([studio,pieces,relief,gardenSheet].map(image=>new Promise(resolve=>{
     if(image.complete)return resolve();
     image.addEventListener('load',resolve,{once:true});
     image.addEventListener('error',resolve,{once:true});
@@ -352,6 +362,11 @@ window.SavrulWorkshopArt = (() => {
     swirl:[433,834,384,386], band:[841,852,361,356]
   };
   function part(g, key, x, y, width, level = 0, toy = null) {
+    if (key==='perk' && toy==='rose') {
+      if (!garden(g,'daisy',x,y,width)) clay(g,x,y,width*.45,width*.45,'#ff659b');
+      if (level) studs(g,x,y+width*.34,width,level);
+      return;
+    }
     if (key==='perk' && motifs[toy] && studio.naturalWidth) {
       stamp(g,toy,x,y,width);
       if (level) studs(g,x,y+width*.34,width,level);
@@ -726,7 +741,8 @@ window.SavrulWorkshopArt = (() => {
     glove:  { perk:[.17,.16], damage:[.75,.53], duration:[.36,.73] },
     gum:    { perk:[.43,.1], damage:[.29,.54], duration:[.56,.8] },
     swirl:  { perk:[.785,.28], damage:[.36,.62], duration:[.64,.77] },
-    band:   { perk:[.31,.07], damage:[.12,.50], duration:[.36,.79] }
+    band:   { perk:[.31,.07], damage:[.12,.50], duration:[.36,.79] },
+    rose:   { perk:[.53,.25], damage:[.14,.51], duration:[.46,.8] }
   };
   function decorate(ctx,name,x,y,w,h,up) {
     const a=ANCHOR[name];
@@ -737,7 +753,7 @@ window.SavrulWorkshopArt = (() => {
       const [u,v]=a[key], px=x+u*w, py=y+v*h;
       // Soft rolled mounts sit under the charm. A second and third layer
       // grow with the level, leaving the face and hand positions clear.
-      const width=(key==='perk' ? .278 : .195)*w*(.91+.067*level);
+      const width=(key==='perk' ? .278 : .195)*(name==='rose'?h*1.26:w)*(.91+.067*level);
       const dir=key==='duration'?-1:1;
       if(key!=='damage'){
         const rail=key==='perk'?'#70307e':'#127c78';
@@ -835,7 +851,7 @@ window.SavrulWorkshopArt = (() => {
     const dpr=Math.min(2,window.devicePixelRatio||1);
     const pad=Math.round(w*.23), W=Math.ceil(w+pad*2), H=Math.ceil(h+pad*2);
     const key=[image.src,w,h,skin,extra?.name,extra?.perk,extra?.damage,extra?.duration,
-      studio.naturalWidth,pieces.naturalWidth,dpr].join('|');
+      studio.naturalWidth,pieces.naturalWidth,gardenSheet.naturalWidth,dpr].join('|');
     if(key!==lastModel||(skin==='rainbow'&&!reducedMotion.matches)){
       for(const c of [flat,dark]){
         if(c.width!==Math.ceil(W*dpr)||c.height!==Math.ceil(H*dpr)){
@@ -885,5 +901,5 @@ window.SavrulWorkshopArt = (() => {
       ctx.restore();
     }
   }
-  return { paint, part, gear, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
+  return { paint, part, gear, garden, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
 })();

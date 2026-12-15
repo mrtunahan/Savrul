@@ -61,3 +61,17 @@ test('the five original toy slots keep their ordinary movement', () => {
     assert.equal(toys.bounce(b,115),false);
   }
 });
+
+test('rose arrows follow a shallow arc, mirror both ways and gain range per flower', () => {
+  for (const steps of [30,60,120]) for(const dir of [-1,1]) for(let level=0;level<=3;level++){
+    const b=make('rose',level);
+    b.vx *= dir;
+    for(let i=0;i<steps;i++) {
+      travel(b,1/steps);
+      if (i+1 === steps/2) assert.ok(b.y < 0);
+    }
+    assert.ok(Math.abs(b.x - dir * 720 * (1+.1*level)) < 1e-7);
+    assert.ok(Math.abs(b.y-33) < 1e-7);
+    assert.equal(toys.bounce(b,210),false);
+  }
+});
