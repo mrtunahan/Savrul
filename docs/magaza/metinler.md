@@ -84,13 +84,13 @@ Play against bots even without an internet connection. The game is free to play 
 Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik.html
 ```
 
-## App Review Notes (992/4000)
+## App Review Notes (1004/4000)
 
 ```
 Savrul! is a party brawler: knock rivals off the stage. No account or sign-in is needed.
 
 How to review:
-- Main menu > "Hızlı Oyna" (Quick Play) starts a match against bots. Controls: joystick bottom-left, jump and attack buttons bottom-right.
+- Main menu > "Hızlı Oyna" (Quick Play) starts a match against bots. On-screen touch controls; the "Eğitim" (Tutorial) explains them in a few minutes.
 - In-app purchases: Main menu > "Atölye" (Workshop) > "Dükkân" (Shop) tab for the three coin packs (savrul_coin_100/300/800). The monthly Gold Card for the Clay Pass (savrul_hamur_karti) is under "Etkinlikler" (Events) > "Hamur Kartı" tab > "Hemen al". All four are consumables; "Satın alımlarımı kontrol et" restores pending transactions.
 - Rewarded ads (optional, AdMob): Atölye > "Ödül kutuları" > "Reklam izle", and the "2 kat" (double) button on the match result screen. Non-personalized ads are requested; no App Tracking Transparency prompt is shown.
 - Online mode ("Çevrimiçi") needs two devices: create a room on one device and enter the room code on the other. Offline play against bots covers all other features.
