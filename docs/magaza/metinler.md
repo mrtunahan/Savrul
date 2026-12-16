@@ -12,7 +12,7 @@ Hamurdan karakterini yoğur, arkadaşlarınla ya da botlara karşı arenadan sav
 hamur,arena,dövüş,platform,parti,arkadaş,çok oyunculu,kapışma,bot,karakter,yerel,eğlenceli,komik
 ```
 
-**Description** (1502/4000)
+**Description** (1486/4000)
 
 ```
 Hamurdan yapılmış karakterler, rengârenk arenalar ve bol savrulma! Savrul!, rakiplerini platformdan düşürmeye çalıştığın neşeli bir parti kapışması.
@@ -54,7 +54,7 @@ Shape your clay hero and knock your friends or bots off the arena! A fresh Clay 
 clay,arena,brawl,platform,party,friends,multiplayer,knockout,bots,couch,local,funny,smash,fight
 ```
 
-**Description** (1508/4000)
+**Description** (1509/4000)
 
 ```
 Clay characters, colorful arenas and lots of flying! Savrul! is a cheerful party brawler where you try to knock your rivals off the stage.
@@ -84,7 +84,7 @@ Play against bots even without an internet connection. The game is free to play 
 Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik.html
 ```
 
-## App Review Notes (958/4000)
+## App Review Notes (992/4000)
 
 ```
 Savrul! is a party brawler: knock rivals off the stage. No account or sign-in is needed.
