@@ -125,6 +125,10 @@ Sandığı ilk dokunan oyuncu alır.
 - Play Console ve App Store Connect’te `savrul_coin_100`, `savrul_coin_300` ve
   `savrul_coin_800` tüketilebilir ürünlerini tanımla ve RevenueCat’e bağla.
   Mağaza fiyatları uygulamada ürün listesinden okunur.
+- Önerilen fiyatlar (temel ülke ABD, Türkiye elle ayarlanır):
+  `savrul_coin_100` $0.99 / ₺29,99 · `savrul_coin_300` $2.49 / ₺69,99 ·
+  `savrul_coin_800` $4.99 / ₺139,99 · `savrul_hamur_karti` $2.99 / ₺79,99.
+  App Store inceleme ekran görüntüleri: `docs/magaza/`.
 - Platforma ait **herkese açık RevenueCat SDK anahtarını** ve ödüllü AdMob reklam birimi
   kimliğini `www/coin-config.js` dosyasına gir. Gizli anahtarları bu dosyaya koyma.
 - Android’de gerçek AdMob uygulama kimliğini Gradle’a `-PsavrulAdMobAppId=...`
