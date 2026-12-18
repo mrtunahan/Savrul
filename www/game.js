@@ -567,13 +567,15 @@ function trapTick(){
   }
  }
 }
+// Havadayken hemen altta (inişe yakın) diken/lav var mı?
+function trapBelow(p){return traps.some(t=>{if(t.k!=='spikes'&&t.k!=='lava')return false;const a=trapPos(t);return Math.abs(a.x-p.x)<t.w/2+18&&a.y>p.y&&a.y-p.y<90})}
 function trapAhead(p,dir){
  if(!p.ground)return false;
  for(const t of traps){
   if(t.k!=='spikes'&&t.k!=='lava')continue;
   const a=trapPos(t);if(a.pl!==p.ground)continue;
   const d=(a.x-p.x)*dir;
-  if(d>-t.w/2&&d<t.w/2+70)return true;
+  if(d>-t.w/2&&d<t.w/2+70)return a.x+dir*t.w/2;
  }
  return false;
 }
@@ -640,6 +642,22 @@ function equip(p,name){
 /* ---------- AI ---------- */
 // Preferred distance and firing reach per weapon, for bots.
 const AIR={pistol:[300,650],smg:[260,620],shot:[140,250],rocket:[380,700],glove:[40,84],gum:[280,520],swirl:[300,560],band:[300,560],rose:[320,640]};
+// Tırmanma: hedef yukarıdaysa, çift zıplamayla erişilebilen ve hedefe yaklaştıran bir basamak platform seç,
+// kalkış noktasına yürü, zıpla; havada o platforma yönel ve tepe noktasında ikinci zıplamayı kullan.
+const CLIMB={max:205,reach:230,keep:2.5};
+function climbPlan(p,tx,ty,dt){if(!p.ground||ty>p.y-60||p.stun>0){p.ai.climb=null;return null}
+ const c=p.ai.climb;if(c&&(c.t-=dt)>0&&plats.includes(c.pl)&&c.from===p.ground)return c;
+ const g=p.ground,gl=g.x+18,gr=g.x+g.w-18;let best=null,bs=1e9;
+ for(const pl of plats){if(pl===g||pl.ev)continue;
+  const lo=pl.x+30,hi=pl.x+pl.w-30;if(hi<lo)continue;
+  const nx=clamp(p.x,lo,hi);let lx=clamp(nx,gl,gr);
+  // Kalkış noktası diken/lav üstüne denk gelirse tuzağın kenarına kaydır.
+  for(const t of traps){if(t.k!=='spikes'&&t.k!=='lava')continue;const a=trapPos(t);if(a.pl!==g)continue;const l=a.x-t.w/2-22,r=a.x+t.w/2+22;if(lx>l&&lx<r)lx=clamp(Math.abs(lx-l)<Math.abs(r-lx)?l:r,gl,gr)}
+  const x=clamp(lx,lo,hi),y=terrain.height(pl,x),rise=p.y-y,hd=Math.abs(x-lx);
+  if(rise<35||rise>CLIMB.max||hd>CLIMB.reach)continue;
+  const tgx=clamp(tx,lo,hi),score=Math.abs(lx-p.x)*.35+hd*.5+Math.abs(tgx-tx)*.6+Math.max(0,terrain.height(pl,tgx)-ty)*1.4;
+  if(score<bs){bs=score;best={pl,x,lx,from:g,t:CLIMB.keep}}}
+ p.ai.climb=best;return best}
 function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jump:false},pe=persOf(p);p.ai.jt-=dt;
  if(p.dummy)return o;
  // sk: how often a bot uses the smarter habits (guard, dash, spacing); ai.smart=false gives the old bot for tests.
@@ -655,8 +673,21 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  }
  if(sk&&p.ground&&p.recovery>0&&p.ai.jt<=0&&bullets.some(b=>b.o!==p.i&&Math.abs(b.y-p.y+24)<30&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<140)&&Math.random()<sk*dt*5){o.jump=true;p.ai.jt=.5}
  p.ai.gt=(p.ai.gt||0)-dt;
+ // Tuzak üstünden atlarken havada geri dönme (yoksa tuzağın önüne geri düşüp tekrar zıplıyor).
+ p.ai.hold=(p.ai.hold||0)-dt;if(p.ground&&p.ai.hold<.6)p.ai.hold=0;
+ if(!p.ground&&p.ai.hold>0&&p.stun<=0&&(p.x-p.ai.hx)*p.ai.hdir<0){o.mx=p.ai.hdir;if(p.jumps>0&&p.vy>0&&trapBelow(p))o.jump=true;return o}
+ // Planlı tırmanma uçuşu: seçilen platforma yönel, tepe noktasına yaklaşınca ikinci zıplamayı kullan.
+ // (support() altta herhangi bir zemin varsa doğru döndüğü için bu, aşağıdaki havada dalından ayrı ele alınır.)
+ if(!p.ground&&p.ai.gt>0&&p.ai.gpl){const pl=p.ai.gpl;
+  if(!plats.includes(pl)||p.stun>0||p.jumps===0&&p.vy>0&&p.y>terrain.height(pl,clamp(p.x,pl.x,pl.x+pl.w))+8){p.ai.gpl=null;p.ai.gt=0}
+  else{const gx=clamp(p.ai.gx,pl.x+30,pl.x+pl.w-30),gy=terrain.height(pl,gx);
+   o.mx=Math.abs(gx-p.x)>12?Math.sign(gx-p.x):0;p.face=o.mx||p.face;
+   if(p.jumps>0&&p.vy>-90&&p.y>gy-70)o.jump=true;
+   return o}}
  if(!support(p.x,p.y)){let best=null,bd=1e9;
-  if(p.ai.gt>0){const pl=plats.find(q=>terrain.contains(q,p.ai.gx,-20));if(pl){best={x:clamp(p.ai.gx,pl.x+30,pl.x+pl.w-30),y:terrain.height(pl,p.ai.gx)};bd=-1}}
+  if(p.ai.gt>0){const pl=p.ai.gpl&&plats.includes(p.ai.gpl)?p.ai.gpl:plats.find(q=>terrain.contains(q,p.ai.gx,-20));if(pl){const gx=clamp(p.ai.gx,pl.x+30,pl.x+pl.w-30);best={x:gx,y:terrain.height(pl,gx)};bd=-1;
+   // Artık yetişemiyorsa (zıplama hakkı bitti ve hedefin altına düştü) en yakın platforma dön.
+   if(p.jumps===0&&p.vy>0&&p.y>best.y+8){p.ai.gt=0;p.ai.gpl=null;best=null;bd=1e9}}}
   if(bd>=0)for(const pl of plats){const cx=clamp(p.x,pl.x+30,pl.x+pl.w-30),y=terrain.height(pl,cx),d=Math.abs(cx-p.x)+Math.max(0,p.y-y)*.5;if(d<bd){bd=d;best={x:cx,y}}}
   o.mx=Math.sign(best.x-p.x);p.face=o.mx||p.face;if(p.vy>0&&p.y>best.y-30&&p.jumps>0&&p.ai.jt<=0){o.jump=true;p.ai.jt=.25}
   else if(sk&&p.jumps===0&&p.recovery<=0&&!p.airUsed&&p.stun<=0&&Math.abs(best.x-p.x)>120&&p.y>best.y-60&&Math.random()<sk*dt*10)o.move=o.mx;
@@ -670,16 +701,21 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
   if(p.ai.in){const c=Math.sign(W/2-tgt.x)||1,ix=tgt.x+c*rg;if(support(ix,tgt.y)||support(ix,p.y))tx=ix}
   if(!support(tx,p.y)&&!support(tx,ty))tx=clamp(tx,W*.25,W*.75);
   if(pe.safe){const away=p.x-Math.sign(tgt.x-p.x||1)*140;if(Math.abs(tgt.x-p.x)<rg*.7&&Math.abs(tgt.y-p.y)<80&&support(away,p.y))tx=away;if(p.dmg>90)tx=clamp(tx,W*.32,W*.68)}}
- if(Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
- if(o.mx&&p.ai.jt<=0&&trapAhead(p,Math.sign(o.mx))){o.jump=true;p.ai.jt=.5}
+ const cl=climbPlan(p,tx,ty,dt);let launch=false;
+ if(cl){tx=cl.lx;ty=p.y;const dir=Math.sign(cl.x-p.x)||p.face,edge=!support(p.x+dir*40,p.y);
+  if(p.ai.jt<=0&&(Math.abs(p.x-cl.lx)<26||edge&&Math.abs(p.x-cl.lx)<90)){o.jump=true;p.ai.jt=.6;p.ai.gx=cl.x;p.ai.gpl=cl.pl;p.ai.gt=1.6;p.ai.climb=null;o.mx=dir*D.spd;p.face=dir;launch=true}}
+ if(!launch&&Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
+ if(!launch&&o.mx&&p.ai.jt<=0){const dir=Math.sign(o.mx),far=trapAhead(p,dir);
+  // Hedef tuzağın ötesindeyse üstünden atla; berisindeyse tuzağa girmeden dur.
+  if(far!==false){if((tx-far)*dir>0){o.jump=true;p.ai.jt=.5;p.ai.hold=.9;p.ai.hdir=dir;p.ai.hx=far+dir*24}else if((far-dir*60-p.x)*dir<40)o.mx=0}}
  const ahead=p.x+Math.sign(o.mx)*50;
- if(o.mx&&!(p.ground&&terrain.contains(p.ground,ahead,-6))&&!support(ahead,p.y)){
+ if(!launch&&o.mx&&!(p.ground&&terrain.contains(p.ground,ahead,-6))&&!support(ahead,p.y)){
   // Smart bots jump a gap when a platform within jumping reach lies toward the target.
   const dir=Math.sign(o.mx),reach=p.jumps>0?420:250;let gx=null;
   if(sk&&p.ground&&p.ai.jt<=0)for(let d=90;d<=reach&&gx==null;d+=25){const x=p.x+dir*d;if(plats.some(pl=>pl!==p.ground&&terrain.contains(pl,x,-20)&&terrain.height(pl,x)>p.y-140&&terrain.height(pl,x)<p.y+160))gx=x}
   if(gx!=null&&Math.abs(tx-p.x)>Math.abs(gx-p.x)*.6){o.jump=true;p.ai.jt=.7;p.ai.gx=gx;p.ai.gt=1.2}
   else if(ty<p.y-60&&p.ground&&p.ai.jt<=0){o.jump=true;p.ai.jt=.7}else o.mx=0}
- if(ty<p.y-70&&p.ground&&p.ai.jt<=0&&Math.random()<D.jump*dt*4){o.jump=true;p.ai.jt=.7}
+ if(!cl&&ty<p.y-70&&p.ground&&p.ai.jt<=0&&Math.random()<D.jump*dt*4){o.jump=true;p.ai.jt=.7}
  else if(ty>p.y+70&&p.ground&&plats.some(pl=>terrain.contains(pl,p.x,-10)&&terrain.height(pl,p.x)>p.y+10))o.down=true;
  if(tgt){p.face=Math.sign(tgt.x-p.x)||p.face;const w=WP[p.wp];
   const dx=Math.abs(tgt.x-p.x),reach=sk?(AIR[p.wp]||AIR.pistol)[1]:1e9;
@@ -739,15 +775,21 @@ const REC={hz:30,keep:10};
 function recOn(){return !demo&&!tut&&game.kind!=='online'&&game.kind!=='train'}
 function evSnap(){const e=evNow();if(!e)return null;const o={kind:e.kind,name:e.name,n:e.n,dir:e.dir,warning:e.warning,left:e.left,t:e.t,length:e.length};
  if(e.kind==='balloon'&&evS.plat){o.bx=evS.plat.x+BAL.w/2;o.by=evS.plat.y}return o}
-// Puan: vurulan savrulma, hasar, havada bitirme, son can, oyuncunun kendi vuruşu ve olay anı öne çıkar.
-function bestKO(p,by,ex,ey){if(!recOn()||p.dummy||!by)return;
- const e=evNow(),hitT=by&&p.lastHitT!=null?p.lastHitT:T;
- const score=(by?400:40)+(p.lastKm||0)*.5+p.dmg*1.5+(by&&!by.ground?150:0)+(p.lives<=0?250:0)+(by&&by.human&&!by.remote&&!two()?220:0)+(e&&!e.warning?120:0);
+// Puan: vuruşun savrulmayı doğrudan getirmesi, savrulma gücü, hasar, havada bitirme, maçı bitiren son can
+// ve oyuncunun işin içinde olması öne çıkar. Vuruştan çok sonra kendi kendine düşme ve botların kendi
+// arasındaki sıradan düşüşleri tekrar olarak gösterilmez (BEST.min altı).
+const BEST={fresh:1.6,lead:1.2,tail:.75,min:600};
+function bestKO(p,by,ex,ey){if(!recOn()||p.dummy||!by||p.lastHitT==null)return;
+ const e=evNow(),hitT=p.lastHitT,gap=T-hitT,me=x=>x&&x.human&&!x.remote,humans=P.some(me);
+ const rest=P.filter(q=>q!==p&&!q.out&&!q.dummy),decides=p.lives<=0&&(rule()==='team'?new Set(rest.map(teamOf)).size<=1:rule()==='ffa'&&rest.length<=1);
+ let score=200+Math.min(600,p.lastKm||0)*.4+Math.min(160,p.dmg)*1.2+(!by.ground?150:0)+(p.lives<=0?150:0)+(decides?200:0)+(e&&!e.warning?80:0)
+  +(me(by)?300:0)+(me(p)?100:0)-(humans&&!me(by)&&!me(p)?300:0);
+ if(gap>BEST.fresh)score*=.35;
  if(bestPend&&bestPend.score>=score)return;
- bestPend={score,t0:Math.max(T-3,hitT-1.7),t1:T+.8,hitT,koT:T,vi:p.i,bi:by?by.i:-1,dmg:Math.round(p.dmg),ex,ey,last:p.lives<=0}}
+ bestPend={score,t0:Math.max(T-4.5,hitT-BEST.lead),t1:T+BEST.tail,hitT,koT:T,vi:p.i,bi:by.i,dmg:Math.round(p.dmg),ex,ey,last:p.lives<=0}}
 function cutBest(){const b=bestPend;bestPend=null;if(!b)return;const f=rec.filter(q=>q.t>=b.t0-1e-6&&q.t<=b.t1+1e-6);
- if(f.length<12||best&&best.score>=b.score)return;best={...b,f,map:map}}
-function clipSpeed(c,ct){const d=ct-c.hitT;return d>-.28&&d<.8?.28:d>-.6&&d<1.25?.55:1}
+ if(f.length<12||b.score<BEST.min||best&&best.score>=b.score)return;best={...b,f,map:map}}
+function clipSpeed(c,ct){const d=ct-c.hitT,k=ct-c.koT;return d>-.28&&d<.8?.28:d>-.6&&d<1.25||k>-.35&&k<.3?.55:1}
 function newClip(c){const f=c.f[0],v=f.P.find(q=>q.i===c.vi)||f.P[0];return{c,ct:f.t,parts:[],ko:-1,shake:0,done:false,slow:false,cam:{x:v.x,y:v.y-40,z:1.5}}}
 function clipFrame(cp){const f=cp.c.f;return f[clamp(Math.round((cp.ct-f[0].t)*REC.hz),0,f.length-1)]}
 function clayBlob(cp,x,y,c,n,sp,r0,r1,dir){if(!FX())n=Math.ceil(n/2);
