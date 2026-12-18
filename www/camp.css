@@ -285,3 +285,41 @@
   .ltab.lock img { width: min(5.5cqw,3.2cqh); }
   .ltab.done::after { font-size: min(3.5cqw,2cqh); }
 }
+
+/* Yıldız hedefleri ve 15 bölüm */
+.pg-task { grid-template-rows: 7.4cqh minmax(0,1fr) 7.8cqh 6.8cqh 7.4cqh 10cqh; gap: 1.1cqh; }
+.pg-task .gd { line-height: 1.12; font-size: min(1.95cqw,3.9cqh); overflow: hidden; }
+.rules li { min-width: 0; overflow: hidden; }
+.goals { display: grid; grid-template-columns: .7fr 1fr 1fr; gap: .65cqw; list-style: none; padding: 0; margin: 0; }
+.goals li {
+  display: flex; align-items: center; justify-content: center; gap: .35cqw; min-width: 0;
+  padding: 0 .5cqw; border-radius: 3cqh; background: #f6e5c8; box-shadow: inset 0 .3cqh .3cqh #fff9, 0 .35cqh #d9b98a;
+  color: #7a4a22; font-weight: 800; font-size: min(1.6cqw,3.3cqh); white-space: nowrap;
+}
+.goals li span { overflow: hidden; text-overflow: ellipsis; }
+.goals .star { flex: none; width: 1.2em; height: 1.2em; background: #d8bf98; clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+.goals li.on { background: linear-gradient(160deg,#fff395,#ffcb28); box-shadow: inset 0 .3cqh .3cqh #fffb, 0 .35cqh #db9216; color: #5a2d06; }
+.goals li.on .star { background: linear-gradient(#ffb400,#f07c00); }
+#levels { grid-template-columns: repeat(15,minmax(0,1fr)); gap: .6cqw; }
+#levels .ltab { font-size: min(2.6cqw,5cqh); }
+#levels .ltab.lock { padding-right: 1.1cqw; }
+#levels .ltab.lock img { width: 1.9cqw; }
+#levels .ltab.done::after { display: none; }
+.ltab .tst { position: absolute; left: 0; right: 0; bottom: 8%; display: flex; justify-content: center; gap: 4%; pointer-events: none; }
+.ltab .tst i { width: 22%; max-width: 1.25cqw; aspect-ratio: 1; background: #ffffffa8; clip-path: polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+.ltab .tst i.on { background: #f5a100; }
+.ltab:has(.tst) > span:first-child { transform: translateY(-18%); }
+@media (max-aspect-ratio: 4/5) {
+  .pg-task { grid-template-rows: 5cqh minmax(0,1fr) 5cqh 4.6cqh 5cqh 6cqh; }
+  .goals { gap: 1.4cqw; }
+  .goals li { font-size: min(3.3cqw,2.1cqh); border-radius: 3cqw; }
+  #levels { grid-template: repeat(3,minmax(0,1fr)) / repeat(5,minmax(0,1fr)); gap: 1cqh 1.8cqw; }
+  #levels .ltab { font-size: min(6cqw,3.6cqh); }
+  #levels .ltab.lock { padding-right: 3cqw; }
+  #levels .ltab.lock img { width: min(5cqw,2.8cqh); }
+  .ltab .tst i { max-width: 2.6cqw; }
+  #camp .clay-body { grid-template-rows: minmax(0,1fr) min(21cqh,40cqw); }
+}
+.rules { grid-template-columns: 1.1fr 1.2fr .75fr; }
+html:not([lang="tr"]) .rules li { font-size: min(1.65cqw,3.4cqh); }
+@media (max-aspect-ratio: 4/5) { html:not([lang="tr"]) .rules li { font-size: min(3.3cqw,2.1cqh); } }

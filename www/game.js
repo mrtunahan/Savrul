@@ -45,7 +45,7 @@ const PERS={atak:{n:'Atak',c:'#e63946',rg:.45,fire:1.35,guard:.5,dash:1.8,inside
  temkinli:{n:'Temkinli',c:'#2a9d5c',rg:1.6,fire:.9,guard:1.8,dash:.5,inside:.25,safe:1},
  kenarci:{n:'Kenarcı',c:'#8b46d8',rg:.85,fire:1.1,guard:1,dash:1.3,inside:1.7,edge:1},
  toplayici:{n:'Toplayıcı',c:'#f08a24',rg:1,fire:1,guard:1,dash:1,inside:1,loot:1}},PERS_K=Object.keys(PERS),PERS0={rg:1,fire:1,guard:1,dash:1,inside:1};
-function givePersonalities(){const bag=PERS_K.slice().sort(()=>Math.random()-.5);let k=0;for(const p of P)if(!p.human&&!p.dummy)p.ai.pers=bag[k++%bag.length]}
+function givePersonalities(){const bag=PERS_K.slice().sort(()=>Math.random()-.5),force=game.kind==='camp'&&CAMP[game.lvl].pers;let k=0;for(const p of P)if(!p.human&&!p.dummy)p.ai.pers=force&&!mates(p,P[0])?force:bag[k++%bag.length]}
 const persOf=p=>PERS[p.ai&&p.ai.pers]||PERS0;
 const DIFF=[{fire:1.4,aim:80,spd:.65,jump:.6},{fire:3,aim:55,spd:.85,jump:1},{fire:6,aim:38,spd:1,jump:1.6}];
 const MAPS=[
@@ -73,17 +73,30 @@ const HATS=[{n:'party',t:'Parti şapkası',w:32,sink:7},{n:'chef',t:'Aşçı şa
 const FREE_HATS=[0,1,2];
 const HEAD=[[38,-5],[35,-5],[34,-5],[15,-5],[18,-2],[71,-1],[20,-4]],CCW=150,CCH=140,CS=.6;
 // sk scales how often the level's bots use their smarter habits (tuned so a steady player wins ~95% of level 1 and ~45% of the final).
+// g: bölümün 2. ve 3. yıldız hedefleri (1. yıldız kazanmak). Hedefler yalnız kazanılan maçta sayılır.
 const CAMP=[
- {n:'İlk adım',d:'Kolay bir bota karşı ısın.',bots:1,diff:0,map:3},
- {n:'Sadece roket',d:'Herkesin elinde sınırsız roket var.',bots:1,diff:1,map:0,wp:'rocket',reward:3,sk:.1},
- {n:'Çok hızlı',d:'Oyun yüzde 40 daha hızlı akıyor.',bots:1,diff:1,map:1,speed:1.4,sk:.3},
- {n:'Ay yürüyüşü',d:'Yerçekimi yarıya indi, iki bot var.',bots:2,diff:0,map:2,grav:.55,reward:4,sk:.2},
- {n:'Eldiven düellosu',d:'Sadece yaylı eldiven.',bots:1,diff:1,map:1,wp:'glove',sk:.4},
- {n:'Tek can',d:'Herkesin tek canı var.',bots:2,diff:1,map:0,lives:1,reward:5,sk:.15},
- {n:'Kalabalık',d:'Üç bota karşı tek başına.',bots:3,diff:0,map:3},
- {n:'Ağır vuruş',d:'Her vuruş 1,6 kat uzağa savurur.',bots:2,diff:1,map:2,knock:1.6,reward:6,sk:.3},
- {n:'Baloncuk fırtınası',d:'Herkeste sınırsız makineli.',bots:2,diff:2,map:1,wp:'smg',sk:.62},
- {n:'Final',d:'Üç zor bot. Son kalan sen ol.',bots:3,diff:2,map:2,reward:7,sk:.38}];
+ {n:'İlk adım',d:'Kolay bir bota karşı ısın.',bots:1,diff:0,map:3,g:[['nofall'],['time',60]]},
+ {n:'Sadece roket',d:'Herkesin elinde sınırsız roket var.',bots:1,diff:1,map:0,wp:'rocket',reward:3,sk:.1,g:[['air',1],['nofall']]},
+ {n:'Çok hızlı',d:'Oyun yüzde 40 daha hızlı akıyor.',bots:1,diff:1,map:1,speed:1.4,sk:.3,g:[['time',75],['noguard']]},
+ {n:'Ay yürüyüşü',d:'Yerçekimi yarıya indi, iki bot var.',bots:2,diff:0,map:2,grav:.55,reward:4,sk:.2,g:[['nofall'],['ko',4]]},
+ {n:'Eldiven düellosu',d:'Sadece yaylı eldiven.',bots:1,diff:1,map:1,wp:'glove',sk:.4,g:[['noguard'],['dmg',60]]},
+ {n:'Tek can',d:'Herkesin tek canı var.',bots:2,diff:1,map:0,lives:1,reward:5,sk:.15,g:[['ko',2],['time',60]]},
+ {n:'Kalabalık',d:'Üç bota karşı tek başına.',bots:3,diff:0,map:3,g:[['nofall'],['crate',2]]},
+ {n:'Ağır vuruş',d:'Her vuruş 1,6 kat uzağa savurur.',bots:2,diff:1,map:2,knock:1.6,reward:6,sk:.3,g:[['air',1],['lives',2]]},
+ {n:'Baloncuk fırtınası',d:'Herkeste sınırsız makineli.',bots:2,diff:2,map:1,wp:'smg',sk:.62,g:[['noguard'],['ko',4]]},
+ {n:'Final',d:'Üç zor bot. Son kalan sen ol.',bots:3,diff:2,map:2,reward:7,sk:.38,g:[['nofall'],['time',150]]},
+ {n:'Kalkan duvarı',d:'Rakipler sık kalkan açıyor. Dibine gir ve fırlat.',bots:2,diff:1,map:6,pers:'temkinli',sk:.7,g:[['throw',2],['nofall']]},
+ {n:'Tepenin Kralı',d:'Bayraklı bölgede 30 puana ilk sen ulaş.',bots:2,diff:1,map:5,rule:'hill',sk:.5,g:[['time',100],['nofall']]},
+ {n:'Coin yağmuru',d:'20 coin’e ilk sen ulaş. Düşersen yarısı gider.',bots:2,diff:1,map:8,rule:'coin',sk:.5,g:[['nofall'],['time',110]]},
+ {n:'Takım işi',d:'Bir bot arkadaşla iki zor bota karşı.',bots:3,diff:2,map:4,rule:'team',sk:.45,g:[['mate'],['ko',3]]},
+ {n:'Büyük final',d:'Üç saldırgan zor bot, ağır vuruşlar.',bots:3,diff:2,map:10,pers:'atak',knock:1.2,sk:.5,g:[['lives',2],['ko',4]]}];
+// Yıldız hedefleri: [kısa ad, maç sonunda P0 için kontrol].
+const GOALS={nofall:[()=>'Hiç düşme',p=>p.falls===0],time:[n=>n+' sn içinde',(p,n)=>game.clock<=n],noguard:[()=>'Kalkansız',p=>!p.guards],
+ ko:[n=>n+' KO',(p,n)=>p.ko>=n],air:[n=>'Havada '+n+' KO',(p,n)=>(p.airKo|0)>=n],dmg:[n=>'%'+n+' altı hasar',(p,n)=>p.dmg<n],
+ throw:[n=>n+' fırlatma',(p,n)=>(p.throws|0)>=n],crate:[n=>n+' sandık',(p,n)=>(p.crates|0)>=n],lives:[n=>'En az '+n+' can',(p,n)=>p.lives>=n],
+ mate:[()=>'Arkadaşın elenmesin',p=>P.some(q=>q!==p&&mates(q,p)&&!q.out)]};
+const STAR_COIN=5,goalText=g=>GOALS[g[0]][0](g[1]);
+const starsOf=i=>(prog.stars&&prog.stars[i])|0,starCount=m=>(m&1)+(m>>1&1)+(m>>2&1);
 const DAILY=[{k:'ko_rocket',t:'Roketle 3 rakip düşür',n:3,c:15},{k:'ko_glove',t:'Yaylı eldivenle 2 rakip düşür',n:2,c:15},{k:'ko_smg',t:'Makineliyle 3 rakip düşür',n:3,c:12},
  {k:'win',t:'Bilgisayara karşı 2 maç kazan',n:2,c:15},{k:'flawless',t:'Bir maçı hiç düşmeden kazan',n:1,c:20},{k:'ko',t:'Toplam 8 rakip düşür',n:8,c:10},{k:'crate',t:'5 sandık topla',n:5,c:10},
  {k:'ko_shot',t:'Pompalıyla 3 rakip düşür',n:3,c:12},{k:'ko_pistol',t:'Tabancayla 4 rakip düşür',n:4,c:10},{k:'ko_air',t:'Havadayken 2 rakip düşür',n:2,c:15},
@@ -96,7 +109,7 @@ const tutorial=SavrulTutorial,TUT=tutorial.steps;
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({rule:'ffa',mode:'ai',bots:1,diff:1,map:MAPS.findIndex(m=>m.bg==='bg_cappadocia'),hat0:0,hat1:1,lives:5,time:0,ev:1,aim:1,btn:1,hand:0,vib:1,zoom:1,saver:0,music:1,sfx:1,lay:null},store.get('savrul-cfg',{}));
-const prog=Object.assign({camp:0,tut:false,daily:null,streak:{last:'',n:0}},store.get('savrul-prog',{}));
+const prog=Object.assign({camp:0,stars:[],tut:false,daily:null,streak:{last:'',n:0}},store.get('savrul-prog',{}));
 const saveCfg=()=>store.set('savrul-cfg',cfg),saveProg=()=>store.set('savrul-prog',prog);
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dkey(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 const unlocked=()=>{const s=new Set(FREE_HATS);CAMP.forEach((l,i)=>{if(l.reward!=null&&prog.camp>i)s.add(l.reward)});return s};
@@ -259,11 +272,11 @@ function startGame(kind,lvl,opts){audio();demo=false;stat('match_start',{kind,ru
  const L=kind==='camp'?CAMP[lvl]:{},isTut=kind==='tut',isTrain=kind==='train',tp=kind!=='camp'&&!isTut&&!isTrain&&cfg.mode==='2p';
  game={kind,lvl:lvl||0,speed:L.speed||1,knock:L.knock||1,wp:L.wp||'pistol',inf:!!L.wp,noCrate:!!L.wp||isTut||isTrain,diff:kind==='camp'?L.diff:cfg.diff,
   time:kind==='quick'||kind==='custom'?cfg.time:0,noEv:(kind==='quick'||kind==='custom')&&cfg.ev===0,clock:0,timeout:false,
-  upgrades:!tp&&(kind==='quick'||kind==='custom'||isTrain),rule:(kind==='quick'||kind==='custom')&&RULES.includes(cfg.rule)?cfg.rule:'ffa'};
+  upgrades:!tp&&(kind==='quick'||kind==='custom'||isTrain),rule:kind==='camp'?(L.rule||'ffa'):(kind==='quick'||kind==='custom')&&RULES.includes(cfg.rule)?cfg.rule:'ffa'};
  G=G0*(L.grav||1);
  const mi=kind==='camp'?L.map:isTut||isTrain?0:cfg.map;
  buildMap(MAPS[mi]?mi:Math.floor(Math.random()*MAPS.length));
- const lives=kind==='camp'?(L.lives||3):isTut||isTrain||scoreMode()?99:cfg.lives,n=rule()==='team'?4:isTut?2:isTrain?3:tp?2:1+(kind==='camp'?L.bots:cfg.bots);
+ const lives=isTut||isTrain||scoreMode()?99:kind==='camp'?(L.lives||3):cfg.lives,n=rule()==='team'?4:isTut?2:isTrain?3:tp?2:1+(kind==='camp'?L.bots:cfg.bots);
  const sx=n===2?[W/2-220,W/2+220]:[W/2-240,W/2+240,W/2-80,W/2+80],un=unlocked();
  P=Array.from({length:n},(_,i)=>mkP(i,sx[i],{human:i===0||(tp&&i===1),...((i===0||tp&&i===1)?workshop.snapshot(i,game.upgrades):{}),dummy:(isTut||isTrain)&&i>0,dmg:isTut&&i===1?70:0,lives,wp:game.wp,
   ...(isTrain&&i>0?{nm:'Kukla '+i}:{}),
@@ -478,7 +491,7 @@ function throwTarget(p){if(p.stun>0||p.hang||p.dead)return null;
  for(const q of P)if(q!==p&&!q.dead&&!q.out&&!mates(q,p)&&q.guard>0&&Math.abs(q.x-p.x)<THROW.r&&Math.abs(q.y-p.y)<THROW.dy)return q;return null}
 function fxThrow(px,py,qx,qy,mine){ring(qx,qy-24,64,'#fff',.3,6);burst(qx,qy-24,'#f3c13a',10,260,5);snd(240,520,.12,'square',.06);
  if(mine){buzz(30);pop(px,py-80,'Fırlat!',INK);if(!tut&&!demo&&game.kind!=='train')daily('throw',1)}}
-function throwFoe(p,q){const dir=Math.sign(q.x-p.x)||p.face;p.face=dir;p.cd=THROW.cd;p.punch=.25;q.guard=0;
+function throwFoe(p,q){p.throws=(p.throws|0)+1;const dir=Math.sign(q.x-p.x)||p.face;p.face=dir;p.cd=THROW.cd;p.punch=.25;q.guard=0;
  fxThrow(p.x,p.y,q.x,q.y,p.human&&!p.remote);EV('t',p.i,p.x|0,p.y|0,q.x|0,q.y|0);
  hit(q,dir,-.65,THROW.kn,THROW.dm,p.i,'throw')}
 function startSudden(){if(!SD.kinds.includes(game.kind)||rule()!=='ffa')return false;
@@ -713,7 +726,7 @@ function ko(p){if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions.reset(p);p.rT
  const by=p.lastT>0&&p.lastBy>=0&&p.lastBy!==p.i?P[p.lastBy]:null;fxKo(p.i,ex,ey,by?by.i:-1);EV('k',p.i,ex|0,ey|0,by?by.i:-1,p.lastWp||'',by&&!by.ground?1:0);
  if(by&&by.human&&!by.remote&&!tut&&!demo&&!two()&&game.kind!=='train'){mxp.ko++;texts.push({x:by.x,y:by.y-96,txt:'+10 XP',c:'#f3a51c',l:1.1})}
  p.streak=0;p.exT=0;if(by){by.streak=(by.streak||0)+1;setEx(by,'kahkaha',1.8)}
- if(by){by.ko++;by.kT=1.4;if(by.human&&!tut&&!by.remote&&game.kind!=='train'){daily('ko',1);daily('ko_'+p.lastWp,1);if(!by.ground)daily('ko_air',1)}}
+ if(by){by.ko++;by.kT=1.4;if(!by.ground)by.airKo=(by.airKo|0)+1;if(by.human&&!tut&&!by.remote&&game.kind!=='train'){daily('ko',1);daily('ko_'+p.lastWp,1);if(!by.ground)daily('ko_air',1)}}
  if(tut&&p.dummy&&tut.step===6)tutNext();
  bestKO(p,by,ex,ey);
  
@@ -936,7 +949,7 @@ function update(dt){
   p.sq*=Math.pow(.0004,dt);p.hT-=dt;p.kT-=dt;p.exT-=dt;p.sp-=dt;p.cd-=dt;p.dj-=dt;p.inv-=dt;p.stun-=dt;p.drop-=dt;p.lastT-=dt;p.punch-=dt;p.jb-=dt;p.ledgeLock-=dt;p.shieldT=(p.shieldT||0)-dt;p.trapT=(p.trapT||0)-dt;p.coy=p.ground?.1:p.coy-dt;
   actions.advance(p,dt/game.speed);
   if(p.hang&&ledgeTick(p,o,dt))continue;
-  if(o.move!=null&&actions.activate(p,o.move)){
+  if(o.move!=null&&actions.activate(p,o.move)){if(p.guard>0)p.guards=(p.guards|0)+1;
    ring(p.x,p.y-24,48,'#92edff',.23,5);
    if(p.human&&!p.remote){buzz(12);snd(360,690,.11,'sine',.06)}
    if(tut&&p.human&&((tut.step===3&&p.guard)||(tut.step===4&&p.dash)))tutNext();
@@ -1042,7 +1055,7 @@ function update(dt){
   if(c.fuse!=null&&!c.dead&&(c.fuse-=dt)<=0){c.dead=true;explode(c.x,c.y-18,-1,1,ITEM.bomb.r);continue}
   for(const p of P)if(!c.dead&&!p.dead&&!p.out&&Math.abs(p.x-c.x)<34&&Math.abs(p.y-24-(c.y-18))<46){
    if(c.w==='bomb'){if(c.fuse==null||c.fuse>ITEM.bomb.touch){c.fuse=ITEM.bomb.touch;snd(900,1400,.08,'square',.05)}continue}
-   c.dead=true;setEx(p,'sirit',1.3);if(c.w==='bubble')p.shieldT=ITEM.bubble.secs;else equip(p,c.w);fxPick(p.x,p.y,c.x,c.y,c.w,p.human&&!p.remote);if(p.human&&!p.remote)daily('crate',1);EV('p',p.i,p.x|0,p.y|0,c.x|0,c.y|0,c.w)}}
+   c.dead=true;setEx(p,'sirit',1.3);p.crates=(p.crates|0)+1;if(c.w==='bubble')p.shieldT=ITEM.bubble.secs;else equip(p,c.w);fxPick(p.x,p.y,c.x,c.y,c.w,p.human&&!p.remote);if(p.human&&!p.remote)daily('crate',1);EV('p',p.i,p.x|0,p.y|0,c.x|0,c.y|0,c.w)}}
  crates=crates.filter(c=>!c.dead&&c.y<scenes.edge&&c.t<16);
  if((live||state==='ending')&&recOn()){recAcc+=dt;if(recAcc>=1/REC.hz){recAcc%=1/REC.hz;const f=snapshot();f.H=hitLog;hitLog=[];rec.push(f);if(rec.length>REC.hz*REC.keep)rec.shift()}
   if(bestPend&&T>=bestPend.t1)cutBest()}
@@ -1479,6 +1492,9 @@ function drawHud(){
   ctx.fillText(label,middle,fy);
   fy+=28;
  }
+ if(game.kind==='camp'&&!demo&&(state==='count'||state==='play'&&game.clock<5)&&CAMP[game.lvl].g){const t=CAMP[game.lvl].g.map(g=>'★ '+goalText(g)).join(' · ');
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 14px "Baloo 2",sans-serif';const bw=ctx.measureText(t).width+22;
+  ctx.fillStyle='#ffcf59';rr(middle-bw/2,fy-12,bw,24,12);ctx.fill();ctx.fillStyle=BRN;ctx.fillText(t,middle,fy);fy+=27;ctx.restore()}
  if(scoreMode()&&!demo){const t=rule()==='hill'?(hill&&hill.t<HILL.warn?'Tepe yer değiştiriyor!':'Tepenin Kralı · '+HILL.goal+' puan'):'Coin avı · '+COINS.goal+' coin';
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 14px "Baloo 2",sans-serif';const bw=ctx.measureText(t).width+22;
   ctx.fillStyle=hill&&hill.t<HILL.warn&&rule()==='hill'?'#ffcf59':CREAM;rr(middle-bw/2,fy-12,bw,24,12);ctx.fill();ctx.fillStyle=BRN;ctx.fillText(t,middle,fy);fy+=27;ctx.restore()}
@@ -1638,12 +1654,13 @@ function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='onli
  const youWon=!two()&&(r==='team'?teamOf(P[0])===wt:w===P[0]);
  if(w.human)cheer(w.appearance?.cheer);
  $('eT').textContent=youWon?'Kazandın!':(r==='team'?TEAM_N[wt]:pname(w))+' kazandı!';
- $('eS').textContent=[game.kind==='camp'?'Bölüm '+(game.lvl+1)+': '+CAMP[game.lvl].n:'',RULE_N[r],game.timeout?'Süre doldu':game.sd?'Uzatma':''].filter(Boolean).join(' · ');
+ $('eS').textContent=[game.kind==='camp'?'Bölüm '+(game.lvl+1)+': '+CAMP[game.lvl].n:'',game.kind==='camp'?'':RULE_N[r],game.timeout?'Süre doldu':game.sd?'Uzatma':''].filter(Boolean).join(' · ');
  daily('play',1);if(!two()&&P[0].ko>=3)daily('multi',1);if(youWon){daily('win',1);if(P[0].falls===0)daily('flawless',1);if(game.diff===2&&game.kind!=='camp')daily('win_hard',1);if(game.kind==='camp')daily('camp',1);if(game.time)daily('win_timed',1)}
  const campFirst=game.kind==='camp'&&game.lvl>=prog.camp;showCoins(matchCoins(P[0],youWon,campFirst));
  stat('match_end',{kind:game.kind,won:youWon,ko:P[0].ko|0,falls:P[0].falls|0,secs:T|0,diff:game.diff,two:two(),timeout:!!game.timeout,sudden:!!game.sd,rule:rule()});
  if(!two()){const lost=needHeart(game.kind)&&!youWon?loseHeart():false;showXP(award(youWon),lost)}else $('eX').hidden=true;
  if(game.kind==='camp'){const L=CAMP[game.lvl];
+  if(youWon)campStars(game.lvl,P[0]);
   if(youWon){const before=unlocked();if(game.lvl>=prog.camp)stat('camp_clear',{level:game.lvl+1});prog.camp=Math.max(prog.camp,game.lvl+1);saveProg();
    if(L.reward!=null&&!before.has(L.reward)){const im=document.createElement('img');im.src='assets/hat_'+HATS[L.reward].n+'.webp';im.alt='';eR.append(im,'Yeni şapka açıldı: '+HATS[L.reward].t);eR.hidden=false}
    const nx=game.lvl+1<CAMP.length;again.textContent=nx?'Sonraki bölüm':'Tekrar oyna';again.onclick=()=>startGame('camp',nx?game.lvl+1:game.lvl)}
@@ -1714,6 +1731,12 @@ function endRows(order,isMe,nm){const pl=$('plist');pl.textContent='';const tb=$
   paintChar(cv,p.appearance?{a:p.appearance}:{r:p.row??Math.min(3,p.i),h:k===0?4:p.hat});
   r.append(mk('span','rk',k+1),cv,mk('b','nm',nm(p)+(p.left?' · ayrıldı':'')),mk('span','n',p.ko),mk('span','n',p.falls));pl.append(r);
   const tr=mk('tr'),td=mk('td'),dt=mk('span','dot');dt.style.background=PC[p.i];td.append(dt,nm(p));tr.append(td,mk('td','n',p.ko),mk('td','n',p.falls));tb.append(tr)})}
+function campStars(i,me){const L=CAMP[i],old=starsOf(i);let m=1;(L.g||[]).forEach((g,k)=>{if(GOALS[g[0]][1](me,g[1]))m|=2<<k});
+ const fresh=m&~old;if(!Array.isArray(prog.stars))prog.stars=[];prog.stars[i]=old|m;saveProg();
+ let coins=0;const names=[];for(let k=0;k<3;k++)if(fresh>>k&1){coins+=coinCredit('star:'+i+':'+k,STAR_COIN);if(k)names.push(goalText(L.g[k-1]))}
+ if(fresh)stat('camp_star',{level:i+1,stars:starCount(old|m)});
+ const row=[0,1,2].map(k=>(old|m)>>k&1?'★':'☆').join('');$('eS').textContent+=' · '+row;
+ if(fresh)endNote('','Yeni yıldız'+(names.length?': '+names.join(' · '):'')+(coins?' (+'+coins+' Hamur Coin)':''))}
 function endNote(big,small){const e=$('eD');let b=e.querySelector('b'),s=e.querySelector('small');
  if(!b){e.textContent='';b=mk('b');s=mk('small');const d=mk('div');d.append(b,s);e.append(mk('i','ehic'),d)}
  if(big)b.textContent=big;if(small)s.textContent=(s.textContent?s.textContent+' · ':'')+small;e.hidden=false}
@@ -1995,8 +2018,10 @@ function levelsUI(){
   const b=mk('button','ltab'+(done?' done':lock?' lock':' current'));
   b.type='button';b.id='chapter-'+i;b.tabIndex=selected?0:-1;
   b.setAttribute('role','tab');b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-controls','book');
-  b.setAttribute('aria-label','Bölüm '+(i+1)+' · '+L.n+(lock?' · kilitli':done?' · geçildi':''));
+  const sm=starsOf(i);
+  b.setAttribute('aria-label','Bölüm '+(i+1)+' · '+L.n+(lock?' · kilitli':done?' · geçildi · '+starCount(sm)+'/3 yıldız':''));
   b.append(mk('span','',i+1));
+  if(done){const st=mk('span','tst');st.setAttribute('aria-hidden','true');for(let k=0;k<3;k++)st.append(mk('i',sm>>k&1?'on':''));b.append(st)}
   if(lock)b.append(EVI('lock'));
   b.addEventListener('click',()=>turn(i));
   el.append(b);
@@ -2068,8 +2093,8 @@ function lvInfo(){
   item.append(icon,text);
   rules.append(item);
  }
- stat(mk('i','clay-icon bot'),L.bots+' rakip');
- stat(mk('i','clay-icon heart'),(L.lives||3)+' can');
+ stat(mk('i','clay-icon bot'),L.rule==='team'?'2’ye 2':L.bots+' rakip');
+ stat(mk('i','clay-icon heart'),L.rule==='hill'||L.rule==='coin'?'Sınırsız can':(L.lives||3)+' can');
  const bars=mk('i','bars difficulty-'+L.diff);
  bars.setAttribute('aria-hidden','true');
  for(let n=0;n<3;n++)bars.append(mk('i',n<=L.diff?'on':''));
@@ -2088,7 +2113,10 @@ function lvInfo(){
  go.type='button';go.disabled=lock;
  if(lock)go.prepend(EVI('lock'));
  go.onclick=()=>{if(i<=prog.camp&&!flipping&&!bookBusy)startGame('camp',i)};
- T.replaceChildren(heading,desc,rules,prize,go);
+ const goals=mk('ul','goals'),sm=starsOf(i);goals.setAttribute('aria-label','Yıldız hedefleri');
+ ['Kazan',...(L.g||[]).map(goalText)].forEach((t,k)=>{const on=!!(sm>>k&1),li=mk('li',on?'on':'');li.append(mk('i','star'),mk('span','',t));
+  li.setAttribute('aria-label',t+(on?', alındı':''));goals.append(li)});
+ T.replaceChildren(heading,desc,rules,goals,prize,go);
  drawPhoto(cv,i);
 }
 const flat=()=>RM;let vert=false;
