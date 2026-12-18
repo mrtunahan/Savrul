@@ -281,6 +281,8 @@ function startGame(kind,lvl,opts){audio();demo=false;stat('match_start',{kind,ru
  P=Array.from({length:n},(_,i)=>mkP(i,sx[i],{human:i===0||(tp&&i===1),...((i===0||tp&&i===1)?workshop.snapshot(i,game.upgrades):{}),dummy:(isTut||isTrain)&&i>0,dmg:isTut&&i===1?70:0,lives,wp:game.wp,
   ...(isTrain&&i>0?{nm:'Kukla '+i}:{}),
   hat:i===0?(un.has(cfg.hat0)?cfg.hat0:-1):tp&&i===1?(un.has(cfg.hat1)?cfg.hat1:-1):isTut||isTrain?-1:Math.random()*HATS.length|0}));
+ // Sıralama: yalnız botlara karşı Hızlı Oyna ve Özel Maç (aynı cihazda iki kişi hariç) bilet alır.
+ if(window.SavrulRank){if((kind==='quick'||kind==='custom')&&!tp)SavrulRank.start({diff:game.diff,foes:rule()==='team'?2:n-1,lives});else SavrulRank.cancel()}
  if(isTrain){trainOpts=opts||trainOpts||{};trainSetup(P[0],trainOpts)}else if(!isTut)givePersonalities();
  for(const p of P){p.guardPlus=.1*AB(p,'guard');p.guardCut=.3*AB(p,'guard');p.jumps=maxJumps(p)}
  resetFx();dailyJustDone=[];cardJust=null;irisT=RM?0:.7;boostNote=isTrain?(boostSummary(P[0])||'kuklaları düşür, silahları dene'):game.upgrades?boostSummary(P[0]):null;
@@ -1685,7 +1687,7 @@ function recordAlbum(me,won){
  if(result.ok)endNote('+'+result.earned+' hamur',result.rewards.join(' · '));else endNote('',result.message);
 }
 function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='online'||!(best&&best.bi>=0);if($('clipBox').open)clipClose();if(game.kind==='online'){onlineMatchEnd();return}state='over';$('menuB').textContent='Menü';$('again').disabled=false;$('again').hidden=false;$('pz').hidden=true;document.body.classList.remove('playing');
- const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';$('eE').hidden=true;
+ const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';eD.onclick=null;$('eE').hidden=true;
  const again=$('again');let w;
  if(tut){openLessons(true);confetti();return}
  const byLives=L=>L.slice().sort((a,b)=>b.lives-a.lives||a.dmg-b.dmg)[0];
@@ -1709,6 +1711,7 @@ function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='onli
   else{again.textContent='Tekrar dene';again.onclick=()=>startGame('camp',game.lvl)}}
  else{again.textContent='Rövanş';again.onclick=()=>startGame(game.kind)}
  recordAlbum(P[0],youWon);
+ if(window.SavrulRank&&(game.kind==='quick'||game.kind==='custom')&&!two())SavrulRank.finish(P[0].ko|0,onCfg.nm).then(r=>{if(r&&r.week&&state==='over')rankNote('Haftalık sıralama #'+r.week.rank+' · '+SavrulRank.DIFF_N[r.diff]);rankTag()});
  if(dailyJustDone.length)endNote('','Günlük görev tamam: '+dailyJustDone.join(' · ')+' · Seri: '+prog.streak.n+' gün');
  cardNote();
  const order=P.slice().sort((a,b)=>(b===w)-(a===w)||(r==='team'?(teamOf(b)===wt)-(teamOf(a)===wt):0)||(scoreMode()?b.score-a.score:0)||b.ko-a.ko||a.falls-b.falls);podium(order);
@@ -1782,6 +1785,8 @@ function campStars(i,me){const L=CAMP[i],old=starsOf(i);let m=1;(L.g||[]).forEac
 function endNote(big,small){const e=$('eD');let b=e.querySelector('b'),s=e.querySelector('small');
  if(!b){e.textContent='';b=mk('b');s=mk('small');const d=mk('div');d.append(b,s);e.append(mk('i','ehic'),d)}
  if(big)b.textContent=big;if(small)s.textContent=(s.textContent?s.textContent+' · ':'')+small;e.hidden=false}
+// Sıralama sonucu notun en başına yazılır (uzun notlarda kesilip kaybolmasın) ve dokununca sıralama açılır.
+function rankNote(t){endNote('','');const s=$('eD').querySelector('small');s.textContent=t+(s.textContent?' · '+s.textContent:'');$('eD').onclick=()=>SavrulRank.open(game.diff)}
 function endBadges(nm){
  const badges=$('badges');
  badges.replaceChildren();
@@ -1872,7 +1877,12 @@ $('trainBar').addEventListener('click',e=>{const b=e.target.closest('button');if
 window.SavrulGame={train:o=>startGame('train',0,o)};$('menuB').addEventListener('click',()=>show('menu'));
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));
 $('toCamp').addEventListener('click',()=>{audio();openBook()});$('toCustom').addEventListener('click',()=>{audio();show('custom')});
-$('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
+$('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});
+$('toRank').addEventListener('click',()=>{audio();SavrulRank.open(cfg.diff)});
+// Menüdeki plakette bu haftaki son sıran (Türkiye saatiyle pazartesi yenilenir).
+function rankTag(){const l=window.SavrulRank?.last,t=$('rankTag');if(!t)return;const d=new Date(Date.now()+108e5),ws=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-(d.getUTCDay()+6)%7)-108e5;
+ const ok=l&&l.week&&l.at>=ws&&!SavrulRank.off;t.textContent=ok?'#'+l.week.rank+' · '+SavrulRank.DIFF_N[l.diff]:'';t.hidden=!ok}
+rankTag();$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
  $('atelier').querySelector('[data-atelier-tab][aria-pressed=true]').focus({preventScroll:true});
@@ -2452,6 +2462,7 @@ function openProfile(){
  }
 }
 function saveName(){const v=$('pfName').value;if(!v.trim()||v===onCfg.nm){$('pfName').value=onCfg.nm;return}
+ if(window.SavrulNames?.bad(v)){$('pfName').value=onCfg.nm;toast('Bu isim kullanılamaz, başka bir isim seç.');return}
  onCfg.nm=sanProf({nm:v}).nm;$('pfName').value=onCfg.nm;saveOn();profileUI();toast('Adın kaydedildi: '+onCfg.nm)}
 setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI();else if(!$('profile').hidden)profileEnergy()},1000);
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
@@ -2482,7 +2493,8 @@ function myProfile(){const o=chOptions(),c=o.find(x=>x.id===onCfg.ch)||o[0],un=u
  const sk={};for(const w of WPK){try{sk[w]=workshop.weapon(0,w).skin}catch(e){sk[w]='original'}}
  return{nm:onCfg.nm,wp:onCfg.wp,sk,aim:cfg.aim?1:0,ch:c.a?{a:c.a}:{r:c.r,h:un.has(cfg.hat0)?cfg.hat0:-1}}}
 function sanProf(o){o=o&&typeof o==='object'?o:{};
- const nm=String(o.nm||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g,'').trim().slice(0,12)||'Oyuncu';
+ // Başkalarının gördüğü isim: küfür/hakaret filtresi (name-filter.js); uygunsuzsa "Oyuncu".
+ const raw=String(o.nm||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g,'').trim().slice(0,12),nm=(window.SavrulNames?SavrulNames.clean(raw):raw)||'Oyuncu';
  const wp=WPK.includes(o.wp)?o.wp:'pistol',sk={},sko=o.sk&&typeof o.sk==='object'?o.sk:{};
  for(const w of WPK)sk[w]=workshop.skins.some(x=>x.id===sko[w])?sko[w]:'original';
  const c=o.ch&&typeof o.ch==='object'?o.ch:{};let ch;

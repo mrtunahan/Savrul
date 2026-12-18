@@ -1,0 +1,122 @@
+/* Sıralama: menüdeki hamur plaket ve sıralama penceresi (rank.js). */
+.rank-plaque {
+  top: 38%;
+  left: 21%;
+  translate: -50% -50%;
+  rotate: -8deg;
+  width: min(12.4cqw,23cqh);
+  padding: 1.3cqh 1cqh 1.5cqh !important;
+  border-radius: 2.4cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5cqh;
+  font-size: max(11px,min(2.9cqh,1.6cqw));
+  --surface: linear-gradient(160deg,#fff6d8,#ffd98a);
+  --edge: #c0782d;
+}
+.rank-plaque i {
+  width: 72%;
+  aspect-ratio: 1;
+  background: url(assets/ev/trophy.webp) center / contain no-repeat;
+  filter: drop-shadow(0 .4cqh .2cqh #7a3a0f55);
+}
+.rank-plaque b { letter-spacing: -.02em; }
+.rank-plaque small {
+  font-size: .72em;
+  padding: .25em .6em;
+  border-radius: 1em;
+  background: linear-gradient(#9ee154,#57ad31);
+  color: #fff;
+  text-shadow: 0 .08em 0 #2f6b16;
+  white-space: nowrap;
+}
+.rank-plaque small[hidden] { display: none; }
+@container (max-aspect-ratio: 6/5) {
+  .rank-plaque { top: 31%; left: 17%; width: 21cqw; font-size: max(11px,2.6cqw); padding: 1.2cqw 1cqw 1.4cqw !important; border-radius: 2.4cqw; }
+}
+@container (max-aspect-ratio: 3/4) {
+  .rank-plaque { top: 27%; left: 17%; }
+}
+
+#rankBox {
+  border: none; border-radius: 26px; padding: 14px 18px 12px; width: min(560px,94vw);
+  max-height: calc(94vh - var(--sat,0px) - var(--sab,0px)); overflow: hidden;
+  display: none; flex-direction: column; gap: 8px;
+  color: #50200e; font: 700 14px/1.2 var(--fd);
+  background: var(--grain),linear-gradient(#fff9ea,#ffe3bf);
+  box-shadow: inset 0 3px 3px #fff,0 6px #d49242,0 14px 24px #49200d55;
+}
+#rankBox[open] { display: flex; }
+#rankBox::backdrop { background: #210e31a6; }
+.rk-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.rk-cup { width: 44px; height: 44px; background: url(assets/ev/trophy.webp) center / contain no-repeat; flex: none; }
+.rk-head h3 { margin: 0; color: #ac1e23; font: 800 24px/1 var(--fd); }
+.rk-sub { margin: 2px 0 0; color: #8a5428; font-size: 13px; }
+.rk-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.rk-seg { display: flex; padding: 3px; gap: 3px; border-radius: 14px; background: #e9c08e; box-shadow: inset 0 2px 3px #9a5a2655; }
+.rk-seg button {
+  min-height: 34px; padding: 0 12px; border: 0; border-radius: 11px; color: #6b3414; background: transparent;
+  font: 800 14px/1 var(--fd); cursor: pointer;
+}
+.rk-seg button[aria-pressed="true"] { background: linear-gradient(#fffaf0,#ffe9c4); color: #ac1e23; box-shadow: 0 2px 0 #c98a48, inset 0 2px 0 #fff; }
+.rk-info { margin: 0; text-align: center; min-height: 1.2em; color: #7a4520; font-size: 13px; }
+.rk-list {
+  list-style: none; margin: 0; padding: 2px 4px 4px; display: grid; gap: 5px;
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; min-height: 60px; flex: 1;
+}
+.rk-row, .rk-me {
+  display: grid; grid-template-columns: 34px minmax(0,1fr) auto 34px; align-items: center; gap: 8px;
+  min-height: 40px; padding: 3px 6px 3px 4px; border-radius: 14px;
+  background: #fffaf0; box-shadow: inset 0 2px 0 #fff,0 3px 0 #e0b98a;
+}
+.rk-row.ask { grid-template-columns: minmax(0,1fr) auto auto; padding-left: 12px; }
+.rk-r, .rk-me b {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: #f1d6b0; color: #6b3414; font-size: 13px;
+}
+.rk-row.top1 .rk-r { background: radial-gradient(circle at 35% 30%,#fff3a6,#f5b80f 70%); box-shadow: 0 2px 0 #b97a08; color: #6a3c00; }
+.rk-row.top2 .rk-r { background: radial-gradient(circle at 35% 30%,#ffffff,#c6ccd6 70%); box-shadow: 0 2px 0 #8a919c; }
+.rk-row.top3 .rk-r { background: radial-gradient(circle at 35% 30%,#ffd9b0,#d9894a 70%); box-shadow: 0 2px 0 #9a5520; color: #4c2308; }
+.rk-n { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
+.rk-s { color: #ac1e23; white-space: nowrap; }
+.rk-row.me, .rk-me { background: linear-gradient(#f2ffd9,#d9f5b0); box-shadow: inset 0 2px 0 #fff,0 3px 0 #8cc25a; }
+.rk-me { grid-template-columns: 34px minmax(0,1fr) auto; }
+.rk-me[hidden] { display: none; }
+.rk-flag {
+  width: 32px; height: 32px; min-height: 0; border: 0; border-radius: 10px; padding: 0;
+  background: none; box-shadow: none; text-shadow: none; color: #b07a50; font-size: 17px; cursor: pointer;
+}
+.rk-flag:hover, .rk-flag:focus-visible { background: #f6dfc0; color: #ac1e23; }
+.rk-q { font-size: 13px; }
+.rk-yes, .rk-no {
+  min-height: 32px; padding: 0 10px; border: 0; border-radius: 10px; font: 800 13px/1 var(--fd); cursor: pointer;
+}
+.rk-yes { background: linear-gradient(#ff8a7a,#e8392f); color: #fff; box-shadow: 0 2px 0 #9b1c14; }
+.rk-no { background: #f1d6b0; color: #6b3414; box-shadow: 0 2px 0 #c98a48; }
+.rk-top { display: grid; gap: 8px; }
+.rk-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.rk-opt { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.rk-opt input { width: 20px; height: 20px; accent-color: #57ad31; }
+.rk-note { margin: 0; text-align: center; color: #8a5428; font-size: 12px; font-weight: 600; }
+.rk-close {
+  min-height: 40px; padding: 0 28px; margin-inline-start: auto; border: 0; border-radius: 14px; cursor: pointer;
+  font: 800 16px/1 var(--fd); color: #fff; background: linear-gradient(#ff8a7a,#e8392f);
+  box-shadow: inset 0 2px 0 #ffffff66,0 4px 0 #9b1c14; text-shadow: 0 1px 0 #9b1c14;
+}
+/* Yatay telefon: başlık ve sekmeler tek satır, liste daha çok yer alır. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #rankBox { width: min(760px,94vw); padding: 10px 14px 10px; gap: 6px; }
+  .rk-top { grid-template-columns: auto 1fr; align-items: center; }
+  .rk-tabs { justify-content: flex-end; flex-wrap: nowrap; }
+  .rk-cup { width: 32px; height: 32px; }
+  .rk-head h3 { font-size: 20px; }
+  .rk-sub { font-size: 12px; }
+  .rk-seg button { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  .rk-row, .rk-me { min-height: 34px; padding-block: 1px; }
+  .rk-r, .rk-me b { width: 26px; height: 26px; }
+  .rk-list { gap: 4px; }
+  .rk-note { font-size: 11px; }
+  .rk-close { min-height: 34px; }
+}
+html[dir="rtl"] .rk-row, html[dir="rtl"] .rk-me { direction: rtl; }

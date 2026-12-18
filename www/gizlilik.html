@@ -47,7 +47,7 @@ numarası veya konum istenmez.</p>
 <h2>Cihazınızda kalan bilgiler</h2>
 <ul>
   <li>İlerlemeniz, Hamur Coin bakiyeniz, atölye tasarımlarınız, ayarlarınız ve oyuncu adınız
-    yalnızca cihazınızda saklanır. Uygulamayı sildiğinizde bu bilgiler de silinir.</li>
+    cihazınızda saklanır (oyuncu adınız ayrıca sıralamada görünür, aşağıya bakın). Uygulamayı sildiğinizde bu bilgiler de silinir.</li>
   <li>Oyun içi istatistikler (kaç maç oynandığı gibi günlük sayılar) cihazınızda tutulur ve
     30 günden eski kayıtlar silinir. Bu sayılar bize gönderilmez.</li>
   <li>Hediye hatırlatma bildirimleri cihazınızda zamanlanır. İzin vermezseniz veya Ayarlar'dan
@@ -71,9 +71,27 @@ Ayrıntılar: <a href="https://www.revenuecat.com/privacy">RevenueCat gizlilik p
 
 <h2>Çevrimiçi oyun</h2>
 <p>Arkadaşlarınızla çevrimiçi oynarken cihazlar birbirine doğrudan (eşler arası) bağlanır.
-Bağlantıyı kurmak için PeerJS eşleştirme sunucusu kullanılır; bu sırada IP adresiniz ve oda kodu
-bağlantı kurulacak oyuncularla ve eşleştirme sunucusuyla paylaşılır. Maç içi veriler (karakter
+Bağlantıyı kurmak için kendi eşleştirme sunucumuz (oyun.dolcefarniente.com.tr) kullanılır; bu sırada
+IP adresiniz ve oda kodu bağlantı kurulacak oyuncularla ve sunucumuzla paylaşılır. Doğrudan bağlantı
+kurulamazsa şifreli maç verisi kendi aktarma (TURN) sunucumuz üzerinden iletilir ve saklanmaz.
+Sunucumuza ulaşılamazsa genel PeerJS eşleştirme sunucusu kullanılır. Maç içi veriler (karakter
 hareketleri, oyuncu adı) yalnızca odadaki oyunculara gider ve saklanmaz.</p>
+
+<h2>Sıralama</h2>
+<p>Botlara karşı oynanan Hızlı Oyna ve Özel Maç sonuçları haftalık ve tüm zamanlar sıralamasına
+gönderilir. Bunun için kendi sunucumuzda şunlar saklanır: cihazınızda rastgele üretilen bir oyuncu
+kimliği ve gizli anahtar (bu anahtarın yalnızca özeti saklanır), profilde yazdığınız oyuncu adı,
+zorluk seviyesine göre savurma (KO) sayılarınız ve tarihleri. Oyuncu adınız ve skorunuz sıralamada
+diğer oyunculara görünür. Hile ve kötüye kullanımı önlemek için IP adresiniz ve maç bilgileri
+(süre, bot sayısı) yalnızca geçici olarak işlenir.</p>
+<ul>
+  <li>Haftalık listeler iki hafta sonra silinir; tüm zamanlar listesi siz kaldırana kadar tutulur.</li>
+  <li>Küfür ve hakaret içeren isimler otomatik olarak engellenir. Uygunsuz bir ismi ⚑ düğmesiyle
+    şikâyet edebilirsiniz; şikâyet edilen isim gizlenebilir ve incelenir. Şikâyetlerde şikâyet edenin
+    oyuncu kimliği saklanır.</li>
+  <li>Sıralama ekranındaki "Sıralamada görün" seçeneğini kapatırsanız sunucudaki kaydınız hemen silinir
+    ve sonuçlarınız gönderilmez.</li>
+</ul>
 
 <h2>Web sürümü</h2>
 <p>Web sitesi sunucusu, güvenlik ve hata takibi için standart erişim kayıtları (IP adresi,

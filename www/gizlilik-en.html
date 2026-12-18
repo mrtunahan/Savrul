@@ -46,8 +46,8 @@ for your name, email address, phone number or location.</p>
 
 <h2>Information that stays on your device</h2>
 <ul>
-  <li>Your progress, Hamur Coin balance, workshop designs, settings and player name are stored only
-    on your device. They are deleted when you delete the app.</li>
+  <li>Your progress, Hamur Coin balance, workshop designs, settings and player name are stored
+    on your device (your player name also appears on the leaderboard, see below). They are deleted when you delete the app.</li>
   <li>In-game statistics (daily counts such as how many matches were played) are kept on your device,
     and records older than 30 days are deleted. These numbers are not sent to us.</li>
   <li>Gift reminder notifications are scheduled on your device. If you do not allow them, or turn them
@@ -69,10 +69,28 @@ anonymous user ID and purchase records. Details:
 <a href="https://www.revenuecat.com/privacy">RevenueCat privacy policy</a>.</p>
 
 <h2>Online play</h2>
-<p>When you play online with friends, devices connect to each other directly (peer to peer). A PeerJS
-matchmaking server is used to set up the connection; during this, your IP address and the room code are
-shared with the players you connect to and with the matchmaking server. Match data (character moves,
-player name) only goes to the players in the room and is not stored.</p>
+<p>When you play online with friends, devices connect to each other directly (peer to peer). Our own
+matchmaking server (oyun.dolcefarniente.com.tr) is used to set up the connection; during this, your IP
+address and the room code are shared with the players you connect to and with our server. If a direct
+connection is not possible, the encrypted match data is passed through our own relay (TURN) server and is
+not stored. If our server cannot be reached, the public PeerJS matchmaking server is used. Match data
+(character moves, player name) only goes to the players in the room and is not stored.</p>
+
+<h2>Leaderboard</h2>
+<p>Results of Quick Play and Custom Match games against bots are sent to the weekly and all-time
+leaderboards. For this, our own server stores: a random player ID and secret key created on your device
+(only a hash of the key is stored), the player name you set in your profile, and your fling (KO) counts
+per difficulty level with their dates. Your player name and score are visible to other players on the
+leaderboard. To prevent cheating and abuse, your IP address and match details (duration, number of bots)
+are only processed temporarily.</p>
+<ul>
+  <li>Weekly lists are deleted after two weeks; the all-time list is kept until you remove yourself.</li>
+  <li>Names with swearing or insults are blocked automatically. You can report an inappropriate name with
+    the ⚑ button; a reported name may be hidden and is reviewed. For reports, the reporter's player ID is
+    stored.</li>
+  <li>If you turn off "Show me on the leaderboard" on the leaderboard screen, your record on the server is
+    deleted immediately and your results are no longer sent.</li>
+</ul>
 
 <h2>Web version</h2>
 <p>The website server keeps standard access logs (IP address, browser information, requested page) for

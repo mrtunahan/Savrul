@@ -2,12 +2,15 @@
 /* Savrul! çevrimiçi oda sunucusu (Docker yok, systemd ile çalışır).
    - /peerjs        PeerJS sinyal sunucusu (oyuncular birbirini burada bulur; oyun verisi buradan geçmez).
    - /peerjs/ice    WebRTC bağlantı listesi: STUN + kısa süreli TURN şifresi (coturn "use-auth-secret").
+   - /api/rank      Sıralama (rank.js). /admin/rank yalnız sunucunun içinden, ADMIN_TOKEN ile.
    Ayarlar ortam değişkenlerinden okunur (/etc/savrul-signal.env):
-     PORT=9100  HOST=127.0.0.1  TURN_SECRET=...  TURN_HOST=oyun.dolcefarniente.com.tr  TURN_TTL=43200 */
+     PORT=9100  HOST=127.0.0.1  TURN_SECRET=...  TURN_HOST=oyun.dolcefarniente.com.tr  TURN_TTL=43200
+     RANK_FILE=/var/lib/savrul-signal/rank.json  ADMIN_TOKEN=... */
 const crypto = require('crypto');
 const http = require('http');
 const express = require('express');
 const { ExpressPeerServer } = require('peer');
+const { createRank } = require('./rank.js');
 
 const PORT = +process.env.PORT || 9100;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -23,7 +26,15 @@ app.disable('x-powered-by');
 app.set('trust proxy', 'loopback');
 app.use((req, res, next) => {
   const o = req.headers.origin;
-  if (o && ORIGINS.has(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); }
+  if (o && ORIGINS.has(o)) {
+    res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin');
+    if (req.method === 'OPTIONS') {
+      res.set('Access-Control-Allow-Methods', 'GET, POST');
+      res.set('Access-Control-Allow-Headers', 'Content-Type');
+      res.set('Access-Control-Max-Age', '86400');
+      return res.status(204).end();
+    }
+  }
   next();
 });
 
@@ -43,6 +54,11 @@ app.get('/peerjs/ice', (req, res) => {
   res.set('Cache-Control', 'no-store').json({ iceServers: ice, ttl: TTL });
 });
 app.get('/peerjs/health', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, peers: peers.size }));
+
+const rank = createRank({ file: process.env.RANK_FILE || __dirname + '/data/rank.json', adminToken: process.env.ADMIN_TOKEN || '' });
+app.use('/api/rank', rank.api);
+app.use('/admin/rank', rank.admin);
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { rank.flush(); } finally { process.exit(0); } });
 
 const server = http.createServer(app);
 const peers = new Set();

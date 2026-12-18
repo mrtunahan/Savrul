@@ -207,6 +207,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <link rel="stylesheet" href="profile.css">
 <link rel="stylesheet" href="rewards.css">
 <link rel="stylesheet" href="results.css">
+<link rel="stylesheet" href="rank.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -257,6 +258,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    </button>
    <button type="button" id="lobbyEdit" aria-label="Karakteri özelleştir"><i class="lobby-icon pencil"></i></button>
   </div>
+  <button type="button" id="toRank" class="rank-plaque"><i aria-hidden="true"></i><b>Sıralama</b><small id="rankTag" hidden></small></button>
   <div class="arena-switch" role="group" aria-label="Hızlı oyun haritası">
    <button type="button" id="arenaPrev" aria-label="Önceki harita"></button>
    <button type="button" id="arenaCard" aria-label="Harita seç" aria-describedby="arenaName">
@@ -696,6 +698,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <script src="workshop-ui.js"></script>
 <script src="arena-terrain.js"></script>
 <script src="net.js"></script>
+<script src="name-filter.js"></script>
+<script src="rank.js"></script>
 <script src="tutorial.js"></script>
 <script src="party-toys.js"></script>
 <script src="arena-props.js"></script>

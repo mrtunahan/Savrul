@@ -47,7 +47,7 @@ adresse e&#8209;mail, votre numéro de téléphone ou votre position.</p>
 <h2>Informations qui restent sur votre appareil</h2>
 <ul>
   <li>Votre progression, votre solde de Hamur Coin, vos créations de l’atelier, vos réglages et votre nom de
-    joueur sont enregistrés uniquement sur votre appareil. Ils sont supprimés si vous supprimez l’application.</li>
+    joueur sont enregistrés sur votre appareil (votre nom de joueur apparaît aussi au classement, voir plus bas). Ils sont supprimés si vous supprimez l’application.</li>
   <li>Les statistiques du jeu (compteurs quotidiens, comme le nombre de matchs joués) restent sur votre
     appareil, et les données de plus de 30 jours sont supprimées. Ces chiffres ne nous sont pas envoyés.</li>
   <li>Les notifications de rappel de cadeau sont programmées sur votre appareil. Si vous ne les autorisez
@@ -71,10 +71,29 @@ utilisateur anonyme généré au hasard et l’historique des achats. Détails&#
 
 <h2>Jeu en ligne</h2>
 <p>Quand vous jouez en ligne avec des amis, les appareils se connectent directement entre eux (pair à
-pair). Un serveur de mise en relation PeerJS sert à établir la connexion&#8239;; votre adresse IP et le code du
-salon sont alors partagés avec les joueurs auxquels vous vous connectez et avec ce serveur. Les données du
-match (mouvements des personnages, nom du joueur) ne vont qu’aux joueurs du salon et ne sont pas
-conservées.</p>
+pair). Notre propre serveur de mise en relation (oyun.dolcefarniente.com.tr) sert à établir la connexion&#8239;;
+votre adresse IP et le code du salon sont alors partagés avec les joueurs auxquels vous vous connectez et avec
+notre serveur. Si une connexion directe est impossible, les données chiffrées du match passent par notre propre
+serveur relais (TURN) et ne sont pas conservées. Si notre serveur est injoignable, le serveur public de mise en
+relation PeerJS est utilisé. Les données du match (mouvements des personnages, nom du joueur) ne vont qu’aux
+joueurs du salon et ne sont pas conservées.</p>
+
+<h2>Classement</h2>
+<p>Les résultats des parties rapides et des matchs perso contre les bots sont envoyés aux classements de la
+semaine et de tous les temps. Pour cela, notre serveur conserve&#8239;: un identifiant de joueur aléatoire et une
+clé secrète créés sur votre appareil (seule une empreinte de la clé est conservée), le nom de joueur choisi dans
+votre profil, et vos nombres d’éjections (KO) par niveau de difficulté avec leurs dates. Votre nom et votre score
+sont visibles par les autres joueurs dans le classement. Pour empêcher la triche et les abus, votre adresse IP et
+les informations du match (durée, nombre de bots) ne sont traitées que temporairement.</p>
+<ul>
+  <li>Les classements hebdomadaires sont supprimés après deux semaines&#8239;; le classement de tous les temps est
+    conservé jusqu’à ce que vous vous retiriez.</li>
+  <li>Les noms contenant des grossièretés ou des insultes sont bloqués automatiquement. Vous pouvez signaler un
+    nom inapproprié avec le bouton ⚑&#8239;; un nom signalé peut être masqué et il est vérifié. L’identifiant de
+    joueur de la personne qui signale est conservé avec le signalement.</li>
+  <li>Si vous désactivez «&#8239;Apparaître au classement&#8239;» dans l’écran du classement, vos données sur le serveur
+    sont supprimées immédiatement et vos résultats ne sont plus envoyés.</li>
+</ul>
 
 <h2>Version web</h2>
 <p>Le serveur du site conserve des journaux d’accès standard (adresse IP, informations sur le navigateur,

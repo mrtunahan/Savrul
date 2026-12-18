@@ -6,6 +6,9 @@
    `https://oyun.dolcefarniente.com.tr/peerjs/` adresinden nginx üzerinden yayınlanır.
 2. **TURN sunucusu** (coturn): mobil veri ve sıkı ağlarda doğrudan bağlantı kurulamazsa
    oyun verisini aktarır. Bu olmadan bazı oyuncular odaya katılamaz.
+3. **Sıralama** (aynı Node.js servisi, `/api/rank/`): botlara karşı Hızlı Oyna ve Özel Maç
+   skorlarını haftalık ve tüm zamanlar listelerinde tutar. Veriler
+   `/var/lib/savrul-signal/rank.json` dosyasında durur.
 
 Uygulama önce kendi sunucumuzu dener; ulaşamazsa herkes aynı şekilde PeerJS'in ücretsiz genel
 sunucusuna döner. Yani sunucu kapalıyken de oyun bozulmaz, ama güvenilir olan kendi sunucumuzdur.
@@ -36,7 +39,7 @@ cd ~/savrul && git pull --ff-only
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin savrul
 ```
 ```bash
-sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js /opt/savrul-signal/
+sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/www/name-filter.js /opt/savrul-signal/
 ```
 ```bash
 cd /opt/savrul-signal && sudo npm ci --omit=dev
@@ -44,7 +47,7 @@ cd /opt/savrul-signal && sudo npm ci --omit=dev
 
 ### 4. Gizli anahtarı üret (sunucuda kalır, kimseye gönderme)
 ```bash
-sudo sh -c 'umask 077; printf "PORT=9100\nHOST=127.0.0.1\nTURN_HOST=oyun.dolcefarniente.com.tr\nTURN_SECRET=%s\n" "$(openssl rand -hex 32)" > /etc/savrul-signal.env'
+sudo sh -c 'umask 077; printf "PORT=9100\nHOST=127.0.0.1\nTURN_HOST=oyun.dolcefarniente.com.tr\nTURN_SECRET=%s\nRANK_FILE=/var/lib/savrul-signal/rank.json\nADMIN_TOKEN=%s\n" "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" > /etc/savrul-signal.env'
 ```
 
 ### 5. Servisi başlat
@@ -55,6 +58,10 @@ sudo cp ~/savrul/deploy/savrul-signal.service /etc/systemd/system/ && sudo syste
 curl -s http://127.0.0.1:9100/peerjs/health
 ```
 `{"ok":true,"peers":0}` görmelisin.
+```bash
+curl -s "http://127.0.0.1:9100/api/rank/top?diff=1&period=week"
+```
+`{"rows":[],...}` görmelisin (liste henüz boş).
 
 ### 6. nginx'e ekle (certbot'un düzenlediği dosya korunur, yalnız bir satır eklenir)
 ```bash
@@ -107,4 +114,28 @@ cd ~/savrul && ./deploy/web-deploy.sh
 ## Bakım
 - Durum: `systemctl status savrul-signal coturn`
 - Günlük: `journalctl -u savrul-signal -n 50` ve `journalctl -u coturn -n 50`
-- Güncelleme (server.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
+- Güncelleme (server.js, rank.js veya name-filter.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
+- Sıralama yedeği: `sudo cp /var/lib/savrul-signal/rank.json ~/rank-yedek.json`
+
+## Sıralama yönetimi (isim kaldırma)
+Yönetim yalnız sunucunun içinden çalışır; dışarıya açık değildir. Anahtar `/etc/savrul-signal.env`
+dosyasındaki `ADMIN_TOKEN`'dır, kimseye gönderme. Önce anahtarı bu oturuma al:
+```bash
+T=$(sudo grep ^ADMIN_TOKEN= /etc/savrul-signal.env | cut -d= -f2)
+```
+Şikâyetleri gör (en yenisi sonda; `id` oyuncunun kimliği, `name` şikâyet edilen isim):
+```bash
+curl -s -H "X-Admin-Token: $T" http://127.0.0.1:9100/admin/rank/reports
+```
+Bir ismi gizle (oyuncu listede "Oyuncu1234" gibi görünür, skoru kalır). `who` yerine oyuncu
+kimliği, listede görünen 6 harflik kısa kimlik ya da isim yazılabilir:
+```bash
+curl -s -H "X-Admin-Token: $T" -H "Content-Type: application/json" -d '{"who":"ISIM"}' http://127.0.0.1:9100/admin/rank/hide
+```
+Diğer işlemler aynı biçimde: `unhide` (gizlemeyi geri al), `ban` (oyuncuyu listeden çıkar,
+yeni skor gönderemez), `remove` (oyuncunun tüm kaydını sil). Örnek:
+```bash
+curl -s -H "X-Admin-Token: $T" -H "Content-Type: application/json" -d '{"who":"ISIM"}' http://127.0.0.1:9100/admin/rank/ban
+```
+Aynı isim 3 farklı oyuncu tarafından şikâyet edilince kendiliğinden gizlenir; sen `unhide`
+yaparsan bir daha kendiliğinden gizlenmez.

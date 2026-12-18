@@ -1,0 +1,162 @@
+'use strict';
+/* Savrul! sıralaması (istemci): zorluk başına en çok savuranlar, haftalık ve tüm zamanlar.
+   Sunucu: server/signal/rank.js. Hesap yok; cihaz bir kimlik + gizli anahtar alır, profil adıyla görünür.
+   Yalnız botlara karşı Hızlı Oyna ve Özel Maç sayılır (game.js karar verir). */
+window.SavrulRank = (() => {
+  const KEY = 'savrul_rank';
+  const DIFF_N = ['Kolay', 'Orta', 'Zor'];
+  const base = () => { try { return localStorage.getItem('savrul-net-server') || 'https://oyun.dolcefarniente.com.tr'; } catch (e) { return 'https://oyun.dolcefarniente.com.tr'; } };
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  let st = load();
+
+  async function call(method, path, body, ms = 6000) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(base() + '/api/rank' + path, {
+        method, signal: ctl.signal, cache: 'no-store',
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(j.error || 'http ' + r.status), { status: r.status, code: j.error });
+      return j;
+    } finally { clearTimeout(t); }
+  }
+  async function me() {
+    if (st.off) return null;
+    if (st.id && st.key) return { id: st.id, key: st.key };
+    const j = await call('POST', '/hello', {});
+    st = { ...st, id: j.id, key: j.key }; save(st);
+    return { id: j.id, key: j.key };
+  }
+  const reset = () => { st = { off: st.off }; save(st); };
+
+  /* ---------- maç bileti ve skor ---------- */
+  let ticket = null;
+  function start(m) {
+    ticket = null;
+    if (st.off) return;
+    const req = (async () => {
+      try {
+        const who = await me();
+        if (!who) return null;
+        const j = await call('POST', '/start', { ...who, diff: m.diff, foes: m.foes, lives: Math.min(99, m.lives) });
+        return j.ticket;
+      } catch (e) { if (e.status === 401) reset(); return null; }
+    })();
+    ticket = { req, diff: m.diff };
+  }
+  // Sonuç: {diff, week:{rank,score}, all:{rank,score}} ya da null.
+  async function finish(ko, name) {
+    const t = ticket; ticket = null;
+    if (!t || st.off) return null;
+    const tk = await t.req;
+    if (!tk) return null;
+    try {
+      const r = await call('POST', '/finish', { id: st.id, key: st.key, ticket: tk, ko: ko | 0, name });
+      st = { ...st, last: { diff: r.diff, week: r.week, at: Date.now() } }; save(st);
+      return r;
+    } catch (e) { return null; }
+  }
+  const cancel = () => { ticket = null; };
+
+  /* ---------- ekran ---------- */
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  let box = null, view = { period: 'week', diff: 1 }, seq = 0;
+
+  function build() {
+    box = mk('dialog'); box.id = 'rankBox'; box.setAttribute('aria-labelledby', 'rankTitle');
+    box.innerHTML = `
+     <div class="rk-top">
+     <div class="rk-head"><i class="rk-cup" aria-hidden="true"></i><div><h3 id="rankTitle">Sıralama</h3><p class="rk-sub">En çok savuranlar</p></div></div>
+     <div class="rk-tabs">
+      <div class="rk-seg" id="rankPeriod" role="group" aria-label="Dönem"><button type="button" data-p="week">Bu hafta</button><button type="button" data-p="all">Tüm zamanlar</button></div>
+      <div class="rk-seg" id="rankDiff" role="group" aria-label="Zorluk"><button type="button" data-d="0">Kolay</button><button type="button" data-d="1">Orta</button><button type="button" data-d="2">Zor</button></div>
+     </div>
+     </div>
+     <p class="rk-info" id="rankInfo" role="status"></p>
+     <ol class="rk-list" id="rankList"></ol>
+     <div class="rk-me" id="rankMe" hidden></div>
+     <p class="rk-note">Botlara karşı Hızlı Oyna ve Özel Maç sayılır. Uygunsuz isimleri ⚑ ile şikâyet edebilirsin.</p>
+     <div class="rk-foot">
+      <label class="rk-opt"><input type="checkbox" id="rankOn"><span>Sıralamada görün</span></label>
+      <button type="button" class="rk-close" id="rankClose">Kapat</button>
+     </div>`;
+    document.body.append(box);
+    box.querySelector('#rankPeriod').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.period = b.dataset.p; render(); } });
+    box.querySelector('#rankDiff').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.diff = +b.dataset.d; render(); } });
+    box.querySelector('#rankClose').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+    box.querySelector('#rankOn').addEventListener('change', onToggle);
+  }
+
+  function open(diff) {
+    if (!box) build();
+    if (diff != null) view.diff = diff;
+    box.querySelector('#rankOn').checked = !st.off;
+    if (!box.open) box.showModal();
+    box.querySelector('#rankClose').focus({ preventScroll: true });
+    render();
+  }
+
+  function left(secs) {
+    const d = Math.floor(secs / 86400), h = Math.floor(secs / 3600);
+    return d >= 2 ? 'Yenilenmesine ' + d + ' gün' : 'Yenilenmesine ' + Math.max(1, h) + ' saat';
+  }
+  async function render() {
+    const my = ++seq, list = box.querySelector('#rankList'), info = box.querySelector('#rankInfo'), meBox = box.querySelector('#rankMe');
+    for (const b of box.querySelectorAll('#rankPeriod button')) b.setAttribute('aria-pressed', b.dataset.p === view.period);
+    for (const b of box.querySelectorAll('#rankDiff button')) b.setAttribute('aria-pressed', +b.dataset.d === view.diff);
+    info.textContent = 'Yükleniyor…'; list.textContent = ''; meBox.hidden = true;
+    let j;
+    try { j = await call('GET', `/top?diff=${view.diff}&period=${view.period}${st.id && !st.off ? '&id=' + encodeURIComponent(st.id) : ''}`); }
+    catch (e) { if (my === seq) info.textContent = 'Sıralamaya bağlanılamadı. İnternet bağlantını kontrol et.'; return; }
+    if (my !== seq) return;
+    info.textContent = j.rows.length ? (j.resetIn != null ? left(j.resetIn) : DIFF_N[view.diff] + ' · ' + j.total + ' oyuncu')
+      : view.period === 'week' ? 'Bu hafta henüz kimse yok. İlk sen ol!' : 'Henüz kimse yok. İlk sen ol!';
+    for (const r of j.rows) list.append(row(r));
+    if (j.me) {
+      meBox.hidden = false; meBox.textContent = '';
+      meBox.append(mk('b', '', String(j.me.rank)), mk('span', '', 'Senin sıran'), mk('span', 'rk-s', j.me.score + ' KO'));
+    }
+  }
+  function row(r) {
+    const li = mk('li', 'rk-row' + (r.me ? ' me' : '') + (r.r <= 3 ? ' top' + r.r : ''));
+    const nm = mk('span', 'rk-n'), nb = mk('bdi', '', r.n); nb.setAttribute('translate', 'no'); nm.append(nb); if (r.me) nm.append(' ', mk('small', 'rk-you', '(sen)'));
+    li.append(mk('b', 'rk-r', String(r.r)), nm, mk('span', 'rk-s', r.s + ' KO'));
+    if (!r.me) {
+      const f = mk('button', 'rk-flag', '⚑'); f.type = 'button'; f.setAttribute('aria-label', 'Şikâyet et: ' + r.n);
+      f.addEventListener('click', () => askReport(li, r));
+      li.append(f);
+    }
+    return li;
+  }
+  function askReport(li, r) {
+    const old = [...li.childNodes];
+    li.textContent = ''; li.classList.add('ask');
+    const yes = mk('button', 'rk-yes', 'Şikâyet et'), no = mk('button', 'rk-no', 'Vazgeç');
+    yes.type = no.type = 'button';
+    li.append(mk('span', 'rk-q', '“' + r.n + '” uygunsuz mu?'), yes, no);
+    no.addEventListener('click', () => { li.classList.remove('ask'); li.textContent = ''; li.append(...old); });
+    yes.addEventListener('click', async () => {
+      yes.disabled = no.disabled = true;
+      let ok = false;
+      try { const who = await me(); if (who) { await call('POST', '/report', { ...who, p: r.p }); ok = true; } } catch (e) {}
+      li.textContent = ''; li.classList.remove('ask');
+      li.append(mk('span', 'rk-q', ok ? 'Teşekkürler, inceleyeceğiz.' : st.off ? 'Şikâyet için sıralamada görünmen gerekir.' : 'Gönderilemedi, sonra tekrar dene.'));
+    });
+  }
+  async function onToggle(e) {
+    const on = e.target.checked, info = box.querySelector('#rankInfo');
+    if (on) { st = { off: false }; save(st); info.textContent = 'Bir sonraki maçından itibaren sıralamada görüneceksin.'; return; }
+    if (st.id && st.key) {
+      try { await call('POST', '/forget', { id: st.id, key: st.key }); }
+      catch (err) { e.target.checked = true; info.textContent = 'Kaydın silinemedi, internet bağlantını kontrol et.'; return; }
+    }
+    st = { off: true }; save(st);
+    render().then(() => { box.querySelector('#rankInfo').textContent = 'Sıralamadan çıktın; kaydın silindi.'; });
+  }
+
+  return { start, finish, cancel, open, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
+})();

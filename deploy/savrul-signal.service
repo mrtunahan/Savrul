@@ -14,12 +14,15 @@ EnvironmentFile=/etc/savrul-signal.env
 ExecStart=/usr/bin/env node server.js
 Restart=always
 RestartSec=3
-# Güvenlik: yalnız kendi klasörünü okuyabilir, sistemi değiştiremez.
+# Güvenlik: kendi klasörünü yalnız okuyabilir, sistemi değiştiremez.
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
 ReadOnlyPaths=/opt/savrul-signal
+# Sıralama verisi: /var/lib/savrul-signal (yalnız bu klasöre yazabilir)
+StateDirectory=savrul-signal
+StateDirectoryMode=0750
 MemoryMax=300M
 
 [Install]

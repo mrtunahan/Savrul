@@ -47,7 +47,7 @@ electrónico, número de teléfono ni ubicación.</p>
 <h2>Información que se queda en tu dispositivo</h2>
 <ul>
   <li>Tu progreso, tu saldo de Hamur Coin, tus diseños del taller, tus ajustes y tu nombre de jugador se
-    guardan solo en tu dispositivo. Se borran si eliminas la aplicación.</li>
+    guardan en tu dispositivo (tu nombre de jugador también aparece en la clasificación, ver abajo). Se borran si eliminas la aplicación.</li>
   <li>Las estadísticas del juego (recuentos diarios, como cuántas partidas se jugaron) se guardan en tu
     dispositivo y los registros de más de 30 días se borran. Estos números no se nos envían.</li>
   <li>Las notificaciones de recordatorio de regalo se programan en tu dispositivo. Si no las permites o las
@@ -71,10 +71,29 @@ identificador de usuario anónimo generado al azar y el registro de compras. Det
 
 <h2>Juego en línea</h2>
 <p>Cuando juegas en línea con amigos, los dispositivos se conectan directamente entre sí (de igual a
-igual). Para establecer la conexión se usa un servidor de emparejamiento PeerJS; durante ese proceso, tu
-dirección IP y el código de sala se comparten con los jugadores a los que te conectas y con el servidor de
-emparejamiento. Los datos de la partida (movimientos del personaje, nombre del jugador) solo llegan a los
-jugadores de la sala y no se guardan.</p>
+igual). Para establecer la conexión se usa nuestro propio servidor de emparejamiento
+(oyun.dolcefarniente.com.tr); durante ese proceso, tu dirección IP y el código de sala se comparten con los
+jugadores a los que te conectas y con nuestro servidor. Si no es posible una conexión directa, los datos
+cifrados de la partida pasan por nuestro propio servidor de retransmisión (TURN) y no se guardan. Si no se
+puede acceder a nuestro servidor, se usa el servidor público de emparejamiento PeerJS. Los datos de la
+partida (movimientos del personaje, nombre del jugador) solo llegan a los jugadores de la sala y no se
+guardan.</p>
+
+<h2>Clasificación</h2>
+<p>Los resultados de Juego rápido y Partida libre contra bots se envían a las clasificaciones semanal e
+histórica. Para ello, nuestro servidor guarda: un identificador de jugador aleatorio y una clave secreta
+creados en tu dispositivo (solo se guarda un resumen de la clave), el nombre de jugador que pusiste en tu
+perfil y tus lanzamientos (KO) por nivel de dificultad con sus fechas. Tu nombre y tu puntuación son
+visibles para otros jugadores en la clasificación. Para evitar trampas y abusos, tu dirección IP y los datos
+de la partida (duración, número de bots) solo se procesan de forma temporal.</p>
+<ul>
+  <li>Las listas semanales se borran a las dos semanas; la histórica se conserva hasta que te retires.</li>
+  <li>Los nombres con insultos o groserías se bloquean automáticamente. Puedes denunciar un nombre
+    inapropiado con el botón ⚑; un nombre denunciado puede ocultarse y se revisa. Con cada denuncia se guarda
+    el identificador de jugador de quien denuncia.</li>
+  <li>Si desactivas «Aparecer en la clasificación» en la pantalla de clasificación, tu registro en el
+    servidor se borra de inmediato y tus resultados dejan de enviarse.</li>
+</ul>
 
 <h2>Versión web</h2>
 <p>El servidor del sitio guarda registros de acceso estándar (dirección IP, datos del navegador, página
