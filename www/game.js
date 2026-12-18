@@ -38,6 +38,15 @@ let hill=null,coins=[],coinT=0;
 /* Atölye yükseltmeleri: yalnızca bilgisayara karşı hızlı/özel maçta insan oyuncuya gelir (snapshot sıfırlar) */
 const AB=(p,k)=>p.abilities?.[k]||0,PK=(p,w)=>p.loadout?.[w||p.wp]?.perk||0;
 const maxJumps=p=>AB(p,'jump')>=3?2:1;
+// Bot kişilikleri: zorluk refleksi belirler, kişilik oyun tarzını.
+// rg: tercih edilen mesafe, fire: ateş sıklığı, guard: kalkan, dash: atılma, inside: rakibin iç tarafına geçme,
+// edge: kenardaki/yüksek hasarlı rakibi seçer, safe: hasarı yüksekken ortada kalır, loot: sandıkları uzaktan da toplar.
+const PERS={atak:{n:'Atak',c:'#e63946',rg:.45,fire:1.35,guard:.5,dash:1.8,inside:.5},
+ temkinli:{n:'Temkinli',c:'#2a9d5c',rg:1.6,fire:.9,guard:1.8,dash:.5,inside:.25,safe:1},
+ kenarci:{n:'Kenarcı',c:'#8b46d8',rg:.85,fire:1.1,guard:1,dash:1.3,inside:1.7,edge:1},
+ toplayici:{n:'Toplayıcı',c:'#f08a24',rg:1,fire:1,guard:1,dash:1,inside:1,loot:1}},PERS_K=Object.keys(PERS),PERS0={rg:1,fire:1,guard:1,dash:1,inside:1};
+function givePersonalities(){const bag=PERS_K.slice().sort(()=>Math.random()-.5);let k=0;for(const p of P)if(!p.human&&!p.dummy)p.ai.pers=bag[k++%bag.length]}
+const persOf=p=>PERS[p.ai&&p.ai.pers]||PERS0;
 const DIFF=[{fire:1.4,aim:80,spd:.65,jump:.6},{fire:3,aim:55,spd:.85,jump:1},{fire:6,aim:38,spd:1,jump:1.6}];
 const MAPS=[
  {n:'Kule',bg:'bg_sunset',pl:'wood',p:[[340,500,600],[190,370,220],[870,370,220],[500,260,280],[565,140,150]],tr:[{k:'spikes',pl:3,o:140,w:60},{k:'fan',pl:1,o:26,dir:1}]},
@@ -259,7 +268,7 @@ function startGame(kind,lvl,opts){audio();demo=false;stat('match_start',{kind,ru
  P=Array.from({length:n},(_,i)=>mkP(i,sx[i],{human:i===0||(tp&&i===1),...((i===0||tp&&i===1)?workshop.snapshot(i,game.upgrades):{}),dummy:(isTut||isTrain)&&i>0,dmg:isTut&&i===1?70:0,lives,wp:game.wp,
   ...(isTrain&&i>0?{nm:'Kukla '+i}:{}),
   hat:i===0?(un.has(cfg.hat0)?cfg.hat0:-1):tp&&i===1?(un.has(cfg.hat1)?cfg.hat1:-1):isTut||isTrain?-1:Math.random()*HATS.length|0}));
- if(isTrain){trainOpts=opts||trainOpts||{};trainSetup(P[0],trainOpts)}
+ if(isTrain){trainOpts=opts||trainOpts||{};trainSetup(P[0],trainOpts)}else if(!isTut)givePersonalities();
  for(const p of P){p.guardPlus=.1*AB(p,'guard');p.guardCut=.3*AB(p,'guard');p.jumps=maxJumps(p)}
  resetFx();dailyJustDone=[];cardJust=null;irisT=RM?0:.7;boostNote=isTrain?(boostSummary(P[0])||'kuklaları düşür, silahları dene'):game.upgrades?boostSummary(P[0]):null;
  tut=isTut?{step:0,moved:0,shots:0,done:0}:null;
@@ -618,18 +627,18 @@ function equip(p,name){
 /* ---------- AI ---------- */
 // Preferred distance and firing reach per weapon, for bots.
 const AIR={pistol:[300,650],smg:[260,620],shot:[140,250],rocket:[380,700],glove:[40,84],gum:[280,520],swirl:[300,560],band:[300,560],rose:[320,640]};
-function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jump:false};p.ai.jt-=dt;
+function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jump:false},pe=persOf(p);p.ai.jt-=dt;
  if(p.dummy)return o;
  // sk: how often a bot uses the smarter habits (guard, dash, spacing); ai.smart=false gives the old bot for tests.
  const sk=p.ai.smart===false||demo?0:p.ai.sk??[.35,.7,1][game.diff]*(game.kind==='camp'?CAMP[game.lvl].sk??1:1);
  if(p.hang){p.ai.ht=(p.ai.ht||0)+dt;if(p.ai.ht>[.75,.4,.18][game.diff]+Math.random()*.2){p.ai.ht=0;if(Math.random()<.5)o.jump=true;else o.mx=-p.hang.side}return o}
  if(!demo&&game.diff>0&&p.recovery<=0&&p.ground&&
     bullets.some(b=>b.o!==p.i&&!mates(P[b.o],p)&&Math.abs(b.y-p.y+24)<28&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<165)&&
-    Math.random()<dt*(game.diff===2?6:2))o.move=0;
+    Math.random()<dt*(game.diff===2?6:2)*pe.guard)o.move=0;
  if(sk&&p.recovery<=0&&o.move==null){
   const punch=P.some(q=>q!==p&&!q.dead&&q.wp==='glove'&&Math.abs(q.x-p.x)<115&&Math.abs(q.y-p.y)<60&&(p.x-q.x)*q.face>0&&q.cd<.15);
   const rk=bullets.some(b=>b.o!==p.i&&b.rocket&&Math.hypot(b.x-p.x,b.y-p.y+24)<190&&(p.x-b.x)*b.vx>0);
-  if((punch||rk)&&Math.random()<sk*dt*12)o.move=0;
+  if((punch||rk)&&Math.random()<sk*dt*12*pe.guard)o.move=0;
  }
  if(sk&&p.ground&&p.recovery>0&&p.ai.jt<=0&&bullets.some(b=>b.o!==p.i&&Math.abs(b.y-p.y+24)<30&&(p.x-b.x)*b.vx>0&&Math.abs(p.x-b.x)<140)&&Math.random()<sk*dt*5){o.jump=true;p.ai.jt=.5}
  p.ai.gt=(p.ai.gt||0)-dt;
@@ -639,14 +648,15 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
   o.mx=Math.sign(best.x-p.x);p.face=o.mx||p.face;if(p.vy>0&&p.y>best.y-30&&p.jumps>0&&p.ai.jt<=0){o.jump=true;p.ai.jt=.25}
   else if(sk&&p.jumps===0&&p.recovery<=0&&!p.airUsed&&p.stun<=0&&Math.abs(best.x-p.x)>120&&p.y>best.y-60&&Math.random()<sk*dt*10)o.move=o.mx;
   return o}
- let tgt=null,td=1e9;for(const q of P)if(q!==p&&!q.dead&&!q.out&&!mates(q,p)){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<td){td=d;tgt=q}}
- const cr=p.wp==='pistol'||sk&&p.ammo!==Infinity&&p.ammo<=2?crates.find(c=>c.ground&&c.w!=='bomb'&&Math.abs(c.x-p.x)<380&&Math.abs(c.y-p.y)<160):null;
+ let tgt=null,td=1e9;for(const q of P)if(q!==p&&!q.dead&&!q.out&&!mates(q,p)){let d=Math.hypot(q.x-p.x,q.y-p.y);if(pe.edge)d-=q.dmg*3+(Math.abs(q.x-W/2)>W*.3?260:0);if(d<td){td=d;tgt=q}}
+ const cr=p.wp==='pistol'||pe.loot||sk&&p.ammo!==Infinity&&p.ammo<=2?crates.find(c=>c.ground&&c.w!=='bomb'&&Math.abs(c.x-p.x)<(pe.loot?720:380)&&Math.abs(c.y-p.y)<(pe.loot?260:160)):null;
  let tx=p.x,ty=p.y;const goal=modeGoal(p);
- if(cr&&!goal){tx=cr.x;ty=cr.y}else if(goal){tx=goal.x;ty=goal.y}else if(tgt){const w=WP[p.wp],rg=sk?(AIR[p.wp]||AIR.pistol)[0]:w.melee?40:w.pellets?140:300;tx=tgt.x-Math.sign(tgt.x-p.x||1)*rg;ty=tgt.y;
+ if(cr&&!goal){tx=cr.x;ty=cr.y}else if(goal){tx=goal.x;ty=goal.y}else if(tgt){const w=WP[p.wp],rg=(sk?(AIR[p.wp]||AIR.pistol)[0]:w.melee?40:w.pellets?140:300)*(w.melee?1:pe.rg);tx=tgt.x-Math.sign(tgt.x-p.x||1)*rg;ty=tgt.y;
   // Stand on the stage-centre side of the target, so hits push it outward and us inward.
-  p.ai.st=(p.ai.st||0)-dt;if(p.ai.st<=0){p.ai.st=.8;p.ai.in=Math.random()<sk}
+  p.ai.st=(p.ai.st||0)-dt;if(p.ai.st<=0){p.ai.st=.8;p.ai.in=Math.random()<sk*pe.inside}
   if(p.ai.in){const c=Math.sign(W/2-tgt.x)||1,ix=tgt.x+c*rg;if(support(ix,tgt.y)||support(ix,p.y))tx=ix}
-  if(!support(tx,p.y)&&!support(tx,ty))tx=clamp(tx,W*.25,W*.75)}
+  if(!support(tx,p.y)&&!support(tx,ty))tx=clamp(tx,W*.25,W*.75);
+  if(pe.safe){const away=p.x-Math.sign(tgt.x-p.x||1)*140;if(Math.abs(tgt.x-p.x)<rg*.7&&Math.abs(tgt.y-p.y)<80&&support(away,p.y))tx=away;if(p.dmg>90)tx=clamp(tx,W*.32,W*.68)}}
  if(Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
  if(o.mx&&p.ai.jt<=0&&trapAhead(p,Math.sign(o.mx))){o.jump=true;p.ai.jt=.5}
  const ahead=p.x+Math.sign(o.mx)*50;
@@ -662,11 +672,11 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
   const dx=Math.abs(tgt.x-p.x),reach=sk?(AIR[p.wp]||AIR.pistol)[1]:1e9;
   // Smart bots sometimes use the same auto-aim players can switch on, so they can hit a target above or below.
   if(p.cd<=0)p.ai.aimNow=!w.melee&&!(w.rocket&&dx<360&&tgt.y>p.y+30)&&Math.random()<sk*.75;const aim=p.ai.aimNow?Math.min(240,dx*.48):D.aim*(p.wp==='gum'?1.6:1);
-  if(Math.abs(tgt.y-p.y)<aim&&(!w.melee||dx<80)&&dx<reach&&Math.random()<D.fire*dt*2*(1+sk*.6))o.fire=true;
+  if(Math.abs(tgt.y-p.y)<aim&&(!w.melee||dx<80)&&dx<reach&&Math.random()<D.fire*dt*2*(1+sk*.6)*pe.fire)o.fire=true;
   // Kalkan açan rakibe yaklaş ve yakalayıp fırlat (kolay bot bunu bilmez).
   if(sk&&game.diff>0&&tgt.guard>0&&Math.abs(tgt.y-p.y)<THROW.dy){if(dx<THROW.r-12)o.fire=true;else if(dx<240){o.mx=Math.sign(tgt.x-p.x);o.fire=false}}
   const close=w.melee?[130,280]:w.pellets?[230,420]:null;
-  if(sk&&close&&o.move==null&&p.recovery<=0&&p.ground&&dx>close[0]&&dx<close[1]&&Math.abs(tgt.y-p.y)<50&&!tgt.dead&&support(p.x+Math.sign(tgt.x-p.x)*200,p.y)&&Math.random()<sk*dt*3)o.move=Math.sign(tgt.x-p.x)}
+  if(sk&&close&&o.move==null&&p.recovery<=0&&p.ground&&dx>close[0]&&dx<close[1]&&Math.abs(tgt.y-p.y)<50&&!tgt.dead&&support(p.x+Math.sign(tgt.x-p.x)*200,p.y)&&Math.random()<sk*dt*3*pe.dash)o.move=Math.sign(tgt.x-p.x)}
  // Yanan bombadan uzaklaş; savrulurken sahnenin ortasına doğru yön ver (kolay bot bunları yapmaz).
  if(game.diff>0){const bomb=crates.find(c=>c.fuse!=null&&Math.abs(c.x-p.x)<170&&Math.abs(c.y-p.y)<140);if(bomb&&p.stun<=0){o.mx=Math.sign(p.x-bomb.x)||1;o.fire=false}
   if(p.stun>0)o.mx=Math.sign(W/2-p.x)}
@@ -1200,6 +1210,9 @@ function drawBombMark(c,tt){const f=c.fuse==null?ITEM.bomb.fuse:Math.max(0,c.fus
  if(on){ctx.globalAlpha=.35;ctx.fillStyle='#ff3b30';ctx.beginPath();ctx.arc(0,-46,15,0,7);ctx.fill();ctx.globalAlpha=1}
  if(c.fuse!=null){ctx.fillStyle='#fff';ctx.strokeStyle='#2a2118';ctx.lineWidth=4;ctx.font='800 18px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const n=String(Math.ceil(f));ctx.strokeText(n,0,-66);ctx.fillText(n,0,-66)}}
+function drawPersTag(p,a){const pe=PERS[p.ai.pers],y=p.y-104,t=pe.n;ctx.save();ctx.globalAlpha=a;ctx.font='800 14px "Baloo 2",system-ui,sans-serif';
+ const w=ctx.measureText(t).width+20;ctx.fillStyle=shade(pe.c,-.3);rr(p.x-w/2,y-10,w,24,12);ctx.fill();ctx.fillStyle=pe.c;rr(p.x-w/2,y-12,w,24,12);ctx.fill();
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,p.x,y+1);ctx.restore()}
 function drawThrowHint(q){const y=q.y-112+(RM?0:Math.sin(T*9)*3),t='Fırlat!';ctx.save();ctx.font='800 15px "Baloo 2",system-ui,sans-serif';
  const w=ctx.measureText(t).width+22;ctx.fillStyle='#f3c13a';rr(q.x-w/2,y-13,w,26,12);ctx.fill();ctx.strokeStyle=BRN;ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle=BRN;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,q.x,y+1);ctx.restore()}
@@ -1355,6 +1368,7 @@ function drawWorld(PP,BB,OO,CC,exits=falls,E=evNow()){
  for(const p of PP)drawPlayer(p);
  for(const p of PP)drawShield(p);
  if(state==='play'&&!demo)for(const h of P)if(h.human&&!h.remote){const q=throwTarget(h);if(q)drawThrowHint(q)}
+ if(!demo&&!tut&&(state==='count'||state==='play'&&game.clock<2.5))for(const p of P)if(!p.dead&&PERS[p.ai&&p.ai.pers])drawPersTag(p,state==='count'?1:clamp((2.5-game.clock)/.5,0,1))
  drawFalls(PP,exits);
  for(const q of parts){ctx.globalAlpha=clamp(q.l*2,0,1);
   if(q.ln){ctx.strokeStyle=q.c;ctx.lineWidth=q.r;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-q.vx*.05,q.y-q.vy*.05);ctx.stroke()}
@@ -1639,7 +1653,7 @@ function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='onli
  if(dailyJustDone.length)endNote('','Günlük görev tamam: '+dailyJustDone.join(' · ')+' · Seri: '+prog.streak.n+' gün');
  cardNote();
  const order=P.slice().sort((a,b)=>(b===w)-(a===w)||(r==='team'?(teamOf(b)===wt)-(teamOf(a)===wt):0)||(scoreMode()?b.score-a.score:0)||b.ko-a.ko||a.falls-b.falls);podium(order);
- const nm=p=>(p.human&&!two()?'Sen':pname(p))+(scoreMode()?' · '+Math.floor(p.score)+(r==='coin'?' coin':' puan'):r==='team'?' · '+TEAM_N[teamOf(p)]:'');
+ const nm=p=>(p.human&&!two()?'Sen':pname(p))+(scoreMode()?' · '+Math.floor(p.score)+(r==='coin'?' coin':' puan'):r==='team'?' · '+TEAM_N[teamOf(p)]:PERS[p.ai&&p.ai.pers]?' · '+PERS[p.ai.pers].n:'');
  endRows(order,p=>p.human&&!two(),nm);
  endBadges(p=>p.human&&!two()?'Sen':pname(p));
  presentResult(youWon||two())}
