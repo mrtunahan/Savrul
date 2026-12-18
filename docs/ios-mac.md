@@ -48,3 +48,10 @@ iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çal
 - App Store Connect'te `savrul_coin_100`, `savrul_coin_300`, `savrul_coin_800` ve
   `savrul_hamur_karti` tüketilebilir ürünlerini tanımla, RevenueCat'e bağla.
 - App Store Connect > App Privacy: reklam kimliği ve satın alma verisi için beyan.
+
+## Build 3 (5 dil, sıralama, çevrimiçi davet)
+- Derleme numarası projede `3` (`CURRENT_PROJECT_VERSION`). Sürüm `1.0`. App Store'da 1.0
+  yayımlandıysa yeni sürümü `1.0.1` yap: App hedefi > General > **Version**.
+- Mac'te sırasıyla: `git pull`, `npm ci`, `npx cap sync ios`, sonra Xcode'da **Product > Archive**.
+- Mağaza metinleri, satın alma yerelleştirmeleri, inceleme notu ve App Privacy eklemeleri:
+  `docs/magaza/metinler.md`. Görseller: `docs/magaza/gorseller/<dil>/{iphone,ipad}/`.

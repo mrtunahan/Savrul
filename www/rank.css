@@ -99,6 +99,8 @@
 .rk-opt { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .rk-opt input { width: 20px; height: 20px; accent-color: #57ad31; }
 .rk-note { margin: 0; text-align: center; color: #8a5428; font-size: 12px; font-weight: 600; }
+.rk-unblock { align-self: center; margin: -2px auto 0; display: block; background: none; box-shadow: none; border: 0; min-height: 0; padding: 2px 8px; color: #b3541e; font: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.rk-unblock[hidden] { display: none; }
 .rk-close {
   min-height: 40px; padding: 0 28px; margin-inline-start: auto; border: 0; border-radius: 14px; cursor: pointer;
   font: 800 16px/1 var(--fd); color: #fff; background: linear-gradient(#ff8a7a,#e8392f);

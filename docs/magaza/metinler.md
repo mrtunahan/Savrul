@@ -1,105 +1,429 @@
-# App Store / Google Play mağaza metinleri
+# App Store mağaza metinleri (5 dil)
 
-## Türkçe (birincil)
+App Store Connect > Savrul > Distribution > sürüm sayfası. Sağ üstteki dil menüsünden
+(**Türkçe** yanındaki ok) dili ekle, sonra o dilin alanlarını aşağıdaki gibi doldur.
+Her dilde **Name** `Savrul` olarak kalır.
 
-**Promotional Text** (140/170)
+| Alan | Sınır |
+|---|---|
+| Subtitle | 30 karakter |
+| Promotional Text | 170 karakter |
+| Keywords | 100 karakter, virgülle, boşluksuz |
+| Description | 4000 karakter |
 
-Hamurdan karakterini yoğur, arkadaşlarınla ya da botlara karşı arenadan savrul! Her ay yenilenen Hamur Kartı'nda yeni ödüller seni bekliyor.
+Görseller: `docs/magaza/gorseller/<dil>/iphone/` (6.9", 2868 × 1320) ve
+`docs/magaza/gorseller/<dil>/ipad/` (13", 2752 × 2064). Sırayla yükle: 1 → 8.
+Yatay görseller App Store'da yatay gösterilir; arama sonuçlarında yalnız 1. görsel görünür.
 
-**Keywords** (96/100, virgülle, boşluksuz)
+
+---
+
+## Türkçe (birincil dil)
+
+**Subtitle** (27/30)
 
 ```
-hamur,arena,dövüş,platform,parti,arkadaş,çok oyunculu,kapışma,bot,karakter,yerel,eğlenceli,komik
+Hamur kahramanlarla kapışma
 ```
 
-**Description** (1486/4000)
+**Promotional Text** (123/170)
 
 ```
-Hamurdan yapılmış karakterler, rengârenk arenalar ve bol savrulma! Savrul!, rakiplerini platformdan düşürmeye çalıştığın neşeli bir parti kapışması.
+Yeni: haftalık global sıralama, takım maçı, Tepenin Kralı ve Coin avı! Hamur kahramanını yoğur, rakiplerini arenadan savur.
+```
+
+**Keywords** (96/100)
+
+```
+hamur,arena,dövüş,platform,parti,arkadaş,çok oyunculu,kapışma,bot,sıralama,takım,eğlenceli,komik
+```
+
+**Description** (2073/4000)
+
+```
+Hamurdan yapılmış kahramanlar, rengârenk arenalar ve bol savrulma! Savrul!, rakiplerini platformdan düşürmeye çalıştığın neşeli bir parti kapışması.
 
 NASIL OYNANIR
-Rakiplerine vur, hasar yüzdeleri arttıkça daha uzağa savrulsunlar. Kenardan düşen canını kaybeder; son ayakta kalan kazanır. Kenara tutunma, çift zıplama ve kurtarma hamleleriyle son anda geri dönmek senin elinde.
+Rakiplerine vur; hasar yüzdeleri arttıkça daha uzağa savrulurlar. Kenardan düşen canını kaybeder, son ayakta kalan kazanır. Kenara tutunma, çift zıplama ve kurtarma hamleleriyle son anda geri dön.
 
 OYUN MODLARI
 • Hızlı Oyna: Tek dokunuşla botlara karşı maça başla.
-• Özel Maç: Harita, bot sayısı, zorluk, süre ve harita olaylarını kendin seç.
-• Çevrimiçi: Oda kodunu paylaş, 2–5 kişi aynı arenada kapışın.
+• Özel Maç: Harita, rakip sayısı, zorluk, can, süre ve harita olaylarını kendin seç.
+• Oyun türleri: Herkes tek, 2'ye 2 takım maçı, Tepenin Kralı ve Coin avı.
+• Çevrimiçi: Oda kur, davet linkini ya da oda kodunu paylaş; 2–5 kişi aynı arenada kapışın.
 • Aynı cihazda 2 oyuncu: Tek ekranda yan yana oyna.
-• Kamp Alanı: Adım adım zorlaşan bölümlerle yeteneklerini geliştir.
+• Kamp Alanı: 15 bölüm, her bölümde 3 yıldız ve ödüller.
 • Eğitim: Hamleleri birkaç dakikada öğren.
 
+GLOBAL SIRALAMA
+Botlara karşı oynadığın Hızlı Oyna ve Özel Maç'larda en çok savuran ol. Kolay, Orta ve Zor için ayrı haftalık ve tüm zamanlar listeleri var. Hesap açmana gerek yok; profil adınla görünürsün.
+
+AKILLI BOTLAR
+Her botun bir kişiliği var: saldırgan, temkinli, eşya toplayıcı ya da kenar avcısı. Üst platformlara tırmanır, sandıkları kapar, seni kenara sıkıştırırlar.
+
 14 ARENA
-İstanbul'dan Kapadokya'ya, Venedik'ten İzlanda'ya hamurdan yapılmış şehirlerde dövüş. Fırtına, buz, balon, hafif yerçekimi ve kargo yağmuru gibi harita olayları her maçı farklı kılar.
+İstanbul'dan Kapadokya'ya, Paris'ten Rio'ya, Kahire'den Singapur'a hamurdan şehirlerde dövüş. Fırtına, buz, balon, az yerçekimi, sarsıntı ve sandık yağmuru gibi harita olayları her maçı farklı kılar.
 
 ATÖLYE
-Karakterini yoğur: hamur rengi, desen, kaplama, şapka, aksesuar ve silahlar. Tasarımlarını kaydet, kodla arkadaşlarına paylaş. Hamurdan dallanan yetenek ağacıyla karakterine özel güçler kazandır.
+Kahramanını yoğur: hamur rengi, desen, kaplama, şapka, aksesuar ve silahlar. Tasarımlarını kaydet, kodla arkadaşlarına paylaş. Hamurdan dallanan yetenek ağacıyla özel güçler kazan.
+
+EN İYİ AN
+Maçın en güzel savurmasını tekrar izle, GIF olarak kaydet ve paylaş.
 
 ETKİNLİKLER
 Günlük görevler, sezon tarifleri, Hamur Takvimi hediyeleri ve her ay yenilenen Hamur Kartı ile hep yeni bir ödül var.
 
-İnternet olmadan da botlara karşı oynayabilirsin. Oyun ücretsizdir; isteğe bağlı uygulama içi satın almalar ve ödüllü reklamlar içerir.
+Türkçe, İngilizce, Arapça, Fransızca ve İspanyolca oynanabilir. Botlara karşı internet olmadan da oynayabilirsin; çevrimiçi maçlar ve sıralama için internet gerekir. Oyun ücretsizdir; isteğe bağlı uygulama içi satın almalar ve ödüllü reklamlar içerir.
 
 Gizlilik politikası: https://oyun.dolcefarniente.com.tr/gizlilik.html
 ```
 
-## English (U.S.), isteğe bağlı ek dil
+**Support URL:** https://oyun.dolcefarniente.com.tr/destek.html  
+**Privacy Policy URL** (App Information sayfasında, dil başına): https://oyun.dolcefarniente.com.tr/gizlilik.html
 
-**Promotional Text** (116/170)
 
-Shape your clay hero and knock your friends or bots off the arena! A fresh Clay Pass every month brings new rewards.
+---
 
-**Keywords** (95/100)
+## English (U.S.)
 
-```
-clay,arena,brawl,platform,party,friends,multiplayer,knockout,bots,couch,local,funny,smash,fight
-```
-
-**Description** (1509/4000)
+**Subtitle** (23/30)
 
 ```
-Clay characters, colorful arenas and lots of flying! Savrul! is a cheerful party brawler where you try to knock your rivals off the stage.
+Clay brawler party game
+```
+
+**Promotional Text** (135/170)
+
+```
+New: weekly global leaderboard, team matches, King of the Hill and Coin hunt! Shape your clay hero and fling your rivals off the arena.
+```
+
+**Keywords** (94/100)
+
+```
+clay,arena,brawl,platform,party,friends,multiplayer,knockout,bots,leaderboard,team,funny,smash
+```
+
+**Description** (2095/4000)
+
+```
+Clay heroes, colorful arenas and lots of flying! Savrul! is a cheerful party brawler where you knock your rivals off the stage.
 
 HOW TO PLAY
-Hit your rivals and the higher their damage percent, the farther they fly. Fall off the edge and you lose a life; the last one standing wins. Ledge grabs, double jumps and recovery moves let you make a last-second comeback.
+Hit your rivals: the higher their damage percent, the farther they fly. Fall off the edge and you lose a life; the last one standing wins. Ledge grabs, double jumps and recovery moves let you make a last-second comeback.
 
 GAME MODES
 • Quick Play: Jump into a match against bots with one tap.
-• Custom Match: Pick the map, number of bots, difficulty, time and map events.
-• Online: Share a room code and battle in the same arena with 2–5 players.
+• Custom Match: Pick the map, number of rivals, difficulty, lives, time and map events.
+• Game types: Free-for-all, 2v2 team match, King of the Hill and Coin hunt.
+• Online: Create a room and share the invite link or room code; 2–5 players battle in the same arena.
 • Two players on one device: Play side by side on a single screen.
-• Camp: Sharpen your skills through stages that get harder step by step.
+• Camp: 15 stages, each with 3 stars and rewards.
 • Tutorial: Learn the moves in a few minutes.
 
+GLOBAL LEADERBOARD
+Be the top flinger in Quick Play and Custom Matches against bots. Easy, Medium and Hard each have their own weekly and all-time lists. No account needed; you appear with your profile name.
+
+SMART BOTS
+Every bot has a personality: aggressive, cautious, collector or edge hunter. They climb to the top platforms, grab crates and corner you at the edge.
+
 14 ARENAS
-Fight across clay cities from Istanbul to Cappadocia, Venice to Iceland. Map events like storms, ice, balloons, low gravity and cargo drops make every match different.
+Fight across clay cities from Istanbul to Cappadocia, Paris to Rio, Cairo to Singapore. Map events like storms, ice, balloons, low gravity, quakes and crate drops make every match different.
 
 WORKSHOP
 Shape your hero: clay color, pattern, finish, hats, accessories and weapons. Save your designs and share them with friends by code. Unlock special powers with a skill tree that grows out of clay.
 
+BEST MOMENT
+Replay the best fling of the match, save it as a GIF and share it.
+
 EVENTS
 Daily tasks, seasonal recipes, Clay Calendar gifts and a Clay Pass that renews every month mean there is always a new reward.
 
-Play against bots even without an internet connection. The game is free to play and includes optional in-app purchases and rewarded ads.
+Play in English, Turkish, Arabic, French or Spanish. Play against bots even without an internet connection; online matches and the leaderboard need internet. The game is free to play and includes optional in-app purchases and rewarded ads.
 
-Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik.html
+Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 ```
 
-## App Review Notes (1004/4000)
+**Support URL:** https://oyun.dolcefarniente.com.tr/destek-en.html  
+**Privacy Policy URL** (App Information sayfasında, dil başına): https://oyun.dolcefarniente.com.tr/gizlilik-en.html
+
+
+---
+
+## Arabic
+
+**Subtitle** (25/30)
 
 ```
-Savrul! is a party brawler: knock rivals off the stage. No account or sign-in is needed.
+معارك الصلصال مع الأصدقاء
+```
+
+**Promotional Text** (110/170)
+
+```
+جديد: ترتيب عالمي أسبوعي، مباريات فرق، ملك التلّة وصيد العملات! اصنع بطلك من الصلصال وأطِح بخصومك خارج الساحة.
+```
+
+**Keywords** (77/100)
+
+```
+صلصال,ساحة,قتال,منصات,حفلة,أصدقاء,متعدد اللاعبين,روبوتات,ترتيب,فريق,مضحك,ممتع
+```
+
+**Description** (1847/4000)
+
+```
+أبطال من الصلصال وساحات ملوّنة والكثير من الطيران! ‏Savrul!‏ لعبة قتال جماعية مرحة تحاول فيها إسقاط خصومك من المنصّة.
+
+طريقة اللعب
+اضرب خصومك؛ كلما ارتفعت نسبة الضرر طاروا أبعد. من يسقط من الحافة يخسر روحًا، وآخر من يبقى واقفًا يفوز. تمسّك بالحافة واقفز مرتين واستخدم حركات النجاة لتعود في اللحظة الأخيرة.
+
+أوضاع اللعب
+• لعب سريع: ابدأ مباراة ضد الروبوتات بلمسة واحدة.
+• مباراة مخصّصة: اختر الخريطة وعدد الخصوم والصعوبة والأرواح والوقت وأحداث الخريطة.
+• أنواع اللعب: الكل ضد الكل، مباراة فرق 2 ضد 2، ملك التلّة وصيد العملات.
+• عبر الإنترنت: أنشئ غرفة وشارك رابط الدعوة أو رمز الغرفة؛ من 2 إلى 5 لاعبين في الساحة نفسها.
+• لاعبان على جهاز واحد: العبا جنبًا إلى جنب على شاشة واحدة.
+• المعسكر: 15 مرحلة، لكل مرحلة 3 نجوم وجوائز.
+• التدريب: تعلّم الحركات في دقائق.
+
+ترتيب عالمي
+كن الأكثر إطاحةً في اللعب السريع والمباريات المخصّصة ضد الروبوتات. لكل من سهل ومتوسط وصعب قائمة أسبوعية وقائمة لكل الأوقات. لا حاجة إلى حساب؛ تظهر باسم ملفك.
+
+روبوتات ذكية
+لكل روبوت شخصية: مهاجم أو حذر أو جامع أو صيّاد الحواف. يتسلّقون إلى المنصات العليا ويلتقطون الصناديق ويحاصرونك عند الحافة.
+
+14 ساحة
+قاتل في مدن من الصلصال من إسطنبول إلى كابادوكيا، ومن باريس إلى ريو، ومن القاهرة إلى سنغافورة. أحداث الخريطة مثل العواصف والجليد والبالونات والجاذبية المنخفضة والزلازل وسقوط الصناديق تجعل كل مباراة مختلفة.
+
+الورشة
+اصنع بطلك: لون الصلصال والنقش والطلاء والقبعات والإكسسوارات والأسلحة. احفظ تصاميمك وشاركها مع أصدقائك برمز. افتح قدرات خاصة بشجرة مهارات تنمو من الصلصال.
+
+أفضل لحظة
+أعد مشاهدة أجمل إطاحة في المباراة واحفظها بصيغة GIF وشاركها.
+
+الفعاليات
+مهام يومية ووصفات موسمية وهدايا تقويم الصلصال وبطاقة الصلصال التي تتجدد كل شهر، فهناك دائمًا جائزة جديدة.
+
+متوفرة بالعربية والإنجليزية والتركية والفرنسية والإسبانية. يمكنك اللعب ضد الروبوتات دون إنترنت؛ المباريات عبر الإنترنت والترتيب تحتاج إلى اتصال. اللعبة مجانية وتتضمن مشتريات اختيارية داخل التطبيق وإعلانات بمكافأة.
+
+سياسة الخصوصية: https://oyun.dolcefarniente.com.tr/gizlilik-ar.html
+```
+
+**Support URL:** https://oyun.dolcefarniente.com.tr/destek-ar.html  
+**Privacy Policy URL** (App Information sayfasında, dil başına): https://oyun.dolcefarniente.com.tr/gizlilik-ar.html
+
+
+---
+
+## French (France)
+
+**Subtitle** (25/30)
+
+```
+Bagarre en pâte à modeler
+```
+
+**Promotional Text** (143/170)
+
+```
+Nouveau : classement mondial de la semaine, matchs en équipes, Roi de la colline et Chasse aux pièces ! Façonne ton héros et éjecte tes rivaux.
+```
+
+**Keywords** (92/100)
+
+```
+pâte,arène,combat,plateforme,fête,amis,multijoueur,bots,classement,équipe,drôle,baston,party
+```
+
+**Description** (2402/4000)
+
+```
+Des héros en pâte à modeler, des arènes colorées et beaucoup de vols planés ! Savrul! est un jeu de bagarre festif où tu dois éjecter tes rivaux de la plateforme.
+
+COMMENT JOUER
+Frappe tes rivaux : plus leurs dégâts sont élevés, plus ils volent loin. Tomber du bord coûte une vie ; le dernier debout gagne. Accroche-toi au rebord, fais un double saut et utilise les mouvements de récupération pour revenir à la dernière seconde.
+
+MODES DE JEU
+• Partie rapide : lance un match contre des bots en une touche.
+• Match perso : choisis la carte, le nombre de rivaux, la difficulté, les vies, la durée et les événements.
+• Types de partie : chacun pour soi, match en équipes 2 contre 2, Roi de la colline et Chasse aux pièces.
+• En ligne : crée un salon et partage le lien d’invitation ou le code ; de 2 à 5 joueurs dans la même arène.
+• Deux joueurs sur un appareil : jouez côte à côte sur le même écran.
+• Camp : 15 défis, chacun avec 3 étoiles et des récompenses.
+• Tutoriel : apprends les mouvements en quelques minutes.
+
+CLASSEMENT MONDIAL
+Deviens le meilleur lanceur en Partie rapide et en Match perso contre les bots. Facile, Moyen et Difficile ont chacun leur classement de la semaine et de tous les temps. Pas de compte nécessaire : tu apparais avec ton nom de profil.
+
+BOTS MALINS
+Chaque bot a sa personnalité : agressif, prudent, collectionneur ou chasseur de bord. Ils grimpent sur les plateformes, ramassent les caisses et te coincent au bord.
+
+14 ARÈNES
+Combats dans des villes en pâte à modeler, d’Istanbul à la Cappadoce, de Paris à Rio, du Caire à Singapour. Tempêtes, glace, ballons, gravité réduite, secousses et pluies de caisses rendent chaque match différent.
+
+ATELIER
+Façonne ton héros : couleur, motif, finition, chapeaux, accessoires et armes. Enregistre tes créations et partage-les avec un code. Débloque des pouvoirs grâce à un arbre de talents qui pousse dans la pâte.
+
+MEILLEUR MOMENT
+Revois le plus beau lancer du match, enregistre-le en GIF et partage-le.
+
+ÉVÉNEMENTS
+Missions quotidiennes, recettes de saison, cadeaux du Calendrier Pâte et un Pass Pâte renouvelé chaque mois : il y a toujours une nouvelle récompense.
+
+Disponible en français, anglais, turc, arabe et espagnol. Joue contre les bots même sans connexion ; les matchs en ligne et le classement nécessitent Internet. Le jeu est gratuit et propose des achats intégrés facultatifs et des publicités avec récompense.
+
+Politique de confidentialité: https://oyun.dolcefarniente.com.tr/gizlilik-fr.html
+```
+
+**Support URL:** https://oyun.dolcefarniente.com.tr/destek-fr.html  
+**Privacy Policy URL** (App Information sayfasında, dil başına): https://oyun.dolcefarniente.com.tr/gizlilik-fr.html
+
+
+---
+
+## Spanish (Spain) — aynısını Spanish (Mexico) için de kullan
+
+**Subtitle** (20/30)
+
+```
+Peleas de plastilina
+```
+
+**Promotional Text** (155/170)
+
+```
+Novedad: clasificación mundial semanal, partidas por equipos, Rey de la colina y Caza de monedas. ¡Moldea tu héroe y lanza a tus rivales fuera de la arena!
+```
+
+**Keywords** (98/100)
+
+```
+plastilina,arena,pelea,plataformas,fiesta,amigos,multijugador,bots,clasificación,equipos,divertido
+```
+
+**Description** (2311/4000)
+
+```
+¡Héroes de plastilina, arenas llenas de color y muchos vuelos! Savrul! es un juego de peleas festivo en el que tienes que sacar a tus rivales de la plataforma.
+
+CÓMO SE JUEGA
+Golpea a tus rivales: cuanto mayor sea su porcentaje de daño, más lejos volarán. Si caes por el borde pierdes una vida; el último en pie gana. Agárrate al borde, haz doble salto y usa los movimientos de recuperación para volver en el último segundo.
+
+MODOS DE JUEGO
+• Juego rápido: empieza una partida contra bots con un toque.
+• Partida libre: elige mapa, número de rivales, dificultad, vidas, tiempo y eventos del mapa.
+• Tipos de partida: todos contra todos, por equipos 2 contra 2, Rey de la colina y Caza de monedas.
+• En línea: crea una sala y comparte el enlace de invitación o el código; de 2 a 5 jugadores en la misma arena.
+• Dos jugadores en un dispositivo: jugad lado a lado en la misma pantalla.
+• Campamento: 15 desafíos, cada uno con 3 estrellas y premios.
+• Tutorial: aprende los movimientos en pocos minutos.
+
+CLASIFICACIÓN MUNDIAL
+Conviértete en quien más lanza en Juego rápido y Partida libre contra bots. Fácil, Media y Difícil tienen su propia lista semanal e histórica. No necesitas cuenta: apareces con tu nombre de perfil.
+
+BOTS LISTOS
+Cada bot tiene su personalidad: agresivo, prudente, recolector o cazabordes. Suben a las plataformas altas, recogen cajas y te arrinconan en el borde.
+
+14 ARENAS
+Pelea en ciudades de plastilina de Estambul a Capadocia, de París a Río, de El Cairo a Singapur. Tormentas, hielo, globos, poca gravedad, temblores y lluvias de cajas hacen que cada partida sea distinta.
+
+TALLER
+Moldea tu héroe: color, estampado, acabado, sombreros, accesorios y armas. Guarda tus diseños y compártelos con un código. Desbloquea poderes con un árbol de habilidades que crece de la plastilina.
+
+MEJOR MOMENTO
+Vuelve a ver el mejor lanzamiento de la partida, guárdalo como GIF y compártelo.
+
+EVENTOS
+Misiones diarias, recetas de temporada, regalos del Calendario Plastilina y un Pase Plastilina que se renueva cada mes: siempre hay un premio nuevo.
+
+Disponible en español, inglés, turco, árabe y francés. Juega contra bots incluso sin conexión; las partidas en línea y la clasificación necesitan internet. El juego es gratuito e incluye compras opcionales dentro de la app y anuncios con recompensa.
+
+Política de privacidad: https://oyun.dolcefarniente.com.tr/gizlilik-es.html
+```
+
+**Support URL:** https://oyun.dolcefarniente.com.tr/destek-es.html  
+**Privacy Policy URL** (App Information sayfasında, dil başına): https://oyun.dolcefarniente.com.tr/gizlilik-es.html
+
+
+---
+
+## Uygulama içi satın almalar (her ürün için 5 dil)
+
+App Store Connect > In-App Purchases > ürün > **App Store Localization** > **+** ile dili ekle.
+Display Name en çok 30, Description en çok 45 karakter.
+
+
+### `savrul_coin_100`
+
+| Dil | Display Name | Description |
+|---|---|---|
+| tr | 100 Hamur Coin | Atölye ve ödül kutuları için 100 coin |
+| en | 100 Hamur Coin | 100 coins for the Workshop and reward boxes |
+| ar | 100 Hamur Coin | 100 عملة للورشة وصناديق الجوائز |
+| fr | 100 Hamur Coin | 100 pièces pour l'Atelier et les coffres |
+| es | 100 Hamur Coin | 100 monedas para el Taller y los cofres |
+
+### `savrul_coin_300`
+
+| Dil | Display Name | Description |
+|---|---|---|
+| tr | 300 Hamur Coin | Atölye ve ödül kutuları için 300 coin |
+| en | 300 Hamur Coin | 300 coins for the Workshop and reward boxes |
+| ar | 300 Hamur Coin | 300 عملة للورشة وصناديق الجوائز |
+| fr | 300 Hamur Coin | 300 pièces pour l'Atelier et les coffres |
+| es | 300 Hamur Coin | 300 monedas para el Taller y los cofres |
+
+### `savrul_coin_800`
+
+| Dil | Display Name | Description |
+|---|---|---|
+| tr | 800 Hamur Coin | Atölye ve ödül kutuları için 800 coin |
+| en | 800 Hamur Coin | 800 coins for the Workshop and reward boxes |
+| ar | 800 Hamur Coin | 800 عملة للورشة وصناديق الجوائز |
+| fr | 800 Hamur Coin | 800 pièces pour l'Atelier et les coffres |
+| es | 800 Hamur Coin | 800 monedas para el Taller y los cofres |
+
+### `savrul_hamur_karti`
+
+| Dil | Display Name | Description |
+|---|---|---|
+| tr | Hamur Kartı · Altın Kart | Bu ayın Altın Kart ödüllerini açar |
+| en | Clay Pass Gold Card | Unlocks this month's Gold Card rewards |
+| ar | البطاقة الذهبية | تفتح جوائز البطاقة الذهبية لهذا الشهر |
+| fr | Carte Or du Pass Pâte | Débloque les récompenses Or du mois |
+| es | Tarjeta Dorada | Desbloquea los premios dorados del mes |
+
+
+---
+
+## App Review Information > Notes (İngilizce)
+
+```
+Savrul! is a party brawler: knock rivals off the stage. No account or sign-in is needed. The app is available in Turkish, English, Arabic, French and Spanish (Settings > Language, or the device language).
 
 How to review:
-- Main menu > "Hızlı Oyna" (Quick Play) starts a match against bots. On-screen touch controls; the "Eğitim" (Tutorial) explains them in a few minutes.
-- In-app purchases: Main menu > "Atölye" (Workshop) > "Dükkân" (Shop) tab for the three coin packs (savrul_coin_100/300/800). The monthly Gold Card for the Clay Pass (savrul_hamur_karti) is under "Etkinlikler" (Events) > "Hamur Kartı" tab > "Hemen al". All four are consumables; "Satın alımlarımı kontrol et" restores pending transactions.
-- Rewarded ads (optional, AdMob): Atölye > "Ödül kutuları" > "Reklam izle", and the "2 kat" (double) button on the match result screen. Non-personalized ads are requested; no App Tracking Transparency prompt is shown.
-- Online mode ("Çevrimiçi") needs two devices: create a room on one device and enter the room code on the other. Offline play against bots covers all other features.
-- The app is in Turkish.
+- Main menu > "Quick Play" starts a match against bots. On-screen touch controls; "Tutorial" explains them in a few minutes.
+- In-app purchases: Main menu > "Workshop" > "Shop" tab for the three coin packs (savrul_coin_100/300/800). The monthly Gold Card for the Clay Pass (savrul_hamur_karti) is under "Events" > "Clay Pass" tab. All four are consumables; "Check my purchases" restores pending transactions.
+- Rewarded ads (optional, AdMob): Workshop > "Reward Boxes" > "Watch ad", and the double-reward button on the match result screen. Non-personalized ads are requested; no App Tracking Transparency prompt is shown.
+- Online mode ("Online") needs two devices: create a room on one device and enter the room code (or open the invite link) on the other. Our own matchmaking and relay server is used.
+
+Leaderboard (user-visible names):
+- Quick Play and Custom Match results against bots are sent to a weekly and all-time leaderboard on our own server (Main menu > "Ranking" plaque). Players appear with their profile name; no account is created.
+- Offensive names are blocked by a profanity filter in 5 languages, both when the name is set and on the server.
+- Every row has a flag button: "Report and hide" reports the name and hides that player for the reporter immediately. A name reported by 3 different players is hidden automatically until reviewed.
+- We review reports daily and can hide, ban or remove any player from the server.
+- "Show me on the leaderboard" can be turned off at any time; this deletes the player's record from the server.
+- Contact: tunahankorkmaz6@gmail.com
 ```
 
-## Ekran görüntüleri
+## App Privacy (Uygulama Gizliliği) güncellemesi
 
-- iPhone 6.3" (2622 × 1206): `docs/magaza/iphone/`
-- iPad 13" (2752 × 2064): `docs/magaza/ipad/`
-- Sıra: 1-menu, 2-mac, 3-mac2, 4-atolye, 5-hamur-karti, 6-mac-sonu, 7-kamp
-- Uygulama içi satın alma inceleme görüntüleri: `docs/magaza/inceleme-*.png`
+Sıralama yüzünden App Privacy sayfasına şunlar eklenmeli (Data Not Linked to You değil,
+**Data Linked to You** olarak, çünkü oyuncu kimliğiyle saklanıyor; **Tracking: No**):
+
+- **Contact Info > Name**: oyuncu adı (sıralamada görünen profil adı). Amaç: App Functionality.
+- **Identifiers > User ID**: cihazda üretilen rastgele oyuncu kimliği. Amaç: App Functionality.
+- **Usage Data > Product Interaction** ya da **Other Data > Gameplay Content**: KO sayıları. Amaç: App Functionality.
+
+Mevcut reklam (AdMob) ve satın alma (RevenueCat) beyanları aynen kalır.

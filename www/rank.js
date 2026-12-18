@@ -8,6 +8,10 @@ window.SavrulRank = (() => {
   const base = () => { try { return localStorage.getItem('savrul-net-server') || 'https://oyun.dolcefarniente.com.tr'; } catch (e) { return 'https://oyun.dolcefarniente.com.tr'; } };
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  // Engellenen oyuncular yalnız bu cihazda tutulur; sıralamadan çıkıp girmek bunu silmez.
+  const BKEY = 'savrul_rank_block';
+  let blocked = (() => { try { return JSON.parse(localStorage.getItem(BKEY)) || []; } catch (e) { return []; } })();
+  const saveBlocked = () => { try { localStorage.setItem(BKEY, JSON.stringify(blocked.slice(-200))); } catch (e) {} };
   let st = load();
 
   async function call(method, path, body, ms = 6000) {
@@ -78,7 +82,8 @@ window.SavrulRank = (() => {
      <p class="rk-info" id="rankInfo" role="status"></p>
      <ol class="rk-list" id="rankList"></ol>
      <div class="rk-me" id="rankMe" hidden></div>
-     <p class="rk-note">Botlara karşı Hızlı Oyna ve Özel Maç sayılır. Uygunsuz isimleri ⚑ ile şikâyet edebilirsin.</p>
+     <p class="rk-note">Botlara karşı Hızlı Oyna ve Özel Maç sayılır. Uygunsuz isimleri ⚑ ile şikâyet edip gizleyebilirsin.</p>
+     <button type="button" class="rk-unblock" id="rankUnblock" hidden></button>
      <div class="rk-foot">
       <label class="rk-opt"><input type="checkbox" id="rankOn"><span>Sıralamada görün</span></label>
       <button type="button" class="rk-close" id="rankClose">Kapat</button>
@@ -89,6 +94,7 @@ window.SavrulRank = (() => {
     box.querySelector('#rankClose').addEventListener('click', () => box.close());
     box.addEventListener('click', e => { if (e.target === box) box.close(); });
     box.querySelector('#rankOn').addEventListener('change', onToggle);
+    box.querySelector('#rankUnblock').addEventListener('click', () => { blocked = []; saveBlocked(); render(); });
   }
 
   function open(diff) {
@@ -115,7 +121,8 @@ window.SavrulRank = (() => {
     if (my !== seq) return;
     info.textContent = j.rows.length ? (j.resetIn != null ? left(j.resetIn) : DIFF_N[view.diff] + ' · ' + j.total + ' oyuncu')
       : view.period === 'week' ? 'Bu hafta henüz kimse yok. İlk sen ol!' : 'Henüz kimse yok. İlk sen ol!';
-    for (const r of j.rows) list.append(row(r));
+    for (const r of j.rows) if (r.me || !blocked.includes(r.p)) list.append(row(r));
+    const ub = box.querySelector('#rankUnblock'); ub.hidden = !blocked.length; ub.textContent = 'Engellediğin isimleri geri getir (' + blocked.length + ')';
     if (j.me) {
       meBox.hidden = false; meBox.textContent = '';
       meBox.append(mk('b', '', String(j.me.rank)), mk('span', '', 'Senin sıran'), mk('span', 'rk-s', j.me.score + ' KO'));
@@ -135,16 +142,17 @@ window.SavrulRank = (() => {
   function askReport(li, r) {
     const old = [...li.childNodes];
     li.textContent = ''; li.classList.add('ask');
-    const yes = mk('button', 'rk-yes', 'Şikâyet et'), no = mk('button', 'rk-no', 'Vazgeç');
+    const yes = mk('button', 'rk-yes', 'Şikâyet et ve gizle'), no = mk('button', 'rk-no', 'Vazgeç');
     yes.type = no.type = 'button';
     li.append(mk('span', 'rk-q', '“' + r.n + '” uygunsuz mu?'), yes, no);
     no.addEventListener('click', () => { li.classList.remove('ask'); li.textContent = ''; li.append(...old); });
     yes.addEventListener('click', async () => {
       yes.disabled = no.disabled = true;
       let ok = false;
+      if (!blocked.includes(r.p)) { blocked.push(r.p); saveBlocked(); }
       try { const who = await me(); if (who) { await call('POST', '/report', { ...who, p: r.p }); ok = true; } } catch (e) {}
       li.textContent = ''; li.classList.remove('ask');
-      li.append(mk('span', 'rk-q', ok ? 'Teşekkürler, inceleyeceğiz.' : st.off ? 'Şikâyet için sıralamada görünmen gerekir.' : 'Gönderilemedi, sonra tekrar dene.'));
+      li.append(mk('span', 'rk-q', ok ? 'Teşekkürler, inceleyeceğiz. Bu ismi artık görmeyeceksin.' : st.off ? 'Bu ismi artık görmeyeceksin. Şikâyet için sıralamada görünmen gerekir.' : 'Bu ismi artık görmeyeceksin. Şikâyet gönderilemedi, sonra tekrar dene.'));
     });
   }
   async function onToggle(e) {
