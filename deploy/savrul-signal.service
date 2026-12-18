@@ -1,0 +1,26 @@
+# Savrul! çevrimiçi oda sunucusu (server/signal). Docker yok.
+# Kurulum: sudo cp deploy/savrul-signal.service /etc/systemd/system/ && sudo systemctl enable --now savrul-signal
+[Unit]
+Description=Savrul! oda sunucusu (PeerJS sinyal + TURN kimlik bilgisi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=savrul
+Group=savrul
+WorkingDirectory=/opt/savrul-signal
+EnvironmentFile=/etc/savrul-signal.env
+ExecStart=/usr/bin/env node server.js
+Restart=always
+RestartSec=3
+# Güvenlik: yalnız kendi klasörünü okuyabilir, sistemi değiştiremez.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/opt/savrul-signal
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

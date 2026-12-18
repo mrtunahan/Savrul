@@ -2845,7 +2845,14 @@ $('onName').addEventListener('change',()=>{onCfg.nm=sanProf({nm:$('onName').valu
 $('onTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{onCfg.tab=b.dataset.t;saveOn();onMsg('');onSetupUI()}));
 $('onStartNow').addEventListener('click',()=>{if(ON&&ON.role==='host'&&ON.st==='wait'&&ON.pl.length>=2){ON.cfg.n=ON.pl.length;ON.st='go';ON.go=3;lobbyUI()}});
 const copyTxt=async(t,btn)=>{const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Kopyalandı'}catch(e){btn.textContent='Kopyalanamadı'}setTimeout(()=>{btn.textContent=old},1600)};
-$('onCopy').addEventListener('click',()=>{if(ON)copyTxt(NET.linkFor(ON.code),$('onCopy'))});
+// Telefonda "Davet et": paylaşım menüsü (WhatsApp, Mesajlar…); paylaşım yoksa link panoya kopyalanır.
+const nativeShare=()=>{const cap=window.Capacitor;return cap?.isNativePlatform?.()&&cap.Plugins?.Share?cap.Plugins.Share:null};
+const canInvite=()=>!!nativeShare()||!!navigator.share&&matchMedia('(pointer:coarse)').matches;
+if(canInvite())$('onCopy').textContent='Davet et';
+$('onCopy').addEventListener('click',async()=>{if(!ON)return;const url=NET.linkFor(ON.code),text=outText('Savrul! odama gel! Oda kodu: '+ON.code);
+ if(canInvite()){try{const sh=nativeShare();if(sh)await sh.share({title:'Savrul!',text,url,dialogTitle:outText('Davet et')});else await navigator.share({title:'Savrul!',text,url});return}
+  catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(e.message||'')))return}}
+ copyTxt(url,$('onCopy'))});
 $('onCopyCode').addEventListener('click',()=>{if(ON)copyTxt(ON.code,$('onCopyCode'))});
 {const hc=NET.codeFromHash();if(hc){onCfg.tab='join';$('onCode').value=hc;setTimeout(()=>{if(state==='menu'&&!ON){showOnline();$('onCode').value=hc;onMsg('')}},400)}}
 /* ---------- en iyi an penceresi: döngüde önizleme, GIF yap, paylaş ---------- */

@@ -1,0 +1,110 @@
+# Çevrimiçi mod sunucusu (Docker yok)
+
+Çevrimiçi maçlarda oyun verisi oyuncular arasında doğrudan (WebRTC) akar. Sunucu iki iş yapar:
+
+1. **Oda sunucusu** (`server/signal`, Node.js): oyuncular oda koduyla birbirini burada bulur.
+   `https://oyun.dolcefarniente.com.tr/peerjs/` adresinden nginx üzerinden yayınlanır.
+2. **TURN sunucusu** (coturn): mobil veri ve sıkı ağlarda doğrudan bağlantı kurulamazsa
+   oyun verisini aktarır. Bu olmadan bazı oyuncular odaya katılamaz.
+
+Uygulama önce kendi sunucumuzu dener; ulaşamazsa herkes aynı şekilde PeerJS'in ücretsiz genel
+sunucusuna döner. Yani sunucu kapalıyken de oyun bozulmaz, ama güvenilir olan kendi sunucumuzdur.
+
+Sunucudaki diğer servislere (offline asistan, Hookly) dokunulmaz: oda sunucusu yalnız
+`127.0.0.1:9100`'ü dinler, TURN ise 3478 ve 49160–49260 UDP portlarını kullanır.
+
+## Adımlar
+
+Her komutu tek tek çalıştır; bir adımda hata çıkarsa dur ve çıktıyı gönder.
+
+### 1. Node.js sürümü
+```bash
+node -v
+```
+v18 veya üstü olmalı. Yoksa ya da eskiyse:
+```bash
+sudo apt install -y nodejs npm
+```
+
+### 2. Depoyu güncelle
+```bash
+cd ~/savrul && git pull --ff-only
+```
+
+### 3. Oda sunucusunu kur
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin savrul
+```
+```bash
+sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js /opt/savrul-signal/
+```
+```bash
+cd /opt/savrul-signal && sudo npm ci --omit=dev
+```
+
+### 4. Gizli anahtarı üret (sunucuda kalır, kimseye gönderme)
+```bash
+sudo sh -c 'umask 077; printf "PORT=9100\nHOST=127.0.0.1\nTURN_HOST=oyun.dolcefarniente.com.tr\nTURN_SECRET=%s\n" "$(openssl rand -hex 32)" > /etc/savrul-signal.env'
+```
+
+### 5. Servisi başlat
+```bash
+sudo cp ~/savrul/deploy/savrul-signal.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now savrul-signal
+```
+```bash
+curl -s http://127.0.0.1:9100/peerjs/health
+```
+`{"ok":true,"peers":0}` görmelisin.
+
+### 6. nginx'e ekle (certbot'un düzenlediği dosya korunur, yalnız bir satır eklenir)
+```bash
+sudo cp ~/savrul/deploy/savrul-signal.nginx /etc/nginx/snippets/savrul-signal.conf
+```
+```bash
+sudo sed -i '\#root /var/www/savrul/current;#a\    include snippets/savrul-signal.conf;' /etc/nginx/sites-available/oyun.dolcefarniente.com.tr
+```
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+```bash
+curl -s https://oyun.dolcefarniente.com.tr/peerjs/health
+```
+
+### 7. TURN sunucusu (coturn)
+```bash
+sudo apt install -y coturn
+```
+```bash
+sudo cp -n /etc/turnserver.conf /etc/turnserver.conf.orijinal; sudo cp ~/savrul/deploy/turnserver.conf /etc/turnserver.conf
+```
+```bash
+sudo sh -c 'sed -i "s/^static-auth-secret=.*/static-auth-secret=$(grep ^TURN_SECRET= /etc/savrul-signal.env | cut -d= -f2)/" /etc/turnserver.conf && chown root:turnserver /etc/turnserver.conf && chmod 640 /etc/turnserver.conf'
+```
+```bash
+sudo systemctl enable coturn && sudo systemctl restart coturn && systemctl is-active coturn
+```
+
+### 8. Güvenlik duvarı
+```bash
+sudo ufw status
+```
+"Status: active" ise:
+```bash
+sudo ufw allow 3478/udp && sudo ufw allow 3478/tcp && sudo ufw allow 49160:49260/udp
+```
+Sunucu sağlayıcının panelinde ayrı bir güvenlik duvarı varsa aynı portları orada da aç.
+
+### 9. Web sürümünü yayınla
+```bash
+cd ~/savrul && ./deploy/web-deploy.sh
+```
+
+### 10. Dene
+- Bir telefonda oyunu aç, **Çevrimiçi > Oda Kur**, **Davet et** ile linki başka bir telefona gönder.
+- Diğer telefonda linke dokun (web sürümü açılır ve odaya katılır) ya da uygulamada **Odaya Katıl**'a kodu yaz.
+- Biri Wi-Fi'da, diğeri mobil veride olsun: TURN'ün çalıştığını böyle görürsün.
+
+## Bakım
+- Durum: `systemctl status savrul-signal coturn`
+- Günlük: `journalctl -u savrul-signal -n 50` ve `journalctl -u coturn -n 50`
+- Güncelleme (server.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`

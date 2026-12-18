@@ -1,0 +1,54 @@
+'use strict';
+/* Savrul! çevrimiçi oda sunucusu (Docker yok, systemd ile çalışır).
+   - /peerjs        PeerJS sinyal sunucusu (oyuncular birbirini burada bulur; oyun verisi buradan geçmez).
+   - /peerjs/ice    WebRTC bağlantı listesi: STUN + kısa süreli TURN şifresi (coturn "use-auth-secret").
+   Ayarlar ortam değişkenlerinden okunur (/etc/savrul-signal.env):
+     PORT=9100  HOST=127.0.0.1  TURN_SECRET=...  TURN_HOST=oyun.dolcefarniente.com.tr  TURN_TTL=43200 */
+const crypto = require('crypto');
+const http = require('http');
+const express = require('express');
+const { ExpressPeerServer } = require('peer');
+
+const PORT = +process.env.PORT || 9100;
+const HOST = process.env.HOST || '127.0.0.1';
+const SECRET = process.env.TURN_SECRET || '';
+const TURN_HOST = process.env.TURN_HOST || 'oyun.dolcefarniente.com.tr';
+const TTL = +process.env.TURN_TTL || 12 * 3600;
+// Uygulama (capacitor://localhost, https://localhost) ve web sürümü bu sunucuyu çağırabilir.
+const ORIGINS = new Set(['capacitor://localhost', 'https://localhost', 'http://localhost', 'https://oyun.dolcefarniente.com.tr',
+  ...(process.env.EXTRA_ORIGINS || '').split(',').filter(Boolean)]);
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 'loopback');
+app.use((req, res, next) => {
+  const o = req.headers.origin;
+  if (o && ORIGINS.has(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); }
+  next();
+});
+
+// Basit hız sınırı: aynı IP dakikada en fazla 30 ICE isteği.
+const hits = new Map();
+setInterval(() => hits.clear(), 60e3).unref();
+app.get('/peerjs/ice', (req, res) => {
+  const ip = req.ip || '';
+  const n = (hits.get(ip) || 0) + 1; hits.set(ip, n);
+  if (n > 30) return res.status(429).json({ error: 'slow down' });
+  const ice = [{ urls: 'stun:' + TURN_HOST + ':3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+  if (SECRET) {
+    const username = Math.floor(Date.now() / 1000 + TTL) + ':savrul';
+    const credential = crypto.createHmac('sha1', SECRET).update(username).digest('base64');
+    ice.push({ urls: ['turn:' + TURN_HOST + ':3478?transport=udp', 'turn:' + TURN_HOST + ':3478?transport=tcp'], username, credential });
+  }
+  res.set('Cache-Control', 'no-store').json({ iceServers: ice, ttl: TTL });
+});
+app.get('/peerjs/health', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, peers: peers.size }));
+
+const server = http.createServer(app);
+const peers = new Set();
+const ps = ExpressPeerServer(server, { path: '/', proxied: true, allow_discovery: false, alive_timeout: 60000, concurrent_limit: 5000 });
+ps.on('connection', c => peers.add(c.getId()));
+ps.on('disconnect', c => peers.delete(c.getId()));
+app.use('/peerjs', ps);
+
+server.listen(PORT, HOST, () => console.log(`savrul-signal ${HOST}:${PORT}  turn=${SECRET ? 'on' : 'off'}`));

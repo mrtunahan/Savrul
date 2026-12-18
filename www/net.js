@@ -63,6 +63,31 @@ window.SavrulNet = (() => {
     return pj;
   }
   const pid = code => 'savrul-oda-' + code.toLowerCase();
+  /* Kendi oda sunucumuz (server/signal). Ulaşılamazsa herkes aynı şekilde PeerJS'in genel sunucusuna
+     döner; böylece ev sahibi ile katılan yine aynı yerde buluşur. Test için localStorage
+     'savrul-net-server' = 'http://localhost:9100' ile başka sunucu seçilebilir. */
+  const SERVER = 'https://oyun.dolcefarniente.com.tr';
+  let ice = null;
+  async function peerOpts() {
+    let base = SERVER;
+    try { base = localStorage.getItem('savrul-net-server') || SERVER; } catch (e) {}
+    if (ice && ice.base === base && Date.now() < ice.until) return ice.opts;
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 4000);
+      const r = await fetch(base + '/peerjs/ice', { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(t);
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(), u = new URL(base), secure = u.protocol === 'https:';
+      const opts = { debug: 0, host: u.hostname, port: +u.port || (secure ? 443 : 80), path: '/peerjs', secure, config: { iceServers: j.iceServers } };
+      // Test: 'savrul-net-relay' = '1' bağlantıyı yalnız TURN üzerinden kurar (TURN çalışıyor mu?).
+      try { if (localStorage.getItem('savrul-net-relay') === '1') opts.config.iceTransportPolicy = 'relay'; } catch (e) {}
+      ice = { base, opts, until: Date.now() + Math.max(60, (j.ttl || 3600) / 2) * 1000 };
+      return opts;
+    } catch (e) {
+      ice = { base, opts: { debug: 0 }, until: Date.now() + 60e3 };
+      return ice.opts;
+    }
+  }
   const why = e => {
     const t = e && e.type;
     if (t === 'peer-unavailable') return 'Oda bulunamadı. Kodu kontrol et.';
@@ -72,19 +97,19 @@ window.SavrulNet = (() => {
   };
 
   async function p2pHost() {
-    const Peer = await loadPeer();
+    const Peer = await loadPeer(), opts = await peerOpts();
     for (let tries = 0; tries < 4; tries++) {
       const code = newCode();
-      try { return await p2pHostTry(Peer, code); }
+      try { return await p2pHostTry(Peer, code, opts); }
       catch (e) { if (!e || !e.retry) throw e; }
     }
     throw new Error('Oda kurulamadı, tekrar dene.');
   }
-  function p2pHostTry(Peer, code) {
+  function p2pHostTry(Peer, code, opts) {
     return new Promise((res, rej) => {
       const S = session('host', code), conns = new Map();
       let open = false;
-      const pr = new Peer(pid(code), { debug: 0 });
+      const pr = new Peer(pid(code), opts);
       pr.on('open', () => { open = true; S.id = 'host'; res(S); });
       pr.on('error', e => {
         if (!open) { try { pr.destroy(); } catch (x) {} rej(e && e.type === 'unavailable-id' ? { retry: 1 } : new Error(why(e))); }
@@ -104,11 +129,11 @@ window.SavrulNet = (() => {
   }
   const notFound = () => Object.assign(new Error('Oda bulunamadı. Kodu kontrol et.'), { notFound: true });
   async function p2pJoin(code, wait = 15000) {
-    const Peer = await loadPeer();
+    const Peer = await loadPeer(), opts = await peerOpts();
     return new Promise((res, rej) => {
       const S = session('client', code);
       let done = false;
-      const pr = new Peer({ debug: 0 });
+      const pr = new Peer(opts);
       const fail = e => { if (done) return; done = true; clearTimeout(to); try { pr.destroy(); } catch (x) {} rej(e); };
       const to = setTimeout(() => fail(notFound()), wait);
       pr.on('open', id => {
@@ -214,8 +239,8 @@ window.SavrulNet = (() => {
       catch (e) { if (!e || !e.notFound) throw e; }
       return inArtifact() ? roomOpen('host', code) : busOpen('host', code);
     }
-    const Peer = await loadPeer();
-    try { return await p2pHostTry(Peer, code); }
+    const Peer = await loadPeer(), opts = await peerOpts();
+    try { return await p2pHostTry(Peer, code, opts); }
     catch (e) { if (!e || !e.retry) throw e; }
     return p2pJoin(code, 6000);
   }

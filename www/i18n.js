@@ -66,7 +66,7 @@
   function find(text, depth) {
     const hit = exact.get(text);
     if (hit !== undefined) return hit;
-    if (depth < 3) for (const p of patterns) {
+    if (depth < 4) for (const p of patterns) {
       const m = p.re.exec(text);
       if (m) return p.target.replace(/\{(\d)\}/g, (_, i) => {
         const part = m[+i + 1];
@@ -75,7 +75,7 @@
     }
     // Birleşik etiketler: "Taç, 40 Hamur Coin", "Kırmızı · Tabanca". Virgülle bölme yalnız her
     // parçanın karşılığı varsa kabul edilir (cümleler bozulmasın); " · " ve " — " daha serbesttir.
-    if (depth < 3) for (const sep of [', ', ' · ', ' — ']) {
+    if (depth < 4) for (const sep of [', ', ' · ', ' — ']) {
       if (!text.includes(sep)) continue;
       const parts = text.split(sep), out = parts.map(p => find(p, depth + 1));
       const found = out.filter(p => p !== undefined).length;
