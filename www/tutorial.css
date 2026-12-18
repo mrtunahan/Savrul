@@ -1,15 +1,5 @@
 /* Eğitim panosu */
 #lessonTitle { font-size: min(4.75cqw,8.8cqh); }
-#tutorial .lesson-badge {
-  display: flex;
-  align-items: center;
-  gap: .65cqw;
-  height: 9.7cqh;
-  padding-inline: 1cqw 1.5cqw;
-  font-size: min(2.35cqw,4.65cqh);
-  border-radius: 6cqh;
-}
-.lesson-badge img { height: 96%; }
 #tutorial .clay-body {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(0,1.11fr);
@@ -153,7 +143,7 @@
 #pz.tut-pause:active { transform: translateY(3px); }
 #tutorialHud {
   position: fixed;
-  inset: calc(var(--sat) + 6px) calc(var(--sar) + 66px) auto calc(var(--sal) + 8px);
+  inset: calc(var(--sat) + 6px) calc(var(--hud-inset, 9px) + 58px) auto var(--hud-inset, 9px);
   z-index: 3;
   pointer-events: none;
 }
@@ -198,7 +188,6 @@
 }
 @media (max-aspect-ratio: 11/10) {
   #lessonTitle { font-size: 6.25cqw; }
-  #tutorial .lesson-badge { font-size: 3.5cqw; height: 8.5cqw; padding-inline: 1.5cqw; }
   #tutorial .clay-body {
     grid-template: minmax(0,1fr) minmax(0,1.2fr) / 1fr;
     gap: 2.2cqh;

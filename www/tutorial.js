@@ -70,8 +70,7 @@ const SavrulTutorial = (() => {
     paintPlayer = paint;
     completed = finish;
     board.classList.toggle('lesson-won', finish);
-    $('lessonTitle').textContent = finish ? 'Başardın!' : 'Eğitim alanı';
-    $('lessonCount').textContent = finish ? steps.length + '/' + steps.length : steps.length + ' adım';
+    $('lessonTitle').textContent = finish ? 'Başardın!' : 'Eğitim Alanı';
     $('lessonBack').textContent = finish ? 'Menü' : 'Geri';
     $('lessonRetry').hidden = !finish;
     $('lessonStart').textContent = finish ? 'Hızlı maç' : 'Eğitime başla';

@@ -191,19 +191,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   #inGo { min-height: 48px; font-size: 25px; }
 }
 #res{background:var(--grain),linear-gradient(#5bc46b,#2a9d5c 60%,#228a4f)!important;box-shadow:0 5px 0 #1d6e40,inset 0 -5px 0 #0000002a!important;text-shadow:0 2px 0 #1d6e40}
-#clipBox{display:grid;place-items:center;z-index:60;background:#1a102899;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);container-type:size}
-#clipBox[hidden]{display:none}
-.clipcard{--v:min(1cqw,1.78cqh);width:min(92cqw,calc(var(--v)*78));max-height:96cqh;box-sizing:border-box;display:flex;flex-direction:column;gap:calc(var(--v)*1.2);padding:calc(var(--v)*1.6) calc(var(--v)*2) calc(var(--v)*2);border-radius:calc(var(--v)*3.2);background:var(--grain),linear-gradient(#fffaf0,#f2e4c6);box-shadow:inset 0 3px 0 #fff,inset 0 -4px 0 #e2cfa8,0 6px 0 #b99a6a,0 14px 30px #0006;animation:pop .4s cubic-bezier(.2,1.35,.4,1) both}
-.clipcard h3{margin:0;text-align:center;font:800 max(18px,calc(var(--v)*3.6))/1 var(--fd);color:#8b46d8;text-shadow:0 2px 0 #fff}
-.clipview{--cw:calc(min(92cqw,var(--v)*78) - var(--v)*4);--chh:min(calc(var(--cw)*.5625),calc(96cqh - 150px));position:relative;flex:none;align-self:center;height:var(--chh);width:calc(var(--chh)*1.7778);border-radius:calc(var(--v)*2);overflow:hidden;background:#1a1028;box-shadow:inset 0 0 0 3px #2a2118,0 4px 0 #b99a6a}
-.clipview canvas,.clipview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-.clipview img[hidden],.clipbtns [hidden]{display:none!important}
-.clipmsg{margin:0;text-align:center;font:700 max(12px,calc(var(--v)*1.7))/1.25 var(--fd);color:#5a3a20}
-.clipbtns{display:flex;gap:calc(var(--v)*1.4);justify-content:center}
-.clipbtns>*{flex:1 1 0;max-width:calc(var(--v)*26);min-height:44px;display:flex;align-items:center;justify-content:center;border:0;border-radius:99px;font:800 max(15px,calc(var(--v)*2.6))/1 var(--fd);text-decoration:none;cursor:pointer;color:#3b2314;background:var(--grain),linear-gradient(#fffaf0,#efdfbf);box-shadow:inset 0 2px 0 #fff,inset 0 -3px 0 #dcc59c,0 4px 0 #b99a6a}
-.clipbtns>.big{color:#fff6e6;text-shadow:0 2px 0 #3e1670;background:var(--grain),linear-gradient(#a565ee,#8b46d8 55%,#7432c2);box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #5a2196,0 4px 0 #4b2380}
-.clipbtns>:disabled{filter:saturate(.4);opacity:.75;cursor:progress}
-.clipbtns>:focus-visible{outline:3px solid #f3c13a;outline-offset:2px}
 .mcoin{display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 8px;border:0;border-radius:22px;background:var(--grain),linear-gradient(#fff1b0,#f7c948);color:#6b4208;font:800 16px var(--fd);box-shadow:inset 0 2px 0 #fff8,0 3px 0 #c9971c,0 6px 10px #1d3a4a30}
 .mcoin .hc{width:24px;height:24px;font-size:21px}.mcoin b{min-width:2ch}
 .mplus{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#58b04a;color:#fff;font-size:22px;line-height:1;box-shadow:inset 0 -3px 0 #3a7a30,0 2px 0 #2c5e24}
@@ -303,14 +290,16 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <button type="button" class="evback" data-back><i aria-hidden="true"></i>Geri</button>
    <div class="evbadge" id="evBadge" aria-live="polite"></div>
    <div class="evtabs" role="tablist" aria-label="Etkinlik bölümleri">
-    <button type="button" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyContent"><img src="assets/ev/cal.webp" alt=""><span>Günlük görevler</span></button>
+    <button type="button" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyContent"><img src="assets/ev/target.webp" alt=""><span>Günlük Görevler</span></button>
     <button type="button" id="cardTab" role="tab" aria-selected="false" aria-controls="cardContent"><img src="assets/ev/star.webp" alt=""><span>Hamur Kartı</span></button>
     <button type="button" id="seasonTab" role="tab" aria-selected="false" aria-controls="seasonContent"><img src="assets/ev/trophy_s.webp" alt=""><span>Sezon</span></button>
-    <button type="button" id="albumTab" role="tab" aria-selected="false" aria-controls="albumContent"><img src="assets/ev/cards.webp" alt=""><span>Arena kartları</span></button>
+    <button type="button" id="albumTab" role="tab" aria-selected="false" aria-controls="albumContent"><img src="assets/ev/cards.webp" alt=""><span>Arena Kartları</span></button>
+    <button type="button" id="calendarTab" role="tab" aria-selected="false" aria-controls="calendarContent"><img src="assets/ev/cal.webp" alt=""><span>Takvim</span></button>
    </div>
    <div class="evpane" id="dailyContent" role="tabpanel" aria-labelledby="dailyTab"><div class="dlist" id="daily"></div></div>
    <div class="evpane" id="cardContent" role="tabpanel" aria-labelledby="cardTab" hidden></div>
    <div class="evpane" id="seasonContent" role="tabpanel" aria-labelledby="seasonTab" hidden></div>
+   <div class="evpane" id="calendarContent" role="tabpanel" aria-labelledby="calendarTab" hidden></div>
    <div class="evpane" id="albumContent" role="tabpanel" aria-labelledby="albumTab" hidden></div>
   </div>
  </div>
@@ -331,7 +320,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <nav class="atelier-tabs" aria-label="Atölye bölümleri">
     <button type="button" data-atelier-tab="character"><i class="clay-icon blob"></i>Karakter</button>
     <button type="button" data-atelier-tab="weapons"><i class="clay-icon bubble"></i>Silahlar</button>
-    <button type="button" data-atelier-tab="rewards"><i class="prize-art prize-win" aria-hidden="true"></i>Ödül kutuları</button>
+    <button type="button" data-atelier-tab="rewards"><i class="prize-art prize-win" aria-hidden="true"></i>Ödül Kutuları</button>
     <button type="button" data-atelier-tab="coins"><i class="prize-art prize-purse" aria-hidden="true"></i>Dükkân</button>
    </nav>
    <div class="atelier-body">
@@ -349,8 +338,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <header class="clay-head">
    <button data-back class="clay-back">Geri</button>
    <button id="mapClose" class="clay-back" hidden>Geri</button>
-   <h2 id="matchTitle">Özel maç</h2>
-   <button id="toOnline" class="clay-gold">Çevrimiçi oyna <small>2–5 kişi · kod veya link</small></button>
+   <h2 id="matchTitle">Özel Maç</h2>
   </header>
   <div class="clay-body custom-grid" id="matchOptions">
    <div class="custom-settings">
@@ -370,7 +358,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <button id="mapPick" aria-controls="map-options" aria-expanded="false">
      <i id="mapScene" class="evscene"></i>
      <span class="map-name" id="mapName"></span>
-     <span class="map-change"><i class="clay-icon island"></i>Harita seç</span>
+     <span class="map-change"><i class="clay-icon island"></i>Harita Seç</span>
     </button>
     <button id="go" class="clay-play" type="button">Başla</button>
    </div>
@@ -385,7 +373,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <header class="clay-head">
    <button id="onBack" class="clay-back" type="button">Geri</button>
    <h2 id="onTitle">Çevrimiçi</h2>
-   <div class="clay-gold"><img src="assets/ev/globe.webp" alt=""><span id="onCount">2–5 oyuncu</span></div>
   </header>
   <div class="clay-body" id="onPages">
    <div id="onSetup" class="on-grid">
@@ -407,8 +394,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <section class="on-room" aria-label="Oda">
      <div class="seg" id="onTabs" role="group" aria-label="Oda seçimi">
       <button type="button" data-t="quick" aria-controls="onQuickSet">Hızlı</button>
-      <button type="button" data-t="host" aria-controls="onHostSet">Oda kur</button>
-      <button type="button" data-t="join" aria-controls="onJoinSet">Odaya katıl</button>
+      <button type="button" data-t="host" aria-controls="onHostSet">Oda Kur</button>
+      <button type="button" data-t="join" aria-controls="onJoinSet">Odaya Katıl</button>
      </div>
      <div id="onHostSet">
       <button class="opt on-map" id="onMap" type="button" aria-controls="onMapOptions" aria-expanded="false">
@@ -423,8 +410,11 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
      <div id="onQuickSet" hidden>
       <div class="on-invite">
        <img src="assets/ev/globe.webp" alt="">
-       <strong>Hızlı eşleşme</strong>
-       <p>Açık bir odaya girersin. 3 can · 3 dakika</p>
+       <div class="on-description">
+        <strong>Hızlı Eşleşme</strong>
+        <p>3 can · 3 dakika</p>
+        <small>Özel oda · 2–5 oyuncu</small>
+       </div>
       </div>
       <button type="button" id="onQuick" class="clay-play">Rakip bul</button>
      </div>
@@ -447,7 +437,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
      <div class="seg"><button type="button" id="onCopy">Linki kopyala</button><button type="button" id="onCopyCode">Kodu kopyala</button></div>
     </section>
     <section class="on-waiting" aria-label="Odadaki oyuncular">
-     <p id="onWait" aria-live="polite"></p>
+     <div class="on-occupancy"><span id="onCount"></span><p id="onWait" aria-live="polite"></p></div>
      <div id="onSlots"></div>
      <div class="seg"><button type="button" id="onLeave">Odadan çık</button><button type="button" class="clay-play" id="onStartNow" hidden>Şimdi başlat</button></div>
     </section>
@@ -458,13 +448,12 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
 </section>
 
-<!-- Eğitim alanı -->
+<!-- Eğitim Alanı -->
 <section id="tutorial" class="ov scr clay-menu" aria-labelledby="lessonTitle" hidden>
  <div class="clay-stage">
   <header class="clay-head">
    <button type="button" data-back class="clay-back" id="lessonBack">Geri</button>
-   <h2 id="lessonTitle">Eğitim alanı</h2>
-   <div class="clay-gold lesson-badge"><img src="assets/ev/trophy_s.webp" alt=""><span id="lessonCount"></span></div>
+   <h2 id="lessonTitle">Eğitim Alanı</h2>
   </header>
   <div class="clay-body">
    <div class="lesson-photo">
@@ -503,7 +492,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <div class="clay-stage">
   <header class="clay-head">
    <button class="clay-back" type="button" id="campBack">Geri</button>
-   <h2 id="campTitle">Kamp alanı</h2>
+   <h2 id="campTitle">Kamp Alanı</h2>
    <div class="clay-gold camp-progress"><img src="assets/ev/trophy_s.webp" alt=""><span id="bookCount"></span></div>
   </header>
   <div class="clay-body">
@@ -514,7 +503,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
      <div class="page pg-task" id="lvInfo"></div>
     </div>
     <div class="cover" id="cover" aria-hidden="true">
-     <div class="cvf"><img src="assets/mascot.webp" alt=""><h2>Kamp alanı</h2><span id="cvProg"></span></div>
+     <div class="cvf"><img src="assets/mascot.webp" alt=""><h2>Kamp Alanı</h2><span id="cvProg"></span></div>
      <div class="cvb"></div>
     </div>
    </div>
@@ -558,7 +547,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <header class="clay-head">
    <button data-back class="clay-back">Geri</button>
    <h2 id="setTitle">Ayarlar</h2>
-   <button id="setGuide" class="clay-gold" aria-controls="guidePanel" aria-expanded="false">Nasıl oynanır?</button>
+   <button id="setGuide" class="clay-gold" aria-controls="guidePanel" aria-expanded="false">Nasıl Oynanır?</button>
   </header>
   <div class="clay-body">
    <div id="settingsGrid">
@@ -613,17 +602,17 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <button id="endDetails" type="button" aria-label="Maç ödüllerinin ayrıntıları" aria-haspopup="dialog" aria-controls="endReceipt"></button>
  </div>
  <table class="sr"><thead><tr><th>Oyuncu</th><th class="n">Düşürdü</th><th class="n">Düştü</th></tr></thead><tbody id="eB"></tbody></table>
- <div class="ebtns"><button id="menuB" type="button">Menü</button><button id="clipB" type="button" hidden>En iyi an</button><button id="again" type="button">Rövanş</button></div>
+ <div class="ebtns"><button id="menuB" type="button">Menü</button><button id="clipB" type="button" hidden>En İyi An</button><button id="again" type="button">Rövanş</button></div>
 </div></div>
 <dialog id="walletInfo" aria-labelledby="walletInfoTitle">
- <h3 id="walletInfoTitle">Nasıl kazanılır?</h3>
+ <h3 id="walletInfoTitle">Nasıl Kazanılır?</h3>
  <div class="wi-cols">
   <section>
    <h4><i class="hc" aria-hidden="true"></i>Hamur Coin</h4>
    <dl>
     <dt>Galibiyet</dt><dd>+10 · zor botlara karşı +15</dd>
     <dt>Her KO</dt><dd>+2 · maçta en çok 5 KO</dd>
-    <dt>Kamp alanı bölümü</dt><dd>İlk kez +25 · tekrarında +5</dd>
+    <dt>Kamp Alanı bölümü</dt><dd>İlk kez +25 · tekrarında +5</dd>
     <dt>Günlük görev</dt><dd>+8–25 · üçü bitince +15</dd>
     <dt>Ödüllü reklam</dt><dd>+20 · mobil uygulamada</dd>
     <dt>Hamur Kartı</dt><dd>Kademe ödülleri · Etkinlikler’de</dd>
@@ -648,25 +637,46 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 </dialog>
 <dialog id="loginCal" aria-labelledby="loginCalTitle">
  <h3 id="loginCalTitle">Hamur Takvimi</h3>
- <p class="lc-sub" id="loginSub"></p>
- <ol class="lc-days" id="loginDays"></ol>
- <div class="lc-remind" id="loginRemind" hidden><span>Hediyen hazır olunca sana haber vereyim mi?</span><button type="button" id="remindYes">Evet</button><button type="button" id="remindNo">Hayır</button></div>
- <div class="lc-btns"><button type="button" id="loginGet">Hediyeni al</button><form method="dialog"><button type="submit" id="loginClose" class="lc-close">Sonra</button></form></div>
+ <div id="loginPanel">
+  <p class="lc-sub" id="loginSub" tabindex="-1" role="status"></p>
+  <ol class="lc-days" id="loginDays"></ol>
+  <div class="lc-remind" id="loginRemind" hidden><span>Hediyen hazır olunca sana haber vereyim mi?</span><button type="button" id="remindYes">Evet</button><button type="button" id="remindNo">Hayır</button></div>
+  <div class="lc-btns"><button type="button" id="loginGet">Hediyeni al</button><form method="dialog"><button type="submit" id="loginClose" class="lc-close">Sonra</button></form></div>
+ </div>
 </dialog>
-<dialog id="endReceipt" aria-labelledby="receiptTitle">
- <h3 id="receiptTitle">Maç ödülleri</h3>
+<dialog class="post-dialog" id="endReceipt" aria-labelledby="receiptTitle">
+ <h3 class="post-ribbon" id="receiptTitle">Maç Ödülleri</h3>
  <dl id="receiptList"></dl>
  <form method="dialog"><button type="submit" autofocus>Tamam</button></form>
 </dialog>
-<div id="clipBox" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="clipT"><div class="clipcard">
- <h3 id="clipT">En iyi an</h3>
- <div class="clipview"><canvas id="clipCv" role="img" aria-label="Maçın en iyi anının ağır çekim tekrarı"></canvas><img id="clipImg" alt="En iyi an GIF'i" hidden></div>
- <p id="clipMsg" class="clipmsg" aria-live="polite">Maçın en güzel savurması, ağır çekimde.</p>
- <div class="clipbtns"><button id="clipClose" type="button">Kapat</button><button id="clipGif" type="button" class="big">GIF yap</button><button id="clipShare" type="button" class="big" hidden>Paylaş</button><a id="clipSave" class="big" download="savrul-en-iyi-an.gif" hidden>İndir</a></div>
-</div></div>
+<dialog id="clipBox" class="post-dialog" aria-labelledby="clipT">
+ <h3 class="post-ribbon" id="clipT">En İyi An</h3>
+ <div class="clipcard">
+  <div class="clipview">
+   <canvas id="clipCv" role="img" aria-label="Maçın en iyi anının ağır çekim tekrarı"></canvas>
+   <img id="clipImg" alt="Seçilen metinle hazırlanan maç GIF’i" hidden>
+  </div>
+  <div class="clip-options">
+   <fieldset id="clipCaptions">
+    <legend>GIF metnini seç</legend>
+    <label><input type="radio" name="clipCaption" value="İşte o an!" checked><img src="assets/ev/star.webp" alt="">İşte o an!</label>
+    <label><input type="radio" name="clipCaption" value="Hamur uçtu!"><img src="assets/ev/rocket.webp" alt="">Hamur uçtu!</label>
+    <label><input type="radio" name="clipCaption" value="Rövanşa var mısın?"><img src="assets/ev/trophy_s.webp" alt="">Rövanşa var mısın?</label>
+   </fieldset>
+   <p id="clipMsg" class="clipmsg" role="status"></p>
+  </div>
+ </div>
+ <div class="clipbtns">
+  <button id="clipClose" type="button" autofocus>Kapat</button>
+  <button id="clipGif" type="button" class="big">GIF Hazırla</button>
+  <a id="clipSave" download="savrul-en-iyi-an.gif" hidden>İndir</a>
+  <button id="clipShare" type="button" class="big" hidden>Paylaş</button>
+ </div>
+</dialog>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
 <script src="analytics.js"></script>
 <script src="arena-scenes.js"></script>
+<script src="hud-layout.js"></script>
 <script src="match-actions.js"></script>
 <script src="workshop.js"></script>
 <script src="workshop-art.js"></script>

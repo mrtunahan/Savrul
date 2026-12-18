@@ -133,12 +133,17 @@ FILES.forEach(f=>{const i=new Image();i.decoding='async';
 
 /* ---------- screen ---------- */
 let cw,ch,dpr,as0,as,ax,ay;const SA={t:0,r:0,b:0,l:0},cam={x:W/2,y:H/2,z:1};
-const saEl=document.createElement('div');saEl.style.cssText='position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.append(saEl);
+const coarse=matchMedia('(pointer:coarse)');
+const saEl=document.createElement('div');saEl.style.cssText='position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:var(--sat) var(--sar) var(--sab) var(--sal)';document.body.append(saEl);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
 function resize(){dpr=cfg.saver?1:Math.min(2,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;as0=Math.min(cw/W,ch/H);
- const s=getComputedStyle(saEl);SA.t=parseFloat(s.paddingTop)||0;SA.r=parseFloat(s.paddingRight)||0;SA.b=parseFloat(s.paddingBottom)||0;SA.l=parseFloat(s.paddingLeft)||0;applyCam()}
+ const s=getComputedStyle(saEl);SA.t=parseFloat(s.paddingTop)||0;SA.r=parseFloat(s.paddingRight)||0;SA.b=parseFloat(s.paddingBottom)||0;SA.l=parseFloat(s.paddingLeft)||0;
+ $('tutorialHud').style.setProperty('--hud-inset',hudLayout(cw,ch,SA,2,true,coarse.matches).left+'px');
+ applyCam()}
 function applyCam(){let mp=null;try{mp=map}catch(e){}if(mp&&mp.bx){const map=mp;const bw=map.bx[1]-map.bx[0],zm=cw/(as0*bw);if(cam.z<zm)cam.z=zm;const hv=cw/(as0*cam.z)/2;cam.x=clamp(cam.x,map.bx[0]+hv,map.bx[1]-hv)}as=as0*cam.z;ax=cw/2-cam.x*as;ay=ch/2-cam.y*as}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);
+window.visualViewport?.addEventListener('resize',resize);
+resize();
 const BR=()=>clamp(Math.min(cw,ch)*.1,30,46)*[.82,1,1.2][cfg.btn];
 
 /* ---------- sound ---------- */
@@ -180,6 +185,7 @@ let bulletId=0,state='intro',saved=null,stT=0,T=0,map=MAPS[0],plats=[],P=[],bull
 let falls=[],traps=[],mxp={ko:0,dmg:0},rings=[],stars=[],amb=[],flashA=0,hitstop=0,demo=false,introT=0,irisT=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FX=()=>!cfg.saver&&!RM;
 let PC=COL.slice(),ON=null;const pname=p=>p.nm||NAMES[p.i]||'Oyuncu',meI=()=>ON&&game.kind==='online'?ON.me:0;
+const CLIPUI={cp:null,raf:0,last:0,wait:0,url:null,blob:null,busy:false,job:0};
 let game={kind:'quick',lvl:0},G=G0,rec=[],rp=null,lastKO=null,tut=null,boostNote=null,hitLog=[],best=null,bestPend=null,recAcc=0,clipP=null;
 /* maç başında etkin Atölye yükseltmelerini kısa bir satırla göster */
 function boostSummary(p){if(!p)return null;const a=workshop.abilities,out=[];
@@ -216,7 +222,7 @@ function updAmb(dt){for(const a of amb){if(a.vx===undefined)continue;a.x+=(a.vx+
  if(map.bg==='bg_night'&&FX()&&Math.random()<dt*.25)stars.push({shoot:true,x:rnd(0,W),y:rnd(-120,140),vx:rnd(-700,-500),vy:rnd(220,320),l:.8})}
 function mkP(i,x,o){const player={};actions.reset(player);return Object.assign(player,{i,human:false,dummy:false,x,y:300,vx:0,vy:0,face:x<W/2?1:-1,ground:null,lastSurface:null,stepFx:0,tilt:0,jumps:1,drop:0,stun:0,inv:0,jb:0,coy:0,
   dmg:0,lives:3,wp:'pistol',ammo:Infinity,weaponTime:Infinity,appearance:null,loadout:null,cd:0,walk:0,dead:false,out:false,rT:0,lastBy:-1,lastT:0,lastWp:'',ko:0,falls:0,punch:0,dj:0,ai:{jt:0},hat:-1,sq:0,hT:0,sp:0,kT:0,ex:'normal',exT:0,streak:0},o)}
-function resetFx(){falls=[];mxp={ko:0,dmg:0};bullets=[];parts=[];texts=[];crates=[];feed=[];booms=[];rec=[];rings=[];stars=[];rp=null;lastKO=null;evS={n:-1,c:0,q:-1,plat:null};hitLog=[];best=null;bestPend=null;recAcc=0;crateT=6;T=0;shake=0;flashA=0;hitstop=0}
+function resetFx(){if(CLIPUI.for)resetClip();falls=[];mxp={ko:0,dmg:0};bullets=[];parts=[];texts=[];crates=[];feed=[];booms=[];rec=[];rings=[];stars=[];rp=null;lastKO=null;evS={n:-1,c:0,q:-1,plat:null};hitLog=[];best=null;bestPend=null;recAcc=0;crateT=6;T=0;shake=0;flashA=0;hitstop=0}
 function startDemo(){demo=true;PC=COL.slice();tut=null;game={kind:'demo',lvl:0,speed:1,knock:1,wp:'pistol',inf:false,noCrate:false,diff:1,time:0,clock:0,timeout:false};G=G0;
  buildMap(3);const sx=[W/2-240,W/2+240,W/2-80,W/2+80];
  P=sx.map((x,i)=>mkP(i,x,{lives:99,dmg:rnd(0,60),hat:Math.random()*HATS.length|0}));resetFx();crateT=1.5;
@@ -664,7 +670,7 @@ function clipStep(cp,dt){const c=cp.c,sp=clipSpeed(c,cp.ct),prev=cp.ct;cp.slow=s
  cp.cam.x+=(clamp(tx,-250,W+250)-cp.cam.x)*k;cp.cam.y+=(clamp(ty,-860,H+20)-cp.cam.y)*k;cp.cam.z+=(tz-cp.cam.z)*Math.min(1,dt*3);
  if(cp.ct>=end)cp.done=true}
 function clipName(i){const p=P[i];return!p?'':p.human&&!two()?'Sen':pname(p)}
-function drawClip(cp,live){const c=cp.c,f=clipFrame(cp),sv={T,ck:game.clock,shake};
+function drawClip(cp,live,caption){const c=cp.c,f=clipFrame(cp),sv={T,ck:game.clock,shake};
  T=f.t;game.clock=f.ck;shake=cp.shake;
  const L=plats.filter(pl=>!pl.ev);f.L.forEach((l,k)=>{if(L[k]){L[k].x=l[0];L[k].y=l[1]}});
  cam.x=cp.cam.x;cam.y=cp.cam.y;cam.z=cp.cam.z;applyCam();
@@ -679,12 +685,16 @@ function drawClip(cp,live){const c=cp.c,f=clipFrame(cp),sv={T,ck:game.clock,shak
  const pad=(live?SA.l:0)+16*u,ty=bh/2;
  ctx.save();ctx.textBaseline='middle';ctx.textAlign='left';
  if(!live||Math.floor(performance.now()/500)%2){ctx.fillStyle='#e63946';ctx.beginPath();ctx.arc(pad+7*u,ty,6*u,0,7);ctx.fill()}
- ctx.fillStyle='#fff6e2';ctx.font=`800 ${20*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillText('En iyi an',pad+20*u,ty);
- const tw=ctx.measureText('En iyi an').width;ctx.font=`700 ${13*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillStyle='#f3c13a';
+ ctx.fillStyle='#fff6e2';ctx.font=`800 ${20*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillText('En İyi An',pad+20*u,ty);
+ const tw=ctx.measureText('En İyi An').width;ctx.font=`700 ${13*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillStyle='#f3c13a';
  ctx.fillText(clipName(c.bi)+' → '+clipName(c.vi)+' · %'+c.dmg,pad+30*u+tw,ty+1*u);
  const prog=clamp((cp.ct-c.f[0].t)/(c.f[c.f.length-1].t-c.f[0].t),0,1);ctx.fillStyle='#ffffff30';ctx.fillRect(0,bh-3*u,cw,3*u);ctx.fillStyle='#f3c13a';ctx.fillRect(0,bh-3*u,cw*prog,3*u);
  const by=ch-bh/2;
- if(cp.slow){ctx.font=`800 ${14*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillStyle='#fff6e2';ctx.fillText('◀◀  Ağır çekim',pad,by)}
+ // Keep the caption on the GIF when the receiving app discards the accompanying text.
+ if(caption){
+  ctx.font='800 '+18*u+'px "Baloo 2",system-ui,sans-serif';ctx.fillStyle=CREAM;
+  ctx.fillText(caption,pad,by,cw-116*u);
+ }else if(cp.slow){ctx.font=`800 ${14*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillStyle='#fff6e2';ctx.fillText('◀◀  Ağır çekim',pad,by)}
  ctx.textAlign='right';ctx.font=`800 ${live?13*u:15*u}px "Baloo 2",system-ui,sans-serif`;ctx.fillStyle=live?'#fff6e2b0':'#f3c13a';
  ctx.fillText(live?'Geçmek için dokun':'Savrul!',cw-(live?SA.r:0)-16*u,by);ctx.restore();
  if(cp.ko>=0&&cp.ko<1.6){const k=cp.ko,s=RM?1:k<.18?k/.18*1.25:k<.3?1.25-(k-.18)/.12*.25:1;ctx.save();ctx.globalAlpha=clamp((1.6-k)/.3,0,1);
@@ -1299,7 +1309,7 @@ function drawCard(p,x,y,w,h){const shk=p.hT>0&&!RM?Math.sin(T*90)*p.hT*10:0;x+=s
   ctx.strokeText(hl,0,1);ctx.fillText(hl,0,1);ctx.restore();
  }
  const training=game.kind==='train',compact=training||w<h*2.9,tx=x+h*.92,nm=game.kind==='online'?(p.i===meI()?'Sen':pname(p)):p.human&&!two()?'Sen':pname(p);ctx.fillStyle=BRN;ctx.font=`700 ${Math.round(h*.27)}px "Baloo 2",system-ui,sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
- if(!compact)ctx.fillText(nm,tx,y+h*(tut ? .5 : .31),Math.max(12,w-h*1.95));
+ if(!compact)ctx.fillText(nm,tx,y+h*(tut ? .5 : .31),Math.max(12,w-h*2.16));
  const ml=p.dummy||p.lives>9?0:Math.max(p.lives,game.kind==='camp'?(CAMP[game.lvl].lives||3):game.lives||cfg.lives),hs=h*.27;
  if(training){
   // Training has no lives to display. Keep counts in the card above the toolbar.
@@ -1309,7 +1319,7 @@ function drawCard(p,x,y,w,h){const shk=p.hT>0&&!RM?Math.sin(T*90)*p.hT*10:0;x+=s
  }else if(ml&&ml<=3&&!compact){for(let l=0;l<ml;l++)heart(tx+hs*.55+l*hs*1.12,y+h*.7,hs,l<p.lives)}
  else if(ml){heart(tx+hs*.55,y+h*.7,hs,true);ctx.fillStyle=BRN;ctx.font=`700 ${Math.round(h*.25)}px "Baloo 2",system-ui,sans-serif`;ctx.fillText('×'+p.lives,tx+hs*1.2,y+h*.72)}
  const d=Math.round(p.dmg),bump=p.hT>0&&!RM?1+p.hT*.25:1;ctx.save();ctx.translate(x+w-h*.14,y+h*(compact&&!tut ? .29 : .5));ctx.scale(bump,bump);ctx.textAlign='right';ctx.textBaseline='middle';
- ctx.font=`800 ${Math.round(h*(compact&&!tut ? .34 : .44))}px "Baloo 2",system-ui,sans-serif`;const txt=p.out?'×':d+'%';ctx.fillStyle=d<20?BRN:dmgCol(d);ctx.fillText(txt,0,0,compact?Math.max(16,w-h*1.04):h*1.02);ctx.restore();
+ ctx.font=`800 ${Math.round(h*(compact&&!tut ? .34 : .44))}px "Baloo 2",system-ui,sans-serif`;const txt=p.out?'×':d+'%';ctx.fillStyle=d<20?BRN:dmgCol(d);ctx.fillText(txt,0,0,compact?Math.max(16,w-h*1.04):h*1.02/bump);ctx.restore();
  if(!training&&p.wp!=='pistol'&&ok('w_'+p.wp)&&!p.out){
   const im=IMG['w_'+p.wp],timed=Number.isFinite(p.weaponTime);
   ctx.font='700 12px "Baloo 2",system-ui,sans-serif';
@@ -1318,28 +1328,28 @@ function drawCard(p,x,y,w,h){const shk=p.hT>0&&!RM?Math.sin(T*90)*p.hT*10:0;x+=s
    const seconds=Math.ceil(p.weaponTime),full=info+' · '+seconds+' sn';
    info=ctx.measureText(full).width+26<=w?full:info+'·'+seconds+'s';
   }
-  const label=info?ctx.measureText(info).width+14:10,ratio=im.naturalWidth/im.naturalHeight;
+  const label=info?Math.min(w-14,ctx.measureText(info).width+14):10,ratio=im.naturalWidth/im.naturalHeight;
   const wh=Math.min(h*.45,Math.max(12,w-label)/ratio),ww=wh*ratio;
   const cwid=ww+label,cx0=x+(w-cwid)/2,cy=y+h+6;
   ctx.fillStyle='#cdb48c';rr(cx0,cy+2,cwid,wh+6,8);ctx.fill();ctx.fillStyle=clayTex();rr(cx0,cy,cwid,wh+6,8);ctx.fill();workshopArt.drawWeapon(ctx,im,cx0+5,cy+3,ww,wh,p.loadout?.[p.wp]?.skin,{...p.loadout?.[p.wp],name:p.wp,time:T});
-  if(p.ammo!==Infinity){ctx.fillStyle=BRN;ctx.font='700 12px "Baloo 2",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(info,cx0+ww+9,cy+3+wh/2)}}
+  if(p.ammo!==Infinity){ctx.fillStyle=BRN;ctx.font='700 12px "Baloo 2",system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(info,cx0+ww+9,cy+3+wh/2,label-13)}}
  ctx.globalAlpha=1}
 function shade(hex,k){const n=parseInt(hex.slice(1),16),f=v=>clamp(Math.round(k<0?v*(1+k):v+(255-v)*k),0,255);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
 function drawHud(){
+ const layout=hudLayout(cw,ch,SA,P.length,tut,coarse.matches);
+ const {left,right,top,w,h}=layout;
  if(tut){
-  const left=SA.l+8,right=cw-SA.r-66,width=right-left;
-  const w=Math.min(150,width*.18),h=clamp(Math.min(ch*.105,w*.42),28,47);
-  drawCard(P[0],left,SA.t+8,w,h);
-  drawCard(P[1],right-w,SA.t+8,w,h);
+  drawCard(P[0],left,top,w,h);
+  drawCard(P[1],right-w,top,w,h);
   tutorial.updateHud(tut,P[0]);
   return;
  }
- const n=P.length,y=SA.t+8,h=clamp(ch*.1,36,48),gap=8;
- const left=SA.l+8,right=cw-SA.r-8,middle=cw/2,reserve=28;
- const half=Math.min(middle-reserve-left,right-middle-reserve);
- const slots=Math.ceil(n/2),pw=Math.min(h*3.55,(half-gap*(slots-1))/slots);
- P.forEach((p,k)=>drawCard(p,k<slots?left+k*(pw+gap):right-(n-k)*pw-(n-k-1)*gap,y,pw,h));
- let fy=y+Math.max(50,h)+18;
+ const {team,columns,gap,stride,bottom}=layout,middle=cw/2;
+ P.forEach((p,k)=>{
+  const slot=k<team?k:P.length-1-k,offset=(slot%columns)*(w+gap);
+  drawCard(p,k<team?left+offset:right-w-offset,top+Math.floor(slot/columns)*stride,w,h);
+ });
+ let fy=bottom+18;
  if(game.time){
   const left=Math.max(0,Math.ceil(game.time-game.clock));
   ctx.fillStyle=left<=10?'#e63946':CREAM;rr(middle-34,fy-14,68,28,12);ctx.fill();
@@ -1461,7 +1471,15 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);
  drawBg();
  if(state==='menu'){if(demo&&!menuOpen){drawWorld(P,bullets,booms,crates);drawFg()}return}
  if(state==='layout'){drawWorld([],[],[],[]);drawControls();return}
- drawWorld(P,bullets,booms,crates);drawFg();drawOffscreen();drawControls();const hudBottom=drawHud();
+ drawWorld(P,bullets,booms,crates);drawFg();drawOffscreen();
+ // Keep the reveal below controls and cards. Start a separate, full circular subpath.
+ if(irisT>0&&P[meI()]){
+  const player=P[meI()],x=ax+player.x*as,y=ay+(player.y-30)*as;
+  const k=1-irisT/.7,r=Math.hypot(cw,ch)*k*k*(3-2*k);
+  ctx.fillStyle=INK;ctx.beginPath();ctx.rect(0,0,cw,ch);
+  ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);ctx.fill('evenodd');
+ }
+ drawControls();const hudBottom=drawHud();
  if(state==='play')evBanner(evNow());
  if(tut&&tut.step>=TUT.length)big('Harika!','#f3c13a');
  if(state==='count'&&!tut&&stT>1.05){
@@ -1474,7 +1492,6 @@ function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);
  if(state==='play'&&game.clock<.9&&!tut){const k=game.clock;if(FX()){ctx.globalAlpha=clamp(1-k/.9,0,1);rays(cw/2,ch*.45,Math.max(cw,ch),20,k*2,'#fff6e230');ctx.globalAlpha=1}
   big('Savrul!','#f3c13a',RM?1:.3+.7*backOut(Math.min(1,k/.3))+k*.2,(.9-k)*4,-.06)}
  if(state==='ending'&&game.timeout)big('Süre doldu','#f3c13a')
- if(irisT>0&&P[meI()]){const k=1-irisT/.7,e=k*k*(3-2*k),r=Math.hypot(cw,ch)*e;ctx.fillStyle=INK;ctx.beginPath();ctx.rect(0,0,cw,ch);ctx.arc(ax+P[meI()].x*as,ay+(P[meI()].y-30)*as,r,0,7,true);ctx.fill('evenodd')}
  if(flashA>0){ctx.fillStyle='#fff';ctx.globalAlpha=flashA;ctx.fillRect(0,0,cw,ch);ctx.globalAlpha=1}}
 
 /* ---------- flow ---------- */
@@ -1483,7 +1500,7 @@ function recordAlbum(me,won){
  const result=workshop.finishMatch({bg:map.bg,won,ko:me.ko,falls:me.falls});
  if(result.ok)endNote('+'+result.earned+' hamur',result.rewards.join(' · '));else endNote('',result.message);
 }
-function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='online'||!(best&&best.bi>=0);$('clipBox').hidden=true;if(game.kind==='online'){onlineMatchEnd();return}state='over';$('menuB').textContent='Menü';$('again').disabled=false;$('again').hidden=false;$('pz').hidden=true;document.body.classList.remove('playing');
+function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='online'||!(best&&best.bi>=0);if($('clipBox').open)clipClose();if(game.kind==='online'){onlineMatchEnd();return}state='over';$('menuB').textContent='Menü';$('again').disabled=false;$('again').hidden=false;$('pz').hidden=true;document.body.classList.remove('playing');
  const eR=$('eR'),eD=$('eD');eR.hidden=eD.hidden=true;eR.textContent=eD.textContent='';$('eE').hidden=true;
  const again=$('again');let w;
  if(tut){openLessons(true);confetti();return}
@@ -1525,11 +1542,17 @@ function presentResult(celebrate){
 // Read the already awarded amounts, never run the reward logic a second time.
 $('endDetails').addEventListener('click',()=>{
  const list=$('receiptList');list.replaceChildren();
+ const icons={eC:'coin',eX:'star',eD:'clay',eE:'assets/heart.webp'};
  for(const reward of $('endRewards').querySelectorAll('.reward:not([hidden])')){
   const title=reward.querySelector('b')?.textContent,detail=reward.querySelector('small')?.textContent;
-  list.append(mk('dt','',title||'Maç notu'),mk('dd','',detail||''));
+  const row=mk('div','receipt-row'),term=mk('dt'),info=mk('dd');
+  row.dataset.reward=reward.id;
+  term.append(EVI(icons[reward.id]),title||'Maç notu');
+  const progress=reward.querySelector('.xpb');
+  if(progress)info.append(progress.cloneNode(true));
+  info.append(detail||'');row.append(term,info);list.append(row);
  }
- $('endReceipt').showModal();
+ $('endReceipt').showModal();$('receiptList').scrollTop=0;
 });
 let podO=null,podStart=0;
 function podium(order){podO=order;podStart=performance.now()}
@@ -1620,14 +1643,15 @@ async function planRemind(){if(!LN||cfg.notif!==1)return;try{await stopRemind();
 async function askRemind(){if(!LN)return false;let ok=false;
  try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();ok=p.display==='granted'}catch(e){}
  cfg.notif=ok?1:0;saveCfg();refresh();stat('notif_optin',{ok});if(ok){planRemind();toast('Hediyen hazır olunca saat 17:00’de haber vereceğim.')}
- else toast('Bildirim izni verilmedi. İstersen Ayarlar’dan açabilirsin.');if($('loginCal').open)loginUI();return ok}
+ else toast('Bildirim izni verilmedi. İstersen Ayarlar’dan açabilirsin.');if($('loginCal').open||!$('calendarContent').hidden)loginUI();return ok}
 $('remindYes').addEventListener('click',()=>{audio();askRemind()});
 $('remindNo').addEventListener('click',()=>{audio();cfg.notif=0;saveCfg();refresh();loginUI()});
 if(LN){$('optNotif').hidden=false;document.addEventListener('visibilitychange',()=>{if(document.hidden)planRemind()})}
-function openLogin(){loginUI();const d=$('loginCal');if(!d.open)d.showModal();(workshop.login().can?$('loginGet'):$('loginClose')).focus({preventScroll:true})}
+function openLogin(){const d=$('loginCal');d.append($('loginPanel'));loginUI();if(!d.open)d.showModal();(workshop.login().can?$('loginGet'):$('loginClose')).focus({preventScroll:true})}
 $('loginGet').addEventListener('click',()=>{audio();const r=workshop.claimLogin();if(!r.ok){toast(r.message);loginUI();return}
- sfx.pick();buzz(30);if(r.day===6)confetti();toast('Hediye alındı: '+giftText(r.gift));loginUI();refresh();eventCounter();planRemind();
- const day=$('loginDays').children[r.day];if(day&&FX())day.animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'});$('loginClose').focus({preventScroll:true})});
+ sfx.pick();buzz(30);if(r.day===6)confetti();loginUI();
+ $('loginSub').textContent='Hediyen alındı! +'+giftText(r.gift)+' · Yarın yine gel.';refresh();eventCounter();planRemind();
+ const day=$('loginDays').children[r.day];if(day&&FX())day.animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'});($('loginCal').open?$('loginClose'):$('loginSub')).focus({preventScroll:true})});
 $('intro').addEventListener('click',enterMenu);
 function confetti(box=$('cf')){
  if(!FX())return;
@@ -1789,10 +1813,9 @@ let pickerSource=null;
 function mapPicker(open,source){
  if(open)pickerSource=source;
  $('matchOptions').hidden=open;
- $('toOnline').hidden=open;
  $('custom').querySelector('[data-back]').hidden=open;
  $('map-options').hidden=$('mapClose').hidden=!open;
- $('matchTitle').textContent=open?'Harita seç':'Özel maç';
+ $('matchTitle').textContent=open?'Harita Seç':'Özel Maç';
  $('mapPick').setAttribute('aria-expanded',String(open));
  if(!open&&pickerSource==='lobby'){
   pickerSource=null;show('menu');$('arenaCard').focus({preventScroll:true});return;
@@ -1806,7 +1829,7 @@ function guide(open){
  $('guidePanel').hidden=!open;
  $('settingsGrid').hidden=open;
  $('setGuide').setAttribute('aria-expanded',String(open));
- $('setGuide').textContent=open?'Ayarlara dön':'Nasıl oynanır?';
+ $('setGuide').textContent=open?'Ayarlara dön':'Nasıl Oynanır?';
 }
 $('setGuide').onclick=()=>guide($('guidePanel').hidden);
 addEventListener('keydown',e=>{
@@ -1987,9 +2010,11 @@ function evBar(v,n,name,label){const b=mk('div','evbar'),f=mk('i');f.style.width
  b.setAttribute('aria-label',name);if(label)b.append(mk('span','',label));
  b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax',String(n));b.setAttribute('aria-valuenow',String(Math.min(v,n)));return b}
 function evBadge(tab){const b=$('evBadge');b.replaceChildren();
- if(tab==='daily'){const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;
-  const cal=mk('button','evcal'+(workshop.login().can?' ready':''));cal.type='button';cal.append(EVI('cal'),mk('span','','Takvim'));cal.setAttribute('aria-label','Hamur Takvimi'+(workshop.login().can?', hediye hazır':''));
-  cal.onclick=()=>{audio();openLogin()};b.append(cal,mk('div','evstreak','Seri: '+n+' gün'))}
+ if(tab==='daily')return;
+ if(tab==='calendar'){
+  const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;
+  b.append(mk('div','evstreak','Seri: '+n+' gün'));
+ }
  else if(tab==='card'){const p=mk('div','evclaypill evcoinpill');p.append(EVI('coin'),workshop.coins().toLocaleString('tr-TR')+' HC');b.append(p)}
  else if(tab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
  else{const p=mk('div','evclaypill');p.append(EVI('clay'),workshop.album().clay+' hamur');b.append(p)}}
@@ -2080,7 +2105,7 @@ function cardUI(keep){const c=workshop.card(),box=$('cardContent'),old=box.query
  box.append(head,track,foot);
  requestAnimationFrame(()=>{const col=track.children[Math.max(1,first||c.tier+1)];
   track.scrollLeft=cardScroll!=null?cardScroll:col?Math.max(0,col.offsetLeft-rows.offsetWidth-8):0;cardScroll=null})}
-const eventTabs=['daily','card','season','album'];
+const eventTabs=['daily','card','season','album','calendar'];
 function eventPage(tab){
  $('events').dataset.tab=tab;
  for(const key of eventTabs){
@@ -2089,7 +2114,8 @@ function eventPage(tab){
   button.setAttribute('aria-selected',String(active));
   button.tabIndex=active?0:-1;
  }
- if(tab==='album')albumUI();else if(tab==='season')seasonUI();else if(tab==='card')cardUI();else dailyUI();
+ if(tab==='calendar'){ $('calendarContent').append($('loginPanel'));loginUI() }
+ else if(tab==='album')albumUI();else if(tab==='season')seasonUI();else if(tab==='card')cardUI();else dailyUI();
  evBadge(tab);
 }
 eventTabs.forEach((key,i)=>{
@@ -2117,6 +2143,9 @@ function eventCounter(){
  ep.textContent=done===list.length?'✓':done+'/'+list.length;
  ep.classList.toggle('done',done===list.length);
  const ready=workshop.card().ready;$('toEvents').classList.toggle('card-ready',ready>0);
+ const cal=$('calendarTab'),gift=workshop.login().can;
+ cal.classList.toggle('ready',gift);
+ cal.setAttribute('aria-label',gift?'Takvim, hediye hazır':'Takvim');
  const ct=$('cardTab');if(ct)ct.dataset.ready=ready>9?'9+':ready||'';
 }
 /* Ekranların CSS arka plan resimleri ancak ekran ilk açılınca indirilir ve çözülür; bu da
@@ -2283,8 +2312,7 @@ function onlineMaps(open){
  const grid=$('onMapOptions');
  $('onPages').hidden=open;
  grid.hidden=!open;
- $('onTitle').textContent=open?'Harita seç':'Çevrimiçi';
- $('onCount').textContent=open?MAPS.length+' arena':'2–5 oyuncu';
+ $('onTitle').textContent=open?'Harita Seç':'Çevrimiçi';
  $('onMap').setAttribute('aria-expanded',String(open));
  if(open){
   onMsg('');
@@ -2335,7 +2363,6 @@ for(const b of $('onPick').children)b.addEventListener('click',()=>{
 function onSetupUI(){
  $('onSetup').hidden=!!ON;$('onLobby').hidden=!ON;
  if(ON)return;
- $('onCount').textContent='2–5 oyuncu';
  $('onTitle').textContent='Çevrimiçi';
  $('onName').value=onCfg.nm;
  const chs=chOptions();
@@ -2367,7 +2394,7 @@ function lobbyUI(){
  const c=ON.cfg||{},pl=ON.pl||[],box=$('onSlots');
  const key=JSON.stringify([c,pl]);
  if(key!==ON.board){
-  $('onTitle').textContent='Oda lobisi';
+  $('onTitle').textContent='Oda Lobisi';
   $('onCount').textContent=pl.length+'/'+(c.n||2)+' oyuncu';
   $('onCodeShow').textContent=ON.code;
   arenaThumb($('onRoomScene'),MAPS[c.map]?.bg||null);
@@ -2599,7 +2626,7 @@ function showOnlineEnd(wi){$('pz').hidden=true;$('pause').hidden=true;document.b
  else{again.hidden=false;again.disabled=true;again.textContent='Kurucu bekleniyor…';again.onclick=null}
  $('menuB').textContent='Odadan çık';$('clipB').hidden=true;presentResult(youWon)}
 $('menuB').addEventListener('click',()=>{if(ON){onlineLeave();return}},true);
-for(const id of ['toOnline','lobbyOnline'])$(id).addEventListener('click',()=>{audio();showOnline()});
+$('lobbyOnline').addEventListener('click',()=>{audio();showOnline()});
 $('onBack').addEventListener('click',()=>{
  if(!$('onMapOptions').hidden){onlineMaps(false);return}
  roomBusy(null);onMsg('');if(ON)onlineLeave();show('menu');
@@ -2619,57 +2646,103 @@ $('onCopy').addEventListener('click',()=>{if(ON)copyTxt(NET.linkFor(ON.code),$('
 $('onCopyCode').addEventListener('click',()=>{if(ON)copyTxt(ON.code,$('onCopyCode'))});
 {const hc=NET.codeFromHash();if(hc){onCfg.tab='join';$('onCode').value=hc;setTimeout(()=>{if(state==='menu'&&!ON){showOnline();$('onCode').value=hc;onMsg('')}},400)}}
 /* ---------- en iyi an penceresi: döngüde önizleme, GIF yap, paylaş ---------- */
-const CLIPUI={cp:null,raf:0,last:0,wait:0,url:null,blob:null,busy:false};
+const clipCaption=()=>$('clipCaptions').querySelector('input:checked').value;
+function clipReadyMessage(){
+ if(!$('clipShare').hidden)return 'Paylaş menüsünden WhatsApp’ı seçebilirsin.';
+ return $('clipSave').hidden?'Bu cihazda GIF paylaşımı kullanılamıyor.':'GIF hazır. İndirip WhatsApp’ta paylaşabilirsin.';
+}
 function clipMsg(t){$('clipMsg').textContent=t}
 function clipPreview(){cancelAnimationFrame(CLIPUI.raf);const cv=$('clipCv'),g=cv.getContext('2d');
  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const w=Math.max(160,Math.round(r.width*d)),h=Math.round(w*9/16);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}};
  CLIPUI.cp=newClip(best);CLIPUI.last=performance.now();CLIPUI.wait=0;
- const tick=now=>{if($('clipBox').hidden||!best)return;CLIPUI.raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-CLIPUI.last)/1000);CLIPUI.last=now;if(CLIPUI.busy)return;
+ const tick=now=>{if(!$('clipBox').open||!best)return;CLIPUI.raf=requestAnimationFrame(tick);const dt=Math.min(.05,(now-CLIPUI.last)/1000);CLIPUI.last=now;if(CLIPUI.busy)return;
   fit();const cp=CLIPUI.cp;if(cp.done){CLIPUI.wait+=dt;if(CLIPUI.wait>1){CLIPUI.cp=newClip(best);CLIPUI.wait=0}}else clipStep(cp,dt);
-  withView(g,cv.width,cv.height,()=>drawClip(CLIPUI.cp,false))};
+  withView(g,cv.width,cv.height,()=>drawClip(CLIPUI.cp,false,clipCaption()))};
  CLIPUI.raf=requestAnimationFrame(tick)}
-function clipOpen(){if(!best)return;audio();$('clipBox').hidden=false;$('clipImg').hidden=true;$('clipCv').hidden=false;
- const nat=!!window.Capacitor?.isNativePlatform?.();
- $('clipGif').hidden=false;$('clipGif').disabled=false;$('clipShare').hidden=true;$('clipSave').hidden=true;
- if(CLIPUI.url&&CLIPUI.for===best){$('clipImg').src=CLIPUI.url;$('clipImg').hidden=false;$('clipCv').hidden=true;$('clipGif').hidden=true;$('clipShare').hidden=!canShareGif();$('clipSave').hidden=nat||(!!window.claude?.use&&!CLIPUI.dl);clipMsg('GIF hazır. Arkadaşlarına gönder!')}
- else{clipMsg(clipName(best.bi)+', '+clipName(best.vi)+' oyuncusunu %'+best.dmg+' hasarla savurdu.');clipPreview()}
- $('clipClose').focus({preventScroll:true})}
-function clipClose(){$('clipBox').hidden=true;cancelAnimationFrame(CLIPUI.raf);$('clipB').focus({preventScroll:true})}
+function clipControls(){
+ CLIPUI.for=best;
+ const ready=!!CLIPUI.url;
+ $('clipCv').hidden=ready;$('clipImg').hidden=!ready;$('clipGif').hidden=ready;
+ $('clipShare').hidden=!ready||!canShareGif();
+ $('clipSave').hidden=!ready||!!window.Capacitor?.isNativePlatform?.()||!!(window.claude?.use&&!CLIPUI.dl);
+ if(ready){
+  $('clipImg').src=CLIPUI.url;$('clipSave').href=CLIPUI.url;clipDl();
+  clipMsg(clipReadyMessage());
+ }else{
+  clipMsg(clipName(best.bi)+' → '+clipName(best.vi)+' · %'+best.dmg+' hasar');
+  clipPreview();
+ }
+}
+function resetClip(){
+ if(CLIPUI.url)URL.revokeObjectURL(CLIPUI.url);
+ CLIPUI.url=CLIPUI.blob=CLIPUI.cp=CLIPUI.for=null;
+ $('clipImg').removeAttribute('src');$('clipSave').removeAttribute('href');
+}
+function clipOpen(){
+ if(!best)return;
+ audio();
+ if(CLIPUI.for!==best){
+  resetClip();
+  $('clipCaptions').querySelector('input').checked=true;
+ }
+ $('clipBox').showModal();clipControls();
+}
+function clipBusy(busy){
+ CLIPUI.busy=busy;$('clipGif').disabled=busy;$('clipCaptions').disabled=busy;
+ $('clipGif').textContent=busy?'Hazırlanıyor…':'GIF Hazırla';
+}
+function clipClose(){
+ ++CLIPUI.job;clipBusy(false);cancelAnimationFrame(CLIPUI.raf);
+ $('clipBox').close();$('clipB').focus({preventScroll:true});
+}
+$('clipCaptions').addEventListener('change',()=>{resetClip();clipControls()});
 function canShareGif(){if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor.Plugins?.Share&&window.Capacitor.Plugins?.Filesystem)return true;
- try{return!!(CLIPUI.blob&&navigator.canShare?.({files:[new File([CLIPUI.blob],'savrul-en-iyi-an.gif',{type:'image/gif'})]}))}catch(e){return false}}
+ try{return!!(CLIPUI.blob&&navigator.share&&navigator.canShare?.({files:[new File([CLIPUI.blob],'savrul-en-iyi-an.gif',{type:'image/gif'})]}))}catch(e){return false}}
 const idle=()=>new Promise(r=>setTimeout(r,0));
-async function clipGif(){if(!best||CLIPUI.busy)return;CLIPUI.busy=true;const b=$('clipGif');b.disabled=true;
- try{const w=384,h=216,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
-  const cp=newClip(best),frames=[],fps=12;
-  while(!cp.done&&frames.length<96){withView(g,w,h,()=>drawClip(cp,false));frames.push(g.getImageData(0,0,w,h).data);clipStep(cp,1/fps);
-   if(frames.length%3===0){clipMsg('Kareler hazırlanıyor… '+frames.length);await idle()}}
+async function clipGif(){
+ if(!best||CLIPUI.busy)return;
+ const job=++CLIPUI.job,caption=clipCaption(),cp=newClip(best);
+ clipBusy(true);
+ // Do not publish a stale frame or update a later match if the player closes mid-encode.
+ const yieldFrame=async()=>{await idle();if(job!==CLIPUI.job)throw new Error('cancelled')};
+ try{
+  const w=384,h=216,c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true}),frames=[],fps=12;
+  while(!cp.done&&frames.length<96){
+   withView(g,w,h,()=>drawClip(cp,false,caption));
+   frames.push(g.getImageData(0,0,w,h).data);clipStep(cp,1/fps);
+   if(frames.length%3===0){clipMsg('Kareler hazırlanıyor… '+frames.length);await yieldFrame()}
+  }
   const delays=frames.map((_,i)=>i===frames.length-1?150:Math.round(100/fps));
-  const bytes=await SavrulGif.encode(frames,w,h,{delays,onProgress:k=>clipMsg('GIF hazırlanıyor… %'+Math.round(k*100)),yield:idle});
-  if(CLIPUI.url)URL.revokeObjectURL(CLIPUI.url);CLIPUI.blob=new Blob([bytes],{type:'image/gif'});CLIPUI.url=URL.createObjectURL(CLIPUI.blob);CLIPUI.for=best;
-  $('clipImg').src=CLIPUI.url;$('clipImg').hidden=false;$('clipCv').hidden=true;cancelAnimationFrame(CLIPUI.raf);
-  $('clipSave').href=CLIPUI.url;const nat=!!window.Capacitor?.isNativePlatform?.();$('clipSave').hidden=nat||!!window.claude?.use;clipDl();$('clipShare').hidden=!canShareGif();b.hidden=true;
-  clipMsg('GIF hazır ('+Math.max(1,Math.round(bytes.length/1024))+' KB). Arkadaşlarına gönder!');($('clipShare').hidden?$('clipSave'):$('clipShare')).focus({preventScroll:true})}
- catch(e){clipMsg('GIF hazırlanamadı. Tekrar dene.');b.disabled=false}
- finally{CLIPUI.busy=false}}
+  const bytes=await SavrulGif.encode(frames,w,h,{delays,onProgress:k=>clipMsg('GIF hazırlanıyor… %'+Math.round(k*100)),yield:yieldFrame});
+  if(job!==CLIPUI.job)return;
+  CLIPUI.blob=new Blob([bytes],{type:'image/gif'});CLIPUI.url=URL.createObjectURL(CLIPUI.blob);
+  cancelAnimationFrame(CLIPUI.raf);clipControls();
+  ($('clipShare').hidden?$('clipSave'):$('clipShare')).focus({preventScroll:true});
+ }catch(e){if(job===CLIPUI.job)clipMsg('GIF hazırlanamadı. Tekrar dene.')}
+ finally{if(job===CLIPUI.job)clipBusy(false)}
+}
 const blobB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
-async function clipShare(){if(!CLIPUI.blob)return;const text='Savrul!\'da en iyi anım',name='savrul-en-iyi-an.gif';
+async function clipShare(){if(!CLIPUI.blob)return;const text=clipCaption(),name='savrul-en-iyi-an.gif';
  try{const cap=window.Capacitor,pl=cap?.Plugins;
   if(cap?.isNativePlatform?.()&&pl?.Filesystem&&pl?.Share){const r=await pl.Filesystem.writeFile({path:name,data:await blobB64(CLIPUI.blob),directory:'CACHE'});await pl.Share.share({title:'Savrul!',text,files:[r.uri],dialogTitle:'En iyi anı paylaş'});return}
   await navigator.share({files:[new File([CLIPUI.blob],name,{type:'image/gif'})],title:'Savrul!',text})}
- catch(e){if(e?.name!=='AbortError'&&!/cancel/i.test(e?.message||''))clipMsg('Paylaşılamadı. İndir düğmesiyle kaydedebilirsin.')}}
+ catch(e){if(e?.name!=='AbortError'&&!/cancel/i.test(e?.message||''))clipMsg($('clipSave').hidden?'Paylaşım açılamadı. Tekrar dene.':'Paylaşılamadı. İndir düğmesiyle kaydedebilirsin.')}}
 // Claude görüntüleyicisinde dosya yalnızca downloads izniyle verilebilir.
 function clipDl(){if(!window.claude?.use||CLIPUI.dlAsked)return;CLIPUI.dlAsked=true;
- window.claude.use('downloads').then(d=>{CLIPUI.dl=d;if(d&&CLIPUI.blob)$('clipSave').hidden=false}).catch(()=>{CLIPUI.dl=null})}
+ window.claude.use('downloads').then(d=>{CLIPUI.dl=d;if(d&&CLIPUI.blob){$('clipSave').hidden=false;clipMsg(clipReadyMessage())}}).catch(()=>{CLIPUI.dl=null})}
 $('clipSave').addEventListener('click',e=>{const d=CLIPUI.dl;if(!window.claude?.use)return;e.preventDefault();if(!d||!CLIPUI.blob)return;
  d.save({filename:'savrul-en-iyi-an.gif',data:CLIPUI.blob}).then(()=>clipMsg('GIF kaydedildi.')).catch(err=>{const c=err?.code;
   if(c==='declined')clipMsg('Kaydetme iptal edildi.');else if(c==='rate_limited')clipMsg('Biraz bekleyip tekrar dene.');
   else if(c==='host_unavailable')clipMsg('Bu uygulama dosya kaydedemiyor; oyunu tarayıcıda aç.');else{clipMsg('Burada kaydedilemiyor.');$('clipSave').hidden=true}})});
 $('clipB').addEventListener('click',clipOpen);$('clipClose').addEventListener('click',clipClose);$('clipGif').addEventListener('click',clipGif);$('clipShare').addEventListener('click',clipShare);
-$('clipBox').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();clipClose()}});
-$('clipBox').addEventListener('click',e=>{if(e.target===$('clipBox'))clipClose()});
+$('clipBox').addEventListener('cancel',e=>{e.preventDefault();clipClose()});
+$('clipBox').addEventListener('click',e=>{if(e.target!==$('clipBox'))return;
+ const r=e.target.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)clipClose()});
 addEventListener('keydown',e=>{if(state==='replay'&&['Escape','Enter',' ','Space'].includes(e.key)){e.preventDefault();clipFinish()}});
 /* ---------- loop ---------- */
-const coarse=matchMedia('(pointer:coarse)');let last=performance.now();
+let last=performance.now();
 function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/61;if(t-last<minDt-1)return;
  const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
  if(lobbyOrbit&&FX()&&!$('menu').hidden)drawLobbyOrbit(t/1000);
@@ -2682,7 +2755,7 @@ function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/
  if(state==='replay'&&clipP){clipStep(clipP,dt);if(clipP.done)clipFinish()}
  if(state!=='intro'&&state!=='over'&&(state!=='menu'||demo))updateCam(dt);
  if(state!=='over')draw();
- else if(podO&&!$('end').hidden&&$('clipBox').hidden&&!$('endReceipt').open)drawPod(RM?0:Math.max(0,t-podStart)/1000)}
+ else if(podO&&!$('end').hidden&&!$('clipBox').open&&!$('endReceipt').open)drawPod(RM?0:Math.max(0,t-podStart)/1000)}
 $('intro').hidden=true;state='menu';show('menu');
 requestAnimationFrame(loop);
 // Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)

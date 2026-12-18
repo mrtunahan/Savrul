@@ -581,11 +581,11 @@ window.SavrulAtelier = (() => {
   // only shows its rules and a shortcut, never a second payout.
   const rewards = [
     { id:'win', title:'Galibiyet', value:'10', note:'Zor modda +15',
-      detail:'Botlara karşı veya çevrimiçi bir maç kazan ve 10 Hamur Coin al. Zor botları yenersen 15 Hamur Coin kazanırsın.', action:'Özel maç', target:'toCustom' },
+      detail:'Botlara karşı veya çevrimiçi bir maç kazan ve 10 Hamur Coin al. Zor botları yenersen 15 Hamur Coin kazanırsın.', action:'Özel Maç', target:'toCustom' },
     { id:'ko', title:'Her KO', value:'2', note:'Maç başına en çok 10',
-      detail:'Botlara karşı veya çevrimiçi maçlarda düşürdüğün her rakip için 2 Hamur Coin kazan. Bir maçta ilk 5 KO sayılır.', action:'Özel maç', target:'toCustom' },
-    { id:'camp', title:'Kamp alanı', value:'25', note:'Tekrarında +5',
-      detail:'Bir bölümü ilk kez kazandığında 25, tekrar kazandığında 5 Hamur Coin alırsın.', action:'Kamp alanı', target:'toCamp' },
+      detail:'Botlara karşı veya çevrimiçi maçlarda düşürdüğün her rakip için 2 Hamur Coin kazan. Bir maçta ilk 5 KO sayılır.', action:'Özel Maç', target:'toCustom' },
+    { id:'camp', title:'Kamp Alanı', value:'25', note:'Tekrarında +5',
+      detail:'Bir bölümü ilk kez kazandığında 25, tekrar kazandığında 5 Hamur Coin alırsın.', action:'Kamp Alanı', target:'toCamp' },
     { id:'daily', title:'Günlük görev', value:'8–25', note:'Üçü bitince +15',
       detail:'Tamamladığın her görev 8–25 Hamur Coin kazandırır. Üçünü de bitirince 15 Hamur Coin daha alırsın.', action:'Görevleri gör', target:'toEvents' }
   ];
