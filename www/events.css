@@ -579,3 +579,24 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   #calendarContent .lc-day :is(b,span) { font-size:3.6cqw; }
   #calendarContent #loginPanel { gap:1.6cqh; }
 }
+
+/* Şerit üzerindeki "Etkinlikler" yazısı görsele işlenmiş; başka dillerde üstü hamurla örtülüp
+   başlık metinle yazılır. */
+html:not([lang="tr"]) #events-title {
+  position: absolute !important;
+  clip: auto;
+  left: 34.5%;
+  top: 2%;
+  width: 31%;
+  height: 10.4%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 2.4cqh;
+  background: var(--evgrain), radial-gradient(140% 120% at 50% 35%, #e8352c, #d1231b 60%, #b81810);
+  color: #fff8df;
+  font: 800 min(4.4cqw, 8.6cqh)/1 var(--fd);
+  letter-spacing: -.025em;
+  text-shadow: 0 .25cqh #ffdfbd, 0 .55cqh #b74d27, 0 .8cqh .55cqh #6a1109;
+  pointer-events: none;
+}

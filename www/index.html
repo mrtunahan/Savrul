@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="i18n.js"></script>
 <script>/* yatay önizleme */if(matchMedia('(orientation:portrait)').matches&&!window.Capacitor&&location.protocol!=='capacitor:'&&!/[?&]ic=1/.test(location.search))location.replace('yatay.html'+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3c13a">
@@ -563,6 +564,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <div class="screen-options">
      <button id="editLay" class="clay-gold"><i class="clay-icon stick"></i>Tuşları yerleştir</button>
      <button id="fs" type="button">Tam ekran</button>
+     <button id="langBtn" type="button" aria-haspopup="dialog" aria-controls="langPick"><img src="assets/ev/globe.webp" alt=""><span id="langName" translate="no">Türkçe</span></button>
     </div>
    </div>
    <div id="guidePanel" hidden>
@@ -672,6 +674,11 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <a id="clipSave" download="savrul-en-iyi-an.gif" hidden>İndir</a>
   <button id="clipShare" type="button" class="big" hidden>Paylaş</button>
  </div>
+</dialog>
+<dialog class="post-dialog" id="langPick" aria-labelledby="langTitle">
+ <h3 class="post-ribbon" id="langTitle">Dil</h3>
+ <div class="lang-list" id="langList" translate="no"></div>
+ <form method="dialog"><button type="submit">Kapat</button></form>
 </dialog>
 <div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
 <script src="analytics.js"></script>

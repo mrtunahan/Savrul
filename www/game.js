@@ -1755,8 +1755,9 @@ function lobbyArena(){
  const level=MAPS[cfg.map]||randomMap;
  const src=(level===randomMap||level.bg==='bg_cappadocia')?'assets/sc/valley.webp':IMG[level.bg].src;
  if($('lobbySky').getAttribute('src')!==src)$('lobbySky').src=src;
- if($('arenaName').textContent!==level.n){
-  $('arenaName').textContent=level.n;
+ // Compare with the source name: the language layer may have translated the visible text.
+ if($('arenaName').dataset.n!==level.n){
+  $('arenaName').dataset.n=level.n;$('arenaName').textContent=level.n;
   arenaThumb($('arenaScene'),level.bg);
  }
 }
@@ -2416,7 +2417,7 @@ function lobbyUI(){
  }
  const n=pl.length,need=(c.n||2)-n;
  const wait=ON.st==='game'&&ON.me<0?'Sıradaki maçı bekliyorsun':ON.quick&&ON.st==='wait'?(n>=2?'Maç '+Math.max(1,Math.ceil(ON.qT))+' sn içinde başlıyor':'Rakip bekleniyor…'):ON.st==='go'?'Oyun başlıyor · '+Math.max(1,Math.ceil(ON.go)):ON.st==='game'?'Oyun sürüyor…':need>0?need+' oyuncu daha bekleniyor':'Herkes hazır';
- if($('onWait').textContent!==wait)$('onWait').textContent=wait;
+ if($('onWait').dataset.v!==wait){$('onWait').dataset.v=wait;$('onWait').textContent=wait}
  $('onStartNow').hidden=!(ON.role==='host'&&ON.st==='wait'&&n>=2&&need>0);
 }
 function showOnline(){show('online');onSetupUI();lobbyUI()}

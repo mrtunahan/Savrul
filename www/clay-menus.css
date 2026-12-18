@@ -450,9 +450,25 @@
   gap: 1.3cqw;
 }
 .screen-options #fs { border-radius: 8cqh; width: 35%; font-size: min(2.6cqw,5cqh); }
+.screen-options #langBtn {
+  display: flex; align-items: center; justify-content: center; gap: .4em;
+  border-radius: 8cqh; width: 30%; padding: 0 1em; font-size: min(2.6cqw,5cqh);
+}
+.screen-options #langBtn img { height: 1.7em; width: auto; }
 @media (max-aspect-ratio: 11/10) {
   .screen-options #fs { font-size: 3.8cqw; padding: 0; }
+  .screen-options #langBtn { font-size: 3.8cqw; }
 }
+
+/* Dil seçimi */
+#langPick { width: min(calc(94vw - var(--sal) - var(--sar)), 760px); }
+.lang-list {
+  display: grid; grid-template-columns: repeat(5, minmax(0,1fr));
+  gap: max(8px, 1.4 * var(--unit)); margin: max(6px, 1.2 * var(--unit)) 0 max(12px, 2.4 * var(--unit));
+}
+.lang-list button { font-size: 1.05em; padding-inline: .3em; }
+#langPick form button { width: 50%; margin-inline: auto; }
+@media (max-aspect-ratio: 11/10) { .lang-list { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
 .atelier-panel .at-grid.at-friends { grid-template-columns: repeat(4, minmax(0,1fr)); gap: .8cqw; }
 .at-friends .at-tile { background: var(--evgrain), linear-gradient(#fff9e8,#ffdca3); }
