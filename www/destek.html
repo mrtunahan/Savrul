@@ -6,6 +6,17 @@
 <title>Savrul! – Destek</title>
 <link rel="icon" href="assets/app_icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="alternate" hreflang="tr" href="destek.html">
+<link rel="alternate" hreflang="en" href="destek-en.html">
+<link rel="alternate" hreflang="ar" href="destek-ar.html">
+<link rel="alternate" hreflang="fr" href="destek-fr.html">
+<link rel="alternate" hreflang="es" href="destek-es.html">
+<script>
+(()=>{if(/[?&]lang=tr/.test(location.search))return;
+for(const t of navigator.languages||[navigator.language||'']){const c=String(t).slice(0,2).toLowerCase();if(c==='tr')return;
+if(['en','ar','fr','es'].includes(c)){location.replace('destek-'+c+'.html'+location.hash);return}}})();
+</script>
+
 <style>
   body{margin:0;background:#2aa7cf;font:17px/1.6 'Baloo 2',system-ui,sans-serif;color:#3b2a1c}
   main{max-width:760px;margin:24px auto;padding:28px 30px 34px;background:#fff7e8;border-radius:28px;
@@ -21,13 +32,16 @@
   dt{margin-top:14px;font-weight:800;color:#8a4b1f}
   dd{margin:2px 0 0 0}
   .kutu{margin:18px 0;padding:14px 18px;background:#ffe9c4;border-radius:18px}
+  .diller{margin:0 0 14px;font-size:15px;color:#7d6450}
+  .diller b{color:#3b2a1c}
   @media (max-width:600px){main{margin:0;border-radius:0;padding:22px 18px}}
 </style>
 </head>
 <body>
 <main>
+<nav class="diller" aria-label="Language"><b lang="tr">Türkçe</b> · <a href="destek-en.html" lang="en" hreflang="en">English</a> · <a href="destek-ar.html" lang="ar" hreflang="ar">العربية</a> · <a href="destek-fr.html" lang="fr" hreflang="fr">Français</a> · <a href="destek-es.html" lang="es" hreflang="es">Español</a></nav>
 <h1>Savrul! Destek</h1>
-<p class="tarih">Son güncelleme: 16 Aralık 2026</p>
+<p class="tarih">Son güncelleme: 18 Aralık 2026</p>
 
 <p>Savrul!, hamurdan karakterlerle oynanan bir arena kapışma oyunudur. Bu sayfada sık sorulan
 soruların yanıtlarını ve bize nasıl ulaşacağınızı bulabilirsiniz.</p>
@@ -70,18 +84,14 @@ Mesajınıza cihaz modelinizi ve sorunun ne zaman olduğunu eklerseniz daha hız
   <dt>Tuşlar elime uymuyor.</dt>
   <dd>Ayarlar'da tuş boyutunu ve ateş tuşunun tarafını değiştirebilir, <b>Tuşları yerleştir</b>
     ile her tuşu istediğiniz yere taşıyabilirsiniz.</dd>
+
+  <dt>Oyunun dilini nasıl değiştiririm?</dt>
+  <dd>Oyun cihazınızın dilini kullanır. Değiştirmek için <b>Ayarlar</b>'da dil düğmesine dokunun.
+    Türkçe, İngilizce, Arapça, Fransızca ve İspanyolca seçilebilir.</dd>
 </dl>
 
 <p>Verilerin nasıl kullanıldığını <a href="gizlilik.html">gizlilik politikasında</a> bulabilirsiniz.</p>
 
-<section class="en" lang="en">
-<h2>Support (English)</h2>
-<p>Savrul! is a clay arena brawler with no accounts. To contact us, email
-<a href="mailto:tunahankorkmaz6@gmail.com">tunahankorkmaz6@gmail.com</a>. If purchased coins did not
-arrive, open Workshop (Atölye) → Shop (Dükkân) and tap “Satın alımlarımı kontrol et” (check my
-purchases). Refunds are handled by the App Store or Google Play. Progress is stored only on your
-device and is removed if you delete the app. See the <a href="gizlilik.html">privacy policy</a>.</p>
-</section>
 </main>
 </body>
 </html>

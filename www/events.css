@@ -600,3 +600,18 @@ html:not([lang="tr"]) #events-title {
   text-shadow: 0 .25cqh #ffdfbd, 0 .55cqh #b74d27, 0 .8cqh .55cqh #6a1109;
   pointer-events: none;
 }
+@media (max-aspect-ratio: 11/10) {
+  /* Dikeyde arka plan genişliğin %128'i kadar büyütülüp ortalanır; şerit buna göre yer değiştirir. */
+  html:not([lang="tr"]) #events-title {
+    left: 30.2cqw;
+    top: 1.4cqw;
+    width: 39.7cqw;
+    height: 7.6cqw;
+    border-radius: 2.4cqw;
+    font-size: 5.4cqw;
+  }
+}
+
+/* Başka dillerde sekme adları farklı uzunlukta: sütunlar içeriğe göre bölünür, uzun ad iki satıra iner. */
+html:not([lang="tr"]) .evtabs { grid-template-columns: repeat(5, minmax(0, auto)); }
+html:not([lang="tr"]) .evtabs button span { white-space: normal; line-height: 1; text-align: center; }

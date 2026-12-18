@@ -218,6 +218,8 @@
 .map-name { display: grid; place-content: center; font-size: min(3cqw,5.3cqh); line-height: 1.08; }
 .map-name small { font-size: .58em; color: #865330; }
 .map-name .map-ev { font-style: normal; font-size: .48em; color: #8b46d8; }
+/* Çevrilmiş harita adları daha uzun olabilir; yazı küçülür ki alttaki düğmeyle çakışmasın. */
+@media (min-aspect-ratio: 11/10) { html:not([lang="tr"]) .map-name { font-size: min(2.5cqw,4.4cqh); text-wrap: balance; } }
 .map-change {
   position: absolute;
   bottom: 14.5cqh;

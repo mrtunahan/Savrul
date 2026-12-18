@@ -25,10 +25,23 @@
   }
 
   const lang = pick();
+  // Dil henüz hiç seçilmediyse oyun ilk açılışta seçim penceresini bir kez gösterir.
+  let firstRun = false;
+  try { firstRun = !LANGS[localStorage.getItem(KEY)]; } catch {}
   const exact = new Map(), patterns = [], cache = new Map();
   const debug = /[?&]i18n=debug/.test(location.search);
   const missing = debug ? new Set() : null;
   const LETTER = /\p{L}/u, ARABIC = /[\u0600-\u06FF]/;
+
+  // Oyun sayıları Türkçe biçimde yazar (1.250 · 1,6); seçili dilin biçimine çevrilir.
+  const LOCALES = { tr: 'tr-TR', en: 'en-US', ar: 'ar-u-nu-latn', fr: 'fr-FR', es: 'es-ES' };
+  const locale = LOCALES[lang];
+  const TR_NUMBER = /^\d{1,3}(\.\d{3})+(,\d+)?$|^\d+,\d+$/;
+  function number(text) {
+    if (lang === 'tr' || !TR_NUMBER.test(text)) return text;
+    const value = +text.replace(/\./g, '').replace(',', '.');
+    return value.toLocaleString(locale, { maximumFractionDigits: 2 });
+  }
 
   const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function add(dict) {
@@ -36,13 +49,14 @@
       if (!/\{#?\}/.test(source)) { exact.set(source, target); continue; }
       // {#} yalnız sayıyla eşleşir (1, 12, 1.250, 1,6); {} herhangi bir metinle.
       const parts = source.split(/(\{#?\})/);
-      let re = '^', weight = 0;
+      let re = '^', weight = 0, slot = 0;
+      const nums = new Set();
       for (const part of parts) {
-        if (part === '{#}') re += '(\\d[\\d.,]*)';
-        else if (part === '{}') re += '([\\s\\S]+?)';
+        if (part === '{#}') { re += '(\\d[\\d.,]*)'; nums.add(slot++); }
+        else if (part === '{}') { re += '([\\s\\S]+?)'; slot++; }
         else { re += escape(part); weight += part.length; }
       }
-      patterns.push({ re: new RegExp(re + '$'), target, weight });
+      patterns.push({ re: new RegExp(re + '$'), target, weight, nums });
     }
     patterns.sort((a, b) => b.weight - a.weight); // daha çok sabit metin içeren kalıp önce
     cache.clear();
@@ -56,7 +70,7 @@
       const m = p.re.exec(text);
       if (m) return p.target.replace(/\{(\d)\}/g, (_, i) => {
         const part = m[+i + 1];
-        return part === undefined ? '' : look(part, depth + 1);
+        return part === undefined ? '' : p.nums.has(+i) ? number(part) : look(part, depth + 1);
       });
     }
     // Birleşik etiketler: "Taç, 40 Hamur Coin", "Kırmızı · Tabanca". Virgülle bölme yalnız her
@@ -79,8 +93,12 @@
     return text;
   }
 
+  // Bildirim ve paylaşım gibi sayfa dışına giden metinler: Arapça yön işaretleri olmadan.
+  const plain = value => typeof value === 'string' ? t(value).replace(/[\u2067\u2069]/g, '') : value;
+
   function t(value) {
-    if (lang === 'tr' || typeof value !== 'string' || !LETTER.test(value)) return value;
+    if (lang === 'tr' || typeof value !== 'string') return value;
+    if (!LETTER.test(value)) return value.replace(/\d[\d.,]*\d/g, number);
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(value), core = m[2];
     let out = cache.get(core);
     if (out === undefined) {
@@ -156,8 +174,11 @@
   }
 
   function set(code) {
-    if (!LANGS[code] || code === lang) return;
+    if (!LANGS[code]) return;
     try { localStorage.setItem(KEY, code); } catch {}
+    firstRun = false;
+    if (code === lang) return;
+    window.SavrulStats?.track('language_set', { language: code });
     location.replace(location.pathname + location.search.replace(/([?&])lang=[a-z]{2}&?/, '$1').replace(/[?&]$/, '') + location.hash);
   }
 
@@ -171,10 +192,12 @@
       const choice = document.createElement('button');
       choice.type = 'button'; choice.lang = code; choice.textContent = name;
       if (code === lang) { choice.className = 'big'; choice.setAttribute('aria-pressed', 'true'); }
-      choice.addEventListener('click', () => code === lang ? dialog.close() : set(code));
+      choice.addEventListener('click', () => { set(code); if (code === lang) dialog.close(); });
       list.append(choice);
     }
     button.addEventListener('click', () => { dialog.showModal(); list.querySelector('.big')?.focus(); });
+    // İlk açılışta pencere nasıl kapanırsa kapansın gösterilen dil seçilmiş sayılır.
+    dialog.addEventListener('close', () => { if (firstRun) set(lang); });
   });
 
   /* Dil dosyası CSS'teki yazıları (content) değiştirebilir */
@@ -185,5 +208,5 @@
     else document.head.append(style);
   }
 
-  window.SavrulI18n = { lang, langs: LANGS, t, add, set, css, missing };
+  window.SavrulI18n = { get firstRun() { return firstRun; }, lang, locale, langs: LANGS, t, plain, add, set, css, missing };
 })();

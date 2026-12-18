@@ -6,6 +6,17 @@
 <title>Savrul! – Gizlilik Politikası</title>
 <link rel="icon" href="assets/app_icon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="alternate" hreflang="tr" href="gizlilik.html">
+<link rel="alternate" hreflang="en" href="gizlilik-en.html">
+<link rel="alternate" hreflang="ar" href="gizlilik-ar.html">
+<link rel="alternate" hreflang="fr" href="gizlilik-fr.html">
+<link rel="alternate" hreflang="es" href="gizlilik-es.html">
+<script>
+(()=>{if(/[?&]lang=tr/.test(location.search))return;
+for(const t of navigator.languages||[navigator.language||'']){const c=String(t).slice(0,2).toLowerCase();if(c==='tr')return;
+if(['en','ar','fr','es'].includes(c)){location.replace('gizlilik-'+c+'.html'+location.hash);return}}})();
+</script>
+
 <style>
   body{margin:0;background:#2aa7cf;font:17px/1.6 'Baloo 2',system-ui,sans-serif;color:#3b2a1c}
   main{max-width:760px;margin:24px auto;padding:28px 30px 34px;background:#fff7e8;border-radius:28px;
@@ -18,13 +29,16 @@
   a{color:#1677a8}
   .en{margin-top:34px;padding-top:18px;border-top:2px dashed #e2c08f;font-size:15px;color:#5b4634}
   .en h2{font-size:19px}
+  .diller{margin:0 0 14px;font-size:15px;color:#7d6450}
+  .diller b{color:#3b2a1c}
   @media (max-width:600px){main{margin:0;border-radius:0;padding:22px 18px}}
 </style>
 </head>
 <body>
 <main>
+<nav class="diller" aria-label="Language"><b lang="tr">Türkçe</b> · <a href="gizlilik-en.html" lang="en" hreflang="en">English</a> · <a href="gizlilik-ar.html" lang="ar" hreflang="ar">العربية</a> · <a href="gizlilik-fr.html" lang="fr" hreflang="fr">Français</a> · <a href="gizlilik-es.html" lang="es" hreflang="es">Español</a></nav>
 <h1>Savrul! Gizlilik Politikası</h1>
-<p class="tarih">Son güncelleme: 16 Aralık 2026</p>
+<p class="tarih">Son güncelleme: 18 Aralık 2026</p>
 
 <p>Bu metin Savrul! oyununun (Android, iOS ve <a href="https://oyun.dolcefarniente.com.tr/">web</a>
 sürümleri) hangi verileri kullandığını açıklar. Oyunda hesap açılmaz; ad, e-posta, telefon
@@ -79,17 +93,6 @@ e&#8209;posta gönderebilirsiniz.</p>
 <h2>Değişiklikler</h2>
 <p>Bu politika değişirse güncel hali bu sayfada yayınlanır ve üstteki tarih yenilenir.</p>
 
-<div class="en">
-<h2>Privacy Policy (English summary)</h2>
-<p>Savrul! does not require an account and does not ask for your name, e-mail, phone number or
-location. Progress, coins, designs and settings stay on your device. Optional rewarded ads are
-served by Google AdMob, which may process your advertising ID, IP address and device information;
-non-personalized ads are requested and consent is collected where required. Purchases go through
-Google Play or the App Store and are verified by RevenueCat using an anonymous ID. Online matches
-use peer-to-peer connections set up through a PeerJS signaling server, which shares your IP
-address with the players you connect to. The game is intended for ages 13 and up. Contact:
-<a href="mailto:tunahankorkmaz6@gmail.com">tunahankorkmaz6@gmail.com</a>.</p>
-</div>
 </main>
 </body>
 </html>

@@ -1631,12 +1631,14 @@ function loginUI(){const L=workshop.login(),ol=$('loginDays');ol.replaceChildren
    Hediye hazır olduğunda saat 17:00'de bir hatırlatma; oyuncu gelmezse iki gün sonra bir tane daha.
    İzin, ilk hediye alındıktan sonra sorulur; Ayarlar'dan kapatılabilir. */
 const LN=window.Capacitor?.Plugins?.LocalNotifications,REMIND_IDS=[4201,4202],REMIND_H=17;
+// Bildirim metni sayfaya hiç girmez; çeviri katmanından seçili dile çevrilerek gönderilir.
+const outText=s=>window.SavrulI18n?.plain(s)??s;
 function remindPlan(now=new Date()){const L=workshop.login(now),at=new Date(now);at.setHours(REMIND_H,0,0,0);
  if(!L.can||at<=now)at.setDate(at.getDate()+1);
  const d=L.can?L.day:(L.day+1)%7,g=L.gifts[d],again=new Date(at);again.setDate(again.getDate()+2);
  const body='Hamur Takvimi: '+(d+1)+'. günün hediyesi seni bekliyor (+'+giftText(g)+').';
- return [{id:REMIND_IDS[0],title:d===6?'Büyük hediye günü!':'Hediyen hazır!',body,schedule:{at},isExactNotification:false},
-  {id:REMIND_IDS[1],title:'Takviminde hediye var!',body,schedule:{at:again},isExactNotification:false}]}
+ return [{id:REMIND_IDS[0],title:outText(d===6?'Büyük hediye günü!':'Hediyen hazır!'),body:outText(body),schedule:{at},isExactNotification:false},
+  {id:REMIND_IDS[1],title:outText('Takviminde hediye var!'),body:outText(body),schedule:{at:again},isExactNotification:false}]}
 // isExactNotification:false: hatırlatma dakikası dakikasına gerekmez; aksi halde Android 12+ 'Alarmlar' ayar ekranını açar.
 async function stopRemind(){if(!LN)return;try{await LN.cancel({notifications:REMIND_IDS.map(id=>({id}))})}catch(e){}}
 async function planRemind(){if(!LN||cfg.notif!==1)return;try{await stopRemind();await LN.schedule({notifications:remindPlan()})}catch(e){}}
@@ -2264,7 +2266,7 @@ refresh();
 
 /* ---------- online multiplayer ---------- */
 const NET=window.SavrulNet,WPK=Object.keys(WP);
-const onCfg=Object.assign({nm:'Oyuncu'+(10+Math.random()*89|0),ch:'c0',wp:'pistol',map:-1,n:4,lives:3,time:0,tab:'quick'},store.get('savrul-online',{}));
+const onCfg=Object.assign({nm:(window.SavrulI18n?.plain('Oyuncu')??'Oyuncu')+(10+Math.random()*89|0),ch:'c0',wp:'pistol',map:-1,n:4,lives:3,time:0,tab:'quick'},store.get('savrul-online',{}));
 const saveOn=()=>store.set('savrul-online',onCfg);
 let evSeq=0,evLog=[];
 function EV(...a){if(!ON||ON.role!=='host'||game.kind!=='online')return;evLog.push([++evSeq,...a]);if(evLog.length>40)evLog.shift()}
@@ -2724,9 +2726,9 @@ async function clipGif(){
  finally{if(job===CLIPUI.job)clipBusy(false)}
 }
 const blobB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
-async function clipShare(){if(!CLIPUI.blob)return;const text=clipCaption(),name='savrul-en-iyi-an.gif';
+async function clipShare(){if(!CLIPUI.blob)return;const text=outText(clipCaption()),name='savrul-en-iyi-an.gif';
  try{const cap=window.Capacitor,pl=cap?.Plugins;
-  if(cap?.isNativePlatform?.()&&pl?.Filesystem&&pl?.Share){const r=await pl.Filesystem.writeFile({path:name,data:await blobB64(CLIPUI.blob),directory:'CACHE'});await pl.Share.share({title:'Savrul!',text,files:[r.uri],dialogTitle:'En iyi anı paylaş'});return}
+  if(cap?.isNativePlatform?.()&&pl?.Filesystem&&pl?.Share){const r=await pl.Filesystem.writeFile({path:name,data:await blobB64(CLIPUI.blob),directory:'CACHE'});await pl.Share.share({title:'Savrul!',text,files:[r.uri],dialogTitle:outText('En iyi anı paylaş')});return}
   await navigator.share({files:[new File([CLIPUI.blob],name,{type:'image/gif'})],title:'Savrul!',text})}
  catch(e){if(e?.name!=='AbortError'&&!/cancel/i.test(e?.message||''))clipMsg($('clipSave').hidden?'Paylaşım açılamadı. Tekrar dene.':'Paylaşılamadı. İndir düğmesiyle kaydedebilirsin.')}}
 // Claude görüntüleyicisinde dosya yalnızca downloads izniyle verilebilir.
@@ -2760,8 +2762,12 @@ function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/
 $('intro').hidden=true;state='menu';show('menu');
 requestAnimationFrame(loop);
 // Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)
-setTimeout(()=>{if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100);
+// İlk açılışta önce dil sorulur; pencere kapanınca günün hediyesi gösterilir.
+function firstLanguage(){const d=$('langPick');if(!window.SavrulI18n?.firstRun||!d||$('menu').hidden||document.querySelector('dialog[open]'))return false;
+ $('langBtn').click();d.addEventListener('close',()=>{if(!$('menu').hidden&&workshop.login().can)setTimeout(openLogin,RM?0:250)},{once:true});return true}
+setTimeout(()=>{if(firstLanguage())return;if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100);
 planRemind();
+window.SavrulStats?.setProperty('language',window.SavrulI18n?.lang||'tr');
 stat('app_open',{day:window.SavrulStats?.summary().daysSinceFirst||0,level:levelOf(prog.xp||0).l,camp:prog.camp|0});
 window.__savrul={get state(){return state},get P(){return P},get plats(){return plats},startGame,cfg,prog,get tut(){return tut},get demo(){return demo},enterMenu,matchEnd,get T(){return T},get parts(){return parts.length},view:()=>({ax,ay,as}),get bullets(){return bullets.length},get game(){return game},step:dt=>update(dt),WP,HELP,CAMP,get best(){return best},get clipP(){return clipP}};
 })();

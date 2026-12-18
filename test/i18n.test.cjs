@@ -42,6 +42,17 @@ test('exact entries, number slots and nested names are translated', () => {
   assert.equal(i18n.t('Kırmızı · bilinmeyen'), 'Red · bilinmeyen');
 });
 
+test('Turkish number formats follow the chosen language, also outside notifications', () => {
+  const dict = { '{#} Hamur Coin': '{0} Hamur Coin' };
+  const en = open('en', dict), fr = open('fr', dict), ar = open('ar', { 'Kazandın!': 'فزت!' });
+  assert.equal(en.t('1.250 Hamur Coin'), '1,250 Hamur Coin');
+  assert.equal(en.t('1.250'), '1,250');
+  assert.equal(en.t('2,5'), '2.5');
+  assert.equal(en.t('12'), '12');
+  assert.equal(fr.t('1.250'), '1\u202f250');
+  assert.equal(ar.plain('Kazandın!'), 'فزت!', 'plain text has no direction marks');
+});
+
 test('Arabic output is isolated so it reads right to left inside the game layout', () => {
   const i18n = open('ar', { 'Kazandın!': 'فزت!' });
   assert.equal(i18n.t('Kazandın!'), '\u2067فزت!\u2069');
