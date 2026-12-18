@@ -1,9 +1,5 @@
 /* The setup and the waiting room share the same two pages of the clay board. */
 #online canvas { position:static; inset:auto; pointer-events:none; }
-#online .clay-head .clay-gold {
-  display:flex; align-items:center; gap:.38em; padding:.18em .85em .18em .3em; border-radius:3em;
-}
-#online .clay-head img { width:2em; height:2em; object-fit:contain; }
 #online .clay-body { --gap:1.7cqh; --depth:.53cqh; --round:3.1cqh; }
 .on-grid {
   display:grid; height:100%; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
@@ -88,16 +84,26 @@
 }
 #online button.clay-play { font-size:min(3.15cqw,6.1cqh); --tint:linear-gradient(170deg,#ff695b,#ef3237 60%,#d11d1a); }
 #onJoinSet, #onQuickSet { grid-template-rows:minmax(0,1fr) 21%; }
-#onQuickSet .on-invite { grid-template-rows:minmax(0,1fr) auto auto; text-align:center; overflow:hidden; }
-#onQuickSet .on-invite:has(#onMsg:not(:empty)) p { display:none; }
-#onQuickSet .on-invite strong { font:800 1.3em/1 var(--fd); }
-#onQuickSet .on-invite p { margin:0; font-weight:700; }
-.on-invite { display:grid; grid-template-rows:minmax(0,1fr) auto 28% auto; justify-items:center; padding:1.4cqh 2cqw 2cqh; gap:1cqh; }
-.on-invite img { height:100%; min-height:0; object-fit:contain; }
+.on-invite {
+  display:grid; grid-template-rows:minmax(0,1fr) auto 28% auto; justify-items:center;
+  align-items:center; padding:1.4cqh 2cqw 2cqh; gap:1cqh; text-align:center;
+}
+.on-invite img { width:100%; height:100%; min-height:0; object-fit:contain; }
+#onQuickSet .on-invite {
+  grid-template: minmax(0,1fr) / 36% minmax(0,1fr);
+  background:var(--evgrain),linear-gradient(152deg,#fffaf0,#ffebc7);
+}
+.on-description { display:grid; gap:1.5cqh; justify-items:center; line-height:1.12; }
+.on-description strong { font-size:1.28em; }
+.on-description p { margin:0; color:#763299; }
+.on-description small { color:#764118; font-weight:700; }
+#onQuickSet #onMsg { grid-column:1/-1; }
+.on-occupancy { display:flex; align-items:center; justify-content:center; gap:1.2cqw; font-size:.88em; }
+#onCount { flex:none; color:#6d260a; }
 #online #onCode { max-width:85%; text-align:center; height:100%; text-transform:uppercase; letter-spacing:.22em; font-size:1.6em; padding:0 0 0 .22em; background:var(--evgrain),#ffe9c8; }
 .on-invite small { font-size:.86em; font-weight:700; }
 #onMsg { position:absolute; top:-13cqh; left:50%; transform:translateX(-50%); margin:0; width:max-content; max-width:100%; font-size:min(1.75cqw,3.6cqh); text-align:center; background:#592814; color:white; padding:.33em .9em; border-radius:1em; }
-#onMsg:empty, .on-invite:has(#onMsg:not(:empty)) small { display:none; }
+#onMsg:empty, #onJoinSet .on-invite:has(#onMsg:not(:empty)) small { display:none; }
 .on-invite #onMsg { position:static; transform:none; font-size:.85em; padding:0; background:none; color:#a41f33; }
 .on-tiles button span { max-width:96%; text-align:center; }
 #online #onMsg { pointer-events:none; }
@@ -120,7 +126,6 @@
 @media (max-aspect-ratio:11/10) {
   .on-grid { grid-template-columns:1fr; grid-template-rows:1fr 1fr; gap:2.1cqh; }
   #online .clay-body { --gap:.98cqh; --depth:.33cqh; --round:2cqh; }
-  #online .clay-head .clay-gold { font-size:2.8cqw; }
   #online input { height:5.5cqh; font-size:16px; }
   .on-pass > div { gap:.4cqh; }
   .on-pass { padding:.38cqh 1.6cqw .38cqh .9cqw; }

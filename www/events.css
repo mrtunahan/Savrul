@@ -154,9 +154,9 @@
 }
 .evtabs {
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: 1.32fr 1.06fr .83fr 1.16fr .89fr;
   justify-self: center;
-  width: 92%;
+  width: 96%;
   gap: 1cqw;
 }
 .evtabs button {
@@ -167,7 +167,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .8cqw;
+  gap: .42cqw;
   white-space: nowrap;
 }
 .evtabs button[aria-selected=true] {
@@ -177,7 +177,7 @@
   text-shadow: 0 .27cqh .26cqh #401169;
   color: #fff9eb;
 }
-.evtabs img { width: 4.8cqw; height: 80%; filter: drop-shadow(0 .38cqh .22cqh #66280045); }
+.evtabs img { width: min(4.4cqw,8cqh); height: 76%; flex: none; filter: drop-shadow(0 .38cqh .22cqh #66280045); }
 .evpane {
   grid-row: 2;
   min-height: 0;
@@ -199,7 +199,7 @@
 }
 .evrow > img, .evbonus > img, .evb img { filter: drop-shadow(.15cqh .3cqh .23cqh #60210640); }
 .evrow > img { height: 100%; }
-.evrow .et { display: grid; gap: 1.2cqh; font-size: min(2.6cqw,5cqh); }
+.evrow .et { display: grid; align-content:center; gap: 1.2cqh; font-size: min(2.6cqw,5cqh); }
 .evbar {
   position: relative;
   border-radius: 3cqh;
@@ -237,7 +237,6 @@
 .evrow.ok .evcoin::after { content: "✓"; color: #206d19; }
 .evbonus {
   grid-template-columns: 20% auto 1fr 12%;
-  gap: 1.3cqw;
 }
 .evbonus > img:first-child { height: 100%; }
 .evbonus b { font-size: min(3.2cqw,6cqh); white-space: nowrap; }
@@ -374,9 +373,10 @@
   .evflower { height: 11cqw; width: 16cqw; }
   .evclaypill { padding-right: 3cqw; }
   .evclaypill img { width: 10cqw; }
-  .evtabs { width: 100%; }
-  .evtabs button { font-size: 3.5cqw; flex-direction: column; gap: .35cqh; }
-  .evtabs img { height: 48%; width: 10cqw; }
+  .evtabs { width: 100%; grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .evtabs button { flex-direction: column; gap: .35cqh; white-space:normal; line-height:1; }
+  .evtabs span { display:grid; place-items:center; height:2em; text-wrap:balance; }
+  .evtabs img { height: 44%; width: 9cqw; }
   .evpane { margin: 0; }
   .dlist { gap: 1.65cqh; }
   .evrow, .evbonus { padding: 1cqh 2cqw; gap: 1.4cqw; grid-template-columns: 22% 1fr 19%; }
@@ -522,7 +522,7 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   display: grid; place-items: center; font-size: 2.2cqh; color: #fff; text-shadow: none;
   background: #e8392f; box-shadow: 0 .25cqh #9b1c14;
 }
-#events .evtabs button { font-size: min(1.95cqw,3.9cqh); }
+#events .evtabs button { font-size: min(1.91cqw,3.8cqh); }
 @media (max-aspect-ratio: 11/10) {
   #cardContent { grid-template-rows: auto minmax(0,1fr) auto; row-gap: 1.4cqh; }
   .chead { flex-wrap: wrap; gap: 1cqh 2.4cqw; }
@@ -551,12 +551,31 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   .evpane:not([hidden]) { animation: evEnter .2s ease-out; }
   @keyframes evEnter { from { opacity: .6; transform: translateY(.75cqh); } }
 }
-/* Hamur Takvimi entry beside the streak */
-.evbadge { gap: 1.2cqw; }
-.evboard .evcal { position: relative; gap: .6cqw; padding: 0 1.5cqw 0 1cqw; }
-.evboard .evcal img { width: 4.2cqw; height: 78%; }
-.evcal.ready::after {
-  content: ""; position: absolute; top: -.8cqh; right: -.4cqw; width: 2.6cqh; height: 2.6cqh; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a7a, #e8392f 60%); box-shadow: 0 .3cqh #9b1c14;
+/* The calendar uses the same controls as the first-launch gift dialog. */
+#calendarTab.ready::after {
+  content: ""; position: absolute; top: -.45cqh; right: .32cqw;
+  width: min(2cqw,3cqh); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,#ff8a7a,#e8392f 60%); box-shadow: 0 .3cqh #9b1c14;
 }
-@media (max-aspect-ratio: 11/10) { .evboard .evcal img { width: 7cqw; } .evbadge { gap: 2cqw; } .evboard .evcal span { display: none; } }
+#calendarContent { overflow-y:auto; touch-action:pan-y; overscroll-behavior:contain; }
+#calendarContent #loginPanel { min-height:100%; display:grid; align-content:center; gap:2.7cqh; padding:1cqh 1cqw 2cqh; text-align:center; }
+#calendarContent :is(form,[hidden]), #calendarContent .lc-btns:has(#loginGet[hidden]) { display:none; }
+#calendarContent :is(p,ol,.lc-remind) { margin:0; }
+#calendarContent p { color:#7e431e; }
+#calendarContent .lc-ic { height: min(10cqh,6.2cqw); }
+#calendarContent .lc-ic img { width: min(6cqw,10cqh); height:100%; }
+#calendarContent .lc-day { justify-content:center; padding:1.45cqh .35cqw; }
+#calendarContent .lc-day b { font-size: max(12px,1.98cqw); }
+#calendarContent .lc-day span { font-size:max(11px,1.76cqw); }
+#calendarContent button { min-height:38px; padding: .35em 1.45em; }
+#calendarContent #loginGet, #calendarContent #remindYes {
+  --face:linear-gradient(#a64cdf,#7b1adb); --edge:#561793; color:white; text-shadow:0 2px #541770;
+}
+@media (max-aspect-ratio:11/10) {
+  #calendarContent .lc-ic { height: min(12cqw,8cqh); }
+  #calendarContent .lc-ic img { width: min(11cqw,8cqh); }
+  #calendarContent .lc-days { grid-template-columns: repeat(3,minmax(0,1fr)); gap:1.7cqh 2cqw; }
+  #calendarContent .lc-day.big { grid-column:span 3; flex-direction:row; gap:3cqw; }
+  #calendarContent .lc-day :is(b,span) { font-size:3.6cqw; }
+  #calendarContent #loginPanel { gap:1.6cqh; }
+}

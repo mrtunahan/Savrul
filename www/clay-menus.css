@@ -181,8 +181,6 @@
 #guidePanel p { margin: 0 0 .6em; }
 
 /* Özel maç */
-#toOnline { flex-direction: column; height: 11cqh; }
-#toOnline small { font-size: .71em; font-weight: 700; }
 .custom-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
@@ -410,7 +408,6 @@
   .clay-head .clay-wallet output { min-width: 10cqw; }
   .clay-menu .clay-head #walletHelp { width: 8.5cqw; font-size: 3.6cqw; }
   .clay-wallet .hc, #atelier-clay::before { width: 1.25em; height: 1.25em; }
-  #toOnline { height: 9cqw; font-size: 2.75cqw; }
   .clay-body {
     inset: 14cqw 4cqw max(4cqw, var(--sab) + 1cqw);
     --depth: .7cqw;
