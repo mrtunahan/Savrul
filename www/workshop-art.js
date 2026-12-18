@@ -1014,8 +1014,8 @@ window.SavrulWorkshopArt = (() => {
     const g=coinCanvas.getContext('2d');g.clearRect(0,0,S,S);
     clay(g,S/2,S/2,r,r,'#f3c13a');
     g.lineWidth=Math.max(2,r*.08);g.strokeStyle='#c98d14';g.beginPath();g.arc(S/2,S/2,r*.74,0,TAU);g.stroke();
-    g.font='800 '+Math.round(r*1.05)+'px "Baloo 2",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle='#ffe9a3';g.fillText('H',S/2-r*.04,S/2+r*.04);g.fillStyle='#a8670f';g.fillText('H',S/2,S/2+r*.1);
+    g.font='800 '+Math.round(r*.74)+'px "Baloo 2",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#ffe9a3';g.fillText('HC',S/2-r*.04,S/2+r*.04,r*1.3);g.fillStyle='#a8670f';g.fillText('HC',S/2,S/2+r*.1,r*1.3);
     return coinCanvas;
   }
   function drawCoin3D(ctx, cx, cy, r, yaw) {

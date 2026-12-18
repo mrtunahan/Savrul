@@ -249,8 +249,8 @@ window.SavrulStage = (() => {
     for (let i = -2; i <= 2; i++) art.clay(g, x + i * w * .085, neckY - s * .02, w * .07, s * .07, lightHex(hex, .12));
     art.rope(g, '#7a3f18', Math.max(2.5, s * .06), [[x - w * .2, neckY + s * .04], [x, neckY + s * .07], [x + w * .2, neckY + s * .04]]);
     art.clay(g, x, y - h * .34, s * .16, s * .16, '#f3c13a');
-    g.font = `800 ${Math.round(s * .18)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a8670f';
-    g.fillText('H', x, y - h * .33);
+    g.font = `800 ${Math.round(s * .125)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a8670f';
+    g.fillText('HC', x, y - h * .33, s * .27);
   }
   /* ödül kutusu: hamur kurdeleli, kapağı açılabilir */
   function box(g, x, y, s, hex = '#8b46d8', ribbon = '#f3c13a', open = 0, spill = false) {
