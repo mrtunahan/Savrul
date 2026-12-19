@@ -752,6 +752,7 @@ SavrulI18n.add({
   "Tuşları yerleştir": "رتّب الأزرار",
   "Tüm günlük görevler (+{#} Hamur Coin bonus)": "كل المهام اليومية (+{0} Hamur Coin مكافأة)",
   "Tüm kartları topladın! Haritayı seçmek için karta dokun.": "جمعت كل البطاقات! المس بطاقة لاختيار خريطتها.",
+  "Tüm oyuncular gizli.": "جميع اللاعبين مخفيون.",
   "Tüm zamanlar": "كل الأوقات",
   "Tümü takılı": "كلها مركّبة",
   "Tüy": "ريشة",
