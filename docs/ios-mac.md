@@ -55,3 +55,7 @@ iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çal
 - Mac'te sırasıyla: `git pull`, `npm ci`, `npx cap sync ios`, sonra Xcode'da **Product > Archive**.
 - Mağaza metinleri, satın alma yerelleştirmeleri, inceleme notu ve App Privacy eklemeleri:
   `docs/magaza/metinler.md`. Görseller: `docs/magaza/gorseller/<dil>/{iphone,ipad}/`.
+
+## Sürüm 1.1
+- 1.0 yayında; proje artık **Version 1.1**, **Build 3**. Adım adım liste ve 5 dilde
+  "What's New" metinleri: `docs/magaza/surum-1.1.md`.
