@@ -415,7 +415,6 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
      </div>
      <div id="onQuickSet" hidden>
       <div class="on-invite">
-       <img src="assets/ev/globe.webp" alt="">
        <div class="on-description">
         <strong>Hızlı Eşleşme</strong>
         <p>3 can · 3 dakika</p>
@@ -426,10 +425,11 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
      </div>
      <div id="onJoinSet" hidden>
       <div class="on-invite">
-       <img src="assets/ev/globe.webp" alt="">
-       <label for="onCode">Oda kodu</label>
-       <input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" enterkeyhint="go">
-       <small>Arkadaşının paylaştığı 5 karakteri gir.</small>
+       <div class="on-entry">
+        <label for="onCode">Oda kodu</label>
+        <input id="onCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" enterkeyhint="go" aria-describedby="onHint onMsg">
+       </div>
+       <small id="onHint">Arkadaşının paylaştığı 5 karakteri gir.</small>
       </div>
       <button type="button" id="onJoin" class="clay-play">Katıl</button>
      </div>

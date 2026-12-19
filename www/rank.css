@@ -39,86 +39,176 @@
   .rank-plaque { top: 27%; left: 17%; }
 }
 
-#rankBox {
-  border: none; border-radius: 26px; padding: 14px 18px 12px; width: min(560px,94vw);
-  max-height: calc(94vh - var(--sat,0px) - var(--sab,0px)); overflow: hidden;
-  display: none; flex-direction: column; gap: 8px;
-  color: #50200e; font: 700 14px/1.2 var(--fd);
-  background: var(--grain),linear-gradient(#fff9ea,#ffe3bf);
-  box-shadow: inset 0 3px 3px #fff,0 6px #d49242,0 14px 24px #49200d55;
+/* Tam ekran pano diğer hamur menüleriyle aynı sahneyi kullanır.
+   Dialog, maç sonucu üzerinden de açılabildiği için odağı ve geri dönüşü korur. */
+#rankBox { width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; }
+#rankBox:not([open]) { display:none; }
+#rankBox .clay-body {
+  display:grid;
+  grid-template: "tabs tabs" 11cqh "feature scores" minmax(0,1fr) "foot foot" auto
+                 / 32% minmax(0,1fr);
+  gap:2.15cqh 1.6cqw; padding-inline:.5cqw;
+  --round:1em;
 }
-#rankBox[open] { display: flex; }
-#rankBox::backdrop { background: #210e31a6; }
-.rk-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.rk-cup { width: 44px; height: 44px; background: url(assets/ev/trophy.webp) center / contain no-repeat; flex: none; }
-.rk-head h3 { margin: 0; color: #ac1e23; font: 800 24px/1 var(--fd); }
-.rk-sub { margin: 2px 0 0; color: #8a5428; font-size: 13px; }
-.rk-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.rk-seg { display: flex; padding: 3px; gap: 3px; border-radius: 14px; background: #e9c08e; box-shadow: inset 0 2px 3px #9a5a2655; }
-.rk-seg button {
-  min-height: 34px; padding: 0 12px; border: 0; border-radius: 11px; color: #6b3414; background: transparent;
-  font: 800 14px/1 var(--fd); cursor: pointer;
+#rankBox p { margin:0; }
+#rankBox :is(.rk-tabs button,.rk-summary,.rk-row,.rk-opt,.rk-state,#rankRetry,.rk-yes,.rk-no) {
+  background:var(--evgrain),var(--tint,var(--face));
+  border-radius:var(--round);
+  box-shadow:inset .08em .13em .14em #fff9, inset 0 -.21em .25em #8333071a,
+    0 .17em .05em var(--edge),0 .37em .46em var(--shade);
 }
-.rk-seg button[aria-pressed="true"] { background: linear-gradient(#fffaf0,#ffe9c4); color: #ac1e23; box-shadow: 0 2px 0 #c98a48, inset 0 2px 0 #fff; }
-.rk-info { margin: 0; text-align: center; min-height: 1.2em; color: #7a4520; font-size: 13px; }
+#rankBox :where(button:not(.clay-back)) { min-height:0; padding:0; font:inherit; color:inherit; }
+#rankBox .rk-opt {
+  position:relative; max-width:25cqw; min-height:9cqh; display:flex; gap:.68em;
+  align-items:center; padding:.35em .85em; --round:2em; text-align:center; text-wrap:balance;
+  font-size:.85em; cursor:pointer; touch-action:manipulation;
+}
+#rankOn {
+  appearance:none; -webkit-appearance:none; flex:none; margin:0; padding:0; cursor:pointer;
+  width:2.7em; height:1.62em; border:none; border-radius:2em; font:inherit;
+  background:var(--evgrain),#c2a685;
+  box-shadow:inset 0 .16em .2em #67290060,0 .1em .08em white;
+}
+#rankOn::before {
+  content:""; display:block; width:1.32em; height:1.32em; margin:.15em;
+  border-radius:50%; background:var(--evgrain),linear-gradient(#fff,#ffedcb);
+  box-shadow:inset 0 -.12em .1em #ad651e4a,0 .12em .16em #5c2b0b88;
+}
+#rankOn:checked { background:var(--evgrain),linear-gradient(#8edd37,#43ac19); }
+#rankOn:checked::before { transform:translateX(1.08em); }
+#rankOn:focus-visible, .rk-list:focus-visible { outline:3px solid #10369c; outline-offset:1px; }
+
+.rk-tabs { grid-area:tabs; display:grid; grid-template-columns:1fr 1fr; gap:2.3cqw; }
+.rk-seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.75cqw; }
+#rankPeriod { grid-template-columns: .9fr 1.1fr; }
+#rankBox .rk-tabs button {
+  --round:2em; position:relative; display:flex; align-items:center; justify-content:center;
+  gap:.34em; line-height:1; text-shadow:0 .08em #fff9;
+}
+#rankBox .rk-tabs button::after { content:""; position:absolute; inset:min(0px,50% - 22px) 0; }
+.rk-tabs i { width:1.95em; height:1.95em; flex:none; background:center / contain no-repeat; filter:drop-shadow(0 .08em .07em #81390355); }
+.rk-tabs [data-p="week"] i { background-image:url(assets/ev/cal.webp); }
+.rk-tabs [data-p="all"] i { background-image:url(assets/ev/trophy_s.webp); }
+#rankBox #rankPeriod [aria-pressed=true] {
+  --tint:var(--plum); --edge:#57148f; color:#fff9ee; text-shadow:0 .1em .08em #530a84;
+}
+#rankBox #rankDiff [aria-pressed=true] {
+  --tint:linear-gradient(165deg,#fff38a,#ffcd22 67%,#ffb50b); --edge:#c57a08;
+}
+
+/* Kupa ve kişisel derece, liste kayarken yerinde kalır. */
+.rk-summary {
+  grid-area:feature; min-height:0; display:flex; flex-direction:column; overflow:hidden;
+  --tint:linear-gradient(175deg,#fff6ae,#ffcd38); --edge:#d49015;
+}
+.rk-scene {
+  flex:1; min-height:0; display:grid; padding:4%;
+  background:#37b9e4 url(assets/sc/celebration.webp) center / 100% 100% no-repeat;
+  box-shadow:inset 0 .17em .24em #59271433,0 .11em #fff5;
+}
+.rk-scene::before {
+  content:""; display:block; align-self:center; height:94%; background:url(assets/ev/trophy.webp) 37% 50% / contain no-repeat;
+  filter:drop-shadow(.07em .2em .1em #71330866);
+}
+.rk-caption { text-align:center; padding:.5em .35em; text-shadow:0 .08em #fff8; }
+.rk-caption h3 { color:#572504; font:800 1.12em/1.1 var(--fd); }
+#rankInfo:not(:empty) { color:#70390a; font-size:.84em; font-weight:700; margin-top:.22em; }
+.rk-me {
+  display:flex; align-items:center; justify-content:center; gap:.45em; padding:.48em .3em;
+  background:var(--evgrain),linear-gradient(#9044d6,#7322b2); color:white; font-size:.91em;
+  text-align:center; text-shadow:0 .08em #440570;
+}
+.rk-me b { font-size:1.25em; color:#fff49b; flex:none; }
+.rk-me .rk-s { background:#56108480; }
+
+/* Sadece isim listesi kayar. İlk üç derecenin kendi madalya renkleri vardır. */
+.rk-results { grid-area:scores; min-height:0; container:standings / size; }
 .rk-list {
-  list-style: none; margin: 0; padding: 2px 4px 4px; display: grid; gap: 5px;
-  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; min-height: 60px; flex: 1;
+  --visible:4; --gap:.42em;
+  height:100%; margin:0; padding:.1em .45em .35em; list-style:none;
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+  scrollbar-color:#cd863d #f5d6aa; scrollbar-width:thin;
 }
-.rk-row, .rk-me {
-  display: grid; grid-template-columns: 34px minmax(0,1fr) auto 34px; align-items: center; gap: 8px;
-  min-height: 40px; padding: 3px 6px 3px 4px; border-radius: 14px;
-  background: #fffaf0; box-shadow: inset 0 2px 0 #fff,0 3px 0 #e0b98a;
+.rk-list::-webkit-scrollbar { width:.42em; }
+.rk-list::-webkit-scrollbar-thumb { border-radius:1em; background:var(--evgrain),#cd863d; }
+.rk-list::-webkit-scrollbar-track { border-radius:1em; background:#efc694; }
+/* İlk açılışta en alttaki satırın metni kesilmesin. */
+@container standings (max-height:178px) { .rk-list { --visible:3; } }
+@container standings (max-height:130px) { .rk-list { --visible:2; } }
+.rk-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto 2.5em;
+  align-items:center; gap:.62em; padding:.1em .25em .1em .48em;
+  min-height:max(36px,calc((100% + var(--gap)) / var(--visible) - var(--gap)));
+  --round:1.5em;
 }
-.rk-row.ask { grid-template-columns: minmax(0,1fr) auto auto; padding-left: 12px; }
-.rk-r, .rk-me b {
-  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: #f1d6b0; color: #6b3414; font-size: 13px;
+.rk-row + .rk-row { margin-top:var(--gap); }
+.rk-row.top1 { --tint:linear-gradient(165deg,#fff49a,#ffcc2c); --edge:#ce8514; }
+.rk-row.top2 { --tint:linear-gradient(165deg,#fafbff,#d2e1ed); --edge:#91a4ba; }
+.rk-row.top3 { --tint:linear-gradient(165deg,#ffebca,#ffb072); --edge:#cd7343; }
+.rk-r {
+  display:grid; place-items:center; min-width:1.9em; height:1.9em; border-radius:2em; padding:0 .2em;
+  background:var(--evgrain),var(--medal,#ebc293); color:#62320e;
+  box-shadow:inset 0 .11em .1em #fff9, inset 0 -.15em .2em #60200938,0 .12em var(--edge);
 }
-.rk-row.top1 .rk-r { background: radial-gradient(circle at 35% 30%,#fff3a6,#f5b80f 70%); box-shadow: 0 2px 0 #b97a08; color: #6a3c00; }
-.rk-row.top2 .rk-r { background: radial-gradient(circle at 35% 30%,#ffffff,#c6ccd6 70%); box-shadow: 0 2px 0 #8a919c; }
-.rk-row.top3 .rk-r { background: radial-gradient(circle at 35% 30%,#ffd9b0,#d9894a 70%); box-shadow: 0 2px 0 #9a5520; color: #4c2308; }
-.rk-n { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
-.rk-s { color: #ac1e23; white-space: nowrap; }
-.rk-row.me, .rk-me { background: linear-gradient(#f2ffd9,#d9f5b0); box-shadow: inset 0 2px 0 #fff,0 3px 0 #8cc25a; }
-.rk-me { grid-template-columns: 34px minmax(0,1fr) auto; }
-.rk-me[hidden] { display: none; }
-.rk-flag {
-  width: 32px; height: 32px; min-height: 0; border: 0; border-radius: 10px; padding: 0;
-  background: none; box-shadow: none; text-shadow: none; color: #b07a50; font-size: 17px; cursor: pointer;
+.top1 .rk-r { --medal:radial-gradient(circle at 30% 16%,#fffec3,#ffb300 70%); }
+.top2 .rk-r { --medal:radial-gradient(circle at 30% 16%,#ffffff,#b6c6d6 70%); }
+.top3 .rk-r { --medal:radial-gradient(circle at 30% 16%,#ffdbaf,#eb873b 70%); }
+.rk-row.me { outline:.17em solid #8924cf; outline-offset:-.14em; --edge:#6720a6; }
+.rk-n { display:flex; align-items:center; gap:.35em; }
+.rk-n bdi { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.rk-you { color:#7513b0; flex:none; }
+.rk-s { white-space:nowrap; border-radius:1.3em; background:#fffbefbb; padding:.22em .65em; }
+#rankBox .rk-flag {
+  width:100%; align-self:stretch; box-shadow:none; background:none; text-shadow:none;
+  font:700 1.15em/1 system-ui,sans-serif; color:#8d451e;
 }
-.rk-flag:hover, .rk-flag:focus-visible { background: #f6dfc0; color: #ac1e23; }
-.rk-q { font-size: 13px; }
-.rk-yes, .rk-no {
-  min-height: 32px; padding: 0 10px; border: 0; border-radius: 10px; font: 800 13px/1 var(--fd); cursor: pointer;
+#rankBox .rk-flag:is(:focus-visible,:active) { background:#fff7; color:#bf1f10; }
+.rk-row.ask { grid-template-columns:minmax(0,1fr) auto auto; padding-inline:.6em; }
+.rk-q { font-size:.85em; overflow-wrap:anywhere; }
+.rk-row:not(.ask) .rk-q { grid-column:1/-1; padding:.6em; }
+#rankBox :is(.rk-yes,.rk-no) {
+  --tint:var(--face); --edge:#cb924a; padding:.4em .9em; font-size:.85em; min-height:max(32px,2.6em);
 }
-.rk-yes { background: linear-gradient(#ff8a7a,#e8392f); color: #fff; box-shadow: 0 2px 0 #9b1c14; }
-.rk-no { background: #f1d6b0; color: #6b3414; box-shadow: 0 2px 0 #c98a48; }
-.rk-top { display: grid; gap: 8px; }
-.rk-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.rk-opt { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.rk-opt input { width: 20px; height: 20px; accent-color: #57ad31; }
-.rk-note { margin: 0; text-align: center; color: #8a5428; font-size: 12px; font-weight: 600; }
-.rk-unblock { align-self: center; margin: -2px auto 0; display: block; background: none; box-shadow: none; border: 0; min-height: 0; padding: 2px 8px; color: #b3541e; font: inherit; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
-.rk-unblock[hidden] { display: none; }
-.rk-close {
-  min-height: 40px; padding: 0 28px; margin-inline-start: auto; border: 0; border-radius: 14px; cursor: pointer;
-  font: 800 16px/1 var(--fd); color: #fff; background: linear-gradient(#ff8a7a,#e8392f);
-  box-shadow: inset 0 2px 0 #ffffff66,0 4px 0 #9b1c14; text-shadow: 0 1px 0 #9b1c14;
+#rankBox :is(.rk-yes,#rankRetry) {
+  --tint:linear-gradient(165deg,#ff7260,#ed3338 62%,#d8201a); --edge:#9b160d;
+  color:white; text-shadow:0 .1em .08em #962115;
 }
-/* Yatay telefon: başlık ve sekmeler tek satır, liste daha çok yer alır. */
-@media (max-height: 500px) and (orientation: landscape) {
-  #rankBox { width: min(760px,94vw); padding: 10px 14px 10px; gap: 6px; }
-  .rk-top { grid-template-columns: auto 1fr; align-items: center; }
-  .rk-tabs { justify-content: flex-end; flex-wrap: nowrap; }
-  .rk-cup { width: 32px; height: 32px; }
-  .rk-head h3 { font-size: 20px; }
-  .rk-sub { font-size: 12px; }
-  .rk-seg button { min-height: 30px; padding: 0 10px; font-size: 13px; }
-  .rk-row, .rk-me { min-height: 34px; padding-block: 1px; }
-  .rk-r, .rk-me b { width: 26px; height: 26px; }
-  .rk-list { gap: 4px; }
-  .rk-note { font-size: 11px; }
-  .rk-close { min-height: 34px; }
+
+/* Yükleme, boş liste ve bağlantı hatası aynı alanı kullanır. */
+.rk-state {
+  height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:.65em; gap:.52em; text-align:center; text-wrap:balance;
 }
-html[dir="rtl"] .rk-row, html[dir="rtl"] .rk-me { direction: rtl; }
+.rk-illustration {
+  flex:1; width:100%; min-height:0; max-height:6em;
+  background:url(assets/ev/target.webp) center / contain no-repeat;
+  filter:drop-shadow(0 .18em .09em #732b0c40);
+}
+.rk-state[data-state=error] .rk-illustration { background-image:url(assets/ev/bot.webp); }
+.rk-state[data-state=loading] .rk-illustration { background-image:url(assets/ev/globe.webp); }
+#rankBox #rankRetry { --round:2em; min-height:2.45em; padding:0 2.2em; }
+#rankMessage { max-width:21em; }
+.rk-foot {
+  grid-area:foot; display:flex; align-items:center; justify-content:center; gap:1em;
+  color:#753b1c; text-align:center; font-size:max(11px,.81em); line-height:1.16; font-weight:700;
+}
+#rankNotice:empty, .rk-foot:has(#rankNotice:not(:empty)) .rk-note { display:none; }
+#rankBox .rk-unblock {
+  flex:none; max-width:34%; color:#6f21a3; font-weight:800; text-decoration:underline;
+  background:none; box-shadow:none; text-shadow:none; min-height:2em;
+}
+@media (max-aspect-ratio:11/10) {
+  #rankBox .clay-body {
+    grid-template:"tabs" auto "feature" 22cqw "scores" minmax(0,1fr) "foot" auto / 1fr;
+    gap:2.7cqw;
+  }
+  #rankBox .rk-opt { font-size:2.65cqw; max-width:24cqw; min-height:9cqw; padding:.2em .65em; gap:.35em; }
+  .rk-tabs { grid-template-columns:1fr; grid-auto-rows:min(10cqw,7cqh); gap:2cqw; }
+  .rk-seg { gap:1.6cqw; }
+  .rk-summary { display:grid; grid-template-columns:31% 1fr; grid-template-rows:1fr auto; }
+  .rk-scene { grid-row:1/3; }
+  .rk-caption { align-self:center; }
+  .rk-row { min-height:max(40px,min(12cqw,3.5em)); }
+  .rk-row.ask { grid-template-columns:1fr 1fr; padding:.6em; }
+  .rk-q { grid-column:1/-1; text-align:center; }
+}

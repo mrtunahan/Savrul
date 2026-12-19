@@ -752,6 +752,7 @@ SavrulI18n.add({
   "Tuşları yerleştir": "Arrange buttons",
   "Tüm günlük görevler (+{#} Hamur Coin bonus)": "All daily quests (+{0} Hamur Coin bonus)",
   "Tüm kartları topladın! Haritayı seçmek için karta dokun.": "You collected every card! Tap a card to pick that map.",
+  "Tüm oyuncular gizli.": "All players are hidden.",
   "Tüm zamanlar": "All time",
   "Tümü takılı": "All equipped",
   "Tüy": "Feather",

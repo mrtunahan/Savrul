@@ -752,6 +752,7 @@ SavrulI18n.add({
   "Tuşları yerleştir": "Placer les boutons",
   "Tüm günlük görevler (+{#} Hamur Coin bonus)": "Toutes les quêtes du jour (+{0} Hamur Coin de bonus)",
   "Tüm kartları topladın! Haritayı seçmek için karta dokun.": "Tu as toutes les cartes ! Touche une carte pour choisir sa carte de jeu.",
+  "Tüm oyuncular gizli.": "Tous les joueurs sont masqués.",
   "Tüm zamanlar": "Depuis toujours",
   "Tümü takılı": "Tout est porté",
   "Tüy": "Plume",

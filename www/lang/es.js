@@ -752,6 +752,7 @@ SavrulI18n.add({
   "Tuşları yerleştir": "Colocar botones",
   "Tüm günlük görevler (+{#} Hamur Coin bonus)": "Todas las misiones diarias (+{0} Hamur Coin extra)",
   "Tüm kartları topladın! Haritayı seçmek için karta dokun.": "¡Tienes todas las cartas! Toca una para elegir ese mapa.",
+  "Tüm oyuncular gizli.": "Todos los jugadores están ocultos.",
   "Tüm zamanlar": "Histórico",
   "Tümü takılı": "Todo equipado",
   "Tüy": "Pluma",
