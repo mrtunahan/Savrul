@@ -59,11 +59,12 @@
 .evboard :is(button, .evrow, .evbonus, .pill, .evcoin, .evm, .evb, .evclaypill, .evstreak) {
   border-radius: var(--radius);
   background: var(--evgrain), radial-gradient(ellipse at 24% 0%, #fff4, transparent 63%), var(--face);
-  box-shadow:
+  --relief:
     inset .18cqh .38cqh .5cqh #fffd,
     inset -.28cqh -.55cqh .86cqh var(--shade),
     0 var(--lift) .1cqh var(--edge),
     0 .88cqh 1.15cqh -.2cqh #602a0c59;
+  box-shadow: var(--relief);
 }
 .evboard :is(.evcoin, .evbonus, .evcard.won, .evstreak) {
   --face: linear-gradient(160deg, #ffea80, #ffd53e 60%, #ffbf05);
@@ -96,18 +97,23 @@
   display: flex;
   align-items: center;
 }
+/* Diğer menülerdeki .clay-back ile aynı ölçü ve kabartma. */
 .evboard .evback {
-  left: max(2cqw, var(--sal) + .8cqw);
-  --radius: 5cqh 5.6cqh 4.9cqh 5.3cqh;
-  width: max(68px,10.5cqw);
-  gap: .35em;
+  top: 2.65cqh;
+  left: max(2cqw, var(--sal) + 1cqw, var(--sar) + 1cqw);
+  height: 9.7cqh;
+  min-width: 11cqw;
+  padding-inline: 1.6cqw;
   justify-content: center;
+  border-radius: 6cqh;
+  background: var(--evgrain), var(--face);
+  --relief: inset .16cqh .32cqh .45cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
+    0 .6cqh .15cqh var(--edge), 0 1.25cqh 1.1cqh var(--shade);
+  font-size: min(2.4cqw,4.8cqh);
+  text-shadow: 0 .14cqh .1cqh #fffd;
 }
-.evback i {
-  width: 1em;
-  height: .9em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath d='M13 4L3 14l10 10M4 14h24' fill='none' stroke='%2348200e' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
-}
+#events .evback:active { transform: translateY(.4cqh) scale(.98,.96); }
+.evback i::before { content: "➜"; display: block; transform: rotate(180deg); margin-right: .35em; font: 900 1.1em/1 sans-serif; }
 .evbadge { right: max(2.6cqw, var(--sar) + 1cqw); }
 .evbadge > * {
   --radius: 6cqh 5cqh 5.6cqh 5cqh;
