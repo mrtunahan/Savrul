@@ -26,10 +26,10 @@ Yatay görseller App Store'da yatay gösterilir; arama sonuçlarında yalnız 1.
 Hamur kahramanlarla kapışma
 ```
 
-**Promotional Text** (123/170)
+**Promotional Text** (142/170)
 
 ```
-Yeni: haftalık global sıralama, takım maçı, Tepenin Kralı ve Coin avı! Hamur kahramanını yoğur, rakiplerini arenadan savur.
+Yeni: Hamur Ligi! Botlara karşı lig maçları oyna, rütbe atla ve sezon ödülünü kap. Yere çakma, hamur yumruğu ve yeni eşyalar da seni bekliyor.
 ```
 
 **Keywords** (96/100)
@@ -38,7 +38,7 @@ Yeni: haftalık global sıralama, takım maçı, Tepenin Kralı ve Coin avı! Ha
 hamur,arena,dövüş,platform,parti,arkadaş,çok oyunculu,kapışma,bot,sıralama,takım,eğlenceli,komik
 ```
 
-**Description** (2073/4000)
+**Description** (2577/4000)
 
 ```
 Hamurdan yapılmış kahramanlar, rengârenk arenalar ve bol savrulma! Savrul!, rakiplerini platformdan düşürmeye çalıştığın neşeli bir parti kapışması.
@@ -54,6 +54,12 @@ OYUN MODLARI
 • Aynı cihazda 2 oyuncu: Tek ekranda yan yana oyna.
 • Kamp Alanı: 15 bölüm, her bölümde 3 yıldız ve ödüller.
 • Eğitim: Hamleleri birkaç dakikada öğren.
+
+HAMUR LİGİ
+5. seviyede açılır. Botlara karşı lig maçları kazan, 7 rütbede yüksel. Üst rütbelerde harita yasakla, duruşunu seç ve 3 raundluk maçlar oyna. Sezon her ay yenilenir, rütbene göre Hamur Coin kazanırsın.
+
+HAMLELER VE EŞYALAR
+Basılı tutup hamur yumruğunu şişir, havadan yere çak, boş silahını fırlat ya da tam zamanında kalkan açıp rakibini sersemlet. Sandıklardan zıplayan bomba, hamur gülle ve hamur yardımcısı çıkabilir.
 
 GLOBAL SIRALAMA
 Botlara karşı oynadığın Hızlı Oyna ve Özel Maç'larda en çok savuran ol. Kolay, Orta ve Zor için ayrı haftalık ve tüm zamanlar listeleri var. Hesap açmana gerek yok; profil adınla görünürsün.
@@ -92,10 +98,10 @@ Gizlilik politikası: https://oyun.dolcefarniente.com.tr/gizlilik.html
 Clay brawler party game
 ```
 
-**Promotional Text** (135/170)
+**Promotional Text** (141/170)
 
 ```
-New: weekly global leaderboard, team matches, King of the Hill and Coin hunt! Shape your clay hero and fling your rivals off the arena.
+New: Clay League! Play ranked matches against bots, climb the ranks and claim season rewards. Plus ground pounds, clay punches and new items.
 ```
 
 **Keywords** (94/100)
@@ -104,7 +110,7 @@ New: weekly global leaderboard, team matches, King of the Hill and Coin hunt! Sh
 clay,arena,brawl,platform,party,friends,multiplayer,knockout,bots,leaderboard,team,funny,smash
 ```
 
-**Description** (2095/4000)
+**Description** (2633/4000)
 
 ```
 Clay heroes, colorful arenas and lots of flying! Savrul! is a cheerful party brawler where you knock your rivals off the stage.
@@ -120,6 +126,12 @@ GAME MODES
 • Two players on one device: Play side by side on a single screen.
 • Camp: 15 stages, each with 3 stars and rewards.
 • Tutorial: Learn the moves in a few minutes.
+
+CLAY LEAGUE
+Unlocks at level 5. Win league matches against bots and climb through 7 ranks. At higher ranks you ban maps, draft your stance and play best-of-3 matches. The season renews every month and pays Hamur Coins based on your rank.
+
+MOVES AND ITEMS
+Hold to charge a clay punch, ground pound from the air, throw your empty weapon, or raise your shield at the perfect moment to stun your rival. Crates can drop a bouncing bomb, a clay cannonball or a clay helper.
 
 GLOBAL LEADERBOARD
 Be the top flinger in Quick Play and Custom Matches against bots. Easy, Medium and Hard each have their own weekly and all-time lists. No account needed; you appear with your profile name.
@@ -158,10 +170,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 معارك الصلصال مع الأصدقاء
 ```
 
-**Promotional Text** (110/170)
+**Promotional Text** (132/170)
 
 ```
-جديد: ترتيب عالمي أسبوعي، مباريات فرق، ملك التلّة وصيد العملات! اصنع بطلك من الصلصال وأطِح بخصومك خارج الساحة.
+جديد: دوري الصلصال! العب مباريات مصنّفة ضد الروبوتات وارتقِ في الرتب واحصل على جوائز الموسم. مع ضربة أرضية ولكمة صلصال وعناصر جديدة.
 ```
 
 **Keywords** (77/100)
@@ -170,7 +182,7 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 صلصال,ساحة,قتال,منصات,حفلة,أصدقاء,متعدد اللاعبين,روبوتات,ترتيب,فريق,مضحك,ممتع
 ```
 
-**Description** (1847/4000)
+**Description** (2328/4000)
 
 ```
 أبطال من الصلصال وساحات ملوّنة والكثير من الطيران! ‏Savrul!‏ لعبة قتال جماعية مرحة تحاول فيها إسقاط خصومك من المنصّة.
@@ -186,6 +198,12 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 • لاعبان على جهاز واحد: العبا جنبًا إلى جنب على شاشة واحدة.
 • المعسكر: 15 مرحلة، لكل مرحلة 3 نجوم وجوائز.
 • التدريب: تعلّم الحركات في دقائق.
+
+دوري الصلصال
+يُفتح في المستوى 5. اربح مباريات الدوري ضد الروبوتات وارتقِ عبر 7 رتب. في الرتب العليا تحظر الخرائط وتختار وضعيتك وتلعب مباريات الأفضل من 3. يتجدد الموسم كل شهر ويمنحك Hamur Coin حسب رتبتك.
+
+الحركات والعناصر
+اضغط مطولًا لشحن لكمة الصلصال، أو نفّذ ضربة أرضية من الجو، أو ارمِ سلاحك الفارغ، أو ارفع الدرع في اللحظة المناسبة لتدوخ خصمك. قد تجد في الصناديق قنبلة قافزة أو قذيفة صلصال أو مساعد الصلصال.
 
 ترتيب عالمي
 كن الأكثر إطاحةً في اللعب السريع والمباريات المخصّصة ضد الروبوتات. لكل من سهل ومتوسط وصعب قائمة أسبوعية وقائمة لكل الأوقات. لا حاجة إلى حساب؛ تظهر باسم ملفك.
@@ -224,10 +242,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 Bagarre en pâte à modeler
 ```
 
-**Promotional Text** (143/170)
+**Promotional Text** (149/170)
 
 ```
-Nouveau : classement mondial de la semaine, matchs en équipes, Roi de la colline et Chasse aux pièces ! Façonne ton héros et éjecte tes rivaux.
+Nouveau : la Ligue Pâte ! Affronte les bots en matchs classés, grimpe les rangs et gagne des récompenses de saison. Avec de nouveaux coups et objets.
 ```
 
 **Keywords** (92/100)
@@ -236,7 +254,7 @@ Nouveau : classement mondial de la semaine, matchs en équipes, Roi de la collin
 pâte,arène,combat,plateforme,fête,amis,multijoueur,bots,classement,équipe,drôle,baston,party
 ```
 
-**Description** (2402/4000)
+**Description** (3030/4000)
 
 ```
 Des héros en pâte à modeler, des arènes colorées et beaucoup de vols planés ! Savrul! est un jeu de bagarre festif où tu dois éjecter tes rivaux de la plateforme.
@@ -252,6 +270,12 @@ MODES DE JEU
 • Deux joueurs sur un appareil : jouez côte à côte sur le même écran.
 • Camp : 15 défis, chacun avec 3 étoiles et des récompenses.
 • Tutoriel : apprends les mouvements en quelques minutes.
+
+LIGUE PÂTE
+Débloquée au niveau 5. Gagne des matchs de ligue contre les bots et grimpe 7 rangs. Aux rangs élevés, tu bannis des cartes, choisis ta posture et joues au meilleur des 3 manches. La saison se renouvelle chaque mois et rapporte des Hamur Coins selon ton rang.
+
+COUPS ET OBJETS
+Maintiens pour charger le poing de pâte, écrase-toi au sol depuis les airs, lance ton arme vide ou lève ton bouclier au moment parfait pour étourdir ton rival. Les caisses peuvent contenir une bombe rebondissante, un boulet de pâte ou un assistant en pâte.
 
 CLASSEMENT MONDIAL
 Deviens le meilleur lanceur en Partie rapide et en Match perso contre les bots. Facile, Moyen et Difficile ont chacun leur classement de la semaine et de tous les temps. Pas de compte nécessaire : tu apparais avec ton nom de profil.
@@ -290,10 +314,10 @@ Politique de confidentialité: https://oyun.dolcefarniente.com.tr/gizlilik-fr.ht
 Peleas de plastilina
 ```
 
-**Promotional Text** (155/170)
+**Promotional Text** (146/170)
 
 ```
-Novedad: clasificación mundial semanal, partidas por equipos, Rey de la colina y Caza de monedas. ¡Moldea tu héroe y lanza a tus rivales fuera de la arena!
+Novedad: ¡Liga Plastilina! Juega partidas clasificatorias contra bots, sube de rango y gana premios de temporada. Además, golpes y objetos nuevos.
 ```
 
 **Keywords** (98/100)
@@ -302,7 +326,7 @@ Novedad: clasificación mundial semanal, partidas por equipos, Rey de la colina 
 plastilina,arena,pelea,plataformas,fiesta,amigos,multijugador,bots,clasificación,equipos,divertido
 ```
 
-**Description** (2311/4000)
+**Description** (2929/4000)
 
 ```
 ¡Héroes de plastilina, arenas llenas de color y muchos vuelos! Savrul! es un juego de peleas festivo en el que tienes que sacar a tus rivales de la plataforma.
@@ -318,6 +342,12 @@ MODOS DE JUEGO
 • Dos jugadores en un dispositivo: jugad lado a lado en la misma pantalla.
 • Campamento: 15 desafíos, cada uno con 3 estrellas y premios.
 • Tutorial: aprende los movimientos en pocos minutos.
+
+LIGA PLASTILINA
+Se desbloquea en el nivel 5. Gana partidas de liga contra bots y sube por 7 rangos. En los rangos altos vetas mapas, eliges tu postura y juegas al mejor de 3 rondas. La temporada se renueva cada mes y te da Hamur Coins según tu rango.
+
+GOLPES Y OBJETOS
+Mantén pulsado para cargar el puñetazo de plastilina, golpea el suelo desde el aire, lanza tu arma vacía o levanta el escudo en el momento perfecto para aturdir a tu rival. En las cajas puede haber una bomba saltarina, una bala de plastilina o un ayudante de plastilina.
 
 CLASIFICACIÓN MUNDIAL
 Conviértete en quien más lanza en Juego rápido y Partida libre contra bots. Fácil, Media y Difícil tienen su propia lista semanal e histórica. No necesitas cuenta: apareces con tu nombre de perfil.
@@ -409,9 +439,11 @@ How to review:
 - Online mode ("Online") needs two devices: create a room on one device and enter the room code (or open the invite link) on the other. Our own matchmaking and relay server is used.
 
 Leaderboard (user-visible names):
-- Quick Play and Custom Match results against bots are sent to a weekly and all-time leaderboard on our own server (Main menu > "Ranking" plaque). Players appear with their profile name; no account is created.
+- Quick Play and Custom Match results against bots are sent to a weekly and all-time leaderboard on our own server (Main menu > "Clay League" > "KO ranking"). Players appear with their profile name; no account is created.
 - Offensive names are blocked by a profanity filter in 5 languages, both when the name is set and on the server.
-- Every row has a flag button: "Report and hide" reports the name and hides that player for the reporter immediately. A name reported by 3 different players is hidden automatically until reviewed.
+- The Clay League (Main menu > "Clay League" plaque) is a monthly ranked ladder played only against bots. Matches unlock at player level 5, but the league list is visible from the start. There is no wagering; season rewards are the in-game soft currency.
+- The KO leaderboard opens from the "KO ranking" button on the league screen.
+- Every row on both lists has a flag button: "Report and hide" reports the name and hides that player for the reporter immediately. A name reported by 3 different players is hidden automatically until reviewed.
 - We review reports daily and can hide, ban or remove any player from the server.
 - "Show me on the leaderboard" can be turned off at any time; this deletes the player's record from the server.
 - Contact: tunahankorkmaz6@gmail.com
@@ -424,6 +456,6 @@ Sıralama yüzünden App Privacy sayfasına şunlar eklenmeli (Data Not Linked t
 
 - **Contact Info > Name**: oyuncu adı (sıralamada görünen profil adı). Amaç: App Functionality.
 - **Identifiers > User ID**: cihazda üretilen rastgele oyuncu kimliği. Amaç: App Functionality.
-- **Usage Data > Product Interaction** ya da **Other Data > Gameplay Content**: KO sayıları. Amaç: App Functionality.
+- **Usage Data > Product Interaction** ya da **Other Data > Gameplay Content**: KO sayıları ve lig puanı. Amaç: App Functionality.
 
 Mevcut reklam (AdMob) ve satın alma (RevenueCat) beyanları aynen kalır.

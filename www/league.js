@@ -176,17 +176,20 @@ window.SavrulLeague = (() => {
   function list(j) {
     const ol = $('#lgList');
     ol.replaceChildren();
-    for (const r of j.rows || []) {
+    const all = j.rows || [];
+    for (const r of all) {
+      if (!r.me && RK().isBlocked(r.p)) continue;
       const T = R.tierOf(r.lp), row = mk('li', 'rk-row lg-row' + (r.me ? ' me' : '') + (r.r <= 3 ? ' top' + r.r : ''));
       const nm = mk('span', 'rk-n'), nb = mk('bdi', '', r.n); nb.setAttribute('translate', 'no'); nm.append(nb);
       if (r.me) nm.append(' ', mk('small', 'rk-you', '(sen)'));
       const dot = mk('i', 'lg-dot'); dot.style.setProperty('--tc', T.color);
       row.append(mk('b', 'rk-r', String(r.r)), nm, mk('span', 'lg-tl', T.label), mk('span', 'rk-s', r.lp + ' LP'));
       row.prepend(dot);
+      if (!r.me) row.append(RK().flag(row, r));
       ol.append(row);
     }
     if (ol.childElementCount) { setState('list'); ol.scrollTop = 0; }
-    else setState('empty', 'Bu sezon henüz kimse yok. İlk sen ol!');
+    else setState('empty', all.length ? 'Tüm oyuncular gizli.' : 'Bu sezon henüz kimse yok. İlk sen ol!');
   }
   async function claim() {
     const b = $('#lgClaimB');

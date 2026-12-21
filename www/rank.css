@@ -187,18 +187,18 @@
 .rk-n bdi { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .rk-you { color:#7513b0; flex:none; }
 .rk-s { white-space:nowrap; border-radius:1.3em; background:#fffbefbb; padding:.22em .65em; }
-#rankBox .rk-flag {
+:is(#rankBox,#lgBox) .rk-flag {
   width:100%; align-self:stretch; box-shadow:none; background:none; text-shadow:none;
   font:700 1.15em/1 system-ui,sans-serif; color:#8d451e;
 }
-#rankBox .rk-flag:is(:focus-visible,:active) { background:#fff7; color:#bf1f10; }
+:is(#rankBox,#lgBox) .rk-flag:is(:focus-visible,:active) { background:#fff7; color:#bf1f10; }
 .rk-row.ask { grid-template-columns:minmax(0,1fr) auto auto; padding-inline:.6em; }
 .rk-q { font-size:.85em; overflow-wrap:anywhere; }
 .rk-row:not(.ask) .rk-q { grid-column:1/-1; padding:.6em; }
-#rankBox :is(.rk-yes,.rk-no) {
+:is(#rankBox,#lgBox) :is(.rk-yes,.rk-no) {
   --tint:var(--face); --edge:#cb924a; padding:.4em .9em; font-size:.85em; min-height:max(32px,2.6em);
 }
-#rankBox :is(.rk-yes,#rankRetry) {
+:is(#rankBox,#lgBox) :is(.rk-yes,#rankRetry) {
   --tint:linear-gradient(165deg,#ff7260,#ed3338 62%,#d8201a); --edge:#9b160d;
   color:white; text-shadow:0 .1em .08em #962115;
 }

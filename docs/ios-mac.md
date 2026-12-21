@@ -59,3 +59,7 @@ iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çal
 ## Sürüm 1.1
 - 1.0 yayında; proje artık **Version 1.1**, **Build 3**. Adım adım liste ve 5 dilde
   "What's New" metinleri: `docs/magaza/surum-1.1.md`.
+
+## Sürüm 1.2
+- 1.1 yayında; proje artık **Version 1.2**, **Build 4**. Adım adım liste, telefonda kontrol listesi ve
+  5 dilde "What's New" metinleri: `docs/magaza/surum-1.2.md`.

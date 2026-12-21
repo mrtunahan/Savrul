@@ -3,7 +3,7 @@
 #lgBox:not([open]) { display:none; }
 #lgBox p, #lgBox h3, #lgBox ul { margin:0; }
 #lgBox :where(button:not(.clay-back,.lg-ko)) { min-height:0; padding:0; font:inherit; color:inherit; border:0; }
-#lgBox :is(.lg-card,.lg-top,.lg-claim button,.lg-play,#lgRetry,#lgJoin,.lg-map,.lg-stance,#lgPickBack,.rk-row) {
+#lgBox :is(.lg-card,.lg-top,.lg-claim button,.lg-play,#lgRetry,#lgJoin,.lg-map,.lg-stance,#lgPickBack,.rk-row,.rk-yes,.rk-no) {
   background:var(--evgrain),var(--tint,var(--face));
   border-radius:var(--round,1em);
   box-shadow:inset .08em .13em .14em #fff9, inset 0 -.21em .25em #8333071a,
@@ -64,7 +64,8 @@
 #lgBox :is(#lgRetry,#lgJoin) { --round:2em; min-height:2.4em; padding:0 2em; --tint:linear-gradient(165deg,#ff7260,#ed3338 62%,#d8201a); --edge:#9b160d; color:#fff; text-shadow:0 .1em .08em #962115; }
 #lgBox #lgJoin { --tint:linear-gradient(165deg,#9ee154,#57ad31); --edge:#2f7a14; text-shadow:0 .1em .08em #2b6a10; }
 .lg-list { flex:1; --visible:5; }
-#lgBox .lg-row { grid-template-columns:auto auto minmax(0,1fr) auto auto; font-size:.86em; }
+#lgBox .lg-row { font-size:.86em; }
+#lgBox .lg-row:not(.ask) { grid-template-columns:auto auto minmax(0,1fr) auto auto 1.9em; }
 .lg-dot { width:.95em; height:.95em; border-radius:50%; flex:none; --tc:#e9a86b; background:radial-gradient(circle at 35% 30%,#fffa 0 18%,var(--tc) 45%); box-shadow:0 .08em 0 #5a250a55; }
 .lg-tl { font-size:.78em; color:#7a4310; white-space:nowrap; }
 

@@ -250,13 +250,16 @@ window.SavrulRank = (() => {
     const li = mk('li', 'rk-row' + (r.me ? ' me' : '') + (r.r <= 3 ? ' top' + r.r : ''));
     const nm = mk('span', 'rk-n'), nb = mk('bdi', '', r.n); nb.setAttribute('translate', 'no'); nm.append(nb); if (r.me) nm.append(' ', mk('small', 'rk-you', '(sen)'));
     li.append(mk('b', 'rk-r', String(r.r)), mascot(r.r), nm, mk('span', 'rk-s', r.s + ' KO'));
-    if (!r.me) {
-      const f = mk('button', 'rk-flag', '⚑'); f.type = 'button'; f.setAttribute('aria-label', 'Şikâyet et: ' + r.n);
-      f.addEventListener('click', () => askReport(li, r));
-      li.append(f);
-    }
+    if (!r.me) li.append(flag(li, r));
     return li;
   }
+  // Başkalarının adını gösteren her listede (sıralama ve lig) aynı şikâyet düğmesi.
+  function flag(li, r) {
+    const f = mk('button', 'rk-flag', '⚑'); f.type = 'button'; f.setAttribute('aria-label', 'Şikâyet et: ' + r.n);
+    f.addEventListener('click', () => askReport(li, r));
+    return f;
+  }
+  const isBlocked = p => blocked.includes(p);
   function askReport(li, r) {
     const old = [...li.childNodes];
     li.textContent = ''; li.classList.add('ask');
@@ -268,11 +271,11 @@ window.SavrulRank = (() => {
       yes.disabled = no.disabled = true;
       let ok = false;
       if (!blocked.includes(r.p)) { blocked.push(r.p); saveBlocked(); }
-      if (li.isConnected && r.r <= 3) { const img = box.querySelector('#rankPodium [data-place="' + r.r + '"]'); if (img) img.hidden = true; }
+      if (box && box.contains(li) && r.r <= 3) { const img = box.querySelector('#rankPodium [data-place="' + r.r + '"]'); if (img) img.hidden = true; }
       cache.clear();
       try { const who = await me(); if (who) { await call('POST', '/report', { ...who, p: r.p }); ok = true; } } catch (e) {}
       li.textContent = ''; li.classList.remove('ask');
-      updateUnblock();
+      if (box) updateUnblock();
       li.append(mk('span', 'rk-q', ok ? 'Teşekkürler, inceleyeceğiz. Bu ismi artık görmeyeceksin.' : st.off ? 'Bu ismi artık görmeyeceksin. Şikâyet için sıralamada görünmen gerekir.' : 'Bu ismi artık görmeyeceksin. Şikâyet gönderilemedi, sonra tekrar dene.'));
     });
   }
@@ -296,5 +299,5 @@ window.SavrulRank = (() => {
   const enable = () => { if (st.off) { st = { off: false }; save(st); } };
   const authFail = () => reset();
 
-  return { start, finish, cancel, open, who, call, enable, authFail, syncName, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
+  return { start, finish, cancel, open, who, call, enable, authFail, syncName, flag, isBlocked, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
 })();
