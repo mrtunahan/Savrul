@@ -39,7 +39,7 @@ cd ~/savrul && git pull --ff-only
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin savrul
 ```
 ```bash
-sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/www/name-filter.js /opt/savrul-signal/
+sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/www/name-filter.js ~/savrul/www/league-rules.js /opt/savrul-signal/
 ```
 ```bash
 cd /opt/savrul-signal && sudo npm ci --omit=dev
@@ -114,7 +114,7 @@ cd ~/savrul && ./deploy/web-deploy.sh
 ## Bakım
 - Durum: `systemctl status savrul-signal coturn`
 - Günlük: `journalctl -u savrul-signal -n 50` ve `journalctl -u coturn -n 50`
-- Güncelleme (server.js, rank.js veya name-filter.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
+- Güncelleme (server.js, rank.js veya name-filter.js veya league-rules.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
 - Sıralama yedeği: `sudo cp /var/lib/savrul-signal/rank.json ~/rank-yedek.json`
 
 ## Sıralama yönetimi (isim kaldırma)

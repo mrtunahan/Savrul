@@ -280,14 +280,14 @@ function startDemo(){demo=true;PC=COL.slice();tut=null;game={kind:'demo',lvl:0,s
  cam.x=W/2;cam.y=H/2;cam.z=1;applyCam()}
 const stat=(n,p)=>{try{window.SavrulStats?.track(n,p)}catch(e){}};
 function startGame(kind,lvl,opts){audio();demo=false;stat('match_start',{kind,rule:(kind==='quick'||kind==='custom')&&cfg.rule||'ffa',bots:kind==='quick'||kind==='custom'?cfg.bots:0,two:kind!=='camp'&&kind!=='train'&&kind!=='tut'&&cfg.mode==='2p'});PC=COL.slice();$('intro').hidden=true;$('cf').textContent='';
- const L=kind==='camp'?CAMP[lvl]:{},isTut=kind==='tut',isTrain=kind==='train',tp=kind!=='camp'&&!isTut&&!isTrain&&cfg.mode==='2p';
- game={kind,lvl:lvl||0,speed:L.speed||1,knock:L.knock||1,wp:L.wp||'pistol',inf:!!L.wp,noCrate:!!L.wp||isTut||isTrain,diff:kind==='camp'?L.diff:cfg.diff,
-  time:kind==='quick'||kind==='custom'?cfg.time:0,noEv:(kind==='quick'||kind==='custom')&&cfg.ev===0,clock:0,timeout:false,
+ const L=kind==='camp'?CAMP[lvl]:{},isTut=kind==='tut',isTrain=kind==='train',LG=kind==='league'?opts:null,tp=kind!=='camp'&&!LG&&!isTut&&!isTrain&&cfg.mode==='2p';
+ game={kind,lvl:lvl||0,speed:L.speed||1,knock:L.knock||1,wp:L.wp||'pistol',inf:!!L.wp,noCrate:!!L.wp||isTut||isTrain,diff:kind==='camp'?L.diff:LG?LG.fmt.bot.diff:cfg.diff,
+  time:LG?LG.fmt.time:kind==='quick'||kind==='custom'?cfg.time:0,noEv:(kind==='quick'||kind==='custom')&&cfg.ev===0,clock:0,timeout:false,
   upgrades:!tp&&(kind==='quick'||kind==='custom'||isTrain),rule:kind==='camp'?(L.rule||'ffa'):(kind==='quick'||kind==='custom')&&RULES.includes(cfg.rule)?cfg.rule:'ffa'};
  G=G0*(L.grav||1);
- const mi=kind==='camp'?L.map:isTut||isTrain?0:cfg.map;
+ const mi=kind==='camp'?L.map:LG?LG.map:isTut||isTrain?0:cfg.map;
  buildMap(MAPS[mi]?mi:Math.floor(Math.random()*MAPS.length));
- const lives=isTut||isTrain||scoreMode()?99:kind==='camp'?(L.lives||3):cfg.lives,n=rule()==='team'?4:isTut?2:isTrain?3:tp?2:1+(kind==='camp'?L.bots:cfg.bots);
+ const lives=isTut||isTrain||scoreMode()?99:LG?LG.fmt.lives:kind==='camp'?(L.lives||3):cfg.lives,n=LG?2:rule()==='team'?4:isTut?2:isTrain?3:tp?2:1+(kind==='camp'?L.bots:cfg.bots);
  const sx=n===2?[W/2-220,W/2+220]:[W/2-240,W/2+240,W/2-80,W/2+80],un=unlocked();
  P=Array.from({length:n},(_,i)=>mkP(i,sx[i],{human:i===0||(tp&&i===1),...((i===0||tp&&i===1)?workshop.snapshot(i,game.upgrades):{}),dummy:(isTut||isTrain)&&i>0,dmg:isTut&&i===1?70:0,lives,wp:game.wp,
   ...(isTrain&&i>0?{nm:'Kukla '+i}:{}),
@@ -296,6 +296,8 @@ function startGame(kind,lvl,opts){audio();demo=false;stat('match_start',{kind,ru
  if(window.SavrulRank){if((kind==='quick'||kind==='custom')&&!tp)SavrulRank.start({diff:game.diff,foes:rule()==='team'?2:n-1,lives});else SavrulRank.cancel()}
  if(!isTut&&!isTrain)for(const p of P)if(p.human)p.st=STANCE[cfg.stance]||null;
  if(isTrain){trainOpts=opts||trainOpts||{};trainSetup(P[0],trainOpts)}else if(!isTut)givePersonalities();
+ // Hamur Ligi: eşit hamur (atölye yükseltmesi yok), duruşlar seçimden, bot gücü rütbeden.
+ game.lg=LG;if(LG){P[0].st=STANCE[LG.st0]||null;P[1].st=STANCE[LG.st1]||null;P[1].ai.sk=LG.fmt.bot.sk}
  for(const p of P){p.guardPlus=.1*AB(p,'guard');p.guardCut=.3*AB(p,'guard');p.jumps=maxJumps(p)}
  resetFx();dailyJustDone=[];cardJust=null;irisT=RM?0:.7;boostNote=isTrain?(boostSummary(P[0])||'kuklaları düşür, silahları dene'):game.upgrades?boostSummary(P[0]):null;
  tut=isTut?{step:0,moved:0,shots:0,done:0}:null;
@@ -1847,6 +1849,9 @@ function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='onli
  if(window.SavrulRank&&(game.kind==='quick'||game.kind==='custom')&&!two())SavrulRank.finish(P[0].ko|0,onCfg.nm).then(r=>{if(r&&r.week&&state==='over')rankNote('Haftalık sıralama #'+r.week.rank+' · '+SavrulRank.DIFF_N[r.diff]);rankTag()});
  if(dailyJustDone.length)endNote('','Günlük görev tamam: '+dailyJustDone.join(' · ')+' · Seri: '+prog.streak.n+' gün');
  cardNote();
+ if(game.kind==='league'&&window.SavrulLeague)SavrulLeague.ended(youWon,{again,note:(b,s)=>{if(state!=='over')return;endNote(b,'');const e=$('eD').querySelector('small');e.textContent=s+(e.textContent?' · '+e.textContent:'')},onNote:fn=>{$('eD').onclick=fn},
+  pill:(t,c,up)=>{if(state!=='over')return;const e=$('eR'),d=mk('i','lg-dot');d.style.setProperty('--tc',c||'#e9a86b');e.replaceChildren(d,mk('b','',t));e.hidden=false;if(up)confetti($('endConfetti'));rankTag()}});
+ if(game.kind==='league'&&window.SavrulLeague?.active())$('menuB').textContent='Maçtan çekil';
  const order=P.slice().sort((a,b)=>(b===w)-(a===w)||(r==='team'?(teamOf(b)===wt)-(teamOf(a)===wt):0)||(scoreMode()?b.score-a.score:0)||b.ko-a.ko||a.falls-b.falls);podium(order);
  const nm=p=>(p.human&&!two()?'Sen':pname(p))+(scoreMode()?' · '+Math.floor(p.score)+(r==='coin'?' coin':' puan'):r==='team'?' · '+TEAM_N[teamOf(p)]:PERS[p.ai&&p.ai.pers]?' · '+PERS[p.ai.pers].n:'');
  endRows(order,p=>p.human&&!two(),nm);
@@ -1941,7 +1946,7 @@ function endBadges(nm){
   add('Hiç düşmeyen',clean.map(nm).join(', '),'safe');
 }
 function star2(g,x,y,R1,R2,c){g.fillStyle=c;g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R2:R1;g[k?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke()}
-function pause(){if(!['play','count','ending'].includes(state))return;clearInput();if(game.kind==='online'){$('restart').hidden=true;$('quit').textContent='Odadan çık';$('pause').hidden=false;return}$('restart').hidden=false;$('quit').textContent=game.kind==='train'?'Atölyeye dön':'Menü';saved=state;state='paused';$('pause').hidden=false}
+function pause(){if(!['play','count','ending'].includes(state))return;clearInput();if(game.kind==='online'){$('restart').hidden=true;$('quit').textContent='Odadan çık';$('pause').hidden=false;return}$('restart').hidden=game.kind==='league';$('quit').textContent=game.kind==='train'?'Atölyeye dön':game.kind==='league'?'Maçtan çekil':'Menü';saved=state;state='paused';$('pause').hidden=false}
 const SCREENS=['menu','tutorial','custom','camp','set','atelier','events','online','profile','pause','end'];
 let menuOpen=false;
 function hideAll(){for(const d of ['endReceipt','walletInfo','loginCal'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
@@ -1998,7 +2003,7 @@ function confetti(box=$('cf')){
 $('pz').addEventListener('click',pause);
 $('res').addEventListener('click',()=>{$('pause').hidden=true;if(game.kind==='online')return;if(saved==='ending'){state='ending'}else{state='count';stT=3;sfx.beep()}});
 $('restart').addEventListener('click',()=>startGame(game.kind,game.lvl));
-$('quit').addEventListener('click',()=>{if(game.kind==='online'){$('pause').hidden=true;onlineLeave();return}if(game.kind==='train'){backToAtelier();return}show('menu')});
+$('quit').addEventListener('click',()=>{if(game.kind==='online'){$('pause').hidden=true;onlineLeave();return}if(game.kind==='league')window.SavrulLeague?.leave();if(game.kind==='train'){backToAtelier();return}show('menu')});
 function backToAtelier(){audio();show('atelier');window.SavrulAtelier.open(cheer)}
 for(const [id,toy] of Object.entries(WP)){
  const button=document.createElement('button');button.type='button';button.dataset.w=id;button.setAttribute('aria-label',toy.n);
@@ -2007,13 +2012,17 @@ for(const [id,toy] of Object.entries(WP)){
 $('trainBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||game.kind!=='train')return;b.blur();
  if(b.dataset.w){const p=P[0];if(!p)return;p.wp0=b.dataset.w;equip(p,b.dataset.w);sfx.step();buzz(15);return}
  if(b.id==='trainEnd')backToAtelier()});
-window.SavrulGame={train:o=>startGame('train',0,o)};$('menuB').addEventListener('click',()=>show('menu'));
+window.SavrulGame={train:o=>startGame('train',0,o),
+ league:o=>startGame('league',0,o),level:()=>levelOf(prog.xp||0).l,credit:(id,n)=>coinCredit(id,n),name:()=>onCfg.nm,tag:()=>rankTag(),
+ maps:()=>MAPS.map((m,i)=>({i,n:m.n,bg:m.bg})),thumb:(el,bg)=>arenaThumb(el,bg)};
+$('menuB').addEventListener('click',()=>{if(game&&game.kind==='league')window.SavrulLeague?.leave();show('menu')});
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));
 $('toCamp').addEventListener('click',()=>{audio();openBook()});$('toCustom').addEventListener('click',()=>{audio();show('custom')});
 $('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});
-$('toRank').addEventListener('click',()=>{audio();SavrulRank.open(cfg.diff)});
+$('toRank').addEventListener('click',()=>{audio();if(window.SavrulLeague)SavrulLeague.open();else SavrulRank.open(cfg.diff)});
 // Menüdeki plakette bu haftaki son sıran (Türkiye saatiyle pazartesi yenilenir).
 function rankTag(){const l=window.SavrulRank?.last,t=$('rankTag');if(!t)return;const d=new Date(Date.now()+108e5),ws=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-(d.getUTCDay()+6)%7)-108e5;
+ const lg=window.SavrulLeague?.tag()||'';if(lg){t.textContent=lg;t.hidden=false;return}
  const ok=l&&l.week&&l.at>=ws&&!SavrulRank.off;t.textContent=ok?'#'+l.week.rank+' · '+SavrulRank.DIFF_N[l.diff]:'';t.hidden=!ok}
 rankTag();$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
 $('toAtelier').addEventListener('click',()=>{

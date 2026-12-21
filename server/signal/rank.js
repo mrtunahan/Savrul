@@ -13,6 +13,8 @@ const path = require('path');
 const express = require('express');
 // İsim filtresi oyunla ortak dosyadır (www/name-filter.js); sunucuya kurulurken yanına kopyalanır.
 const nameFilter = (() => { try { return require('./name-filter.js'); } catch (e) { return require('../../www/name-filter.js'); } })();
+// Hamur Ligi kuralları da oyunla ortaktır (www/league-rules.js).
+const rules = (() => { try { return require('./league-rules.js'); } catch (e) { return require('../../www/league-rules.js'); } })();
 
 const LIMITS = {
   minSecs: 8,          // bundan kısa maç sayılmaz
@@ -44,7 +46,9 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   if (file && fs.existsSync(file)) {
     try { db = Object.assign(db, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) { console.error('rank: kayıt okunamadı', e.message); }
   }
+  db.league = db.league || { season: null, p: {}, prev: {} };
   const tickets = new Map();
+  const ltickets = new Map();
   const buckets = new Map();
   let dirty = false, timer = null, sorted = new Map();
 
@@ -73,6 +77,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     const t = now();
     for (const [k, b] of buckets) if (t - b.t > 864e5) buckets.delete(k);
     for (const [k, v] of tickets) if (t - v.t0 > LIMITS.ticketTtl * 1000) tickets.delete(k);
+    for (const [k, v] of ltickets) if (t - v.t0 > LIMITS.ticketTtl * 1000) ltickets.delete(k);
   }, 600e3);
   sweep.unref?.();
 
@@ -208,10 +213,113 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
 
   function removePlayer(id) {
     delete db.players[id];
+    delete db.league.p[id]; delete db.league.prev[id];
+    for (const [k, v] of ltickets) if (v.id === id) ltickets.delete(k);
     for (const d of DIFFS) { delete db.all[d][id]; for (const w of Object.values(db.weeks)) delete w[d][id]; }
     for (const [k, v] of tickets) if (v.id === id) tickets.delete(k);
     touch();
   }
+
+  /* ---------- Hamur Ligi: botlara karşı dereceli, aylık sezon ---------- */
+  // Sezon değişince: herkes 2 kademe düşer, geçen sezonun sonucu ödül için saklanır,
+  // en iyi puana dönene kadar galibiyetler %10 hızlanır.
+  function league() {
+    const L = db.league, k = rules.seasonKey(now());
+    if (L.season !== k) {
+      if (L.season) {
+        const prev = {}, next = {};
+        for (const [id, s] of Object.entries(L.p)) {
+          if (s.games > 0) prev[id] = { season: L.season, lp: s.lp, peak: s.peak };
+          if (s.games > 0 || s.lp > 0) next[id] = { lp: rules.resetLp(s.lp), peak: 0, games: 0, wins: 0, boostTo: rules.boostTarget(Math.max(s.peak || 0, s.lp)) };
+        }
+        L.prev = prev; L.p = next;
+      }
+      L.season = k; touch();
+    }
+    return L;
+  }
+  const lrec = id => league().p[id] || (league().p[id] = { lp: 0, peak: 0, games: 0, wins: 0, boostTo: 0 });
+  function lboard() {
+    const key = 'league' + league().season;
+    let list = sorted.get(key);
+    if (!list) {
+      list = Object.entries(league().p).filter(([id, s]) => s.games > 0 && db.players[id] && !db.players[id].banned)
+        .sort((a, b) => b[1].lp - a[1].lp || (a[0] < b[0] ? -1 : 1)).map(([id, s]) => [id, s.lp]);
+      sorted.set(key, list);
+    }
+    return list;
+  }
+  function lplace(id) { const list = lboard(), i = list.findIndex(e => e[0] === id); return i < 0 ? null : { rank: i + 1, lp: list[i][1] }; }
+  // Sonucu uygula; maç sayılır.
+  function lapply(id, bo, w, l) {
+    const s = lrec(id), before = s.lp, boosted = w > l && s.lp < (s.boostTo || 0);
+    const d = rules.delta({ lp: s.lp, bo, w, l, boostTo: s.boostTo || 0 });
+    s.lp = Math.max(0, s.lp + d); s.peak = Math.max(s.peak || 0, s.lp); s.games++; if (w > l) s.wins++;
+    touch();
+    return { before, after: s.lp, delta: d, boosted };
+  }
+  function lstate(id) {
+    const L = league(), s = L.p[id] || { lp: 0, peak: 0, games: 0, wins: 0, boostTo: 0 }, pv = L.prev[id];
+    return { season: L.season, end: rules.seasonEnd(now()), lp: s.lp, peak: s.peak, games: s.games, wins: s.wins, boostTo: s.boostTo || 0,
+      fmt: rules.format(s.lp), place: lplace(id), prev: pv ? { season: pv.season, lp: pv.lp, coins: rules.reward(pv.lp) } : null };
+  }
+
+  api.post('/league/me', (req, res) => {
+    const b = req.body || {}, p = auth(b);
+    if (!p) return res.status(401).json({ error: 'auth' });
+    res.json(lstate(b.id));
+  });
+
+  api.post('/league/start', (req, res) => {
+    const b = req.body || {}, p = auth(b);
+    if (!p) return res.status(401).json({ error: 'auth' });
+    if (p.banned) return res.status(403).json({ error: 'banned' });
+    if (!allow('lstart:' + b.id, LIMITS.startsPerHour, 3600e3)) return res.status(429).json({ error: 'slow' });
+    // Bitmemiş bilet kalmışsa (oyuncu maçı yarıda bıraktı) yenilgi sayılır.
+    let abandoned = null;
+    for (const [k, v] of ltickets) if (v.id === b.id) {
+      ltickets.delete(k);
+      if ((now() - v.t0) / 1000 >= 20) abandoned = lapply(b.id, v.bo, 0, rules.need(v.bo));
+    }
+    const s = lrec(b.id), fmt = rules.format(s.lp), ticket = rid(18);
+    ltickets.set(ticket, { id: b.id, bo: fmt.bo, t0: now() });
+    touch();
+    res.json({ ticket, fmt, lp: s.lp, boostTo: s.boostTo || 0, abandoned });
+  });
+
+  api.post('/league/finish', (req, res) => {
+    const b = req.body || {}, p = auth(b);
+    if (!p) return res.status(401).json({ error: 'auth' });
+    const tk = ltickets.get(b.ticket);
+    if (!tk || tk.id !== b.id) return res.status(400).json({ error: 'ticket' });
+    const w = int(b.w, 0, 2), l = int(b.l, 0, 2), forfeit = b.forfeit === true, secs = (now() - tk.t0) / 1000;
+    if (w === null || l === null || !rules.validResult(tk.bo, w, l)) return res.status(400).json({ error: 'bad' });
+    if (forfeit && w > l) return res.status(400).json({ error: 'bad' });
+    if (!forfeit && secs < LIMITS.minSecs * (w + l)) return res.status(400).json({ error: 'short' });
+    ltickets.delete(b.ticket);
+    if (secs > LIMITS.ticketTtl) return res.status(400).json({ error: 'ticket' });
+    if (typeof b.name === 'string') {
+      const clean = nameFilter.clean(b.name);
+      if (clean !== p.name) { p.name = clean; if (!p.reviewed) { p.hidden = false; p.rep = []; } touch(); }
+    }
+    const r = p.banned ? { before: 0, after: 0, delta: 0, boosted: false } : lapply(b.id, tk.bo, w, l);
+    res.json({ ok: true, ...r, place: lplace(b.id), fmt: rules.format(r.after) });
+  });
+
+  api.post('/league/claim', (req, res) => {
+    const b = req.body || {}, p = auth(b);
+    if (!p) return res.status(401).json({ error: 'auth' });
+    const L = league(), pv = L.prev[b.id];
+    if (!pv) return res.json({ coins: 0 });
+    delete L.prev[b.id]; touch();
+    res.json({ coins: rules.reward(pv.lp), season: pv.season, lp: pv.lp });
+  });
+
+  api.get('/league/top', (req, res) => {
+    const list = lboard(), id = typeof req.query.id === 'string' ? req.query.id : '';
+    const rows = list.slice(0, LIMITS.top).map(([pid, lp], i) => ({ r: i + 1, n: shown(pid, db.players[pid]), lp, p: pid.slice(0, 6), me: pid === id || undefined }));
+    res.json({ season: league().season, end: rules.seasonEnd(now()), rows, me: id ? lplace(id) : null, total: list.length });
+  });
 
   // Yönetici: yalnız sunucunun içinden (nginx bu yolu dışarı açmaz) ve ADMIN_TOKEN ile.
   const admin = express.Router();
@@ -237,7 +345,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   admin.post('/ban', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); const p = db.players[id]; removePlayer(id); db.players[id] = { k: p.k, name: '', t: p.t, banned: true, hidden: true, reviewed: true }; touch(); res.json({ ok: true, id }); });
   admin.post('/remove', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); removePlayer(id); res.json({ ok: true, id }); });
 
-  return { api, admin, flush, weekKey, _db: () => db, _tickets: tickets, LIMITS };
+  return { api, admin, flush, weekKey, _db: () => db, _tickets: tickets, _ltickets: ltickets, LIMITS };
 }
 
 module.exports = { createRank, weekStart, weekKey };

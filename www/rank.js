@@ -228,5 +228,10 @@ window.SavrulRank = (() => {
     info.textContent = 'Sıralamadan çıktın; kaydın silindi.';
   }
 
-  return { start, finish, cancel, open, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
+  // Hamur Ligi aynı kimliği ve sunucuyu kullanır (league.js).
+  async function who() { try { return await me(); } catch (e) { if (e.status === 401) reset(); throw e; } }
+  const enable = () => { if (st.off) { st = { off: false }; save(st); } };
+  const authFail = () => reset();
+
+  return { start, finish, cancel, open, who, call, enable, authFail, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
 })();
