@@ -1952,7 +1952,65 @@ function endBadges(nm){
   add('Hiç düşmeyen',clean.map(nm).join(', '),'safe');
 }
 function star2(g,x,y,R1,R2,c){g.fillStyle=c;g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R2:R1;g[k?'lineTo':'moveTo'](x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke()}
-function pause(){if(!['play','count','ending'].includes(state))return;clearInput();if(game.kind==='online'){$('restart').hidden=true;$('quit').textContent='Odadan çık';$('pause').hidden=false;return}$('restart').hidden=game.kind==='league';$('quit').textContent=game.kind==='train'?'Atölyeye dön':game.kind==='league'?'Maçtan çekil':'Menü';saved=state;state='paused';$('pause').hidden=false}
+// Duraklatma kartlarındaki adlar, hasar ve canlar doğrudan maçtan gelir.
+function pauseCards(){
+ const board=$('pausePlayers');
+ board.replaceChildren();
+ board.classList.toggle('duel',P.length===2);
+ for(const p of P){
+  const card=mk('div','pause-fighter'),stats=mk('div','pause-stats');
+  card.style.setProperty('--fighter',PC[p.i]||COL[p.i]);
+  if(p.appearance){
+   const avatar=mk('canvas','pause-avatar');avatar.width=avatar.height=320;
+   paintChar(avatar,{a:p.appearance});
+   card.append(avatar);
+  }else{
+   const avatar=mk('img','pause-avatar');
+   avatar.alt='';avatar.src='assets/sc/rival-'+[0,1,3,2,4][p.row??p.i]+'.webp';
+   card.append(avatar);
+  }
+  const name=mk('bdi','',p.i===meI()&&!two()?'Sen':pname(p));
+  if(game.kind==='online'&&p.i!==meI())name.setAttribute('translate','no');
+  stats.append(name,mk('span','pause-lives'),mk('span','pause-damage'));
+  card.append(stats);
+  board.append(card);
+ }
+ updatePauseCards();
+}
+let nextPauseUpdate=0;
+function updatePauseCards(){
+ const cards=$('pausePlayers').children;
+ const maxLives=game.sd?1:game.lives??game.lg?.fmt.lives??(game.kind==='camp'?CAMP[game.lvl].lives||3:cfg.lives);
+ for(const p of P){
+  const card=cards[p.i],lives=Math.max(0,p.lives),damage=Math.round(p.dmg);
+  if(!card)continue;
+  const key=[damage,lives,p.out,p.left,maxLives].join('/');
+  if(card.dataset.stats===key)continue;
+  card.dataset.stats=key;
+  card.classList.toggle('out',!!p.out);
+  const hearts=card.querySelector('.pause-lives');
+  hearts.replaceChildren();
+  if(p.left)hearts.textContent='Ayrıldı';
+  else if(scoreMode())hearts.textContent=Math.floor(p.score)+(rule()==='coin'?' coin':' puan');
+  else if(p.dummy||lives>9)hearts.textContent='Sınırsız can';
+  else if(maxLives>3||lives>3)hearts.append(mk('i'),'×'+lives);
+  else for(let i=0;i<maxLives;i++)hearts.append(mk('i',i>=lives?'lost':''));
+  card.querySelector('.pause-damage').textContent=p.out?'KO':'%'+damage+' hasar';
+ }
+}
+function pause(){
+ if(!['play','count','ending'].includes(state)||!$('pause').hidden)return;
+ clearInput();
+ const online=game.kind==='online';
+ $('restart').hidden=online||game.kind==='league';
+ $('quit').textContent=online?'Odadan çık':game.kind==='train'?'Atölyeye dön':game.kind==='league'?'Maçtan çekil':'Menü';
+ if(!online){saved=state;state='paused'}
+ pauseCards();
+ $('pauseActions').hidden=false;
+ $('pauseConfirm').hidden=true;
+ $('pause').hidden=false;
+ $('res').focus({preventScroll:true});
+}
 const SCREENS=['menu','tutorial','custom','camp','set','atelier','events','online','profile','pause','end'];
 let menuOpen=false;
 function hideAll(){for(const d of ['endReceipt','walletInfo','loginCal'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
@@ -2008,8 +2066,30 @@ function confetti(box=$('cf')){
  setTimeout(()=>{if(box.firstChild===first)box.replaceChildren()},4600)}
 $('pz').addEventListener('click',pause);
 $('res').addEventListener('click',()=>{$('pause').hidden=true;if(game.kind==='online')return;if(saved==='ending'){state='ending'}else{state='count';stT=3;sfx.beep()}});
-$('restart').addEventListener('click',()=>startGame(game.kind,game.lvl));
-$('quit').addEventListener('click',()=>{if(game.kind==='online'){$('pause').hidden=true;onlineLeave();return}if(game.kind==='league')window.SavrulLeague?.leave();if(game.kind==='train'){backToAtelier();return}show('menu')});
+function confirmPauseAction(button){
+ $('pauseActions').hidden=true;
+ $('pauseConfirm').hidden=false;
+ $('pauseAccept').textContent=button.textContent;
+ $('pauseAccept').dataset.action=button.id;
+ $('pauseCancel').focus({preventScroll:true});
+}
+$('restart').addEventListener('click',()=>confirmPauseAction($('restart')));
+$('quit').addEventListener('click',()=>confirmPauseAction($('quit')));
+$('pauseCancel').addEventListener('click',()=>{
+ $('pauseActions').hidden=false;
+ $('pauseConfirm').hidden=true;
+ $('res').focus({preventScroll:true});
+});
+$('pauseAccept').addEventListener('click',()=>{
+ if($('pauseAccept').dataset.action==='restart'){
+  if(!$('restart').hidden)startGame(game.kind,game.lvl);
+  return;
+ }
+ if(game.kind==='online'){$('pause').hidden=true;onlineLeave();return}
+ if(game.kind==='league')window.SavrulLeague?.leave();
+ if(game.kind==='train'){backToAtelier();return}
+ show('menu');
+});
 function backToAtelier(){audio();show('atelier');window.SavrulAtelier.open(cheer)}
 for(const [id,toy] of Object.entries(WP)){
  const button=document.createElement('button');button.type='button';button.dataset.w=id;button.setAttribute('aria-label',toy.n);
@@ -2128,6 +2208,22 @@ $('arenaCard').parentElement.addEventListener('keydown',e=>{
  e.preventDefault();turnArena(e.key==='ArrowLeft'?-1:1);
 });
 $('lobbyEdit').onclick=()=>openAtelierTab('character');
+const logo=$('lobbyLogo');
+logo.addEventListener('click',()=>{
+ if(logo.classList.contains('punch'))return;
+ audio();
+ logo.classList.add('punch');
+});
+logo.addEventListener('animationstart',e=>{
+ if(e.animationName!=='logo-flash'||$('menu').hidden)return;
+ if(cfg.sfx){snd(420,105,.16,'triangle',.12,true);snd(175,630,.32,'sine',.06,true)}
+ buzz(12);
+});
+function finishLogoHit(e){
+ if(e.animationName==='logo-glove'||(RM&&e.animationName==='logo-flash'))logo.classList.remove('punch');
+}
+logo.addEventListener('animationend',finishLogoHit);
+logo.addEventListener('animationcancel',finishLogoHit);
 $('lobbyHero').onclick=()=>{
  const hero=$('lobbyHero');
  if(!RM&&!cfg.saver)hero.classList.add('hop');
@@ -3129,6 +3225,8 @@ function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/
  if(ON&&ON.role==='client'&&game.kind==='online'&&['play','count','ending'].includes(state)){if(hitstop>0)hitstop=Math.max(0,hitstop-dt);netStep(dt)}
  else if((['play','count','ending'].includes(state)&&(!portrait||game.kind==='online'))||(demo&&state==='menu'&&!menuOpen)){if(hitstop>0)hitstop-=dt;else update(dt)}
  if(ON)onlineTick(dt);
+ // Çevrimiçi odada simülasyon açık kalır.
+ if(game.kind==='online'&&!$('pause').hidden&&t>=nextPauseUpdate){updatePauseCards();nextPauseUpdate=t+200}
  if(state==='replay'&&clipP){clipStep(clipP,dt);if(clipP.done)clipFinish()}
  if(state!=='intro'&&state!=='over'&&(state!=='menu'||demo))updateCam(dt);
  if(state!=='over')draw();

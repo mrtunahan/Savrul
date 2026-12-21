@@ -81,41 +81,52 @@ window.SavrulRank = (() => {
        <label class="rk-opt"><span>Sıralamada görün</span><input type="checkbox" id="rankOn"></label>
       </header>
       <div class="clay-body">
-       <div class="rk-tabs">
-        <div class="rk-seg" id="rankPeriod" role="group" aria-label="Dönem">
-         <button type="button" data-p="week"><i aria-hidden="true"></i>Bu hafta</button>
-         <button type="button" data-p="all"><i aria-hidden="true"></i>Tüm zamanlar</button>
-        </div>
-        <div class="rk-seg" id="rankDiff" role="group" aria-label="Zorluk">
-         <button type="button" data-d="0">Kolay</button>
-         <button type="button" data-d="1">Orta</button>
-         <button type="button" data-d="2">Zor</button>
-        </div>
-       </div>
        <div class="rk-summary">
-        <div class="rk-scene" aria-hidden="true"></div>
-        <div class="rk-caption">
-         <h3 id="rankHeading">En çok savuranlar</h3>
-         <p id="rankInfo" role="status"></p>
+        <div class="rk-scene" id="rankPodium" aria-hidden="true"></div>
+        <div class="rk-personal">
+         <b id="rankMe" hidden></b>
+         <div>
+          <h3 id="rankHeading">En çok savuranlar</h3>
+          <p id="rankInfo" role="status"></p>
+         </div>
+         <span class="rk-s" id="rankScore" hidden></span>
         </div>
-        <div class="rk-me" id="rankMe" hidden></div>
        </div>
-       <div class="rk-results">
-        <div class="rk-state" id="rankState">
-         <div class="rk-illustration" aria-hidden="true"></div>
-         <p id="rankMessage" role="status"></p>
-         <button type="button" id="rankRetry" hidden>Tekrar dene</button>
+       <div class="rk-panel">
+        <div class="rk-tabs">
+         <div class="rk-seg" id="rankPeriod" role="group" aria-label="Dönem">
+          <button type="button" data-p="week">Bu hafta</button>
+          <button type="button" data-p="all">Tüm zamanlar</button>
+         </div>
+         <div class="rk-seg" id="rankDiff" role="group" aria-label="Zorluk">
+          <button type="button" data-d="0">Kolay</button>
+          <button type="button" data-d="1">Orta</button>
+          <button type="button" data-d="2">Zor</button>
+         </div>
         </div>
-        <ol class="rk-list" id="rankList" aria-labelledby="rankHeading" tabindex="0" hidden></ol>
+        <div class="rk-results">
+         <div class="rk-state" id="rankState">
+          <div class="rk-illustration" aria-hidden="true"></div>
+          <p id="rankMessage" role="status"></p>
+          <button type="button" id="rankRetry" hidden>Tekrar dene</button>
+         </div>
+         <ol class="rk-list" id="rankList" aria-labelledby="rankTitle" tabindex="0" hidden></ol>
+        </div>
        </div>
        <div class="rk-foot">
-        <p class="rk-note">Botlara karşı Hızlı Oyna ve Özel Maç sayılır. Uygunsuz isimleri ⚑ ile şikâyet edip gizleyebilirsin.</p>
+        <button type="button" id="rankRules" aria-expanded="false" aria-controls="rankNote">Sıralama kuralları</button>
+        <p class="rk-note" id="rankNote" hidden>Botlara karşı Hızlı Oyna ve Özel Maç sayılır. Uygunsuz isimleri ⚑ ile şikâyet edip gizleyebilirsin.</p>
         <p id="rankNotice" role="status"></p>
         <button type="button" class="rk-unblock" id="rankUnblock" hidden></button>
        </div>
       </div>
      </div>`;
     document.body.append(box);
+    box.querySelector('#rankRules').addEventListener('click', e => {
+      const note = box.querySelector('#rankNote');
+      note.hidden = !note.hidden;
+      e.currentTarget.setAttribute('aria-expanded', String(!note.hidden));
+    });
     box.querySelector('#rankPeriod').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.period = b.dataset.p; render(); } });
     box.querySelector('#rankDiff').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.diff = +b.dataset.d; render(); } });
     box.querySelector('#rankClose').addEventListener('click', () => box.close());
@@ -126,6 +137,8 @@ window.SavrulRank = (() => {
 
   function open(diff) {
     if (!box) build();
+    box.querySelector('#rankNote').hidden = true;
+    box.querySelector('#rankRules').setAttribute('aria-expanded', 'false');
     if (diff != null) view.diff = diff;
     box.querySelector('#rankOn').checked = !st.off;
     if (!box.open) box.showModal();
@@ -152,15 +165,31 @@ window.SavrulRank = (() => {
     ub.textContent = 'Engellediğin isimleri geri getir (' + blocked.length + ')';
   }
 
+  // /top yalnızca sıralamayı döndürür. Aynı derece kürsüde ve listede aynı maskotu taşır.
+  function mascot(rank) {
+    const img = mk('img', 'rk-mascot');
+    img.alt = '';
+    img.src = 'assets/sc/rival-' + ((rank - 1) % 5) + '.webp';
+    return img;
+  }
+  function personal(result) {
+    const number = box.querySelector('#rankMe'), score = box.querySelector('#rankScore');
+    number.hidden = score.hidden = !result;
+    box.querySelector('#rankHeading').textContent = result ? 'Senin sıran' : 'En çok savuranlar';
+    if (result) {
+      number.textContent = '#' + result.rank;
+      score.textContent = result.score + ' KO';
+    }
+  }
   async function render() {
-    const my = ++seq, list = box.querySelector('#rankList'), info = box.querySelector('#rankInfo'), meBox = box.querySelector('#rankMe');
+    const my = ++seq, list = box.querySelector('#rankList'), info = box.querySelector('#rankInfo'), podium = box.querySelector('#rankPodium');
     for (const b of box.querySelectorAll('#rankPeriod button')) b.setAttribute('aria-pressed', b.dataset.p === view.period);
     for (const b of box.querySelectorAll('#rankDiff button')) b.setAttribute('aria-pressed', +b.dataset.d === view.diff);
     box.querySelector('#rankNotice').textContent = '';
     info.textContent = '';
     list.replaceChildren();
-    meBox.hidden = true;
-    meBox.replaceChildren();
+    personal(null);
+    podium.replaceChildren();
     updateUnblock();
     showState('loading', 'Yükleniyor…');
     let j;
@@ -173,7 +202,14 @@ window.SavrulRank = (() => {
     }
     if (my !== seq) return;
     info.textContent = j.resetIn != null ? left(j.resetIn) : DIFF_N[view.diff] + ' · ' + j.total + ' oyuncu';
-    for (const r of j.rows) if (r.me || !blocked.includes(r.p)) list.append(row(r));
+    for (const r of j.rows) if (r.me || !blocked.includes(r.p)) {
+      list.append(row(r));
+      if (r.r <= 3) {
+        const figure = mascot(r.r);
+        figure.dataset.place = r.r;
+        podium.append(figure);
+      }
+    }
     if (list.childElementCount) {
       showState('list', '');
       list.scrollTop = 0;
@@ -181,15 +217,12 @@ window.SavrulRank = (() => {
       showState('empty', j.rows.length ? 'Tüm oyuncular gizli.' :
         view.period === 'week' ? 'Bu hafta henüz kimse yok. İlk sen ol!' : 'Henüz kimse yok. İlk sen ol!');
     }
-    if (j.me) {
-      meBox.hidden = false;
-      meBox.append(mk('b', '', '#' + j.me.rank), mk('span', '', 'Senin sıran'), mk('span', 'rk-s', j.me.score + ' KO'));
-    }
+    personal(j.me);
   }
   function row(r) {
     const li = mk('li', 'rk-row' + (r.me ? ' me' : '') + (r.r <= 3 ? ' top' + r.r : ''));
     const nm = mk('span', 'rk-n'), nb = mk('bdi', '', r.n); nb.setAttribute('translate', 'no'); nm.append(nb); if (r.me) nm.append(' ', mk('small', 'rk-you', '(sen)'));
-    li.append(mk('b', 'rk-r', String(r.r)), nm, mk('span', 'rk-s', r.s + ' KO'));
+    li.append(mk('b', 'rk-r', String(r.r)), mascot(r.r), nm, mk('span', 'rk-s', r.s + ' KO'));
     if (!r.me) {
       const f = mk('button', 'rk-flag', '⚑'); f.type = 'button'; f.setAttribute('aria-label', 'Şikâyet et: ' + r.n);
       f.addEventListener('click', () => askReport(li, r));
@@ -208,6 +241,7 @@ window.SavrulRank = (() => {
       yes.disabled = no.disabled = true;
       let ok = false;
       if (!blocked.includes(r.p)) { blocked.push(r.p); saveBlocked(); }
+      if (li.isConnected && r.r <= 3) box.querySelector('#rankPodium [data-place="' + r.r + '"]')?.remove();
       try { const who = await me(); if (who) { await call('POST', '/report', { ...who, p: r.p }); ok = true; } } catch (e) {}
       li.textContent = ''; li.classList.remove('ask');
       updateUnblock();

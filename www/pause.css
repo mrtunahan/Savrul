@@ -1,0 +1,105 @@
+/* Düello özeti. Maç görüntüsü arkada kalır, düğmeler güvenli alanı aşmaz. */
+#pause {
+  padding:var(--sat) var(--sar) var(--sab) var(--sal);
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+  background:radial-gradient(ellipse at 50% 25%,#34177591,#17062bd6);
+  -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+}
+#pause [hidden] { display:none; }
+.pause-stage {
+  --evgrain:var(--grain); --face:linear-gradient(166deg,#fffaf1,#ffe6c3); --edge:#dbaf75;
+  position:relative; width:min(100%,195vh); height:min(100%,74vw); container-type:size;
+  font:800 1rem/1.1 var(--fd); text-align:center; color:white;
+}
+#pauseTitle {
+  position:absolute; top:4%; left:50%; translate:-50% 0;
+  display:grid; place-items:center; margin:0; width:45%; height:19%; padding-bottom:2.7cqh;
+  background:url(assets/sc/finish-ribbon.webp) center / 100% 100% no-repeat;
+  filter:drop-shadow(0 .9cqh .6cqh #30072775);
+  font:800 min(3.9cqw,7.2cqh)/1 var(--fd); color:#fff6de;
+  text-shadow:0 .3cqh #ffcc92,0 .65cqh #ac491d,0 .96cqh .6cqh #691006;
+}
+#pausePlayers,.pause-actions,#pauseConfirm {
+  position:absolute; inset:26% 5% auto;
+  display:flex; align-items:center; justify-content:center; gap:1.6cqw;
+}
+#pausePlayers { height:40%; }
+#pausePlayers.duel { inset-inline:9%; height:38%; top:28%; }
+.pause-fighter,.pause-actions button,#pauseConfirm button,#pausePlayers.duel::after {
+  background:var(--evgrain),var(--tint,var(--face));
+  box-shadow:inset 0 .52cqh .65cqh #fff9,inset 0 -.55cqh .65cqh #6e1c1233,
+    0 1cqh var(--edge),0 1.7cqh 1.25cqh #26052f66;
+}
+.pause-fighter {
+  --tint:linear-gradient(145deg,#ffffff40,#17062a29),var(--fighter);
+  --edge:color-mix(in srgb,var(--fighter),#1c083b 45%);
+  flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end;
+  position:relative; align-items:center; padding:0 1% 1.2%;
+  border-radius:3.2cqw; text-shadow:0 .28cqh .28cqh #250531a8;
+  background:var(--evgrain),repeating-conic-gradient(at 20% 108%,#ffffff13 0 6deg,transparent 7deg 15deg),var(--tint);
+}
+.pause-fighter:first-child { --tint:linear-gradient(145deg,#ff7056,#cd1538); --edge:#8e1330; }
+.pause-fighter:nth-child(2) { --tint:linear-gradient(145deg,#30c7ff,#2245d2); --edge:#15287e; }
+.pause-fighter.out { filter:grayscale(.82); }
+.pause-avatar {
+  position:static; width:95%; height:60%; min-height:0; object-fit:contain;
+  flex:1; object-position:bottom; filter:drop-shadow(0 1.2cqh .6cqh #30092c80);
+}
+.pause-stats {
+  width:100%; display:grid; place-items:center; gap:1cqh; font-size:min(2.25cqw,4.5cqh);
+}
+.pause-stats bdi { width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pause-lives { display:flex; align-items:center; justify-content:center; gap:.16em; font-size:.82em; }
+.pause-lives i {
+  width:1.46em; aspect-ratio:1; background:url(assets/heart.webp) center / contain no-repeat;
+  filter:drop-shadow(0 0 .05em white) drop-shadow(0 .12em .05em #350d3488);
+}
+.pause-lives i.lost { opacity:.42; filter:grayscale(1) brightness(.62); }
+.pause-damage { border-radius:2em; padding:.24em .68em; font-size:.82em; background:#1c073a59; }
+.duel .pause-fighter { flex-direction:row; transform:skew(-6deg); padding:0 5.3% 0 0; }
+.duel .pause-fighter:nth-child(2) { flex-direction:row-reverse; padding:0 0 0 5.3%; }
+.duel .pause-stats { transform:skew(6deg); font-size:min(3.2cqw,6cqh); width:50%; gap:1.8cqh; }
+.duel .pause-avatar { flex:none; width:46%; margin-inline:2%; height:102%; transform:skew(6deg) translateY(-8%); }
+.duel .pause-fighter:nth-child(2) .pause-avatar { transform:skew(6deg) translateY(-8%) scaleX(-1); }
+#pausePlayers.duel::after {
+  content:""; position:absolute; width:min(8.2cqw,15cqh); aspect-ratio:1;
+  --edge:#d77e07; border-radius:50%;
+  --tint:linear-gradient(90deg,#542411 0 34%,transparent 34% 66%,#542411 66%) center / 32% 44% no-repeat,linear-gradient(155deg,#fff585,#ffb21b);
+}
+#pause .pause-actions { top:73%; height:15%; inset-inline:9%; }
+#pause button {
+  border-radius:2.7cqw; padding:.2em; min-height:0; height:84%; flex:1;
+  display:flex; align-items:center; justify-content:center; gap:.4em;
+  font:800 min(2.34cqw,4.4cqh)/1.03 var(--fd); color:#49230f; touch-action:manipulation;
+  text-shadow:0 .16cqh #fff6;
+}
+#pause button:active { transform:translateY(.6cqh) scale(.98); }
+.pause-actions button::before {
+  content:""; flex:none; width:1.88em; aspect-ratio:1;
+  background:url(assets/sc/finish-icons.webp) left center / 500% auto no-repeat;
+  filter:drop-shadow(0 .25cqh .17cqh #5b190650);
+}
+#pause #res {
+  font-size:min(3.15cqw,5.7cqh); height:100%; flex:1.36;
+  --tint:linear-gradient(165deg,#a1fb56,#39bc23); --edge:#207524; color:#194411;
+}
+#res::before { background-position:25% center; width:1.48em; }
+#restart { --tint:linear-gradient(165deg,#fff397,#ffc329); --edge:#db8406; }
+#restart::before { background-position:50% center; }
+#pauseConfirm { top:69%; height:24%; flex-wrap:wrap; gap:1.4cqh 2cqw; }
+#pauseConfirm p { width:100%; margin:0; font-size:min(2.5cqw,4.1cqh); text-shadow:0 .14em #32103f; }
+#pauseConfirm button { height:47%; max-width:31cqw; }
+#pause #pauseAccept { --tint:linear-gradient(#ff6855,#df172e); --edge:#961525; color:white; text-shadow:0 .1em #940f23; }
+@media (max-aspect-ratio:11/10) {
+  .pause-stage { height:min(100%,127vw); }
+  #pauseTitle { width:70%; height:14%; font-size:6cqw; padding-bottom:2.1cqw; }
+  #pausePlayers,#pausePlayers.duel { inset:21% 5% auto; height:44%; }
+  #pausePlayers:not(.duel) { display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:minmax(0,1fr); }
+  .pause-stats { gap:.5cqw; font-size:3.5cqw; }
+  .duel .pause-fighter,.duel .pause-fighter:nth-child(2) { flex-direction:column; transform:none; padding:1cqw 2cqw 3cqw; }
+  .duel .pause-avatar,.duel .pause-fighter:nth-child(2) .pause-avatar { flex:1; transform:none; width:84%; height:55%; }
+  .duel .pause-stats { transform:none; width:100%; font-size:4.5cqw; gap:1cqw; }
+  #pause .pause-actions { flex-wrap:wrap; inset:69% 5% auto; height:26%; gap:2cqw; }
+  #pause button,#pauseConfirm button { max-width:none; height:43%; font-size:3.95cqw; }
+  #pause #res { order:-1; flex:0 0 100%; height:49%; font-size:5cqw; }
+}

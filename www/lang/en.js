@@ -3,6 +3,11 @@
    Çeviride {0}, {1} … sırasıyla yer tutucuları gösterir. Yeni metin eklerken diğer dil dosyalarına da ekleyin. */
 SavrulI18n.css('#mLv::before{content:"Lv. "}.ccell.ready::after{content:"Claim"}');
 SavrulI18n.add({
+  "Sıralama kuralları": "Ranking rules",
+  "Devam et": "Resume",
+  "%{#} hasar": "{0}% damage",
+  "Ayrıldı": "Left",
+  "Bu maçtaki ilerlemen kaybolacak.": "You’ll lose your progress in this match.",
   "#{#} · {}": "#{0} · {1}",
   "%{#} altı hasar": "Damage under {0}%",
   "%{#} daha az savrulma": "{0}% less knockback",
