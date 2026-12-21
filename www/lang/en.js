@@ -977,5 +977,15 @@ SavrulI18n.add({
   "−{#} enerji": "−{0} energy",
   "◀◀  Ağır çekim": "◀◀  Slow motion",
   "★ {}": "★ {0}",
-  "✓ Geçildi": "✓ Cleared"
+  "✓ Geçildi": "✓ Cleared",
+  "Hızlı in:": "Fast fall:",
+  "Havada kolu aşağı çek.": "Pull the stick down in the air.",
+  "Yere çak:": "Ground pound:",
+  "Havada kolu aşağı çekerken kırmızı tuşa bas. Altındaki rakibi aşağı gömersin, yere inince çevreni sarsarsın.": "While pulling the stick down in the air, press the red button. You drive the rival below you downward, and your landing shakes everyone nearby.",
+  "Kusursuz kalkan:": "Perfect shield:",
+  "Vuruş gelmeden hemen önce kalkan açarsan yakındaki rakip sersemler ve kalkanın hemen dolar.": "Raise your shield just before a hit lands: a nearby rival gets stunned and your shield is ready again right away.",
+  "Boş silah:": "Empty weapon:",
+  "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "When the ammo runs out, the red button throws the weapon at a rival and stuns them.",
+  "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "In the air, fast fall with S; hold S and press Space to ground pound.",
+  "Kusursuz!": "Perfect!"
 });

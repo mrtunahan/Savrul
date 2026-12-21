@@ -977,5 +977,15 @@ SavrulI18n.add({
   "−{#} enerji": "−{0} énergie",
   "◀◀  Ağır çekim": "◀◀  Ralenti",
   "★ {}": "★ {0}",
-  "✓ Geçildi": "✓ Réussi"
+  "✓ Geçildi": "✓ Réussi",
+  "Hızlı in:": "Chute rapide :",
+  "Havada kolu aşağı çek.": "Tire le joystick vers le bas en l'air.",
+  "Yere çak:": "Écrasement :",
+  "Havada kolu aşağı çekerken kırmızı tuşa bas. Altındaki rakibi aşağı gömersin, yere inince çevreni sarsarsın.": "En l'air, tire le joystick vers le bas et appuie sur le bouton rouge. Tu enfonces le rival sous toi, et ton atterrissage secoue ceux qui sont autour.",
+  "Kusursuz kalkan:": "Bouclier parfait :",
+  "Vuruş gelmeden hemen önce kalkan açarsan yakındaki rakip sersemler ve kalkanın hemen dolar.": "Lève ton bouclier juste avant le coup : le rival proche est étourdi et ton bouclier est aussitôt prêt.",
+  "Boş silah:": "Arme vide :",
+  "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "Quand les munitions sont épuisées, le bouton rouge lance l'arme sur un rival et l'étourdit.",
+  "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "En l'air, chute rapide avec S ; maintiens S et appuie sur Espace pour écraser.",
+  "Kusursuz!": "Parfait !"
 });

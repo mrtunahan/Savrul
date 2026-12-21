@@ -977,5 +977,15 @@ SavrulI18n.add({
   "−{#} enerji": "−{0} energía",
   "◀◀  Ağır çekim": "◀◀  Cámara lenta",
   "★ {}": "★ {0}",
-  "✓ Geçildi": "✓ Superado"
+  "✓ Geçildi": "✓ Superado",
+  "Hızlı in:": "Caída rápida:",
+  "Havada kolu aşağı çek.": "Tira del joystick hacia abajo en el aire.",
+  "Yere çak:": "Golpe al suelo:",
+  "Havada kolu aşağı çekerken kırmızı tuşa bas. Altındaki rakibi aşağı gömersin, yere inince çevreni sarsarsın.": "En el aire, tira del joystick hacia abajo y pulsa el botón rojo. Hundes al rival que está debajo y al aterrizar sacudes a los que están cerca.",
+  "Kusursuz kalkan:": "Escudo perfecto:",
+  "Vuruş gelmeden hemen önce kalkan açarsan yakındaki rakip sersemler ve kalkanın hemen dolar.": "Levanta el escudo justo antes del golpe: el rival cercano queda aturdido y tu escudo vuelve a estar listo al instante.",
+  "Boş silah:": "Arma vacía:",
+  "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "Cuando se acaba la munición, el botón rojo lanza el arma al rival y lo aturde.",
+  "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "En el aire, cae rápido con S; mantén S y pulsa Espacio para golpear el suelo.",
+  "Kusursuz!": "¡Perfecto!"
 });

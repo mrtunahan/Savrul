@@ -977,5 +977,15 @@ SavrulI18n.add({
   "−{#} enerji": "−{0} طاقة",
   "◀◀  Ağır çekim": "◀◀  حركة بطيئة",
   "★ {}": "★ {0}",
-  "✓ Geçildi": "✓ مكتملة"
+  "✓ Geçildi": "✓ مكتملة",
+  "Hızlı in:": "هبوط سريع:",
+  "Havada kolu aşağı çek.": "اسحب العصا للأسفل وأنت في الهواء.",
+  "Yere çak:": "ضربة أرضية:",
+  "Havada kolu aşağı çekerken kırmızı tuşa bas. Altındaki rakibi aşağı gömersin, yere inince çevreni sarsarsın.": "أثناء سحب العصا للأسفل في الهواء اضغط الزر الأحمر. تدفع الخصم الذي تحتك إلى الأسفل، وعند هبوطك تهزّ من حولك.",
+  "Kusursuz kalkan:": "درع مثالي:",
+  "Vuruş gelmeden hemen önce kalkan açarsan yakındaki rakip sersemler ve kalkanın hemen dolar.": "ارفع درعك قبل الضربة مباشرة: يُصعق الخصم القريب ويصبح درعك جاهزًا فورًا.",
+  "Boş silah:": "سلاح فارغ:",
+  "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "عند نفاد الذخيرة، يرمي الزر الأحمر السلاح على الخصم ويصعقه.",
+  "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "في الهواء اهبط بسرعة بـ S، واضغط المسافة مع إبقاء S مضغوطًا لتنفيذ ضربة أرضية.",
+  "Kusursuz!": "مثالي!"
 });
