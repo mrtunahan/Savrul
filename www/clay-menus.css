@@ -577,3 +577,11 @@
   .custom-map { grid-template-rows: minmax(0,1fr) 6cqh 8cqh; gap: 1.4cqh; }
   .custom-map .rule-pick button { font-size: 3.5cqw; }
 }
+
+/* Özel maç: Duruş satırıyla 8 sıra var; yatay telefonda şapka satırı panelden taşmasın. */
+@media (orientation: landscape) {
+  .clay-menu .custom-settings { gap: 1.2cqh; min-height: 0; height: 100%; }
+  .clay-menu .custom-settings .lbl { line-height: 1; }
+  .clay-menu .custom-settings .clay-icon { width: min(4.25cqw,6.2cqh); }
+  .clay-menu .custom-settings [data-key=mode] .clay-icon { width: 1.45em; }
+}

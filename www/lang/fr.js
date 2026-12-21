@@ -998,5 +998,17 @@ SavrulI18n.add({
   "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "Plus tu frappes le même rival d'affilée, plus son étourdissement raccourcit.",
   "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "Avec le pistolet, maintiens Espace pour un poing de pâte. Après un coup, appuie sur E pour poursuivre.",
   "Tam güç!": "Pleine puissance !",
-  "Boing!": "Boing !"
+  "Boing!": "Boing !",
+  "Duruş": "Posture",
+  "Dengeli": "Équilibré",
+  "Güç": "Force",
+  "Hız": "Vitesse",
+  "Savunma": "Défense",
+  "Duruş:": "Posture :",
+  "Özel maçta seçilir. Güç daha sert vurur ama biraz yavaştır. Hız daha hızlı koşup zıplar ama daha hafif vurur. Savunma daha az savrulur ama daha hafif vurur.": "Se choisit en match personnalisé. Force frappe plus fort mais est un peu plus lente. Vitesse court et saute plus vite mais frappe moins fort. Défense est moins projetée mais frappe moins fort.",
+  "Yeni sandıklar:": "Nouvelles caisses :",
+  "Zıplayan bomba sekerek ilerler ve patlar. Hamur gülle ağırdır, rakibi çok uzağa savurur. Hamur yardımcısı bir süre uçup rakibine dalar.": "La bombe rebondissante avance par bonds puis explose. Le boulet de pâte est lourd et projette le rival très loin. L'assistant en pâte vole un moment et fonce sur ton rival.",
+  "Zıplayan bomba": "Bombe rebondissante",
+  "Hamur gülle": "Boulet de pâte",
+  "Hamur yardımcısı": "Assistant en pâte"
 });

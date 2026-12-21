@@ -998,5 +998,17 @@ SavrulI18n.add({
   "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "كلما ضربت الخصم نفسه مرات متتالية قصُرت مدة صعقه.",
   "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "بالمسدس اضغط المسافة مطولًا لِلكمة الصلصال. بعد الضربة اضغط E للمطاردة.",
   "Tam güç!": "قوة كاملة!",
-  "Boing!": "بوينغ!"
+  "Boing!": "بوينغ!",
+  "Duruş": "الوضعية",
+  "Dengeli": "متوازن",
+  "Güç": "قوة",
+  "Hız": "سرعة",
+  "Savunma": "دفاع",
+  "Duruş:": "الوضعية:",
+  "Özel maçta seçilir. Güç daha sert vurur ama biraz yavaştır. Hız daha hızlı koşup zıplar ama daha hafif vurur. Savunma daha az savrulur ama daha hafif vurur.": "تُختار في المباراة المخصصة. القوة تضرب أشد لكنها أبطأ قليلًا. السرعة تجري وتقفز أسرع لكنها تضرب أخف. الدفاع يُقذف أقل لكنه يضرب أخف.",
+  "Yeni sandıklar:": "صناديق جديدة:",
+  "Zıplayan bomba sekerek ilerler ve patlar. Hamur gülle ağırdır, rakibi çok uzağa savurur. Hamur yardımcısı bir süre uçup rakibine dalar.": "القنبلة القافزة تتقافز ثم تنفجر. قذيفة الصلصال ثقيلة وتقذف الخصم بعيدًا جدًا. مساعد الصلصال يطير لفترة وينقضّ على خصمك.",
+  "Zıplayan bomba": "قنبلة قافزة",
+  "Hamur gülle": "قذيفة صلصال",
+  "Hamur yardımcısı": "مساعد الصلصال"
 });

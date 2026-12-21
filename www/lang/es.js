@@ -998,5 +998,17 @@ SavrulI18n.add({
   "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "Cuanto más golpeas seguido al mismo rival, más corto es su aturdimiento.",
   "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "Con la pistola, mantén Espacio para un puñetazo de plastilina. Tras un golpe, pulsa E para perseguir.",
   "Tam güç!": "¡Máxima potencia!",
-  "Boing!": "¡Boing!"
+  "Boing!": "¡Boing!",
+  "Duruş": "Postura",
+  "Dengeli": "Equilibrada",
+  "Güç": "Fuerza",
+  "Hız": "Velocidad",
+  "Savunma": "Defensa",
+  "Duruş:": "Postura:",
+  "Özel maçta seçilir. Güç daha sert vurur ama biraz yavaştır. Hız daha hızlı koşup zıplar ama daha hafif vurur. Savunma daha az savrulur ama daha hafif vurur.": "Se elige en la partida personalizada. Fuerza golpea más fuerte pero es algo más lenta. Velocidad corre y salta más rápido pero golpea más flojo. Defensa sale menos despedida pero golpea más flojo.",
+  "Yeni sandıklar:": "Cajas nuevas:",
+  "Zıplayan bomba sekerek ilerler ve patlar. Hamur gülle ağırdır, rakibi çok uzağa savurur. Hamur yardımcısı bir süre uçup rakibine dalar.": "La bomba saltarina avanza rebotando y luego explota. La bala de plastilina es pesada y lanza muy lejos al rival. El ayudante de plastilina vuela un rato y se lanza contra tu rival.",
+  "Zıplayan bomba": "Bomba saltarina",
+  "Hamur gülle": "Bala de plastilina",
+  "Hamur yardımcısı": "Ayudante de plastilina"
 });

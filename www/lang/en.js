@@ -998,5 +998,17 @@ SavrulI18n.add({
   "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "The more times in a row you hit the same rival, the shorter their stun gets.",
   "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "With the pistol, hold Space for a clay punch. After a hit, press E to chase.",
   "Tam güç!": "Full power!",
-  "Boing!": "Boing!"
+  "Boing!": "Boing!",
+  "Duruş": "Stance",
+  "Dengeli": "Balanced",
+  "Güç": "Power",
+  "Hız": "Speed",
+  "Savunma": "Defense",
+  "Duruş:": "Stance:",
+  "Özel maçta seçilir. Güç daha sert vurur ama biraz yavaştır. Hız daha hızlı koşup zıplar ama daha hafif vurur. Savunma daha az savrulur ama daha hafif vurur.": "Chosen in a custom match. Power hits harder but is a little slower. Speed runs and jumps faster but hits lighter. Defense gets knocked back less but hits lighter.",
+  "Yeni sandıklar:": "New crates:",
+  "Zıplayan bomba sekerek ilerler ve patlar. Hamur gülle ağırdır, rakibi çok uzağa savurur. Hamur yardımcısı bir süre uçup rakibine dalar.": "The bouncing bomb hops along and then explodes. The clay cannonball is heavy and sends a rival flying far. The clay helper flies around for a while and dives at your rival.",
+  "Zıplayan bomba": "Bouncing bomb",
+  "Hamur gülle": "Clay cannonball",
+  "Hamur yardımcısı": "Clay helper"
 });
