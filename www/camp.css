@@ -212,8 +212,8 @@
 .leaf>.page,.ghost>.page{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .leaf>.bk{transform:rotateY(180deg)}#camp.vert .leaf>.bk{transform:rotateX(180deg)}
 .leaf .shade{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#5a3a2033,transparent 60%);opacity:0;backface-visibility:hidden}
-.cover{position:absolute;z-index:5;left:50%;right:-6px;top:-6px;bottom:-6px;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
-#camp.vert .cover{left:-6px;top:50%;transform-origin:50% 0}
+.cover{position:absolute;z-index:5;left:50%;right:0;top:0;bottom:0;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
+#camp.vert .cover{left:0;top:50%;transform-origin:50% 0}
 .cover>div{position:absolute;inset:0;border-radius:6px 26px 26px 6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #camp.vert .cover>div{border-radius:6px 6px 26px 26px}
 .cvf{background:var(--evgrain),radial-gradient(circle at 60% 35%,#ef5a4f,#c4332d 70%);box-shadow:inset 0 3px 0 #ffffff40,inset 0 -6px 0 #0003,inset 10px 0 0 #9e2420,0 7px 0 #7c1d19,0 16px 26px #0b3a4a66;
@@ -223,8 +223,11 @@
 .cvf img{width:42%;max-height:52%;object-fit:contain;filter:drop-shadow(0 5px 0 #7c1d19)}
 .cvf h2{margin:0;font-size:min(5.3cqw,9.2cqh);color:#fff1d6;text-shadow:0 3px 0 #8c1f1b}
 .cvf span{font:700 13px var(--fd);color:#ffe0a4}
-.cvb{transform:rotateY(180deg);border-radius:26px 6px 6px 26px!important;background:var(--grain),linear-gradient(90deg,#b5302b,#9e2420);box-shadow:inset 0 0 0 10px #c4332d}
-#camp.vert .cvb{transform:rotateX(180deg);border-radius:26px 26px 6px 6px!important}
+/* Kapağın iç yüzü açılınca görünecek sayfanın kendisidir (defterin kopyası): kapak kalkınca görüntü değişmez. */
+.cvb{transform:rotateY(180deg)}
+.cvb>.book{right:auto;bottom:auto;clip-path:inset(-60px 50% -60px -60px)}
+#camp.vert .cvb{transform:rotateX(180deg)}
+#camp.vert .cvb>.book{clip-path:inset(-60px -60px 50% -60px)}
 #camp.vert .cvf{box-shadow:inset 0 3px 0 #ffffff40,inset 0 10px 0 #9e2420,0 7px 0 #7c1d19,0 16px 26px #0b3a4a66}
 #camp.vert .cvf::after{right:auto;left:0;top:auto;bottom:30px;width:100%;height:16px;background:var(--grain),linear-gradient(#e8a920,#ffe28a 50%,#e8a920)}
 #camp.vert .cvf img{width:34%}

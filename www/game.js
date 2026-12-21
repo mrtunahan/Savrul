@@ -2453,7 +2453,9 @@ function turn(to){if(bookBusy||flipping||to===selLv||to<0||to>=CAMP.length)retur
 let bookBusy=false;
 function bookAnim(open){const w=$('bwrap'),c=$('cover'),b=$('book');
  if(flat()||!w.animate){c.style.display='none';w.classList.remove('shut');return Promise.resolve()}
- bookBusy=true;c.style.display='';w.classList.add('shut');const N=12,ck=[],bk=[];
+ bookBusy=true;c.style.display='';w.classList.add('shut');
+ const inner=c.querySelector('.cvb'),leaf=ghost(b);place(leaf,b);inner.replaceChildren(leaf);
+ const N=12,ck=[],bk=[];
  for(let k=0;k<=N;k++){const t=k/N,ang=180*t,ext=Math.max(0,-Math.cos(ang*Math.PI/180)),cut='calc('+(50-50*ext)+'% - '+(ext>0?2:0)+'px)';
   ck.push({transform:'perspective(2200px) '+(vert?'rotateX('+ang+'deg)':'rotateY('+(-ang)+'deg)'),offset:t});
   bk.push({clipPath:vert?'inset('+cut+' -60px -60px -60px)':'inset(-60px -60px -60px '+cut+')',offset:t})}
@@ -2462,7 +2464,7 @@ function bookAnim(open){const w=$('bwrap'),c=$('cover'),b=$('book');
  const sl=w.animate(open?[{transform:sh+' translateY(30px) scale(.86)',opacity:0,offset:0},{transform:sh+' scale(.96)',opacity:1,offset:.3},{transform:'none',opacity:1}]
   :[{transform:'none',opacity:1},{transform:sh+' scale(.96)',opacity:1,offset:.75},{transform:sh+' translateY(30px) scale(.86)',opacity:0}],{duration:open?570:400,easing:'ease-in-out',fill:'both'});
  const del=open?120:0,ca=c.animate(ck,{...o,delay:del}),ba=b.animate(bk,{...o,delay:del});
- return sl.finished.then(()=>{if(open){c.style.display='none';w.classList.remove('shut');ca.cancel();ba.cancel();sl.cancel()}bookBusy=false}).catch(()=>{bookBusy=false})}
+ return sl.finished.then(()=>{if(open){c.style.display='none';inner.replaceChildren();w.classList.remove('shut');ca.cancel();ba.cancel();sl.cancel()}bookBusy=false}).catch(()=>{bookBusy=false})}
 function openBook(){if(bookBusy)return;selLv=null;fitBook();show('camp');bookAnim(true)}
 function closeBook(){if(bookBusy)return;if(flat()){show('menu');return}bookAnim(false).then(()=>{show('menu');const w=$('bwrap');w.getAnimations().forEach(a=>a.cancel());$('cover').getAnimations().forEach(a=>a.cancel());$('book').getAnimations().forEach(a=>a.cancel())})}
 {let sx=null,sy=0;const bk=$('book');bk.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});

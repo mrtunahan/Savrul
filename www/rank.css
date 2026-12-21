@@ -44,9 +44,11 @@
 #rankBox { width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; }
 #rankBox:not([open]) { display:none; }
 #rankBox { background:#36b6ed url(assets/sc/celebration.webp) center / 100% 100% no-repeat; }
-#rankBox .clay-stage { background:none; width:min(100%,218vh); height:100%; }
+#rankBox .clay-stage { background:none; width:min(100%,240vh); height:100%; }
 #rankBox .clay-stage::before { display:none; }
 #rankBox .clay-head { height:18cqh; }
+/* Kurdele burada daha yüksek; geri tuşu yine de diğer menülerle aynı yerde dursun. */
+@media (min-aspect-ratio:11/10) { #rankBox .clay-back { align-self:flex-start; margin-top:2.65cqh; } }
 #rankBox .clay-head h2 {
   inset:0; margin:auto; width:min(43cqw,80cqh); height:100%; padding:0 0 2.2cqh;
   background:url(assets/sc/finish-ribbon.webp) center / 100% 100% no-repeat;
