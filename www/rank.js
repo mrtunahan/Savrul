@@ -36,6 +36,23 @@ window.SavrulRank = (() => {
   }
   const reset = () => { st = { off: st.off }; save(st); };
 
+  // Profil adı değiştiyse sunucuya bildir. Kaydı olmayan ya da sıralamada görünmeyen cihazdan bir şey gönderilmez;
+  // başarısız olursa sıralama ya da lig açılınca yeniden denenir.
+  let naming = null;
+  function syncName() {
+    const name = window.SavrulGame?.name?.();
+    if (st.off || !st.id || !st.key || !name || st.sent === name) return naming || Promise.resolve();
+    const run = (naming || Promise.resolve()).then(async () => {
+      if (st.off || !st.id || st.sent === name) return;
+      const id = st.id;
+      try {
+        await call('POST', '/name', { id, key: st.key, name });
+        if (st.id === id) { st = { ...st, sent: name }; save(st); cache.clear(); }
+      } catch (e) { if (e.status === 401 && st.id === id) reset(); }
+    }).finally(() => { if (naming === run) naming = null; });
+    return naming = run;
+  }
+
   /* ---------- maç bileti ve skor ---------- */
   let ticket = null;
   function start(m) {
@@ -213,6 +230,7 @@ window.SavrulRank = (() => {
     if (hit) { paint(hit.j, key); if (!force && Date.now() - hit.at < FRESH) return; }
     else if (shown) panel.classList.add('rk-busy');
     else showState('loading', 'Yükleniyor…');
+    if (force) { await syncName(); if (my !== seq) return; }
     let j;
     try {
       j = await call('GET', `/top?diff=${view.diff}&period=${view.period}${st.id && !st.off ? '&id=' + encodeURIComponent(st.id) : ''}`);
@@ -278,5 +296,5 @@ window.SavrulRank = (() => {
   const enable = () => { if (st.off) { st = { off: false }; save(st); } };
   const authFail = () => reset();
 
-  return { start, finish, cancel, open, who, call, enable, authFail, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
+  return { start, finish, cancel, open, who, call, enable, authFail, syncName, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
 })();

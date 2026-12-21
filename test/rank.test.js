@@ -123,3 +123,18 @@ test('isim filtresi', () => {
   for (const n of ['Müzik', 'Klasik', 'Kanal', 'Nazım', 'Peacock', 'Cumhur', 'محمد', 'As']) assert.ok(!names.bad(n), n);
   assert.equal(names.clean(' Ali\u202e  Veli '), 'Ali Veli');
 });
+
+test('isim değişikliği maç beklemeden listede görünür', async () => {
+  const ctx = await setup(); const me = await player(ctx.call);
+  await play(ctx, me, { name: 'Ali' });
+  const top = async () => (await ctx.call('GET', '/api/rank/top?diff=1&period=week')).body.rows[0];
+  assert.equal((await ctx.call('POST', '/api/rank/name', { ...me, name: 'Pamuk' })).body.name, 'Pamuk');
+  assert.equal((await top()).n, 'Pamuk'); assert.equal((await top()).s, 4);
+  assert.equal((await ctx.call('POST', '/api/rank/name', { id: me.id, key: 'x', name: 'Veli' })).status, 401);
+  assert.equal((await ctx.call('POST', '/api/rank/name', { ...me })).status, 400);
+  await ctx.call('POST', '/api/rank/name', { ...me, name: 'siktir' });
+  assert.equal((await top()).n, names.fallback(me.id));
+  let last; for (let i = 0; i < 20; i++) last = await ctx.call('POST', '/api/rank/name', { ...me, name: 'Ad' + i });
+  assert.equal(last.status, 429);
+  ctx.close();
+});

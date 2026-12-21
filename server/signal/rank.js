@@ -22,6 +22,7 @@ const LIMITS = {
   koBase: 2,           // bomba gibi çoklu KO payı
   ticketTtl: 45 * 60,  // bilet ömrü (sn)
   startsPerHour: 40,   // cihaz başına maç bileti
+  namesPerHour: 20,    // cihaz başına isim değişikliği
   helloPerHour: 20,    // IP başına yeni kimlik
   reqPerMin: 120,      // IP başına toplam istek
   reportsPerDay: 20,   // cihaz başına şikâyet
@@ -91,6 +92,10 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     return db.weeks[k];
   }
   const shown = (id, p) => p.hidden || !p.name ? nameFilter.fallback(id) : p.name;
+  function rename(p, name) {
+    const clean = nameFilter.clean(name);
+    if (clean !== p.name) { p.name = clean; if (!p.reviewed) { p.hidden = false; p.rep = []; } touch(); }
+  }
   function auth(body) {
     const id = typeof body.id === 'string' ? body.id : '', p = db.players[id];
     if (!p || typeof body.key !== 'string' || sha(body.key) !== p.k) return null;
@@ -132,6 +137,17 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     res.json({ id, key });
   });
 
+  // İsim değişikliği: maç beklemeden listelere yansır.
+  api.post('/name', (req, res) => {
+    const b = req.body || {}, p = auth(b);
+    if (!p) return res.status(401).json({ error: 'auth' });
+    if (p.banned) return res.status(403).json({ error: 'banned' });
+    if (typeof b.name !== 'string') return res.status(400).json({ error: 'bad' });
+    if (!allow('name:' + b.id, LIMITS.namesPerHour, 3600e3)) return res.status(429).json({ error: 'slow' });
+    rename(p, b.name);
+    res.json({ ok: true, name: shown(b.id, p) });
+  });
+
   // Maç bileti: maç başlarken alınır.
   api.post('/start', (req, res) => {
     const b = req.body || {}, p = auth(b);
@@ -160,10 +176,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     const byLives = tk.lives >= 99 ? Infinity : tk.foes * tk.lives;
     const byTime = Math.floor(LIMITS.koBase + secs / LIMITS.koEvery);
     if (ko > Math.min(byLives, byTime)) return res.status(400).json({ error: 'impossible' });
-    if (typeof b.name === 'string') {
-      const clean = nameFilter.clean(b.name);
-      if (clean !== p.name) { p.name = clean; if (!p.reviewed) { p.hidden = false; p.rep = []; } touch(); }
-    }
+    if (typeof b.name === 'string') rename(p, b.name);
     if (ko > 0 && !p.banned) {
       const w = week();
       w[tk.diff][b.id] = (w[tk.diff][b.id] || 0) + ko;
@@ -298,10 +311,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     if (!forfeit && secs < LIMITS.minSecs * (w + l)) return res.status(400).json({ error: 'short' });
     ltickets.delete(b.ticket);
     if (secs > LIMITS.ticketTtl) return res.status(400).json({ error: 'ticket' });
-    if (typeof b.name === 'string') {
-      const clean = nameFilter.clean(b.name);
-      if (clean !== p.name) { p.name = clean; if (!p.reviewed) { p.hidden = false; p.rep = []; } touch(); }
-    }
+    if (typeof b.name === 'string') rename(p, b.name);
     const r = p.banned ? { before: 0, after: 0, delta: 0, boosted: false } : lapply(b.id, tk.bo, w, l);
     res.json({ ok: true, ...r, place: lplace(b.id), fmt: rules.format(r.after) });
   });

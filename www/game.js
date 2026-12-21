@@ -2721,7 +2721,7 @@ function openProfile(){
 }
 function saveName(){const v=$('pfName').value;if(!v.trim()||v===onCfg.nm){$('pfName').value=onCfg.nm;return}
  if(window.SavrulNames?.bad(v)){$('pfName').value=onCfg.nm;toast('Bu isim kullanılamaz, başka bir isim seç.');return}
- onCfg.nm=sanProf({nm:v}).nm;$('pfName').value=onCfg.nm;saveOn();profileUI();toast('Adın kaydedildi: '+onCfg.nm)}
+ onCfg.nm=sanProf({nm:v}).nm;$('pfName').value=onCfg.nm;saveOn();window.SavrulRank?.syncName();profileUI();toast('Adın kaydedildi: '+onCfg.nm)}
 setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI();else if(!$('profile').hidden)profileEnergy()},1000);
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
 function refresh(){document.querySelectorAll('.seg[data-key]').forEach(el=>el.querySelectorAll('button').forEach(b=>{const on=String(cfg[el.dataset.key])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
@@ -3121,7 +3121,7 @@ $('onCode').addEventListener('keydown',e=>{if(e.key==='Enter')onJoin()});
 $('pfSave').addEventListener('click',saveName);
 $('pfName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();$('pfName').blur()}});
 $('pfName').addEventListener('change',()=>{if(sanProf({nm:$('pfName').value}).nm!==onCfg.nm)saveName()});
-$('onName').addEventListener('change',()=>{onCfg.nm=sanProf({nm:$('onName').value}).nm;$('onName').value=onCfg.nm;saveOn();onPortrait()});
+$('onName').addEventListener('change',()=>{onCfg.nm=sanProf({nm:$('onName').value}).nm;$('onName').value=onCfg.nm;saveOn();window.SavrulRank?.syncName();onPortrait()});
 $('onTabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{onCfg.tab=b.dataset.t;saveOn();onMsg('');onSetupUI()}));
 $('onStartNow').addEventListener('click',()=>{if(ON&&ON.role==='host'&&ON.st==='wait'&&ON.pl.length>=2){ON.cfg.n=ON.pl.length;ON.st='go';ON.go=3;lobbyUI()}});
 const copyTxt=async(t,btn)=>{const old=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Kopyalandı'}catch(e){btn.textContent='Kopyalanamadı'}setTimeout(()=>{btn.textContent=old},1600)};

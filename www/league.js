@@ -144,7 +144,7 @@ window.SavrulLeague = (() => {
     try {
       const who = await RK().who();
       if (!who) throw new Error('off');
-      const late = await flush();
+      const [late] = await Promise.all([flush(), RK().syncName()]);
       if (my !== seq) return;
       if (late) $('#lgStatus').textContent = 'Bekleyen maç sonucu gönderildi: ' + (late.delta < 0 ? '-' : '+') + Math.abs(late.delta) + ' LP';
       const [st, top] = await Promise.all([
