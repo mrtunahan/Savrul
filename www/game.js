@@ -2071,6 +2071,7 @@ function confirmPauseAction(button){
  $('pauseConfirm').hidden=false;
  $('pauseAccept').textContent=button.textContent;
  $('pauseAccept').dataset.action=button.id;
+ $('pauseWarn').textContent=game.kind==='league'&&button.id==='quit'?'Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.':'Bu maçtaki ilerlemen kaybolacak.';
  $('pauseCancel').focus({preventScroll:true});
 }
 $('restart').addEventListener('click',()=>confirmPauseAction($('restart')));

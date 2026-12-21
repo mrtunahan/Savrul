@@ -122,8 +122,12 @@
 .rk-mascot { display:block; object-fit:contain; filter:drop-shadow(0 .13em .06em #562d1944); }
 .rk-scene img { position:absolute; translate:-50% 0; object-position:bottom; }
 .rk-scene [data-place="1"] { left:50%; bottom:43%; width:37%; height:56%; }
-.rk-scene [data-place="2"] { left:17.7%; bottom:29%; width:32%; }
-.rk-scene [data-place="3"] { left:83%; bottom:24%; width:29%; }
+.rk-scene [data-place="2"] { left:17.7%; bottom:29%; width:32%; aspect-ratio:380/331; }
+.rk-scene [data-place="3"] { left:83%; bottom:24%; width:29%; aspect-ratio:380/441; }
+.rk-scene img[hidden] { display:none; }
+/* Sekme değişirken eski liste yerinde kalır, yenisi gelene kadar hafifçe soluklaşır. */
+.rk-panel .rk-results { transition:opacity .15s; }
+.rk-panel.rk-busy .rk-results { opacity:.55; pointer-events:none; }
 .rk-personal {
   display:flex; align-items:center; justify-content:center; gap:.62em; width:98%;
   min-height:4em; padding:.44em .55em; text-align:center; text-shadow:0 .09em #481878;

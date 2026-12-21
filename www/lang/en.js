@@ -1115,5 +1115,6 @@ SavrulI18n.add({
   "Yeni bölüm +{#}": "New stage +{0}",
   "Bölüm tekrarı +{#}": "Stage replay +{0}",
   "Kukla": "Dummy",
-  "Kukla {#}": "Dummy {0}"
+  "Kukla {#}": "Dummy {0}",
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "If you forfeit a league match, it counts as a loss and you lose LP."
 });

@@ -1115,5 +1115,6 @@ SavrulI18n.add({
   "Yeni bölüm +{#}": "مرحلة جديدة +{0}",
   "Bölüm tekrarı +{#}": "إعادة المرحلة +{0}",
   "Kukla": "دمية",
-  "Kukla {#}": "دمية {0}"
+  "Kukla {#}": "دمية {0}",
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "إذا انسحبت من مباراة الدوري تُحسب خسارة وتفقد نقاط LP."
 });

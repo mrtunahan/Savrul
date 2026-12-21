@@ -60,6 +60,7 @@ window.SavrulRank = (() => {
     try {
       const r = await call('POST', '/finish', { id: st.id, key: st.key, ticket: tk, ko: ko | 0, name });
       st = { ...st, last: { diff: r.diff, week: r.week, at: Date.now() } }; save(st);
+      cache.clear();
       return r;
     } catch (e) { return null; }
   }
@@ -127,10 +128,12 @@ window.SavrulRank = (() => {
       note.hidden = !note.hidden;
       e.currentTarget.setAttribute('aria-expanded', String(!note.hidden));
     });
+    const podium = box.querySelector('#rankPodium');
+    for (const place of [2, 1, 3]) { const img = mascot(place); img.dataset.place = place; img.hidden = true; podium.append(img); }
     box.querySelector('#rankPeriod').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.period = b.dataset.p; render(); } });
     box.querySelector('#rankDiff').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { view.diff = +b.dataset.d; render(); } });
     box.querySelector('#rankClose').addEventListener('click', () => box.close());
-    box.querySelector('#rankRetry').addEventListener('click', render);
+    box.querySelector('#rankRetry').addEventListener('click', () => render(true));
     box.querySelector('#rankOn').addEventListener('change', onToggle);
     box.querySelector('#rankUnblock').addEventListener('click', () => { blocked = []; saveBlocked(); render(); });
   }
@@ -143,7 +146,7 @@ window.SavrulRank = (() => {
     box.querySelector('#rankOn').checked = !st.off;
     if (!box.open) box.showModal();
     box.querySelector('#rankClose').focus({ preventScroll: true });
-    render();
+    render(true);
   }
 
   function left(secs) {
@@ -181,43 +184,49 @@ window.SavrulRank = (() => {
       score.textContent = result.score + ' KO';
     }
   }
-  async function render() {
-    const my = ++seq, list = box.querySelector('#rankList'), info = box.querySelector('#rankInfo'), podium = box.querySelector('#rankPodium');
-    for (const b of box.querySelectorAll('#rankPeriod button')) b.setAttribute('aria-pressed', b.dataset.p === view.period);
-    for (const b of box.querySelectorAll('#rankDiff button')) b.setAttribute('aria-pressed', +b.dataset.d === view.diff);
-    box.querySelector('#rankNotice').textContent = '';
-    info.textContent = '';
-    list.replaceChildren();
-    personal(null);
-    podium.replaceChildren();
-    updateUnblock();
-    showState('loading', 'Yükleniyor…');
-    let j;
-    try {
-      j = await call('GET', `/top?diff=${view.diff}&period=${view.period}${st.id && !st.off ? '&id=' + encodeURIComponent(st.id) : ''}`);
-      if (!Array.isArray(j.rows)) throw new Error('Invalid leaderboard');
-    } catch (e) {
-      if (my === seq) showState('error', 'Sıralamaya bağlanılamadı. İnternet bağlantını kontrol et.');
-      return;
-    }
-    if (my !== seq) return;
-    info.textContent = j.resetIn != null ? left(j.resetIn) : DIFF_N[view.diff] + ' · ' + j.total + ' oyuncu';
-    for (const r of j.rows) if (r.me || !blocked.includes(r.p)) {
-      list.append(row(r));
-      if (r.r <= 3) {
-        const figure = mascot(r.r);
-        figure.dataset.place = r.r;
-        podium.append(figure);
-      }
-    }
-    if (list.childElementCount) {
+  // Sekmeler arası geçişte ekran boşalmasın: son sonuçlar 60 sn saklanır, yenisi gelene kadar eski içerik kalır.
+  const cache = new Map(), FRESH = 60e3;
+  let shown = '';
+  function paint(j, key) {
+    const list = box.querySelector('#rankList'), podium = box.querySelector('#rankPodium');
+    box.querySelector('#rankInfo').textContent = j.resetIn != null ? left(j.resetIn) : DIFF_N[view.diff] + ' · ' + j.total + ' oyuncu';
+    const rows = j.rows.filter(r => r.me || !blocked.includes(r.p));
+    list.replaceChildren(...rows.map(row));
+    // Kürsüdeki üç resim yeniden yaratılmaz; yalnız gösterilir ya da gizlenir (yüklenirken büyüme olmasın).
+    for (const img of podium.children) img.hidden = !rows.some(r => r.r === +img.dataset.place);
+    if (rows.length) {
       showState('list', '');
-      list.scrollTop = 0;
+      if (shown !== key) list.scrollTop = 0;
     } else {
       showState('empty', j.rows.length ? 'Tüm oyuncular gizli.' :
         view.period === 'week' ? 'Bu hafta henüz kimse yok. İlk sen ol!' : 'Henüz kimse yok. İlk sen ol!');
     }
     personal(j.me);
+    shown = key;
+  }
+  async function render(force) {
+    const my = ++seq, key = view.period + '|' + view.diff, hit = cache.get(key), panel = box.querySelector('.rk-panel');
+    for (const b of box.querySelectorAll('#rankPeriod button')) b.setAttribute('aria-pressed', b.dataset.p === view.period);
+    for (const b of box.querySelectorAll('#rankDiff button')) b.setAttribute('aria-pressed', +b.dataset.d === view.diff);
+    box.querySelector('#rankNotice').textContent = '';
+    updateUnblock();
+    if (hit) { paint(hit.j, key); if (!force && Date.now() - hit.at < FRESH) return; }
+    else if (shown) panel.classList.add('rk-busy');
+    else showState('loading', 'Yükleniyor…');
+    let j;
+    try {
+      j = await call('GET', `/top?diff=${view.diff}&period=${view.period}${st.id && !st.off ? '&id=' + encodeURIComponent(st.id) : ''}`);
+      if (!Array.isArray(j.rows)) throw new Error('Invalid leaderboard');
+    } catch (e) {
+      if (my !== seq) return;
+      panel.classList.remove('rk-busy');
+      if (!hit) { shown = ''; personal(null); showState('error', 'Sıralamaya bağlanılamadı. İnternet bağlantını kontrol et.'); }
+      return;
+    }
+    cache.set(key, { j, at: Date.now() });
+    if (my !== seq) return;
+    panel.classList.remove('rk-busy');
+    paint(j, key);
   }
   function row(r) {
     const li = mk('li', 'rk-row' + (r.me ? ' me' : '') + (r.r <= 3 ? ' top' + r.r : ''));
@@ -241,7 +250,8 @@ window.SavrulRank = (() => {
       yes.disabled = no.disabled = true;
       let ok = false;
       if (!blocked.includes(r.p)) { blocked.push(r.p); saveBlocked(); }
-      if (li.isConnected && r.r <= 3) box.querySelector('#rankPodium [data-place="' + r.r + '"]')?.remove();
+      if (li.isConnected && r.r <= 3) { const img = box.querySelector('#rankPodium [data-place="' + r.r + '"]'); if (img) img.hidden = true; }
+      cache.clear();
       try { const who = await me(); if (who) { await call('POST', '/report', { ...who, p: r.p }); ok = true; } } catch (e) {}
       li.textContent = ''; li.classList.remove('ask');
       updateUnblock();
@@ -258,7 +268,8 @@ window.SavrulRank = (() => {
       finally { e.target.disabled = false; }
     }
     st = { off: true }; save(st);
-    render();
+    cache.clear(); shown = '';
+    render(true);
     info.textContent = 'Sıralamadan çıktın; kaydın silindi.';
   }
 

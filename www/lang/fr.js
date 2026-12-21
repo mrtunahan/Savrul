@@ -1115,5 +1115,6 @@ SavrulI18n.add({
   "Yeni bölüm +{#}": "Nouveau niveau +{0}",
   "Bölüm tekrarı +{#}": "Niveau rejoué +{0}",
   "Kukla": "Mannequin",
-  "Kukla {#}": "Mannequin {0}"
+  "Kukla {#}": "Mannequin {0}",
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "Abandonner un match de ligue compte comme une défaite et te fait perdre des LP."
 });
