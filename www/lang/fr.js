@@ -987,5 +987,16 @@ SavrulI18n.add({
   "Boş silah:": "Arme vide :",
   "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "Quand les munitions sont épuisées, le bouton rouge lance l'arme sur un rival et l'étourdit.",
   "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "En l'air, chute rapide avec S ; maintiens S et appuie sur Espace pour écraser.",
-  "Kusursuz!": "Parfait !"
+  "Kusursuz!": "Parfait !",
+  "Hamur yumruğu:": "Poing de pâte :",
+  "Tabanca elindeyken kırmızı tuşu basılı tut, yumruğun şişsin. Bırakınca güçlü bir yumruk atarsın; çok hasar almış rakibi bitirir. Kısa basış normal atış yapar.": "Avec le pistolet en main, maintiens le bouton rouge pour faire gonfler ton poing. Relâche pour donner un coup puissant qui achève un rival très abîmé. Un appui bref tire normalement.",
+  "Çarpışma:": "Choc :",
+  "İki yumruk aynı anda gelirse ikiniz de geri sekersiniz.": "Si deux coups de poing arrivent en même temps, vous rebondissez tous les deux.",
+  "Kovala:": "Poursuite :",
+  "Rakibe vurduktan hemen sonra mavi tuşa bas, ona doğru atıl.": "Juste après avoir touché un rival, appuie sur le bouton bleu pour foncer vers lui.",
+  "Seri koruması:": "Anti-enchaînement :",
+  "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "Plus tu frappes le même rival d'affilée, plus son étourdissement raccourcit.",
+  "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "Avec le pistolet, maintiens Espace pour un poing de pâte. Après un coup, appuie sur E pour poursuivre.",
+  "Tam güç!": "Pleine puissance !",
+  "Boing!": "Boing !"
 });

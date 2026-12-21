@@ -987,5 +987,16 @@ SavrulI18n.add({
   "Boş silah:": "Arma vacía:",
   "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "Cuando se acaba la munición, el botón rojo lanza el arma al rival y lo aturde.",
   "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "En el aire, cae rápido con S; mantén S y pulsa Espacio para golpear el suelo.",
-  "Kusursuz!": "¡Perfecto!"
+  "Kusursuz!": "¡Perfecto!",
+  "Hamur yumruğu:": "Puñetazo de plastilina:",
+  "Tabanca elindeyken kırmızı tuşu basılı tut, yumruğun şişsin. Bırakınca güçlü bir yumruk atarsın; çok hasar almış rakibi bitirir. Kısa basış normal atış yapar.": "Con la pistola en la mano, mantén pulsado el botón rojo y tu puño se hincha. Al soltarlo das un puñetazo potente que remata al rival muy dañado. Una pulsación corta dispara normal.",
+  "Çarpışma:": "Choque:",
+  "İki yumruk aynı anda gelirse ikiniz de geri sekersiniz.": "Si dos puñetazos llegan a la vez, los dos rebotáis hacia atrás.",
+  "Kovala:": "Persecución:",
+  "Rakibe vurduktan hemen sonra mavi tuşa bas, ona doğru atıl.": "Justo después de golpear a un rival, pulsa el botón azul para lanzarte hacia él.",
+  "Seri koruması:": "Protección de combos:",
+  "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "Cuanto más golpeas seguido al mismo rival, más corto es su aturdimiento.",
+  "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "Con la pistola, mantén Espacio para un puñetazo de plastilina. Tras un golpe, pulsa E para perseguir.",
+  "Tam güç!": "¡Máxima potencia!",
+  "Boing!": "¡Boing!"
 });

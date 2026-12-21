@@ -987,5 +987,16 @@ SavrulI18n.add({
   "Boş silah:": "سلاح فارغ:",
   "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "عند نفاد الذخيرة، يرمي الزر الأحمر السلاح على الخصم ويصعقه.",
   "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "في الهواء اهبط بسرعة بـ S، واضغط المسافة مع إبقاء S مضغوطًا لتنفيذ ضربة أرضية.",
-  "Kusursuz!": "مثالي!"
+  "Kusursuz!": "مثالي!",
+  "Hamur yumruğu:": "لكمة الصلصال:",
+  "Tabanca elindeyken kırmızı tuşu basılı tut, yumruğun şişsin. Bırakınca güçlü bir yumruk atarsın; çok hasar almış rakibi bitirir. Kısa basış normal atış yapar.": "والمسدس في يدك، اضغط مطولًا على الزر الأحمر لتنتفخ قبضتك. عند الإفلات توجّه لكمة قوية تُنهي الخصم المتضرر كثيرًا. الضغطة القصيرة تطلق رصاصة عادية.",
+  "Çarpışma:": "تصادم:",
+  "İki yumruk aynı anda gelirse ikiniz de geri sekersiniz.": "إذا تلاقت لكمتان في اللحظة نفسها يرتدّ كلاكما إلى الخلف.",
+  "Kovala:": "مطاردة:",
+  "Rakibe vurduktan hemen sonra mavi tuşa bas, ona doğru atıl.": "مباشرة بعد ضرب الخصم اضغط الزر الأزرق لتندفع نحوه.",
+  "Seri koruması:": "حماية من السلاسل:",
+  "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "كلما ضربت الخصم نفسه مرات متتالية قصُرت مدة صعقه.",
+  "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "بالمسدس اضغط المسافة مطولًا لِلكمة الصلصال. بعد الضربة اضغط E للمطاردة.",
+  "Tam güç!": "قوة كاملة!",
+  "Boing!": "بوينغ!"
 });

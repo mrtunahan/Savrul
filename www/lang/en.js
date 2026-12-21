@@ -987,5 +987,16 @@ SavrulI18n.add({
   "Boş silah:": "Empty weapon:",
   "Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.": "When the ammo runs out, the red button throws the weapon at a rival and stuns them.",
   "Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.": "In the air, fast fall with S; hold S and press Space to ground pound.",
-  "Kusursuz!": "Perfect!"
+  "Kusursuz!": "Perfect!",
+  "Hamur yumruğu:": "Clay punch:",
+  "Tabanca elindeyken kırmızı tuşu basılı tut, yumruğun şişsin. Bırakınca güçlü bir yumruk atarsın; çok hasar almış rakibi bitirir. Kısa basış normal atış yapar.": "With the pistol in hand, hold the red button and your fist swells up. Let go to throw a powerful punch that finishes off a badly damaged rival. A short press fires a normal shot.",
+  "Çarpışma:": "Clash:",
+  "İki yumruk aynı anda gelirse ikiniz de geri sekersiniz.": "If two punches land at the same moment, you both bounce back.",
+  "Kovala:": "Chase:",
+  "Rakibe vurduktan hemen sonra mavi tuşa bas, ona doğru atıl.": "Right after you hit a rival, press the blue button to dash after them.",
+  "Seri koruması:": "Combo guard:",
+  "Aynı rakibe art arda vurdukça sersemletme süresi kısalır.": "The more times in a row you hit the same rival, the shorter their stun gets.",
+  "Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.": "With the pistol, hold Space for a clay punch. After a hit, press E to chase.",
+  "Tam güç!": "Full power!",
+  "Boing!": "Boing!"
 });
