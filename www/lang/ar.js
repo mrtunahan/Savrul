@@ -1106,5 +1106,9 @@ SavrulI18n.add({
   "Usta I": "أستاذ I",
   "Usta II": "أستاذ II",
   "Usta III": "أستاذ III",
-  "Efsane Hamur": "عجينة أسطورية"
+  "Efsane Hamur": "عجينة أسطورية",
+  "Yeni bölüm +{#}": "مرحلة جديدة +{0}",
+  "Bölüm tekrarı +{#}": "إعادة المرحلة +{0}",
+  "Kukla": "دمية",
+  "Kukla {#}": "دمية {0}"
 });

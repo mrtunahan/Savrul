@@ -1106,5 +1106,9 @@ SavrulI18n.add({
   "Usta I": "Maître I",
   "Usta II": "Maître II",
   "Usta III": "Maître III",
-  "Efsane Hamur": "Pâte légendaire"
+  "Efsane Hamur": "Pâte légendaire",
+  "Yeni bölüm +{#}": "Nouveau niveau +{0}",
+  "Bölüm tekrarı +{#}": "Niveau rejoué +{0}",
+  "Kukla": "Mannequin",
+  "Kukla {#}": "Mannequin {0}"
 });

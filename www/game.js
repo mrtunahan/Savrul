@@ -187,7 +187,13 @@ let cw,ch,dpr,as0,as,ax,ay;const SA={t:0,r:0,b:0,l:0},cam={x:W/2,y:H/2,z:1};
 const coarse=matchMedia('(pointer:coarse)');
 const saEl=document.createElement('div');saEl.style.cssText='position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:var(--sat) var(--sar) var(--sab) var(--sal)';document.body.append(saEl);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
-function resize(){dpr=cfg.saver?1:Math.min(2,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;as0=Math.min(cw/W,ch/H);
+/* Uyarlanır kalite: zayıf cihazda maç sırasında kare hızı düşerse çözünürlük kademeli iner, en sonda efektler azalır.
+   Seviye cihazda saklanır (savrul_q: 0 tam, 1 = 1,5x, 2 = 1x, 3 = 1x + az efekt). */
+let QL=(()=>{try{return Math.min(3,Math.max(0,+localStorage.getItem('savrul_q')||0))}catch(e){return 0}})(),qT=0,qEma=16.7;
+const qCap=()=>[2,1.5,1,1][QL];
+function qualityTick(raw){if(QL>=3||cfg.saver||state!=='play'||demo||document.hidden)return;if(raw>250){return}qEma+=(raw-qEma)*.05;
+ if(qEma>26){qT+=raw/1000;if(qT>3){QL++;qT=0;qEma=16.7;try{localStorage.setItem('savrul_q',QL)}catch(e){}resize();stat('quality_drop',{level:QL})}}else qT=Math.max(0,qT-raw/2000)}
+function resize(){dpr=cfg.saver?1:Math.min(qCap(),devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;as0=Math.min(cw/W,ch/H);
  const s=getComputedStyle(saEl);SA.t=parseFloat(s.paddingTop)||0;SA.r=parseFloat(s.paddingRight)||0;SA.b=parseFloat(s.paddingBottom)||0;SA.l=parseFloat(s.paddingLeft)||0;
  $('tutorialHud').style.setProperty('--hud-inset',hudLayout(cw,ch,SA,2,true,coarse.matches).left+'px');
  applyCam()}
@@ -234,7 +240,7 @@ if(CAP){try{CAP.ScreenOrientation&&CAP.ScreenOrientation.lock({orientation:'land
 /* ---------- game state ---------- */
 let bulletId=0,state='intro',saved=null,stT=0,T=0,map=MAPS[0],plats=[],P=[],bullets=[],parts=[],texts=[],crates=[],feed=[],booms=[],crateT=6,shake=0;
 let falls=[],traps=[],mxp={ko:0,dmg:0},rings=[],stars=[],amb=[],flashA=0,hitstop=0,demo=false,introT=0,irisT=0;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FX=()=>!cfg.saver&&!RM;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FX=()=>!cfg.saver&&!RM&&QL<3;
 let PC=COL.slice(),ON=null;const pname=p=>p.nm||NAMES[p.i]||'Oyuncu',meI=()=>ON&&game.kind==='online'?ON.me:0;
 const CLIPUI={cp:null,raf:0,last:0,wait:0,url:null,blob:null,busy:false,job:0};
 let game={kind:'quick',lvl:0},G=G0,rec=[],rp=null,lastKO=null,tut=null,boostNote=null,hitLog=[],best=null,bestPend=null,recAcc=0,clipP=null;
@@ -243,7 +249,7 @@ function boostSummary(p){if(!p)return null;const a=workshop.abilities,out=[];
  for(const k of Object.keys(a)){const l=AB(p,k);if(l)out.push(a[k].name+' '+l)}
  let w=0;for(const n of Object.keys(WP)){const lo=p.loadout?.[n];if(lo&&(lo.damage||lo.duration||lo.perk))w++}
  if(w)out.push(w+' silah güçlü');return out.length?out.join(' · '):null}
-const two=()=>game.kind!=='camp'&&game.kind!=='tut'&&game.kind!=='demo'&&game.kind!=='online'&&game.kind!=='train'&&cfg.mode==='2p';
+const two=()=>game.kind!=='camp'&&game.kind!=='tut'&&game.kind!=='demo'&&game.kind!=='online'&&game.kind!=='train'&&game.kind!=='league'&&cfg.mode==='2p';
 function buildMap(i){map=MAPS[i];plats=map.p.map(([x,y,w,mx=0,my=0,sp=0],index)=>
  terrain.prepare({x0:x,y0:y,x,y,w,mx,my,sp,dx:0,dy:0,deco:[]},map.bg,index));
  let sd=i*977+13;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -3115,7 +3121,7 @@ addEventListener('keydown',e=>{if(state==='replay'&&['Escape','Enter',' ','Space
 /* ---------- loop ---------- */
 let last=performance.now();
 function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/61;if(t-last<minDt-1)return;
- const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
+ qualityTick(t-last);const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
  if(lobbyOrbit&&FX()&&!$('menu').hidden)drawLobbyOrbit(t/1000);
  if(!$('tutorial').hidden){tutorial.draw(t,IMG,cfg.saver);return}
  const portrait=ch>cw&&state!=='menu'&&coarse.matches&&!document.body.classList.contains('force');

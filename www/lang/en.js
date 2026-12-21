@@ -1106,5 +1106,9 @@ SavrulI18n.add({
   "Usta I": "Master I",
   "Usta II": "Master II",
   "Usta III": "Master III",
-  "Efsane Hamur": "Legendary Dough"
+  "Efsane Hamur": "Legendary Dough",
+  "Yeni bölüm +{#}": "New stage +{0}",
+  "Bölüm tekrarı +{#}": "Stage replay +{0}",
+  "Kukla": "Dummy",
+  "Kukla {#}": "Dummy {0}"
 });

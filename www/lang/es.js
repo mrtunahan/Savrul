@@ -1106,5 +1106,9 @@ SavrulI18n.add({
   "Usta I": "Maestra I",
   "Usta II": "Maestra II",
   "Usta III": "Maestra III",
-  "Efsane Hamur": "Masa legendaria"
+  "Efsane Hamur": "Masa legendaria",
+  "Yeni bölüm +{#}": "Nivel nuevo +{0}",
+  "Bölüm tekrarı +{#}": "Nivel repetido +{0}",
+  "Kukla": "Muñeco",
+  "Kukla {#}": "Muñeco {0}"
 });
