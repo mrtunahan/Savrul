@@ -16,6 +16,12 @@ window.SavrulLeague = (() => {
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {} };
+  // Gönderilemeyen maç sonucu ve alınmakta olan sezon ödülü cihazda bekler; bağlantı gelince tamamlanır.
+  const OUT = 'savrul_league_out', CLM = 'savrul_league_claim';
+  const stash = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} }
+  };
   let cache = load();      // son bilinen durum: {season, lp}
   let me = null;           // sunucudan son /league/me cevabı
   let match = null;        // süren lig maçı
@@ -121,7 +127,10 @@ window.SavrulLeague = (() => {
     $('#lgList').hidden = state !== 'list';
   }
 
-  async function render() {
+  // Sunucu bu cihazı tanımıyorsa (kayıt silinmiş) kimliği yenile.
+  const stale = e => { if (!e || e.status !== 401) return false; RK().authFail(); stash.set(OUT, null); return true; };
+  async function render(again) {
+    again = again === true;
     const my = ++seq, facts = $('#lgFacts');
     facts.replaceChildren();
     $('#lgClaim').hidden = true;
@@ -135,14 +144,17 @@ window.SavrulLeague = (() => {
     try {
       const who = await RK().who();
       if (!who) throw new Error('off');
+      const late = await flush();
+      if (my !== seq) return;
+      if (late) $('#lgStatus').textContent = 'Bekleyen maç sonucu gönderildi: ' + (late.delta < 0 ? '-' : '+') + Math.abs(late.delta) + ' LP';
       const [st, top] = await Promise.all([
         RK().call('POST', '/league/me', who),
         RK().call('GET', '/league/top?id=' + encodeURIComponent(who.id))
       ]);
       if (my !== seq) return;
-      me = st; remember(st);
+      me = st; remember(st); settleClaim(st);
       paintTier(st.lp);
-      if (st.games) $('#lgLp').textContent = st.lp + ' LP · ' + st.wins + '/' + st.games + ' galibiyet' + (st.place ? ' · #' + st.place.rank : '');
+      if (st.games) $('#lgLp').textContent = st.lp + ' LP · ' + st.wins + '/' + st.games + ' galibiyet' + (st.place ? ' · \u2066#' + st.place.rank + '\u2069' : '');
       const f = st.fmt;
       const li = (t, cls) => facts.append(mk('li', cls || '', t));
       li(left(st.end - Date.now()), 'cal');
@@ -156,6 +168,7 @@ window.SavrulLeague = (() => {
       play.disabled = locked;
       list(top);
     } catch (e) {
+      if (stale(e) && !again) { if (my === seq) return render(true); return; }
       if (my !== seq) return;
       setState('error', 'Lige bağlanılamadı. İnternet bağlantını kontrol et.');
     }
@@ -180,11 +193,21 @@ window.SavrulLeague = (() => {
     b.disabled = true;
     try {
       const who = await RK().who();
+      if (me && me.prev) stash.set(CLM, { season: me.prev.season, coins: me.prev.coins });
       const r = await RK().call('POST', '/league/claim', who);
-      if (r.coins) G()?.credit?.('league:' + r.season, r.coins);
+      if (r.coins) { G()?.credit?.('league:' + r.season, r.coins); stash.set(CLM, null); }
+      else r.coins = settleClaim({ prev: null });
       $('#lgClaimT').textContent = r.coins ? '+' + r.coins + ' Hamur Coin' : 'Ödül zaten alınmış.';
       b.hidden = true;
     } catch (e) { $('#lgClaimT').textContent = 'Ödül alınamadı, sonra tekrar dene.'; b.disabled = false; }
+  }
+
+  // Sunucu ödülü verdi ama cevabı bize ulaşmadıysa (bağlantı koptu) coini burada ekle. credit aynı sezonu iki kez saymaz.
+  function settleClaim(st) {
+    const c = stash.get(CLM);
+    if (!c || (st.prev && st.prev.season === c.season)) return 0;
+    stash.set(CLM, null);
+    return G()?.credit?.('league:' + c.season, c.coins) || 0;
   }
 
   /* ---------- maç öncesi: yasaklama ve duruş ---------- */
@@ -230,7 +253,8 @@ window.SavrulLeague = (() => {
       match.map = pick(match.maps);
       const sel = $('#lgChoices').querySelector('[data-map="' + match.map + '"]'); if (sel) sel.classList.add('sel');
       $('#lgPickP').textContent = 'Bot ' + mapName(botBan) + ' haritasını yasakladı. Harita: ' + mapName(match.map);
-      setTimeout(() => { if (match && !$('#lgPick').hidden) stanceStep(match.fmt.draft ? 'first' : 'blind'); }, 1400);
+      const m = match;
+      setTimeout(() => { if (match === m && !$('#lgPick').hidden) stanceStep(match.fmt.draft ? 'first' : 'blind'); }, 1400);
     }));
   }
   // Kaybeden raund sonrası haritayı seçer (yalnız En iyi 3).
@@ -272,6 +296,8 @@ window.SavrulLeague = (() => {
       if (!match.ticket) {
         $('#lgPickP').textContent = 'Hazırlanıyor…';
         const who = await RK().who();
+        await flush();
+        if (stash.get(OUT)) throw new Error('bekleyen sonuç'); // önceki sonuç gitmeden başlarsak sunucu onu yenilgi sayar
         const j = await RK().call('POST', '/league/start', who);
         match.ticket = j.ticket; match.fmt = j.fmt; match.before = j.lp; match.abandoned = j.abandoned;
         if (j.abandoned) { cache.lp = j.lp; save(); }
@@ -279,6 +305,7 @@ window.SavrulLeague = (() => {
       box.close();
       G().league({ map: match.map, st0: match.st0, st1: match.st1, fmt: match.fmt, round: match.round, w: match.w, l: match.l });
     } catch (e) {
+      stale(e);
       $('#lgPickP').textContent = e && e.code === 'slow' ? 'Çok fazla maç başlattın, biraz sonra tekrar dene.' :
         e && e.code === 'banned' ? 'Bu cihaz ligden çıkarıldı.' : 'Lige bağlanılamadı. İnternet bağlantını kontrol et.';
     } finally { btn.disabled = false; }
@@ -303,10 +330,12 @@ window.SavrulLeague = (() => {
     ui.again.onclick = open;
     ui.onNote(open);
     ui.pill('Puan hesaplanıyor…');
+    const m = match, left = m.fmt.bo === 3 ? 'Lig maçı ' + m.w + '-' + m.l : 'Lig maçı';
     send(false).then(r => {
+      if (match !== m) return; // oyuncu çoktan yeni maça geçti
       const t = resultText(r);
       ui.pill(t.pill, t.color, t.up);
-      ui.note(match.fmt.bo === 3 ? 'Lig maçı ' + match.w + '-' + match.l : 'Lig maçı', t.small);
+      ui.note(left, t.small);
     });
     return true;
   }
@@ -323,16 +352,32 @@ window.SavrulLeague = (() => {
     if (!m || !m.ticket) return null;
     const ticket = m.ticket; m.ticket = null;
     const need = R.need(m.fmt.bo), w = m.w, l = forfeit ? need : m.l;
+    stash.set(OUT, { ticket, w, l, forfeit, t: Date.now() });
+    const r = await flush();
+    return r ? { ...r, abandoned: m.abandoned } : { error: true, abandoned: m.abandoned };
+  }
+  // Bekleyen sonucu gönder. Bağlantı yoksa ya da sunucu geçici olarak reddettiyse sonuç cihazda kalır, sonra yine denenir.
+  let sending = null;
+  function flush() { return sending || (sending = flushOut().finally(() => { sending = null; })); }
+  async function flushOut() {
+    const o = stash.get(OUT);
+    if (!o) return null;
+    if (Date.now() - o.t > 45 * 60e3) { stash.set(OUT, null); return null; } // sunucudaki bilet de düştü
     try {
       const who = await RK().who();
-      const r = await RK().call('POST', '/league/finish', { ...who, ticket, w, l, forfeit, name: G()?.name?.() });
+      const r = await RK().call('POST', '/league/finish', { ...who, ticket: o.ticket, w: o.w, l: o.l, forfeit: o.forfeit, name: G()?.name?.() });
+      stash.set(OUT, null);
       cache = { season: R.seasonKey(), lp: r.after }; save();
       G()?.tag?.();
-      return { ...r, abandoned: m.abandoned };
-    } catch (e) { return { error: true, abandoned: m.abandoned }; }
+      return r;
+    } catch (e) {
+      if (e && (e.code === 'ticket' || e.code === 'bad')) stash.set(OUT, null); // sonuç zaten işlenmiş ya da geçersiz
+      else stale(e);
+      return null;
+    }
   }
   function resultText(r) {
-    if (!r || r.error) return { pill: 'Lig puanı gönderilemedi', small: 'İnternet bağlantını kontrol et.' };
+    if (!r || r.error) return { pill: 'Lig puanı gönderilemedi', small: stash.get(OUT) ? 'Sonuç saklandı, bağlantı gelince gönderilecek.' : 'İnternet bağlantını kontrol et.' };
     const a = R.tierOf(r.before), b = R.tierOf(r.after), d = r.delta;
     const bits = [];
     if (b.i > a.i) bits.push((b.t > a.t ? 'Yeni rütbe: ' : 'Terfi: ') + b.label + '!');

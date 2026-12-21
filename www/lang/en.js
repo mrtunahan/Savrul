@@ -1116,5 +1116,10 @@ SavrulI18n.add({
   "Bölüm tekrarı +{#}": "Stage replay +{0}",
   "Kukla": "Dummy",
   "Kukla {#}": "Dummy {0}",
-  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "If you forfeit a league match, it counts as a loss and you lose LP."
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "If you forfeit a league match, it counts as a loss and you lose LP.",
+  "Bekleyen maç sonucu gönderildi: +{#} LP": "Pending match result sent: +{0} LP",
+  "Bekleyen maç sonucu gönderildi: -{#} LP": "Pending match result sent: -{0} LP",
+  "Sonuç saklandı, bağlantı gelince gönderilecek.": "Result saved. It will be sent when you're back online.",
+  "Maçtan çekildin: 0 LP": "You forfeited: 0 LP",
+  "Yarım kalan maç: 0 LP": "Unfinished match: 0 LP"
 });

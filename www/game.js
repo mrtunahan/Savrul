@@ -188,11 +188,18 @@ const coarse=matchMedia('(pointer:coarse)');
 const saEl=document.createElement('div');saEl.style.cssText='position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:var(--sat) var(--sar) var(--sab) var(--sal)';document.body.append(saEl);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a);
 /* Uyarlanır kalite: zayıf cihazda maç sırasında kare hızı düşerse çözünürlük kademeli iner, en sonda efektler azalır.
-   Seviye cihazda saklanır (savrul_q: 0 tam, 1 = 1,5x, 2 = 1x, 3 = 1x + az efekt). */
-let QL=(()=>{try{return Math.min(3,Math.max(0,+localStorage.getItem('savrul_q')||0))}catch(e){return 0}})(),qT=0,qEma=16.7;
+   0 tam, 1 = 1,5x, 2 = 1x, 3 = 1x + az efekt. Kademe inmek işe yaramazsa (düşük güç modu gibi 30 kareye sabit cihaz)
+   ilk kaliteye dönülür ve oturum boyunca denenmez. İşe yarayan seviye saklanır; haftada bir kademe geri açılır. */
+const QKEY='savrul_q2',qSave=()=>{try{localStorage.setItem(QKEY,QL+':'+Date.now())}catch(e){}};
+let QL=(()=>{try{const [l,t]=(localStorage.getItem(QKEY)||'0:0').split(':').map(Number),q=Math.min(3,Math.max(0,l|0));return q&&Date.now()-t>7*864e5?q-1:q}catch(e){return 0}})(),
+ qT=0,qGood=0,qEma=16.7,qBase=null,qLock=false;
 const qCap=()=>[2,1.5,1,1][QL];
-function qualityTick(raw){if(QL>=3||cfg.saver||state!=='play'||demo||document.hidden)return;if(raw>250){return}qEma+=(raw-qEma)*.05;
- if(qEma>26){qT+=raw/1000;if(qT>3){QL++;qT=0;qEma=16.7;try{localStorage.setItem('savrul_q',QL)}catch(e){}resize();stat('quality_drop',{level:QL})}}else qT=Math.max(0,qT-raw/2000)}
+function qualitySet(l){QL=l;qT=qGood=0;resize()}
+function qualityTick(raw){if(qLock||cfg.saver||state!=='play'||demo||document.hidden||raw>250)return;qEma+=(raw-qEma)*.05;
+ if(qEma<=26){qT=Math.max(0,qT-raw/2000);if(qBase&&(qGood+=raw/1000)>3){qBase=null;qSave();stat('quality_drop',{level:QL})}return}
+ qGood=0;qT+=raw/1000;if(qT<3)return;
+ if(QL<3){if(!qBase)qBase={l:QL,ms:qEma};qualitySet(QL+1);return}
+ qLock=true;if(qBase&&qEma>qBase.ms*.85)qualitySet(qBase.l);else if(qBase){qSave();stat('quality_drop',{level:QL})}qBase=null}
 function resize(){dpr=cfg.saver?1:Math.min(qCap(),devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;as0=Math.min(cw/W,ch/H);
  const s=getComputedStyle(saEl);SA.t=parseFloat(s.paddingTop)||0;SA.r=parseFloat(s.paddingRight)||0;SA.b=parseFloat(s.paddingBottom)||0;SA.l=parseFloat(s.paddingLeft)||0;
  $('tutorialHud').style.setProperty('--hud-inset',hudLayout(cw,ch,SA,2,true,coarse.matches).left+'px');
@@ -795,7 +802,7 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  let tgt=null,td=1e9;for(const q of P)if(q!==p&&!q.dead&&!q.out&&!mates(q,p)){let d=Math.hypot(q.x-p.x,q.y-p.y);if(pe.edge)d-=q.dmg*3+(Math.abs(q.x-W/2)>W*.3?260:0);if(d<td){td=d;tgt=q}}
  const cr=p.wp==='pistol'||pe.loot||sk&&p.ammo!==Infinity&&p.ammo<=2?crates.find(c=>c.ground&&c.w!=='bomb'&&Math.abs(c.x-p.x)<(pe.loot?720:380)&&Math.abs(c.y-p.y)<(pe.loot?260:160)):null;
  let tx=p.x,ty=p.y;const goal=modeGoal(p);
- if(cr&&!goal){tx=cr.x;ty=cr.y}else if(goal){tx=goal.x;ty=goal.y}else if(tgt){const w=WP[p.wp],rg=(sk?(AIR[p.wp]||AIR.pistol)[0]:w.melee?40:w.pellets?140:300)*(w.melee?1:pe.rg);tx=tgt.x-Math.sign(tgt.x-p.x||1)*rg;ty=tgt.y;
+ if(cr&&!goal){tx=cr.x;ty=cr.y}else if(goal){tx=goal.x;ty=goal.y}else if(tgt){const w=WP[p.wp],rg=(sk?(AIR[p.wp]||AIR.pistol)[0]:w.melee?40:w.pellets?140:300)*(w.melee?Math.abs(tgt.y-p.y)>45?0:1:pe.rg);tx=tgt.x-Math.sign(tgt.x-p.x||1)*rg;ty=tgt.y;
   // Stand on the stage-centre side of the target, so hits push it outward and us inward.
   p.ai.st=(p.ai.st||0)-dt;if(p.ai.st<=0){p.ai.st=.8;p.ai.in=Math.random()<sk*pe.inside}
   if(p.ai.in){const c=Math.sign(W/2-tgt.x)||1,ix=tgt.x+c*rg;if(support(ix,tgt.y)||support(ix,p.y))tx=ix}
@@ -804,22 +811,24 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  // Kenar savunması: rakip sahne dışındaysa platform kenarında bekleyip ateş et (orta ve zor bot).
  p.ai.eg=false;
  if(tgt&&!goal&&!cr&&sk&&game.diff>0&&p.ground&&!tgt.ground&&!tgt.hang&&!support(tgt.x,tgt.y)){const pl=p.ground,left=tgt.x<pl.x+pl.w/2,ex=left?pl.x+44:pl.x+pl.w-44;if(Math.abs(ex-p.x)<420&&(left?tgt.x<pl.x+60:tgt.x>pl.x+pl.w-60)&&!trapAhead(p,Math.sign(ex-p.x)||1)){tx=ex;ty=p.y;p.ai.eg=true}}
+ if(p.ai.roam>0){p.ai.roam-=dt;tx=p.ai.rx;ty=p.y}
  const cl=climbPlan(p,tx,ty,dt);let launch=false;
  if(cl){tx=cl.lx;ty=p.y;const dir=Math.sign(cl.x-p.x)||p.face,edge=!support(p.x+dir*40,p.y);
   if(p.ai.jt<=0&&(Math.abs(p.x-cl.lx)<26||edge&&Math.abs(p.x-cl.lx)<90)){o.jump=true;p.ai.jt=.6;p.ai.gx=cl.x;p.ai.gpl=cl.pl;p.ai.gt=1.6;p.ai.climb=null;o.mx=dir*D.spd;p.face=dir;launch=true}}
  if(!launch&&Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
  if(!launch&&o.mx&&p.ai.jt<=0){const dir=Math.sign(o.mx),far=trapAhead(p,dir);
   // Hedef tuzağın ötesindeyse üstünden atla; berisindeyse tuzağa girmeden dur.
-  if(far!==false){if((tx-far)*dir>0){o.jump=true;p.ai.jt=.5;p.ai.hold=.9;p.ai.hdir=dir;p.ai.hx=far+dir*24}else if((far-dir*60-p.x)*dir<40)o.mx=0}}
+  if(far!==false){if((tx-far)*dir>0||tgt&&!goal&&WP[p.wp].melee&&(tgt.x-far)*dir>0&&Math.abs(tgt.y-p.y)<60){o.jump=true;p.ai.jt=.5;p.ai.hold=.9;p.ai.hdir=dir;p.ai.hx=far+dir*24}else if((far-dir*60-p.x)*dir<40)o.mx=0}}
  const ahead=p.x+Math.sign(o.mx)*50;
  if(!launch&&o.mx&&!(p.ground&&terrain.contains(p.ground,ahead,-6))&&!support(ahead,p.y)){
   // Smart bots jump a gap when a platform within jumping reach lies toward the target.
-  const dir=Math.sign(o.mx),reach=p.jumps>0?420:250;let gx=null;
-  if(sk&&p.ground&&p.ai.jt<=0)for(let d=90;d<=reach&&gx==null;d+=25){const x=p.x+dir*d;if(plats.some(pl=>pl!==p.ground&&terrain.contains(pl,x,-20)&&terrain.height(pl,x)>p.y-140&&terrain.height(pl,x)<p.y+160))gx=x}
-  if(gx!=null&&Math.abs(tx-p.x)>Math.abs(gx-p.x)*.6){o.jump=true;p.ai.jt=.7;p.ai.gx=gx;p.ai.gt=1.2}
+  const dir=Math.sign(o.mx),reach=p.jumps>0?420:250;let gx=null,gq=null;
+  if(sk&&p.ground&&p.ai.jt<=0)for(let d=90;d<=reach&&gx==null;d+=25){const x=p.x+dir*d;gq=plats.find(pl=>pl!==p.ground&&terrain.contains(pl,x,-20)&&terrain.height(pl,x)>p.y-140&&terrain.height(pl,x)<p.y+160);if(gq)gx=x}
+  // Hedef kenarın hemen ötesinde ve aşağıdaysa da atla (yoksa bot kenarda takılıp kalıyor).
+  if(gx!=null&&(Math.abs(tx-p.x)>Math.abs(gx-p.x)*.6||ty>p.y+40)){o.jump=true;p.ai.jt=.7;p.ai.gx=gx;p.ai.gpl=gq;p.ai.gt=1.2}
   else if(ty<p.y-60&&p.ground&&p.ai.jt<=0){o.jump=true;p.ai.jt=.7}else o.mx=0}
  if(!cl&&ty<p.y-70&&p.ground&&p.ai.jt<=0&&Math.random()<D.jump*dt*4){o.jump=true;p.ai.jt=.7}
- else if(ty>p.y+70&&p.ground&&plats.some(pl=>terrain.contains(pl,p.x,-10)&&terrain.height(pl,p.x)>p.y+10))o.down=true;
+ else if((ty>p.y+70||ty>p.y+40&&tgt&&tgt.ground!==p.ground)&&p.ground&&plats.some(pl=>terrain.contains(pl,p.x,-10)&&terrain.height(pl,p.x)>p.y+10))o.down=true;
  if(tgt){p.face=Math.sign(tgt.x-p.x)||p.face;const w=WP[p.wp];
   const dx=Math.abs(tgt.x-p.x),reach=sk?(AIR[p.wp]||AIR.pistol)[1]:1e9;
   // Smart bots sometimes use the same auto-aim players can switch on, so they can hit a target above or below.
@@ -843,6 +852,10 @@ function aiInput(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  // Yanan bombadan uzaklaş; savrulurken sahnenin ortasına doğru yön ver (kolay bot bunları yapmaz).
  if(game.diff>0){const bomb=crates.find(c=>c.fuse!=null&&Math.abs(c.x-p.x)<170&&Math.abs(c.y-p.y)<140);if(bomb&&p.stun<=0){o.mx=Math.sign(p.x-bomb.x)||1;o.fire=false}
   if(p.stun>0)o.mx=Math.sign(W/2-p.x)}
+ // Takılma emniyeti: vurmadan aynı yerde 2 saniyeden uzun kaldıysa platformda başka bir noktaya geç, yolu oradan yeniden dene.
+ if(tgt&&!goal&&!demo&&!p.ai.eg&&p.ground&&!o.fire&&!o.jump&&Math.abs(p.x-(p.ai.sx??1e9))<30){if((p.ai.sT=(p.ai.sT||0)+dt)>2.2){const g=p.ground;p.ai.sT=0;p.ai.roam=.9;p.ai.rx=rnd(g.x+40,Math.max(g.x+41,g.x+g.w-40))}}else{p.ai.sT=0;p.ai.sx=p.x}
+ // Hızlı inişten sonra platformdan geçiş, aşağı tuşu bırakılana dek kilitlidir: bot da bir an bırakmalı.
+ if(p.downLock&&p.ground)o.down=false;
  return o}
 
 // Return the first time the projectile path intersects the target box.
@@ -1189,7 +1202,7 @@ function update(dt){
    if(t<stop){stop=t;target=q;platformHit=false}
   }
   b.x+=dx*Math.min(1,stop);b.y+=dy*Math.min(1,stop);
-  if(platformHit&&b.t==='gum'&&SavrulToys.bounce(b,terrain.height(platformHit,b.x))){
+  if(platformHit&&b.t==='gum'&&!b.toss&&!b.it&&SavrulToys.bounce(b,terrain.height(platformHit,b.x))){
    ring(b.x,b.y+6,21,'#ff9acf',.2,4);continue;
   }
   if(b.it&&itemHit(b,target,platformHit))continue;
@@ -3217,7 +3230,7 @@ $('clipBox').addEventListener('click',e=>{if(e.target!==$('clipBox'))return;
 addEventListener('keydown',e=>{if(state==='replay'&&['Escape','Enter',' ','Space'].includes(e.key)){e.preventDefault();clipFinish()}});
 /* ---------- loop ---------- */
 let last=performance.now();
-function loop(t){requestAnimationFrame(loop);const minDt=cfg.saver?1000/31:1000/61;if(t-last<minDt-1)return;
+function loop(t){requestAnimationFrame(loop);/* 60 ve 90 Hz tam hızda, 120 Hz yarısında (60) çizilir */const minDt=cfg.saver?31:10;if(t-last<minDt)return;
  qualityTick(t-last);const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
  if(lobbyOrbit&&FX()&&!$('menu').hidden)drawLobbyOrbit(t/1000);
  if(!$('tutorial').hidden){tutorial.draw(t,IMG,cfg.saver);return}

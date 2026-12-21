@@ -580,22 +580,21 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   #calendarContent #loginPanel { gap:1.6cqh; }
 }
 
-/* Şerit üzerindeki "Etkinlikler" yazısı görsele işlenmiş; başka dillerde üstü hamurla örtülüp
-   başlık metinle yazılır. */
+/* Şerit üzerindeki "Etkinlikler" yazısı görsele işlenmiş; başka dillerde diğer menülerin boş kurdeleli panosu
+   kullanılır, başlık metinle yazılır. */
+html:not([lang="tr"]) .evstage { background-image: url(assets/menu-board.webp); }
 html:not([lang="tr"]) #events-title {
   position: absolute !important;
   clip: auto;
   left: 34.5%;
-  top: 2%;
+  top: 0;
   width: 31%;
-  height: 10.4%;
+  height: 15%;
   margin: 0;
   display: grid;
   place-items: center;
-  border-radius: 2.4cqh;
-  background: var(--evgrain), radial-gradient(140% 120% at 50% 35%, #e8352c, #d1231b 60%, #b81810);
   color: #fff8df;
-  font: 800 min(4.4cqw, 8.6cqh)/1 var(--fd);
+  font: 800 min(5.3cqw, 9.5cqh)/1 var(--fd);
   letter-spacing: -.025em;
   text-shadow: 0 .25cqh #ffdfbd, 0 .55cqh #b74d27, 0 .8cqh .55cqh #6a1109;
   pointer-events: none;
@@ -607,7 +606,6 @@ html:not([lang="tr"]) #events-title {
     top: 1.4cqw;
     width: 39.7cqw;
     height: 7.6cqw;
-    border-radius: 2.4cqw;
     font-size: 5.4cqw;
   }
 }

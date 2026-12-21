@@ -1116,5 +1116,10 @@ SavrulI18n.add({
   "Bölüm tekrarı +{#}": "Niveau rejoué +{0}",
   "Kukla": "Mannequin",
   "Kukla {#}": "Mannequin {0}",
-  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "Abandonner un match de ligue compte comme une défaite et te fait perdre des LP."
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "Abandonner un match de ligue compte comme une défaite et te fait perdre des LP.",
+  "Bekleyen maç sonucu gönderildi: +{#} LP": "Résultat en attente envoyé : +{0} LP",
+  "Bekleyen maç sonucu gönderildi: -{#} LP": "Résultat en attente envoyé : -{0} LP",
+  "Sonuç saklandı, bağlantı gelince gönderilecek.": "Résultat enregistré. Il sera envoyé dès le retour de la connexion.",
+  "Maçtan çekildin: 0 LP": "Abandon : 0 LP",
+  "Yarım kalan maç: 0 LP": "Match inachevé : 0 LP"
 });

@@ -1116,5 +1116,10 @@ SavrulI18n.add({
   "Bölüm tekrarı +{#}": "إعادة المرحلة +{0}",
   "Kukla": "دمية",
   "Kukla {#}": "دمية {0}",
-  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "إذا انسحبت من مباراة الدوري تُحسب خسارة وتفقد نقاط LP."
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "إذا انسحبت من مباراة الدوري تُحسب خسارة وتفقد نقاط LP.",
+  "Bekleyen maç sonucu gönderildi: +{#} LP": "أُرسلت نتيجة المباراة المعلّقة: +{0} LP",
+  "Bekleyen maç sonucu gönderildi: -{#} LP": "أُرسلت نتيجة المباراة المعلّقة: -{0} LP",
+  "Sonuç saklandı, bağlantı gelince gönderilecek.": "حُفظت النتيجة وستُرسل عند عودة الاتصال.",
+  "Maçtan çekildin: 0 LP": "انسحبت: 0 LP",
+  "Yarım kalan maç: 0 LP": "مباراة غير مكتملة: 0 LP"
 });

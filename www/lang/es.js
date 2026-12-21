@@ -1116,5 +1116,10 @@ SavrulI18n.add({
   "Bölüm tekrarı +{#}": "Nivel repetido +{0}",
   "Kukla": "Muñeco",
   "Kukla {#}": "Muñeco {0}",
-  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "Si abandonas una partida de liga, cuenta como derrota y pierdes LP."
+  "Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.": "Si abandonas una partida de liga, cuenta como derrota y pierdes LP.",
+  "Bekleyen maç sonucu gönderildi: +{#} LP": "Resultado pendiente enviado: +{0} LP",
+  "Bekleyen maç sonucu gönderildi: -{#} LP": "Resultado pendiente enviado: -{0} LP",
+  "Sonuç saklandı, bağlantı gelince gönderilecek.": "Resultado guardado. Se enviará cuando vuelva la conexión.",
+  "Maçtan çekildin: 0 LP": "Abandonaste: 0 LP",
+  "Yarım kalan maç: 0 LP": "Partida sin terminar: 0 LP"
 });
