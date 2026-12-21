@@ -2,6 +2,8 @@
 
 1.1 yayında. 1.2, Hamur Ligi'ni, yeni hamleleri ve yeni sandık eşyalarını getirir.
 Projede **Version 1.2**, **Build 4** hazır (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`).
+Mac'teki imza ayarları aynı dosyada durduğu için Build numarası orada yükseltilir; açılış videosu
+**Build 6** ile gider. Aşağıdaki "Build 4" yerine bunu kullan.
 
 ## 0. Önce sunucu
 Gizlilik sayfaları ve lig ekranı web'de de güncel olmalı. Sunucuda:
@@ -20,6 +22,7 @@ Gizlilik sayfaları ve lig ekranı web'de de güncel olmalı. Sunucuda:
 6. Derleme işlendikten sonra 1.2 sürüm sayfasında **Build** bölümünden seç.
 
 ### Telefonda kontrol listesi
+- [ ] Uygulama baştan açılınca açılış videosu oynuyor, dokununca geçiliyor, sessiz tuşunda ses çıkmıyor.
 - [ ] Hızlı maç açılıyor, akıcı oynanıyor, maç sonu ekranı geliyor.
 - [ ] Hamur Ligi açılıyor, liste geliyor; başka bir oyuncunun satırındaki ⚑ düğmesi çalışıyor.
 - [ ] Lig maçı bitince puan değişiyor (5. seviye gerekir).

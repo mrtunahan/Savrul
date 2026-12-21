@@ -3235,7 +3235,7 @@ $('clipBox').addEventListener('click',e=>{if(e.target!==$('clipBox'))return;
 addEventListener('keydown',e=>{if(state==='replay'&&['Escape','Enter',' ','Space'].includes(e.key)){e.preventDefault();clipFinish()}});
 /* ---------- loop ---------- */
 let last=performance.now();
-function loop(t){requestAnimationFrame(loop);/* 60 ve 90 Hz tam hızda, 120 Hz yarısında (60) çizilir */const minDt=cfg.saver?31:10;if(t-last<minDt)return;
+function loop(t){requestAnimationFrame(loop);/* açılış videosu oynarken çizme */if(window.SavrulIntro?.active){last=t;return}/* 60 ve 90 Hz tam hızda, 120 Hz yarısında (60) çizilir */const minDt=cfg.saver?31:10;if(t-last<minDt)return;
  qualityTick(t-last);const dt=Math.min(.033,(t-last)/1000);last=t;musicTick();
  if(lobbyOrbit&&FX()&&!$('menu').hidden)drawLobbyOrbit(t/1000);
  if(!$('tutorial').hidden){tutorial.draw(t,IMG,cfg.saver);return}
@@ -3251,12 +3251,16 @@ function loop(t){requestAnimationFrame(loop);/* 60 ve 90 Hz tam hızda, 120 Hz y
  if(state!=='over')draw();
  else if(podO&&!$('end').hidden&&!$('clipBox').open&&!$('endReceipt').open)drawPod(RM?0:Math.max(0,t-podStart)/1000)}
 $('intro').hidden=true;state='menu';show('menu');
+// Klavyeyle gezinme: odak çerçevesi yalnız Tab ya da ok tuşlarından sonra görünür (index.html: html.kb).
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))document.documentElement.classList.add('kb')},true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
 requestAnimationFrame(loop);
 // Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)
 // İlk açılışta önce dil sorulur; pencere kapanınca günün hediyesi gösterilir.
 function firstLanguage(){const d=$('langPick');if(!window.SavrulI18n?.firstRun||!d||$('menu').hidden||document.querySelector('dialog[open]'))return false;
  $('langBtn').click();d.addEventListener('close',()=>{if(!$('menu').hidden&&workshop.login().can)setTimeout(openLogin,RM?0:250)},{once:true});return true}
-setTimeout(()=>{if(firstLanguage())return;if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100);
+// Açılış videosu bitmeden pencere açma (pencereler videonun üstüne çıkar).
+(window.SavrulIntro?.done||Promise.resolve()).then(()=>setTimeout(()=>{if(firstLanguage())return;if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100));
 planRemind();
 window.SavrulStats?.setProperty('language',window.SavrulI18n?.lang||'tr');
 stat('app_open',{day:window.SavrulStats?.summary().daysSinceFirst||0,level:levelOf(prog.xp||0).l,camp:prog.camp|0});

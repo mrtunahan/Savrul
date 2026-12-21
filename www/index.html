@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="i18n.js"></script>
-<script>/* yatay önizleme */if(matchMedia('(orientation:portrait)').matches&&!window.Capacitor&&location.protocol!=='capacitor:'&&!/[?&]ic=1/.test(location.search))location.replace('yatay.html'+location.hash)</script>
+<script>/* yatay önizleme */if(matchMedia('(orientation:portrait)').matches&&!window.Capacitor&&location.protocol!=='capacitor:'&&!/[?&]ic=1/.test(location.search)){window.savrulTurning=true;location.replace('yatay.html'+location.hash)}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3c13a">
 <title>Savrul!</title>
@@ -27,6 +27,12 @@ button{font:700 16px var(--fd);min-height:44px;padding:0 16px;border-radius:14px
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:disabled{opacity:.55;cursor:default}
 button:focus-visible{outline:3px solid var(--p2);outline-offset:3px}
+/* Odak çerçevesi yalnız klavyeyle gezerken görünür; dokununca ya da pencere açılınca çıkmaz (game.js: html.kb). */
+html:not(.kb) :is(button,a,summary,canvas,ol,dialog,[tabindex]):focus-visible{outline:none!important}
+#logoIntro{position:fixed;inset:0;z-index:100;background:#2aa7cf url(assets/intro.webp) 50% 12%/cover;cursor:pointer;transition:opacity .3s}
+#logoIntro.bye{opacity:0;pointer-events:none}
+#logoIntro video{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 12%;pointer-events:none}
+#logoIntro button{position:absolute;right:calc(16px + var(--sar));bottom:calc(14px + var(--sab));min-height:36px;padding:0 14px;border:0;border-radius:18px;background:#2a2118a6;color:#fff6e2;font-size:14px;box-shadow:none}
 .ov{position:fixed;inset:0;display:grid;place-items:center;z-index:5;overflow:auto;
  padding:max(12px,var(--sat)) max(12px,var(--sar)) max(12px,var(--sab)) max(12px,var(--sal));background:#2a2118aa}
 .ov[hidden]{display:none}
@@ -208,6 +214,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <link rel="stylesheet" href="league.css">
 </head>
 <body>
+<script src="intro.js"></script>
 <canvas id="c"></canvas>
 <button id="pz" aria-label="Duraklat" hidden>II</button>
 <nav id="trainBar" aria-label="Antrenman silahları" hidden><b>Antrenman</b><button type="button" id="trainEnd">Bitir</button></nav>
