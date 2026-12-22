@@ -1131,5 +1131,17 @@ SavrulI18n.add({
   "Bekleyen maç sonucu gönderildi: -{#} LP": "أُرسلت نتيجة المباراة المعلّقة: -{0} LP",
   "Sonuç saklandı, bağlantı gelince gönderilecek.": "حُفظت النتيجة وستُرسل عند عودة الاتصال.",
   "Maçtan çekildin: 0 LP": "انسحبت: 0 LP",
-  "Yarım kalan maç: 0 LP": "مباراة غير مكتملة: 0 LP"
+  "Yarım kalan maç: 0 LP": "مباراة غير مكتملة: 0 LP",
+  "Bağlantı koptu": "انقطع الاتصال",
+  "Maça yeniden bağlanılıyor…": "جارٍ إعادة الاتصال بالمباراة…",
+  "Bağlanıyor…": "يعيد الاتصال…",
+  "Yeniden bağlandın": "عدت إلى المباراة",
+  "{} geri döndü": "عاد {0}",
+  "{} oyuna katıldı": "انضم {0} إلى المباراة",
+  "Maç sensiz devam etti. Sıradaki maçta oynarsın.": "استمرت المباراة من دونك. ستلعب المباراة التالية.",
+  "Şu an başka oyuncu yok. Biri gelirse maça katılır.": "لا يوجد لاعبون آخرون الآن. إن جاء أحد ينضم إلى المباراة.",
+  "Botlarla başla": "ابدأ مع البوتات",
+  "Anonim istatistik": "إحصاءات مجهولة",
+  "{#}/{#} oyuncu": "{0}/{1} لاعبين",
+  "Hızlı eşleşme": "مباراة سريعة"
 });

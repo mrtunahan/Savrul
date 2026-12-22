@@ -39,7 +39,7 @@ cd ~/savrul && git pull --ff-only
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin savrul
 ```
 ```bash
-sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/www/name-filter.js ~/savrul/www/league-rules.js /opt/savrul-signal/
+sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/server/signal/stats.js ~/savrul/www/name-filter.js ~/savrul/www/league-rules.js /opt/savrul-signal/
 ```
 ```bash
 cd /opt/savrul-signal && sudo npm ci --omit=dev
@@ -114,8 +114,20 @@ cd ~/savrul && ./deploy/web-deploy.sh
 ## Bakım
 - Durum: `systemctl status savrul-signal coturn`
 - Günlük: `journalctl -u savrul-signal -n 50` ve `journalctl -u coturn -n 50`
-- Güncelleme (server.js, rank.js veya name-filter.js veya league-rules.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
+- Güncelleme (server.js, rank.js, stats.js, name-filter.js veya league-rules.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
 - Sıralama yedeği: `sudo cp /var/lib/savrul-signal/rank.json ~/rank-yedek.json`
+
+## Günlük sayılar (kaç kişi açtı, ertesi gün kaçı döndü)
+Oyun, kimlik göndermeden günlük sayılar yollar (`server/signal/stats.js`, `/api/rank/beat`); kayıt
+`/var/lib/savrul-signal/stats.json` dosyasındadır. Son 14 günün tablosu (yalnız sunucunun içinden):
+```bash
+T=$(sudo grep ^ADMIN_TOKEN= /etc/savrul-signal.env | cut -d= -f2)
+```
+```bash
+curl -s -H "X-Admin-Token: $T" "http://127.0.0.1:9100/admin/rank/ozet?gun=14"
+```
+- **Açan:** o gün oyunu açan cihaz sayısı. **Yeni:** ilk kez açanlar. **D1 / D7:** o gün yeni gelenlerin 1 ve 7 gün sonra dönen yüzdesi.
+- "Olaylar" satırı huniyi gösterir: `tutorial_complete`, `match_start_quick`, `level_up_2`, `camp_clear_1`, `ad_reward`, `purchase` …
 
 ## Sıralama yönetimi (isim kaldırma)
 Yönetim yalnız sunucunun içinden çalışır; dışarıya açık değildir. Anahtar `/etc/savrul-signal.env`

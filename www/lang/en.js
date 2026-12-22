@@ -1131,5 +1131,17 @@ SavrulI18n.add({
   "Bekleyen maç sonucu gönderildi: -{#} LP": "Pending match result sent: -{0} LP",
   "Sonuç saklandı, bağlantı gelince gönderilecek.": "Result saved. It will be sent when you're back online.",
   "Maçtan çekildin: 0 LP": "You forfeited: 0 LP",
-  "Yarım kalan maç: 0 LP": "Unfinished match: 0 LP"
+  "Yarım kalan maç: 0 LP": "Unfinished match: 0 LP",
+  "Bağlantı koptu": "Connection lost",
+  "Maça yeniden bağlanılıyor…": "Reconnecting to the match…",
+  "Bağlanıyor…": "Reconnecting…",
+  "Yeniden bağlandın": "You're back in",
+  "{} geri döndü": "{0} is back",
+  "{} oyuna katıldı": "{0} joined the match",
+  "Maç sensiz devam etti. Sıradaki maçta oynarsın.": "The match went on without you. You'll play the next one.",
+  "Şu an başka oyuncu yok. Biri gelirse maça katılır.": "No other players right now. If someone arrives, they join the match.",
+  "Botlarla başla": "Start with bots",
+  "Anonim istatistik": "Anonymous statistics",
+  "{#}/{#} oyuncu": "{0}/{1} players",
+  "Hızlı eşleşme": "Quick match"
 });

@@ -127,7 +127,8 @@ window.SavrulNet = (() => {
       S.close = () => { S.dropped = true; try { pr.destroy(); } catch (x) {} };
     });
   }
-  const notFound = () => Object.assign(new Error('Oda bulunamadı. Kodu kontrol et.'), { notFound: true });
+  // gone: oda sunucusu bu odanın hiç olmadığını söyledi (yalnız zaman aşımı değil).
+  const notFound = gone => Object.assign(new Error('Oda bulunamadı. Kodu kontrol et.'), { notFound: true, gone: !!gone });
   async function p2pJoin(code, wait = 15000) {
     const Peer = await loadPeer(), opts = await peerOpts();
     return new Promise((res, rej) => {
@@ -148,7 +149,7 @@ window.SavrulNet = (() => {
         c.on('close', () => { if (done) S._drop('Oda kapandı.'); });
         c.on('error', () => { if (done) S._drop('Bağlantı koptu.'); });
       });
-      pr.on('error', e => { if (!done) fail(e && e.type === 'peer-unavailable' ? notFound() : new Error(why(e))); else if (e && e.type === 'peer-unavailable') S._drop('Oda kapandı.'); });
+      pr.on('error', e => { if (!done) fail(e && e.type === 'peer-unavailable' ? notFound(true) : new Error(why(e))); else if (e && e.type === 'peer-unavailable') S._drop('Oda kapandı.'); });
       S.close = () => { S.dropped = true; try { pr.destroy(); } catch (x) {} };
     });
   }
@@ -249,7 +250,7 @@ window.SavrulNet = (() => {
     QUICK, quick,
     mode, linkFor, codeFromHash, cleanCode, inArtifact,
     host: () => inArtifact() ? roomOpen('host', newCode()) : testBus() ? busOpen('host', newCode()) : p2pHost(),
-    join: code => inArtifact() ? roomOpen('client', cleanCode(code)) : testBus() ? busOpen('client', cleanCode(code)) : p2pJoin(cleanCode(code)),
+    join: (code, wait) => inArtifact() ? roomOpen('client', cleanCode(code), wait) : testBus() ? busOpen('client', cleanCode(code), wait) : p2pJoin(cleanCode(code), wait),
     maxBytes: () => inArtifact() || testBus() ? 3900 : 60000
   };
 })();

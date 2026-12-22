@@ -3,6 +3,8 @@
 /* Oyun içi analitik: önemli anları tek yerden kaydeder.
    - Cihazda son 30 günün olay sayıları tutulur (SavrulStats.summary() ile görülür).
    - Bir analitik eklentisi kuruluysa (Firebase Analytics) olaylar ona da iletilir.
+   - Uygulamada ve kendi sitemizde bu günlük SAYILAR, cihaz kimliği olmadan kendi sunucumuza gider ve orada
+     günün toplamına eklenir (server/signal/stats.js). Ayarlar'daki "Anonim istatistik" ile kapatılır.
    Kişisel veri gönderilmez: isim, karakter adı, oda kodu, e-posta yok; yalnızca olay adı ve sayılar. */
 window.SavrulStats = (() => {
   const key = 'savrul-stats-v1', keepDays = 30;
@@ -34,6 +36,7 @@ window.SavrulStats = (() => {
     try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
   }
   let enabled = true;
+  const SUB = { match_start: 'kind', match_end: 'kind', level_up: 'level', camp_clear: 'level', purchase: 'product' };
   function track(name, params = {}) {
     const event = cleanName(name);
     if (!event || !enabled) return;
@@ -41,6 +44,10 @@ window.SavrulStats = (() => {
     data.first ||= day;
     const today = data.days[day] ||= {};
     today[event] = (today[event] || 0) + 1;
+    // Huninin okunabilmesi için birkaç olay türüne göre de sayılır: match_start_online, level_up_3 …
+    const part = p[SUB[event]], sub = typeof part === 'number' ? (part <= 20 ? part : 0) : part;
+    if (sub) { const k = cleanName(event + '_' + sub); today[k] = (today[k] || 0) + 1; }
+    if (event === 'match_end' && p.won) today.match_win = (today.match_win || 0) + 1;
     if (event === 'coins_earn' || event === 'coins_spend') today[event + '_sum'] = (today[event + '_sum'] || 0) + (p.amount || 0);
     write(data);
     const fa = plugin();
@@ -62,5 +69,58 @@ window.SavrulStats = (() => {
     const since = data.first ? Math.round((new Date(dayKey()) - new Date(data.first)) / 864e5) : 0;
     return { first: data.first, activeDays: Object.keys(data.days).length, daysSinceFirst: since, totals };
   }
-  return { track, setProperty, setEnabled, summary, connected: () => Boolean(plugin()) };
+  /* ---------- kimliksiz günlük sayılar ---------- */
+  const outKey = 'savrul-stats-out', LIVE = 'https://oyun.dolcefarniente.com.tr';
+  const gap = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+  let share = true, busy = false, sentAt = 0;
+  try { share = (JSON.parse(localStorage.getItem('savrul-cfg')) || {}).stats !== 0; } catch {}
+  function target() {
+    let test = '';
+    try { test = localStorage.getItem('savrul-net-server') || ''; } catch {}
+    if (test) return test;
+    return window.Capacitor?.isNativePlatform?.() || typeof location === 'object' && location.origin === LIVE ? LIVE : '';
+  }
+  // Bugünün ve son 3 günün henüz gönderilmemiş artışı. out: gün → {open, ev: gönderilen sayılar}.
+  function pending(data, out, today = dayKey()) {
+    return Object.keys(data.days).filter(d => gap(today, d) >= 0 && gap(today, d) <= 3).sort().map(day => {
+      const old = out[day] || { ev: {} }, ev = {};
+      for (const [k, n] of Object.entries(data.days[day]).slice(0, 60)) { const more = Math.round(n - (old.ev[k] || 0)); if (more > 0) ev[k] = more; }
+      return { day, s: data.first ? Math.max(0, gap(day, data.first)) : 0, open: old.open ? 0 : 1, ev };
+    }).filter(b => b.open || Object.keys(b.ev).length);
+  }
+  async function beat() {
+    const base = target();
+    if (!share || !enabled || !base || busy || Date.now() - sentAt < 20000) return;
+    busy = true; sentAt = Date.now();
+    try {
+      let out = {};
+      try { out = JSON.parse(localStorage.getItem(outKey)) || {}; } catch {}
+      const today = dayKey();
+      for (const b of pending(read(), out, today)) {
+        const r = await fetch(base + '/api/rank/beat', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...b, pf: window.Capacitor?.getPlatform?.() || 'web', lg: window.SavrulI18n?.lang || 'tr' }) });
+        // Eski sunucu (404) ya da yoğunluk: sayılar cihazda kalır, sonra yeniden denenir.
+        if (!r.ok && r.status !== 400) break;
+        const o = out[b.day] ||= { ev: {} };
+        o.open = 1;
+        for (const [k, n] of Object.entries(b.ev)) o.ev[k] = (o.ev[k] || 0) + n;
+        for (const d of Object.keys(out)) if (gap(today, d) > 4) delete out[d];
+        localStorage.setItem(outKey, JSON.stringify(out));
+      }
+    } catch {} finally { busy = false; }
+  }
+  // Yeniden açılırsa kapalıyken birikenler gönderilmez: bugüne kadarki sayılar gönderilmiş sayılır.
+  function setShare(on) {
+    if (on && !share) {
+      const out = {};
+      for (const [day, ev] of Object.entries(read().days)) if (gap(dayKey(), day) <= 3) out[day] = { open: 1, ev };
+      try { localStorage.setItem(outKey, JSON.stringify(out)); } catch {}
+    }
+    share = Boolean(on);
+  }
+  if (typeof document === 'object') {
+    setTimeout(beat, 5000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) beat(); });
+  }
+  return { beat, pending, setShare, track, setProperty, setEnabled, summary, connected: () => Boolean(plugin()) };
 })();

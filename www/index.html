@@ -290,6 +290,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  </div>
 </section>
 
+<div class="net-wait" id="netWait" role="status" hidden><i aria-hidden="true"></i><b>Bağlantı koptu</b><span>Maça yeniden bağlanılıyor…</span><button type="button" id="netQuit">Odadan çık</button></div>
 <div class="mtoast" id="mToast" role="status" hidden></div>
 
 <section id="events" class="ov scr" aria-labelledby="events-title" hidden>
@@ -572,6 +573,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <div class="opt"><div class="lbl"><i class="clay-icon zoom"></i>Kamera yakınlaştırma</div><div class="seg" role="group" aria-label="Kamera yakınlaştırma" data-key="zoom" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <div class="opt"><div class="lbl"><i class="clay-icon phone"></i>Titreşim</div><div class="seg" role="group" aria-label="Titreşim" data-key="vib" data-num><button data-v="0">Kapalı</button><button data-v="1">Hafif</button><button data-v="2">Güçlü</button></div></div>
     <div class="opt"><div class="lbl"><i class="clay-icon battery"></i>Pil tasarrufu</div><div class="seg" role="group" aria-label="Pil tasarrufu" data-key="saver" data-num><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+    <div class="opt"><div class="lbl"><i class="clay-icon clock"></i>Anonim istatistik</div><div class="seg" role="group" aria-label="Anonim istatistik" data-key="stats" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <div class="opt" id="optNotif" hidden><div class="lbl"><i class="clay-icon phone"></i>Hediye hatırlatma</div><div class="seg" role="group" aria-label="Günlük hediye hatırlatma bildirimi" data-key="notif" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <div class="screen-options">
      <button id="editLay" class="clay-gold"><i class="clay-icon stick"></i>Tuşları yerleştir</button>

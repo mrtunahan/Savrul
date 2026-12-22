@@ -1,4 +1,5 @@
 import UIKit
+import StoreKit
 import Capacitor
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -27,6 +28,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class SavrulViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(SavrulCloudPlugin())
+        bridge?.registerPluginInstance(SavrulReviewPlugin())
     }
 }
 
@@ -85,5 +87,27 @@ public class SavrulCloudPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         store.removeObject(forKey: prefix + id)
         call.resolve()
+    }
+}
+
+/// Apple'ın App Store puan penceresi. Ne zaman isteneceğine www/game.js (askRating) karar verir;
+/// gösterip göstermemek Apple'a aittir. Geliştirme derlemesinde her istekte görünür, TestFlight'ta hiç görünmez.
+@objc(SavrulReviewPlugin)
+public class SavrulReviewPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "SavrulReviewPlugin"
+    public let jsName = "SavrulReview"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc public func request(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let scene = self?.bridge?.viewController?.view.window?.windowScene else {
+                call.reject("ekran yok")
+                return
+            }
+            SKStoreReviewController.requestReview(in: scene)
+            call.resolve()
+        }
     }
 }

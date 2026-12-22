@@ -2,6 +2,7 @@
 /* Savrul! çevrimiçi oda sunucusu (Docker yok, systemd ile çalışır).
    - /peerjs        PeerJS sinyal sunucusu (oyuncular birbirini burada bulur; oyun verisi buradan geçmez).
    - /peerjs/ice    WebRTC bağlantı listesi: STUN + kısa süreli TURN şifresi (coturn "use-auth-secret").
+   - /api/rank/beat Kimliksiz günlük sayılar (stats.js).
    - /api/rank      Sıralama (rank.js). /admin/rank yalnız sunucunun içinden, ADMIN_TOKEN ile.
    Ayarlar ortam değişkenlerinden okunur (/etc/savrul-signal.env):
      PORT=9100  HOST=127.0.0.1  TURN_SECRET=...  TURN_HOST=oyun.dolcefarniente.com.tr  TURN_TTL=43200
@@ -11,6 +12,7 @@ const http = require('http');
 const express = require('express');
 const { ExpressPeerServer } = require('peer');
 const { createRank } = require('./rank.js');
+const { createStats } = require('./stats.js');
 
 const PORT = +process.env.PORT || 9100;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -56,9 +58,13 @@ app.get('/peerjs/ice', (req, res) => {
 app.get('/peerjs/health', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, peers: peers.size }));
 
 const rank = createRank({ file: process.env.RANK_FILE || __dirname + '/data/rank.json', adminToken: process.env.ADMIN_TOKEN || '' });
+// Kimliksiz günlük sayılar (stats.js): /api/rank altında durur ki nginx ayarı değişmesin.
+const stats = createStats({ file: (process.env.RANK_FILE || __dirname + '/data/rank.json').replace(/[^/]*$/, 'stats.json') });
+app.use('/api/rank', stats.api);
 app.use('/api/rank', rank.api);
+rank.admin.get('/ozet', (req, res) => res.type('text/plain').send(stats.report(Math.min(60, +req.query.gun || 14))));
 app.use('/admin/rank', rank.admin);
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { rank.flush(); } finally { process.exit(0); } });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { rank.flush(); stats.flush(); } finally { process.exit(0); } });
 
 const server = http.createServer(app);
 const peers = new Set();
