@@ -176,9 +176,16 @@ const SavrulScenes = (() => {
         oval(g,x-9,2,12,3,accent+'80');
       }else if(kind==='ice'){
         line(g,'#bbeaff99',3,x,-4,x+12,13,x+3,25,x+16,40);
-      }else{
-        for(let j=0;j<5;j++)oval(g,x+j*10,3,5,14+j*2,j%2?top:accent,.7*Math.sin(t+x+j));
       }
+    }
+    // Grass: about 150 blades. One path per colour instead of one fill per blade.
+    if(!water&&!['cloud','dust','sand','ice'].includes(kind))for(const odd of [0,1]){
+      g.fillStyle=odd?top:accent;g.beginPath();
+      for(let x=first;x<right+step;x+=step)for(let j=odd;j<5;j+=2){
+        const ry=14+j*2,a=.7*Math.sin(t+x+j);
+        g.moveTo(x+j*10+5*Math.cos(a),3+5*Math.sin(a));g.ellipse(x+j*10,3,5,ry,a,0,Math.PI*2);
+      }
+      g.fill();
     }
     g.restore();
   }

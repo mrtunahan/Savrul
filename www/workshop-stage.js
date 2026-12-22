@@ -516,7 +516,7 @@ window.SavrulStage = (() => {
       const { cx, cy, rx, ry, size } = L;
       void size;
       turntable(g, cx, cy, rx * .92, ry * .92, yaw, '#e9dcc0', hover);
-      const im = scene.image; if (!im || !im.complete || !im.naturalWidth) return;
+      const im = window.SavrulClay?.select(scene.image,scene.extra) || scene.image; if (!im || !im.complete || !im.naturalWidth) return;
       const hm = anims.find(a => a.kind === 'hammer');
       let squash = 1;
       if (hm) { for (const hit of [.28, .52, .76]) { const d = hm.p - hit; if (d > 0 && d < .1) squash = Math.min(squash, 1 - .12 * (1 - d / .1)); } }
