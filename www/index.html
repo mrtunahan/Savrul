@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="cloud.js"></script>
 <script src="i18n.js"></script>
 <script>/* yatay önizleme */if(matchMedia('(orientation:portrait)').matches&&!window.Capacitor&&location.protocol!=='capacitor:'&&!/[?&]ic=1/.test(location.search)){window.savrulTurning=true;location.replace('yatay.html'+location.hash)}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -712,6 +713,12 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
   <a id="clipSave" download="savrul-en-iyi-an.gif" hidden>İndir</a>
   <button id="clipShare" type="button" class="big" hidden>Paylaş</button>
  </div>
+</dialog>
+<dialog class="post-dialog" id="cloudBox" aria-labelledby="cloudTitle">
+ <h3 class="post-ribbon" id="cloudTitle">Kaydın bulundu</h3>
+ <p class="cloud-save"><bdi id="cloudName" translate="no"></bdi> <span id="cloudLevel"></span> <span id="cloudCoins"></span></p>
+ <p>iCloud’da daha ileri bir kaydın var. Yüklersen bu cihazdaki ilerlemenin yerine geçer.</p>
+ <form method="dialog"><button type="submit" value="load">Kaydı yükle</button><button type="submit" value="keep">Bu kayıtla devam et</button></form>
 </dialog>
 <dialog class="post-dialog" id="langPick" aria-labelledby="langTitle">
  <h3 class="post-ribbon" id="langTitle">Dil</h3>

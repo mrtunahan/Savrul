@@ -2131,7 +2131,7 @@ $('trainBar').addEventListener('click',e=>{const b=e.target.closest('button');if
  if(b.dataset.w){const p=P[0];if(!p)return;p.wp0=b.dataset.w;equip(p,b.dataset.w);sfx.step();buzz(15);return}
  if(b.id==='trainEnd')backToAtelier()});
 window.SavrulGame={train:o=>startGame('train',0,o),
- league:o=>startGame('league',0,o),level:()=>levelOf(prog.xp||0).l,credit:(id,n)=>coinCredit(id,n),name:()=>onCfg.nm,tag:()=>rankTag(),
+ league:o=>startGame('league',0,o),level:x=>levelOf(x??(prog.xp||0)).l,inMenu:()=>state==='menu',toast:t=>toast(t),credit:(id,n)=>coinCredit(id,n),name:()=>onCfg.nm,tag:()=>rankTag(),
  maps:()=>MAPS.map((m,i)=>({i,n:m.n,bg:m.bg})),thumb:(el,bg)=>arenaThumb(el,bg)};
 $('menuB').addEventListener('click',()=>{if(game&&game.kind==='league')window.SavrulLeague?.leave();show('menu')});
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));

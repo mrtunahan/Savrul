@@ -585,3 +585,7 @@
   .clay-menu .custom-settings .clay-icon { width: min(4.25cqw,6.2cqh); }
   .clay-menu .custom-settings [data-key=mode] .clay-icon { width: 1.45em; }
 }
+
+#cloudBox { width: min(calc(94vw - var(--sal) - var(--sar)), 620px); }
+#cloudBox form { display: flex; flex-wrap: wrap; justify-content: center; gap: .6em 1em; margin-top: .6em; }
+#cloudBox .cloud-save { display: flex; flex-wrap: wrap; justify-content: center; gap: .3em .9em; font-weight: 800; }
