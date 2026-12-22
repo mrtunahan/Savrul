@@ -205,6 +205,14 @@ const SavrulLook = (() => {
     if (d < 110) drawBody(0, 1);
     if (d < 170) drawBody(1, (d - 25) / 45);
     drawBody(2, (d - 90) / 50);
+    /* şapka: kulaklık gözleri kapatmasın diye yüzden önce, diğerleri yüzden sonra çizilir */
+    const wrap = !!env.hat && env.hat.n === 'headphones', hat = () => {
+      const h = env.hat, w = h.w * (wrap ? 1.06 : .96), hh = w * h.im.naturalHeight / h.im.naturalWidth;
+      g.save(); g.translate(F * 1.2, cy - R + 1.7 - Math.max(-1, wrap ? 0 : s.hatY)); g.rotate((wrap ? .3 : 1) * s.hat + F * .05); g.scale(F < 0 ? -1 : 1, 1);
+      if (!wrap) { g.globalAlpha = .5; g.drawImage(shade(), -w * .42, -3, w * .84, 8); g.globalAlpha = 1; }
+      g.drawImage(h.im, -w / 2, -hh + h.sink * .78, w, hh); g.restore();
+    };
+    if (wrap) hat();
     /* yüz: dönüşte gövdenin üstünde kayar */
     const fx = F * 7.4, near = clamp(1 - Math.abs(F), 0, 1), blink = s.blink < 0 ? 1 : 0;
     const shut = ex === 'kahkaha' && !hurt;
@@ -221,14 +229,7 @@ const SavrulLook = (() => {
     } };
     if (ex === 'havali') glasses(g, fx, cy - 5);
     mouth(g, fx + F * .8, cy + 6.6, ex, s, T, '#3a0c14');
-    /* şapka */
-    if (env.hat) {
-      const h = env.hat, w = h.w * .96, hh = w * h.im.naturalHeight / h.im.naturalWidth;
-      g.save(); g.translate(F * 1.2, cy - R + 1.7 - Math.max(-1, s.hatY)); g.rotate(s.hat + F * .05); g.scale(F < 0 ? -1 : 1, 1);
-      const wrap = h.n === 'headphones', top = -hh + h.sink * .78;
-      if (!wrap) { g.globalAlpha = .5; g.drawImage(shade(), -w * .42, -3, w * .84, 8); g.globalAlpha = 1; }
-      g.drawImage(h.im, -w / 2, top, w, hh); g.restore();
-    }
+    if (env.hat && !wrap) hat();
     if (ex !== 'havali') brows();
     g.restore();
     return s;
@@ -375,12 +376,12 @@ const SavrulLook = (() => {
     for (const [a, w, o] of [[.13, .06, .5], [.31, .04, .34], [.47, .09, .56], [.68, .045, .36], [.86, .1, .5], [1.1, .05, .34], [1.3, .07, .4]]) {
       for (let k = 1; k <= 6; k++) {
         const q = w * k / 6, r = g.createRadialGradient(sx, sy, 10, sx, sy, L * .9);
-        r.addColorStop(0, 'rgba(255,214,110,' + o / 6 + ')'); r.addColorStop(.45, 'rgba(255,220,130,' + o * .55 / 6 + ')'); r.addColorStop(1, 'rgba(255,224,150,0)');
+        r.addColorStop(0, 'rgba(255,214,110,0)'); r.addColorStop(.1, 'rgba(255,214,110,' + o * .25 / 6 + ')'); r.addColorStop(.26, 'rgba(255,214,110,' + o * .8 / 6 + ')'); r.addColorStop(.5, 'rgba(255,220,130,' + o * .55 / 6 + ')'); r.addColorStop(1, 'rgba(255,224,150,0)');
         g.fillStyle = r; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a - q) * L, sy + Math.sin(a - q) * L); g.lineTo(sx + Math.cos(a + q) * L, sy + Math.sin(a + q) * L); g.fill();
       }
     }
     const r = g.createRadialGradient(sx, sy, 2, sx, sy, 150);
-    r.addColorStop(0, 'rgba(255,226,140,.7)'); r.addColorStop(.4, 'rgba(255,214,120,.24)'); r.addColorStop(1, 'rgba(255,210,110,0)');
+    r.addColorStop(0, 'rgba(255,190,90,.16)'); r.addColorStop(.4, 'rgba(255,200,100,.12)'); r.addColorStop(1, 'rgba(255,210,110,0)');
     g.fillStyle = r; g.fillRect(0, 0, 256, 144);
     return rays;
   }
@@ -404,7 +405,7 @@ const SavrulLook = (() => {
     const r = g.createRadialGradient(w * .22, h * .2, w * .3, w * .22, h * .2, w * 1.02);
     r.addColorStop(0, 'rgba(22,30,86,0)'); r.addColorStop(1, 'rgba(22,30,86,.42)');
     g.fillStyle = r; g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .8; g.drawImage(raySheet(), 0, 0, w, h);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .72; g.drawImage(raySheet(), 0, 0, w, h);
     return graded = c;
   }
   function glowDot() {
@@ -420,7 +421,7 @@ const SavrulLook = (() => {
   /* Dünyanın üstüne: güneş huzmeleri ve ışıkta süzülen polenler. */
   function sun(g, w, h, T) {
     const t = still ? 0 : T; g.save(); g.globalCompositeOperation = 'lighter';
-    g.globalAlpha = .42 + .16 * Math.sin(t * .7); g.drawImage(nearSheet(), 0, 0, w * 104 / 256, h * 80 / 144);
+    g.globalAlpha = .34 + .16 * Math.sin(t * .7); g.drawImage(nearSheet(), 0, 0, w * 104 / 256, h * 80 / 144);
     const d = glowDot();
     for (let i = 0; i < 9; i++) { const k = i * 137.5, x = ((k * 7.3 + t * (9 + i % 5 * 3)) % (w + 40)) - 20, y = ((k * 3.1 + Math.sin(t * .6 + i) * 22 + t * (i % 3 - 1) * 4) % h + h) % h, r = (2.2 + i % 4) * (h / 390); g.globalAlpha = (.35 + .35 * Math.sin(t * 1.3 + i * 2.1)) * .8 + .1; g.drawImage(d, x - r, y - r, r * 2, r * 2); }
     g.restore();
