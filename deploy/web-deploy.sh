@@ -33,7 +33,7 @@ cp -a "$REPO/www" "$dest"
 echo "$rev" > "$dest/version.txt"
 
 # Temel kontroller: sayfa ve çok oyunculu kütüphane yerinde mi?
-for f in index.html game.js net.js vendor/peerjs.min.js app-ads.txt; do
+for f in index.html game.js net-smooth.js net.js vendor/peerjs.min.js app-ads.txt; do
   [ -s "$dest/$f" ] || { echo "Eksik dosya: $f, yayın durduruldu."; rm -rf "$dest"; exit 1; }
 done
 
