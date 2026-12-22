@@ -17,7 +17,8 @@ const SavrulScenes = (() => {
     bg_cairo: ['Karamel Piramit', 'sand', '#d89241', '#7b4326', '#ffe3a2'],
     bg_newyork: ['Neon Rıhtım', 'water', '#30549f', '#171f47', '#ffb86d'],
     bg_iceland: ['Buz Çatlağı', 'ice', '#467aaa', '#182440', '#b2faff'],
-    bg_singapore: ['Işık Bahçesi', 'water', '#535094', '#21234c', '#ffacf6']
+    bg_singapore: ['Işık Bahçesi', 'water', '#535094', '#21234c', '#ffacf6'],
+    bg_pamukkale: ['Pamuk Teras', 'water', '#46bccb', '#17637f', '#f2ffff']
   };
   function theme(bg) {
     const [name, kind, top, deep, accent] = scenes[bg];
@@ -108,6 +109,19 @@ const SavrulScenes = (() => {
           const x=base.x+(i+.5)*base.w/n;
           line(g,rockColor[bg],base.w/n+3,x,base.y+62,x,edge+18);
           line(g,'#1e18342b',10,x-25,base.y+63,x-20,edge+12);
+        }
+      }
+    }
+    if(bg==='bg_pamukkale'){
+      // Aşağı doğru genişleyen kireç basamakları ve aralarındaki küçük havuzlar.
+      for(let row=0;row<3;row++){
+        const y=p.y+58+row*27, grow=row*20-34, n=11+row;
+        for(let i=0;i<n;i++){
+          const w=(p.w+grow*2)/n, x=p.x-grow+(i+.5)*w;
+          line(g,'#a08d92',w+2,x,y+12,x,edge+20);
+          line(g,'#e3d5c4',w-5,x,y+9,x,edge+20);
+          oval(g,x,y,w*.5,8,'#fff7ea');
+          oval(g,x,y,w*.36,4.6,'#46c3d2');
         }
       }
     }

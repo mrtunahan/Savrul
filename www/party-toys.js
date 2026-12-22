@@ -16,6 +16,9 @@ const SavrulToys = (() => {
       b.turn = b.l / 2;
       b.vx *= 1 + .12 * level;
       b.vy *= 1 + .12 * level;
+    } else if (b.t === 'octo') {
+      b.vx *= 1 + .12 * level;
+      b.vy *= 1 + .12 * level;
     } else if (b.t === 'band') {
       b.vx *= 1 + .1 * level;
       b.vy *= 1 + .1 * level;

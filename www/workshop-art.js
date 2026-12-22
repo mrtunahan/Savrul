@@ -340,7 +340,7 @@ window.SavrulWorkshopArt = (() => {
   }
   const motifs = {
     pistol:'Şimşek', smg:'Köpük', shot:'Konfeti', rocket:'Gezegen',
-    glove:'Kuyruklu yıldız', gum:'Yüzgeç', swirl:'Nane şekeri', band:'Nota', rose:'Papatya'
+    glove:'Kuyruklu yıldız', gum:'Yüzgeç', swirl:'Nane şekeri', band:'Nota', rose:'Papatya', octo:'Vantuz'
   };
   relief.src = 'assets/sc/imprint.webp';
   pieces.src = 'assets/sc/parts.webp';
@@ -368,6 +368,11 @@ window.SavrulWorkshopArt = (() => {
   function part(g, key, x, y, width, level = 0, toy = null) {
     if (key==='perk' && toy==='rose') {
       if (!garden(g,'daisy',x,y,width)) clay(g,x,y,width*.45,width*.45,'#ff659b');
+      if (level) studs(g,x,y+width*.34,width,level);
+      return;
+    }
+    if (key==='perk' && toy==='octo') {
+      clay(g,x,y,width*.46,width*.44,'#f58ab8');clay(g,x,y-width*.02,width*.24,width*.22,'#b8447c');
       if (level) studs(g,x,y+width*.34,width,level);
       return;
     }
@@ -869,7 +874,8 @@ window.SavrulWorkshopArt = (() => {
     gum:    { perk:[.43,.1], damage:[.29,.54], duration:[.56,.8] },
     swirl:  { perk:[.785,.28], damage:[.36,.62], duration:[.64,.77] },
     band:   { perk:[.31,.07], damage:[.12,.50], duration:[.36,.79] },
-    rose:   { perk:[.53,.25], damage:[.14,.51], duration:[.46,.8] }
+    rose:   { perk:[.53,.25], damage:[.14,.51], duration:[.46,.8] },
+    octo:   { perk:[.2,.1], damage:[.7,.42], duration:[.28,.8] }
   };
   function decorate(ctx,name,x,y,w,h,up) {
     const a=ANCHOR[name];

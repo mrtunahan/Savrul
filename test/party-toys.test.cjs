@@ -75,3 +75,12 @@ test('rose arrows follow a shallow arc, mirror both ways and gain range per flow
     assert.equal(toys.bounce(b,210),false);
   }
 });
+
+test('the octopus arm flies straight and reaches 12% farther per level', () => {
+  for(let level=0;level<=3;level++){
+    const b=toys.launch({t:'octo',vx:-1000,vy:50,l:.42},level);
+    assert.ok(Math.abs(b.vx+1000*(1+.12*level))<1e-9);
+    const move=toys.step(b,.02);
+    assert.ok(!move||Math.abs(move.dx-b.vx*.02)<1e-9&&Math.abs(move.dy-b.vy*.02)<1e-9);
+  }
+});

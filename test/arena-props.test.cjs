@@ -60,3 +60,14 @@ test('support crates avoid landing over hazards or near a ledge, including highe
   assert.ok(x>210 && x<285);
   assert.equal(props.supportX(p,[floor(0,450,310)],[{k:'lava',pl:0,w:300,o:150}],terrain,0),null);
 });
+
+test('the hot spring warns before it erupts, repeats and stays quiet at the start', () => {
+  const t={ph:0},J=props.JET;
+  const calm=x=>!x.warn&&!x.on;
+  assert.ok(calm(props.geyser(t,J.first-.1)));
+  assert.ok(props.geyser(t,J.first+.1).warn);
+  assert.ok(!props.geyser(t,J.first+.1).on);
+  for(const n of [0,1,5])assert.ok(props.geyser(t,J.first+n*J.every+J.warn+.1).on);
+  assert.ok(calm(props.geyser(t,J.first+J.warn+J.on+.1)));
+  assert.ok(calm(props.geyser({ph:2.7},J.first+J.warn+.1)));
+});

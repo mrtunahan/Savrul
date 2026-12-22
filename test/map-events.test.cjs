@@ -4,7 +4,7 @@ const actions = require('../www/match-actions.js');
 const gif = require('../www/gif-encoder.js');
 
 test('every map has one larger event, warned three seconds ahead', () => {
-  for (const bg of ['bg_sunset','bg_lake','bg_night','bg_meadow','bg_istanbul','bg_cappadocia','bg_kyoto','bg_paris','bg_venice','bg_rio','bg_cairo','bg_newyork','bg_iceland','bg_singapore']) {
+  for (const bg of ['bg_sunset','bg_lake','bg_night','bg_meadow','bg_istanbul','bg_cappadocia','bg_kyoto','bg_paris','bg_venice','bg_rio','bg_cairo','bg_newyork','bg_iceland','bg_singapore','bg_pamukkale']) {
     assert.equal(actions.mapEvent(bg, 20), null);
     const warn = actions.mapEvent(bg, 33);
     assert.ok(warn && warn.warning && warn.left > 0, bg);

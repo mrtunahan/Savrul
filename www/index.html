@@ -539,6 +539,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <div class="pf-scene">
      <canvas id="pfAv" width="400" height="400" aria-hidden="true"></canvas>
      <b id="pfLevel"></b>
+     <button type="button" id="pfAch"><img src="assets/ev/trophy_s.webp" alt=""><span>Başarımlar</span><b id="pfAchN"></b></button>
     </div>
     <div class="prof-name">
      <label for="pfName"><i class="lobby-icon pencil" aria-hidden="true"></i>
@@ -553,6 +554,17 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    </section>
    <div id="pfGrid" role="group" aria-label="Profil resmi seç"></div>
   </div>
+ </div>
+</section>
+
+<section id="ach" class="ov scr clay-menu" aria-labelledby="achTitle" hidden>
+ <div class="clay-stage">
+  <header class="clay-head">
+   <button type="button" class="clay-back" id="achBack">Geri</button>
+   <h2 id="achTitle">Başarımlar</h2>
+   <div class="clay-wallet"><output id="achCount" class="hc-pill"></output></div>
+  </header>
+  <div class="clay-body"><ul id="achList"></ul></div>
  </div>
 </section>
 
@@ -747,6 +759,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <script src="league.js"></script>
 <script src="tutorial.js"></script>
 <script src="party-toys.js"></script>
+<script src="achievements.js"></script>
 <script src="arena-props.js"></script>
 <script src="gif-encoder.js"></script>
 <script src="game.js"></script>

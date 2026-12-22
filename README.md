@@ -53,7 +53,7 @@ App Store için Xcode simülatöründen ayrıca 6,7 inç ekran görüntüsü alm
 [Lobide](docs/menuler/lobi-mobil.webp) adının yanındaki kaleme veya profil kartına
 dokunarak [profilini](docs/menuler/profil.webp) açabilirsin. Adını değiştirebilir,
 karakterini veya 12 portreden birini seçebilirsin. **Çevrimiçi → Oda kur → Seç** ekranında
-[14 arena ve rastgele harita](docs/menuler/oda-haritalari.webp) bulunur.
+[15 arena ve rastgele harita](docs/menuler/oda-haritalari.webp) bulunur.
 Oda haritanı değiştirdiğinde Özel Maç seçimin korunur.
 
 ## Maç sonu
@@ -83,7 +83,7 @@ tüy, şimşek veya kar tanelerini ücretsiz seçebilirsin. **Hepsi** altı süs
 Çevrimiçi maçta kendi tasarımını kullanmak için **Atölyem**’i seç.
 Cihazın hareketi azalt ayarı açıkken süsler sabit durur.
 
-**Silahlar** bölümünde dokuz oyuncak var. Sakız Balığı’nın topları yüzeyden seker,
+**Silahlar** bölümünde on oyuncak var. Sakız Balığı’nın topları yüzeyden seker,
 Şeker Çarkı isabet etmezse geri döner, Bulut Bandosu dalga çizerek ilerleyen notalar çıkarır.
 [Gül Yayı](docs/menuler/gul-yayi.webp) hafif bir kavis çizen gül okları atar.
 İsabet yerinde papatyalar açar. Bahar yeli eklentisi her seviyede menzili %10 artırır.
@@ -98,7 +98,7 @@ Sandık oyuncağının başlangıç süresi 45 saniyedir. Her pil seviyesi 10 sa
 Süre veya kullanım hakkı bitince tabancaya dönersin.
 
 Güç yükseltmeleri bilgisayara karşı Hızlı Oyna ve Özel Maç’ta etkindir. Antrenmanda
-satın aldığın yükseltmelerle dokuz oyuncağı da deneyebilirsin. Çevrimiçi ve aynı cihazda iki kişilik maçlarda yalnızca
+satın aldığın yükseltmelerle on oyuncağı da deneyebilirsin. Çevrimiçi ve aynı cihazda iki kişilik maçlarda yalnızca
 görünüş ve kaplamalar korunur. Çevrimiçi bir odada 2–5 oyuncu yer alabilir.
 Karakter ve silahını seçtikten sonra oda açabilir veya 5 karakterli kodla katılabilirsin.
 

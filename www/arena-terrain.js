@@ -15,7 +15,8 @@ const SavrulTerrain = (() => {
     bg_cairo: ['dune', 'sandstone', 'sandstone', 'sandstone', 'sandstone', 'mesa'],
     bg_newyork: ['roof', 'roof', 'roof', 'scaffold', 'scaffold', 'roof'],
     bg_iceland: ['glacier', 'ice', 'ice', 'glacier', 'ice', 'ice', 'ice'],
-    bg_singapore: ['cityDeck', 'cityDeck', 'cityDeck', 'cityDeck', 'garden', 'garden']
+    bg_singapore: ['cityDeck', 'cityDeck', 'cityDeck', 'cityDeck', 'garden', 'garden'],
+    bg_pamukkale: ['travertine', 'pool', 'pool', 'pool', 'travertine', 'travertine', 'pool']
   };
 
   const shapes = {
@@ -25,6 +26,7 @@ const SavrulTerrain = (() => {
     ledge: [[0, 8], [.18, -2], [.38, -6], [.7, -7], [.9, 1], [1, 9]],
     hill: [[0, 23], [.14, 13], [.31, -14], [.47, -29], [.64, -24], [.81, -3], [1, 19]],
     arch: [[0, 12], [.15, 5], [.31, -11], [.45, -19], [.55, -19], [.69, -11], [.85, 5], [1, 12]],
+    basin: [[0, 6], [.05, -7], [.1, -9], [.16, 0], [.84, 0], [.9, -9], [.95, -7], [1, 6]],
     snow: [[0, 11], [.13, -2], [.26, -21], [.37, -21], [.52, -5], [.67, -15], [.76, -16], [.91, 4], [1, 13]]
   };
 
@@ -34,7 +36,8 @@ const SavrulTerrain = (() => {
     soil: ['#967c60', '#695141', '#443847', '#7db467'],
     bank: ['#839385', '#5f6c68', '#394653', '#a4c176'],
     tropical: ['#727c59', '#4d5e4b', '#303744', '#9fca62'],
-    ice: ['#8ebcdb', '#527ea5', '#293d65', '#e5f4fb']
+    ice: ['#8ebcdb', '#527ea5', '#293d65', '#e5f4fb'],
+    lime: ['#f3e6d5', '#cbb29d', '#85718a', '#fffaf0']
   };
   const decks = {
     pier: ['#bd8763', '#80523f', '#49323d', '#e6b786'],
@@ -71,6 +74,8 @@ const SavrulTerrain = (() => {
     scaffold: ['deck', decks.scaffold, 'flat', 49, 'roof', 'grit'],
     glacier: ['cliff', stones.ice, 'snow', 103, 'ice', 'frost'],
     ice: ['cliff', stones.ice, 'ledge', 77, 'ice', 'frost'],
+    travertine: ['cliff', stones.lime, 'ledge', 88, 'limestone', 'water'],
+    pool: ['cliff', stones.lime, 'basin', 72, 'limestone', 'water'],
     cityDeck: ['roof', decks.city, 'flat', 52, 'roof', 'light']
   };
 
@@ -198,6 +203,15 @@ const SavrulTerrain = (() => {
     if(key==='mesa'||key==='sandstone'||key==='dune'){
       ctx.strokeStyle='#f7c69b';ctx.lineWidth=3;
       for(const d of [17,34,52]){ctx.beginPath();surfacePath(ctx,points,d);ctx.stroke();}
+    } else if(key==='travertine'||key==='pool'){
+      // Damlataş olukları
+      ctx.globalAlpha=.8;ctx.lineCap='round';
+      const n=Math.max(5,Math.round(w/26));
+      for(let i=0;i<n;i++){
+        const x=(i+.5)*w/n,y=height({x:0,y:0,w,points},x);
+        ctx.strokeStyle='#fff8ec';ctx.lineWidth=w/n*.5;
+        ctx.beginPath();ctx.moveTo(x,y+4);ctx.lineTo(x,y+18+(i*37%5)*6);ctx.stroke();
+      }
     } else if(key==='ice'||key==='glacier'){
       ctx.strokeStyle='#dcf6ff';ctx.lineWidth=2.5;
       for(const u of [.13,.47,.76]){
@@ -293,6 +307,14 @@ const SavrulTerrain = (() => {
     g.lineCap='round';g.lineJoin='round';
     g.beginPath();surfacePath(g,p.points,5);g.lineWidth=10;g.strokeStyle=palette[1];g.stroke();
     g.beginPath();surfacePath(g,p.points,2);g.lineWidth=4;g.strokeStyle=palette[3];g.stroke();
+    if(p.material==='pool'){
+      // Havuzun suyu iki kenar arasında, ayak hizasında durur.
+      const l=p.w*.14,r=p.w*.86,s=g.createLinearGradient(0,-5,0,12);
+      s.addColorStop(0,'#8beef0');s.addColorStop(1,'#2aaabf');
+      g.fillStyle=s;g.beginPath();g.roundRect(l,-5,r-l,16,8);g.fill();
+      g.strokeStyle='#eaffff';g.lineWidth=2.4;
+      for(const u of [.24,.5,.72]){g.beginPath();g.moveTo(p.w*u,-1);g.lineTo(p.w*u+p.w*.07,-1);g.stroke();}
+    }
     return { canvas, top, pad };
   }
   function draw(ctx,p,texture,tile) {

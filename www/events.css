@@ -305,9 +305,9 @@
 #albumContent { display: grid; grid-template-rows: minmax(0,1fr) 6cqh; margin-inline: 0; gap: 1.2cqh; }
 .evcards {
   display: grid;
-  grid-template-columns: repeat(7,minmax(0,1fr));
+  grid-template-columns: repeat(8,minmax(0,1fr));
   grid-auto-rows: minmax(0,1fr);
-  gap: 2.6cqh .82cqw;
+  gap: 2.6cqh .7cqw;
 }
 .evboard .evcard {
   --radius: 3.6cqh 4cqh 3.4cqh 3.8cqh;

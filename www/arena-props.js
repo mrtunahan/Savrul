@@ -27,6 +27,16 @@ const SavrulProps = (() => {
     return dir * (p.ground ? 145 : 215) * (1 - dx / reach);
   }
 
+  // Sıcak su kaynağı: ortak maç saatinden hesaplanır, her cihazda aynı an fışkırır.
+  const JET = { every:5.4, warn:1.1, on:.75, v:1230, h:190, first:4 };
+  function geyser(t, clock) {
+    const time = clock - JET.first - (t.ph || 0);
+    if (!(time >= 0)) return { warn:false, on:false, u:0 };
+    const phase = time % JET.every;
+    return { warn:phase < JET.warn, on:phase >= JET.warn && phase < JET.warn + JET.on,
+      u:Math.min(1, Math.max(0, (phase - JET.warn) / JET.on)) };
+  }
+
   function contact(t, a, p) {
     if (p.dead || p.out || p.inv > 0 || p.trapT > 0) return false;
     if (t.k === 'saw') return Math.hypot(p.x - a.x, p.y - 24 - a.y) < 38;
@@ -54,6 +64,6 @@ const SavrulProps = (() => {
     }
     return best;
   }
-  return { help, helpLevel, reach, wind, contact, sawPosition, supportX };
+  return { help, helpLevel, reach, wind, contact, sawPosition, supportX, geyser, JET };
 })();
 if (typeof module !== 'undefined') module.exports = SavrulProps;

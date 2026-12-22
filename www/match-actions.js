@@ -55,7 +55,8 @@ const SavrulActions = (() => {
     bg_cairo: ['Kum fırtınası', 'puff', '#ffe1a0'],
     bg_newyork: ['Çatı rüzgârı', 'puff', '#ddedff', true],
     bg_iceland: ['Kar fırtınası', 'shard', '#d3fbff'],
-    bg_singapore: ['Muson yağmuru', 'drop', '#97eaff']
+    bg_singapore: ['Muson yağmuru', 'drop', '#97eaff'],
+    bg_pamukkale: ['Kaplıca buharı', 'puff', '#f4ffff', true]
   };
 
   // Larger map events: one kind per map, timed by the shared match clock so
@@ -74,7 +75,8 @@ const SavrulActions = (() => {
     bg_cairo: ['storm', 'Kum fırtınası'],
     bg_newyork: ['quake', 'Metro sarsıntısı'],
     bg_iceland: ['ice', 'Buz tuttu'],
-    bg_singapore: ['float', 'Işık şenliği']
+    bg_singapore: ['float', 'Işık şenliği'],
+    bg_pamukkale: ['balloon', 'Balon şenliği']
   };
   const EVENT = { first: 35, every: 50, warn: 3, length: 11 };
   function mapEvent(bg, clock) {

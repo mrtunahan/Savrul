@@ -64,7 +64,7 @@ window.SavrulWorkshop = (() => {
     neon: 'sepia(1) saturate(5) hue-rotate(235deg) brightness(1.08)', choco: 'sepia(1) saturate(1.4) hue-rotate(-12deg) brightness(.62) contrast(1.15)',
     pearl: 'grayscale(1) brightness(1.32) contrast(.86)' };
   const arms = { pistol: 'Tabanca', smg: 'Makineli', shot: 'Pompalı', rocket: 'Roket', glove: 'Yaylı eldiven',
-    gum: 'Sakız Balığı', swirl: 'Şeker Çarkı', band: 'Bulut Bandosu', rose: 'Gül Yayı' };
+    gum: 'Sakız Balığı', swirl: 'Şeker Çarkı', band: 'Bulut Bandosu', rose: 'Gül Yayı', octo: 'Ahtapot Kolu' };
   const grades = { damage: [0, 35, 65, 100], duration: [0, 25, 50, 80], perk: [0, 40, 75, 120] };
   const dec = n => String(Math.round(n * 10) / 10).replace('.', ',');
   /* silaha özel yükseltme: her silahta oyunu değiştiren tek bir özellik */
@@ -77,7 +77,8 @@ window.SavrulWorkshop = (() => {
     gum: { name: 'Zıp zıp', effect: l => `Toplam ${1 + l} sekme`, hint: 'Sakız topu yere çarpınca seker.' },
     swirl: { name: 'Geniş tur', effect: l => `%${12 * l} daha uzağa gider`, hint: 'Şeker çarkı isabet etmezse geri döner.' },
     band: { name: 'Hızlı ritim', effect: l => `%${10 * l} daha hızlı nota`, hint: 'Notalar dalga çizerek ilerler.' },
-    rose: { name: 'Bahar yeli', effect: l => '%' + (10 * l) + ' daha uzağa gider', hint: 'Gül oku hafifçe yükselir, isabet edince çiçek açar.' }
+    rose: { name: 'Bahar yeli', effect: l => '%' + (10 * l) + ' daha uzağa gider', hint: 'Gül oku hafifçe yükselir, isabet edince çiçek açar.' },
+    octo: { name: 'Uzun kol', effect: l => `%${12 * l} daha uzağa uzanır`, hint: 'Rakibi itmez, sana doğru çeker.' }
   };
   /* karakter yetenekleri: bilgisayara karşı maçlarda bedene işler */
   const abilities = {
@@ -502,7 +503,7 @@ window.SavrulWorkshop = (() => {
   }
 
   function extraUses(name, loadout) {
-    const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2, gum: 3, swirl: 2, band: 4, rose: 2 };
+    const perLevel = { smg: 8, shot: 1, rocket: 1, glove: 2, gum: 3, swirl: 2, band: 4, rose: 2, octo: 2 };
     return (perLevel[name] || 0) * clipGrade(loadout?.duration);
   }
 
