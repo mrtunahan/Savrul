@@ -1,0 +1,16 @@
+/* Görsel pilot çubuğu: oyunun krem kartlarıyla aynı dil. */
+#pilot{position:fixed;left:50%;bottom:calc(8px + var(--sab));transform:translateX(-50%);z-index:4;display:flex;width:max-content;gap:6px;font-family:var(--fd)}
+#pilot .seg{display:flex;padding:3px;border-radius:15px;background:#fff6e2;box-shadow:0 3px 0 #cdb58c}
+#pilot button{flex:none;min-height:36px;padding:0 9px;border:0;border-radius:12px;background:none;box-shadow:none;color:#5c4632;font-size:13px;line-height:1;white-space:nowrap}
+#pilot button[aria-pressed=true]{background:#e63946;color:#fff}
+#pilot .wp button[aria-pressed=true]{background:#2563eb}
+#pilot button:active{transform:none}
+#pilotFps{position:fixed;left:50%;top:calc(58px + var(--sat));transform:translateX(-50%);z-index:4;padding:1px 10px;border-radius:10px;background:#2a2118a6;color:#fff6e2;font:600 12px/1.6 var(--fd);font-variant-numeric:tabular-nums;pointer-events:none}
+#pilotLine{position:fixed;top:0;bottom:0;width:44px;margin-left:-22px;z-index:3;cursor:ew-resize;touch-action:none}
+#pilotLine i{position:absolute;left:0;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff6e2;box-shadow:0 3px 0 #cdb58c;display:grid;place-items:center}
+#pilotLine i::before{content:"";width:18px;height:12px;background:#5c4632;clip-path:polygon(0 50%,38% 0,38% 100%,38% 36%,62% 36%,62% 0,100% 50%,62% 100%,62% 64%,38% 64%,38% 100%)}
+#pilotLine b{position:absolute;top:26%;padding:1px 10px;border-radius:10px;background:#2a2118b8;color:#fff6e2;font:700 13px/1.6 var(--fd)}
+#pilotLine b:nth-of-type(1){right:30px}#pilotLine b:nth-of-type(2){left:30px}
+#pilotLine[hidden],#pilot[hidden],#pilotFps[hidden]{display:none}
+@media (max-width:760px){#pilot{flex-direction:column;align-items:center;gap:4px}}
+@media (min-width:1000px){#pilot button{min-height:42px;padding:0 16px;font-size:15px}}
