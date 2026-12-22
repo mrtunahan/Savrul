@@ -44,8 +44,18 @@ const weekKey = now => new Date(weekStart(now) + TZ).toISOString().slice(0, 10);
 
 function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   let db = { v: 1, players: {}, all: { 0: {}, 1: {}, 2: {} }, weeks: {}, reports: [] };
-  if (file && fs.existsSync(file)) {
-    try { db = Object.assign(db, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) { console.error('rank: kayıt okunamadı', e.message); }
+  // Kayıt bozuksa üzerine boş liste yazılmaz: bozuk dosya kenara alınır, bir önceki günün yedeği açılır.
+  const bak = file && file + '.bak';
+  if (file) for (const f of [file, bak]) {
+    if (!fs.existsSync(f)) continue;
+    try {
+      const saved = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (!saved || typeof saved.players !== 'object') throw new Error('oyuncu listesi yok');
+      db = Object.assign(db, saved); break;
+    } catch (e) {
+      console.error('rank: kayıt okunamadı', f, e.message);
+      fs.renameSync(f, f + '.bozuk-' + now());
+    }
   }
   db.league = db.league || { season: null, p: {}, prev: {} };
   const tickets = new Map();
@@ -59,6 +69,10 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     const tmp = file + '.tmp';
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(tmp, JSON.stringify(db));
+    // Günde bir kez, o ana kadarki dosya yedeğe geçer.
+    if (fs.existsSync(file) && (!fs.existsSync(bak) || now() - fs.statSync(bak).mtimeMs > 864e5)) {
+      fs.copyFileSync(file, bak); fs.utimesSync(bak, now() / 1000, now() / 1000);
+    }
     fs.renameSync(tmp, file);
   }
   function touch() {
@@ -117,6 +131,9 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     const list = board(diff, period), i = list.findIndex(e => e[0] === id);
     return i < 0 ? null : { rank: i + 1, score: list[i][1] };
   }
+
+  // Oyuncunun skoru olan bütün listeler: açık listede yoksa oyun nerede olduğunu söyleyebilsin.
+  const mine = id => ['week', 'all'].flatMap(period => DIFFS.map(diff => ({ period, diff, ...place(diff, period, id) }))).filter(e => e.rank);
 
   const api = express.Router();
   api.use(express.json({ limit: '2kb' }));
@@ -192,7 +209,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     if (diff === null) return res.status(400).json({ error: 'bad' });
     const list = board(diff, period), id = typeof req.query.id === 'string' ? req.query.id : '';
     const rows = list.slice(0, LIMITS.top).map(([pid, s], i) => ({ r: i + 1, n: shown(pid, db.players[pid]), s, p: pid.slice(0, 6), me: pid === id || undefined }));
-    res.json({ diff, period, rows, me: id ? place(diff, period, id) : null, total: list.length,
+    res.json({ diff, period, rows, me: id ? place(diff, period, id) : null, total: list.length, mine: id ? mine(id) : undefined,
       resetIn: period === 'week' ? Math.max(0, Math.round((weekStart(now()) + 7 * 864e5 - now()) / 1000)) : null });
   });
 

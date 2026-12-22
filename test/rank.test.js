@@ -138,3 +138,29 @@ test('isim değişikliği maç beklemeden listede görünür', async () => {
   assert.equal(last.status, 429);
   ctx.close();
 });
+
+test('skor başka listedeyse sunucu nerede olduğunu söyler', async () => {
+  const ctx = await setup(); const me = await player(ctx.call);
+  await play(ctx, me, { ko: 3 });
+  ctx.clock.add(7 * 86400);
+  const j = (await ctx.call('GET', '/api/rank/top?diff=1&period=week&id=' + me.id)).body;
+  assert.equal(j.me, null);
+  assert.deepEqual(j.mine, [{ period: 'all', diff: 1, rank: 1, score: 3 }]);
+  assert.equal('mine' in (await ctx.call('GET', '/api/rank/top?diff=1&period=week')).body, false);
+  ctx.close();
+});
+
+test('bozuk kayıt dosyası listeyi silmez, yedekten açılır', () => {
+  const fs = require('fs'), file = require('path').join(fs.mkdtempSync(require('os').tmpdir() + '/rank-'), 'rank.json');
+  const data = { v: 1, players: { abc: { k: 'x', name: 'Pamuk', t: 1 } }, all: { 0: {}, 1: { abc: 5 }, 2: {} }, weeks: {}, reports: [] };
+  fs.writeFileSync(file, '{"v":1,"play'); fs.writeFileSync(file + '.bak', JSON.stringify(data));
+  const log = console.error; console.error = () => {};
+  const rank = createRank({ file }); console.error = log;
+  assert.equal(rank._db().players.abc.name, 'Pamuk');
+  assert.ok(fs.readdirSync(require('path').dirname(file)).some(f => f.startsWith('rank.json.bozuk-')));
+});
+
+test('yaygın kişi adları filtreye takılmaz', () => {
+  for (const n of ['Amina', 'Yamina', 'Samina']) assert.ok(!names.bad(n), n);
+  for (const n of ['amına koy', 'aminakoyim']) assert.ok(names.bad(n), n);
+});

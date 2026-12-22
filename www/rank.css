@@ -223,7 +223,8 @@
   background:var(--evgrain),#fff5dc; box-shadow:0 .15em .25em #6e300555;
   border-radius:1.2em; padding:.16em 1em; font-size:max(11px,.75em); line-height:1.12;
 }
-#rankNotice:empty { display:none; }
+#rankNotice:empty, .rk-leave[hidden] { display:none; }
+.rk-leave { display:flex; justify-content:center; gap:.5em; }
 #rankBox :is(.rk-unblock,#rankRules) { background:none; box-shadow:none; text-shadow:none; min-height:1.65em; font-weight:800; }
 #rankBox .rk-unblock { color:#6f21a3; text-decoration:underline; }
 #rankRules { flex:none; }

@@ -11,7 +11,7 @@
   const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '8': 'b', '9': 'g' };
   // Herhangi bir yerde geçerse uygunsuz (uzun, başka sözcüklerin içinde pek geçmeyenler).
   const ANY = [
-    'orospu', 'orspu', 'amcik', 'amina', 'aminak', 'yarrak', 'yarak', 'dalyarak', 'siktir', 'sikerim', 'sikeyim', 'sikik', 'sikis',
+    'orospu', 'orspu', 'amcik', 'aminak', 'yarrak', 'yarak', 'dalyarak', 'siktir', 'sikerim', 'sikeyim', 'sikik', 'sikis',
     'pezevenk', 'kahpe', 'gavat', 'ibne', 'yavsak', 'serefsiz', 'kaltak', 'fahise', 'puset', 'kevase', 'godos',
     'fuck', 'fuk', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'faggot', 'whore', 'slut', 'pussy', 'asshole', 'bastard', 'retard',
     'porn', 'hitler', 'motherf', 'dickhead', 'jerkoff', 'wanker', 'twat',
