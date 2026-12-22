@@ -545,7 +545,7 @@ window.SavrulWorkshopArt = (() => {
       for (const side of [-1,1]) {
         if (setup.ears==='none') {
           const p=P(side*25,-34,0);
-          add(-5,()=>stamp(g,'ear',p.x,p.y-5,side<0?34:-34,41,side*.41*cy));
+          add(-5,()=>stamp(g,'ear',p.x,p.y-5+(window.SavrulClay?wave*side:0),side<0?34:-34,41,side*.41*cy+(window.SavrulClay?wave*.08:0)));
         }
         const muzzle=S(side*.17,-.23);
         if(muzzle.z>0) add(10,()=>clay(g,muzzle.x,muzzle.y+1,10*Math.max(.24,muzzle.z/42),7,'#ffdb9d',0,false));
@@ -560,7 +560,7 @@ window.SavrulWorkshopArt = (() => {
       if(nose.z>0)add(34,()=>clay(g,nose.x,nose.y,4.4*cy,3.1,'#783837'));
       for(let i=-1;i<=1;i++){
         const p=S(i*.43,.85);
-        if(p.z>0)add(1,()=>clay(g,p.x,p.y,3.5,7.3,'#d35e1a',i*.28,false));
+        if(!window.SavrulClay?.images.cat.naturalWidth&&p.z>0)add(1,()=>clay(g,p.x,p.y,3.5,7.3,'#d35e1a',i*.28,false));
       }
     } else if (id === 'bee') {
       for(const side of [-1,1]){
@@ -572,7 +572,7 @@ window.SavrulWorkshopArt = (() => {
         const wing=P(side*40,-5,-16);
         add(wing.z-12,()=>stamp(g,'wing',wing.x,wing.y,-side*cy*33,39,side*cy*(.18+wave*.21)));
       }
-      for(const ph of [.72,-.53]){
+      if(!window.SavrulClay?.images.bee.naturalWidth)for(const ph of [.72,-.53]){
         const belt=[];
         for(let i=0;i<=32;i++){
           const point=S(i/32*TAU,ph,ph>0?40:38);
@@ -621,11 +621,15 @@ window.SavrulWorkshopArt = (() => {
   }
 
   function paint(ctx, setup, x, y, size, opts = {}) {
-    const color=shop.pickColor(setup.body), pattern=PATTERNS[setup.body]?setup.body:null;
+    const color=setup.body==='orange'?'#f08a24':shop.pickColor(setup.body), pattern=PATTERNS[setup.body]?setup.body:null;
     const frame=opts.frame || 0, tick=opts.time || 0;
-    const pose=opts.pose ?? (opts.cheer ? cheerPose(opts.cheer, opts.cheerTime ?? tick) : null);
+    const pose=opts.pose ?? (opts.cheer ? cheerPose(opts.cheer, opts.cheerTime ?? tick) : opts.win ? window.SavrulClay?.victory(setup.body,tick) : null);
     const walking=frame===1||frame===2, air=frame===3||frame===4||frame===6;
     const wave=reducedMotion.matches?0:Math.sin(tick*9);
+    const sway=window.SavrulClay?wave:0;
+    const swing=!window.SavrulClay||reducedMotion.matches?0:wave*(walking?2.9:1.2)-Math.max(-4,Math.min(4,(opts.vx||0)*.012));
+    const wear=Math.min(1,(opts.damage||0)/150);
+
     const slide=setup.motion==='slide';
     let movement=slide?0:(frame===1?-1:frame===2?1:0);
     if(pose&&pose.step&&!pose.glide)movement=pose.step;
@@ -679,7 +683,7 @@ window.SavrulWorkshopArt = (() => {
     }
 
     ctx.translate(0,-14+glideBob);
-    ctx.scale(rx,ry);
+    ctx.scale(rx*(1+.082*wear),ry*(1-.105*wear));
     const headY=-35, R=42;
     /* küre üstünde nokta → ekran */
     const P=(X,Y,Z)=>({ x: X*cy+Z*sy, y: headY+Y, z: Z*cy-X*sy });
@@ -697,7 +701,7 @@ window.SavrulWorkshopArt = (() => {
     }else if(setup.ears==='bunny'){
       for(const side of [-1,1]){
         const p=S(side*.48,1.05,R-4),face=Math.max(.5,Math.abs(Math.cos(side*.48+yaw)));
-        const tip={x:p.x+side*cy*6,y:p.y-24};
+        const tip={x:p.x+side*cy*6+swing,y:p.y-24+sway*side*1.5};
         add(p.z,()=>{clay(ctx,tip.x,tip.y,11*face,24,color,side*.18*cy,true,pattern);clay(ctx,tip.x,tip.y+2,5*face,15,'#e49aa5',side*.18*cy,false)});
       }
     }
@@ -706,7 +710,7 @@ window.SavrulWorkshopArt = (() => {
     if(hairWidth){
       const p=S(0,1.22,R);
       const offset=setup.hair==='curl'?1:setup.hair==='spike'?-2:3;
-      add(p.z+12,()=>stamp(ctx,setup.hair,p.x*.66,p.y+offset,hairWidth*(.64+.36*Math.abs(cy)),setup.hair==='curl'?55:49,.04*wave));
+      add(p.z+12,()=>stamp(ctx,setup.hair,p.x*.66+swing,p.y+offset+sway,hairWidth*(.64+.36*Math.abs(cy)),setup.hair==='curl'?55:49,.04*wave));
     }
     else if(setup.hair==='flame'){
       // Three nested rolls per lock, squished and stretched like warm clay.
@@ -742,7 +746,7 @@ window.SavrulWorkshopArt = (() => {
       const [width,height,dy]={
         crown:[54,48,-48],wizard:[82,78,-59],sunhat:[107,89,-47],beanie:[84,67,-49]
       }[acc];
-      add(R+.4,()=>stamp(ctx,acc,sy*2,headY+dy,width,height,sy*.045));
+      add(R+.4,()=>stamp(ctx,acc,sy*2+swing*.68,headY+dy+sway*.8,width,height,sy*.045+swing*.014));
     }else if(acc==='bow'){
       const p=S(0,-.86,R+3);
       add(p.z+4,()=>stamp(ctx,acc,p.x,p.y+1,40*Math.max(.32,Math.abs(cy)),33,-sy*.08));
@@ -771,7 +775,7 @@ window.SavrulWorkshopArt = (() => {
         add(p.z,()=>{clay(ctx,p.x,p.y+2,7*f,4,'#3f9a4c',.4);const c=['#f07aa8','#fff2e6','#f3c13a'][Math.round(th*2)%3];for(let q=0;q<5;q++){const a=q/5*TAU;clay(ctx,p.x+Math.cos(a)*4*f,p.y-2+Math.sin(a)*4,3.4*f+.4,3.4,c,0,false)}clay(ctx,p.x,p.y-2,2.4*f+.3,2.4,'#f08a24',0,false)});}
     }
     /* gözler */
-    const pupilShift=5.2*sy, expr=opts.expr||'normal', lidColor=colors(color).body, browInk='#3a2418';
+    const pupilShift=5.2*sy+Math.max(-2,Math.min(2,(opts.vx||0)/150)), expr=opts.expr||'normal', lidColor=colors(color).body, browInk='#3a2418';
     if(setup.eyes!=='none'){
       for(const side of [-1,1]){
         const e=S(side*.37,.14),f=Math.cos(side*.37+yaw);
@@ -797,10 +801,15 @@ window.SavrulWorkshopArt = (() => {
             ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-11,-1,-7,-10,0,-4);ctx.bezierCurveTo(7,-10,11,-1,0,7);ctx.fill();
             ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-3.2,-3.6,1.8,1.2,-.5,0,TAU);ctx.fill();ctx.restore();
           }else{
-            const py=e.y+(frame===6?2:0),pr=sleepy?4:large?7.6:6.5;
+            const py=e.y+(frame===6?2:Math.max(-3,Math.min(3,(opts.vy||0)/198))),pr=sleepy?4:large?7.6:6.5;
             clay(ctx,px,py,pr*k,pr*1.1,'#2e1720',0,false);
             dot(ctx,px-pr*.26*k,py-pr*.33,pr*.31*k,pr*.31,'#fff');
             dot(ctx,px+pr*.31*k,py+pr*.22,pr*.13*k,pr*.13,'#ffecd9');
+          }
+          if(window.SavrulClay&&expr==='normal'&&frame!==5&&!sleepy){
+            const tension=Math.min(1,(opts.flash||0)+Math.abs(opts.vx||0)/510+wear*.28);
+            const by=e.y-eh-3.5+(air?-1:wave*.7);
+            line(ctx,browInk,3.2,[[e.x-side*6*k,by+4*tension],[e.x+side*4*k,by-1-tension],[e.x+side*7*k,by]]);
           }
           if(sleepy)line(ctx,colors(color).dark,2.5,[[e.x-10*k,e.y-6],[e.x+10*k,e.y-6]]);
           if(frame!==5)expressLid(ctx,expr,e,k,side,large,lidColor,browInk);
@@ -838,7 +847,7 @@ window.SavrulWorkshopArt = (() => {
     /* çiz: arkadakiler → kafa → öndekiler */
     layers.sort((a,b)=>a.z-b.z);
     for(const l of layers)if(l.z<0)l.fn();
-    clay(ctx,0,headY,R,R+1.6,color,0,true,pattern,relief);
+    if(!window.SavrulClay?.body(ctx,setup.body,headY,R,opts))clay(ctx,0,headY,R,R+1.6,color,0,true,pattern,relief);
     for(const l of layers)if(l.z>=0)l.fn();
     if(frame===4){
       // In the second jump the feet curl up in front of the body.
@@ -946,12 +955,13 @@ window.SavrulWorkshopArt = (() => {
     return c;
   }
   function mold(g,im,x,y,w,h,skin,extra){
+    im=window.SavrulClay?.select(im,extra)||im;
     const clayArt=finish(im,skin);
     if(skin==='rainbow'){
       const t=extra?.time??performance.now()/1000;
       g.filter='hue-rotate('+Math.round(reducedMotion.matches?40:t*90%360)+'deg) saturate(1.3)';
     }else if(clayArt===im)g.filter=shop.filters[skin]||'none';
-    g.drawImage(clayArt,x,y,w,h);
+    if(window.SavrulClay)window.SavrulClay.drawModel(g,clayArt,x,y,w,h,extra);else g.drawImage(clayArt,x,y,w,h);
     g.filter='none';
   }
   function toyIcon(im,skin,label=''){
@@ -973,7 +983,7 @@ window.SavrulWorkshopArt = (() => {
       ctx.fillStyle=g;ctx.fillRect(x-w*.2,y-h*.3,w*1.4,h*1.6);
     }
     mold(ctx,image,x,y,w,h,skin,extra);
-    if(extra)decorate(ctx,extra.name,x,y,w,h,extra);
+    if(window.SavrulClay?.model(extra))window.SavrulClay.motion(ctx,x,y,w,h,extra);else if(extra)decorate(ctx,extra.name,x,y,w,h,extra);
     ctx.restore();
   }
   /* Kalınlığı olan, istenen açıda döndürülebilen silah. */
@@ -983,6 +993,7 @@ window.SavrulWorkshopArt = (() => {
     // Keep a single hi-DPI model. Rotation and idle bobbing reuse both faces.
     const dpr=Math.min(2,window.devicePixelRatio||1);
     const pad=Math.round(w*.23), W=Math.ceil(w+pad*2), H=Math.ceil(h+pad*2);
+    image=window.SavrulClay?.select(image,extra)||image;
     const key=[image.src,w,h,skin,extra?.name,extra?.perk,extra?.damage,extra?.duration,
       studio.naturalWidth,pieces.naturalWidth,gardenSheet.naturalWidth,dpr].join('|');
     if(key!==lastModel||(skin==='rainbow'&&!reducedMotion.matches)){
@@ -994,7 +1005,7 @@ window.SavrulWorkshopArt = (() => {
       const f=flat.getContext('2d'), d=dark.getContext('2d');
       f.setTransform(dpr,0,0,dpr,0,0);f.clearRect(0,0,W+1,H+1);
       mold(f,image,pad,pad,w,h,skin,extra);
-      if(extra)decorate(f,extra.name,pad,pad,w,h,extra);
+      if(extra&&!window.SavrulClay?.model(extra))decorate(f,extra.name,pad,pad,w,h,extra);
       d.clearRect(0,0,dark.width,dark.height);d.filter='brightness(.64) saturate(1.24)';
       d.drawImage(flat,0,0);d.filter='none';
       lastModel=key;
@@ -1010,6 +1021,11 @@ window.SavrulWorkshopArt = (() => {
       const q=k/layers, ox=-s*depth*q, oy=sp*depth*q;
       ctx.save();ctx.translate(cx+ox,cy+oy);ctx.scale(sx,Math.max(.2,cp));
       ctx.drawImage(k?dark:flat,-W/2,-H/2,W,H);
+      ctx.restore();
+    }
+    if(window.SavrulClay?.model(extra)){
+      ctx.save();ctx.translate(cx,cy);ctx.scale(sx,Math.max(.2,cp));
+      window.SavrulClay.motion(ctx,-w/2,-h/2,w,h,extra);
       ctx.restore();
     }
   }

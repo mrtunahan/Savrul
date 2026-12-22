@@ -492,7 +492,9 @@ window.SavrulAtelier = (() => {
     const chips = el('div', '', 'at-chips');
     for (const [key, name] of Object.entries(shop.arms)) {
       const b = btn('', () => { weapon = key; previewParts = false; trial = null; choices.scrollTop = 0; pop(); render(); }, { pressed: weapon === key, value: key });
-      b.append(art.toyIcon(pictures[key],shop.weapon(PLAYER,key).skin), name); chips.append(b);
+      const chosen=shop.weapon(PLAYER,key);
+      const icon=window.SavrulClay?.select(pictures[key],{...chosen,name:key})||pictures[key];
+      b.append(art.toyIcon(icon,chosen.skin), name); chips.append(b);
     }
     const current = shop.weapon(PLAYER, weapon);
     const h2 = el('div', '', 'at-h at-parts');
@@ -535,7 +537,7 @@ window.SavrulAtelier = (() => {
         trialOn: trial && trial.kind === 'skin' && trial.id === item.id,
         onClick: choose, onDrop: choose,
         draw: (g, w, h) => {
-          const im = pictures[weapon]; const go = () => { const k = Math.min(w * .8 / im.naturalWidth, h * .9 / im.naturalHeight);
+          const im = window.SavrulClay?.select(pictures[weapon], { ...current,name:weapon }) || pictures[weapon]; const go = () => { const k = Math.min(w * .8 / im.naturalWidth, h * .9 / im.naturalHeight);
             art.drawWeapon(g, im, (w - im.naturalWidth * k) / 2, (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k, item.id, { time:1 }); };
           im.complete && im.naturalWidth ? go() : im.addEventListener('load', go, { once: true });
         }
