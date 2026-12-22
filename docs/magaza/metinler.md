@@ -26,10 +26,10 @@ Yatay görseller App Store'da yatay gösterilir; arama sonuçlarında yalnız 1.
 Hamur kahramanlarla kapışma
 ```
 
-**Promotional Text** (142/170)
+**Promotional Text** (126/170)
 
 ```
-Yeni: Hamur Ligi! Botlara karşı lig maçları oyna, rütbe atla ve sezon ödülünü kap. Yere çakma, hamur yumruğu ve yeni eşyalar da seni bekliyor.
+Yeni: Pamuk Teras haritasında sıcak su kaynağıyla havaya uç, Ahtapot Kolu ile rakibini kendine çek ve 16 başarımın peşine düş!
 ```
 
 **Keywords** (96/100)
@@ -38,7 +38,7 @@ Yeni: Hamur Ligi! Botlara karşı lig maçları oyna, rütbe atla ve sezon ödü
 hamur,arena,dövüş,platform,parti,arkadaş,çok oyunculu,kapışma,bot,sıralama,takım,eğlenceli,komik
 ```
 
-**Description** (2577/4000)
+**Description** (2654/4000)
 
 ```
 Hamurdan yapılmış kahramanlar, rengârenk arenalar ve bol savrulma! Savrul!, rakiplerini platformdan düşürmeye çalıştığın neşeli bir parti kapışması.
@@ -67,8 +67,8 @@ Botlara karşı oynadığın Hızlı Oyna ve Özel Maç'larda en çok savuran ol
 AKILLI BOTLAR
 Her botun bir kişiliği var: saldırgan, temkinli, eşya toplayıcı ya da kenar avcısı. Üst platformlara tırmanır, sandıkları kapar, seni kenara sıkıştırırlar.
 
-14 ARENA
-İstanbul'dan Kapadokya'ya, Paris'ten Rio'ya, Kahire'den Singapur'a hamurdan şehirlerde dövüş. Fırtına, buz, balon, az yerçekimi, sarsıntı ve sandık yağmuru gibi harita olayları her maçı farklı kılar.
+15 ARENA
+İstanbul'dan Kapadokya'ya, Pamukkale'nin sıcak su kaynaklarından Paris'e, Rio'dan Singapur'a hamurdan şehirlerde dövüş. Fırtına, buz, balon, az yerçekimi, sarsıntı ve sandık yağmuru gibi harita olayları her maçı farklı kılar.
 
 ATÖLYE
 Kahramanını yoğur: hamur rengi, desen, kaplama, şapka, aksesuar ve silahlar. Tasarımlarını kaydet, kodla arkadaşlarına paylaş. Hamurdan dallanan yetenek ağacıyla özel güçler kazan.
@@ -77,7 +77,7 @@ EN İYİ AN
 Maçın en güzel savurmasını tekrar izle, GIF olarak kaydet ve paylaş.
 
 ETKİNLİKLER
-Günlük görevler, sezon tarifleri, Hamur Takvimi hediyeleri ve her ay yenilenen Hamur Kartı ile hep yeni bir ödül var.
+Günlük görevler, sezon tarifleri, Hamur Takvimi hediyeleri ve her ay yenilenen Hamur Kartı ile hep yeni bir ödül var. Üç kademeli 16 başarımı tamamla, Hamur Coin kazan.
 
 Türkçe, İngilizce, Arapça, Fransızca ve İspanyolca oynanabilir. Botlara karşı internet olmadan da oynayabilirsin; çevrimiçi maçlar ve sıralama için internet gerekir. Oyun ücretsizdir; isteğe bağlı uygulama içi satın almalar ve ödüllü reklamlar içerir.
 
@@ -98,10 +98,10 @@ Gizlilik politikası: https://oyun.dolcefarniente.com.tr/gizlilik.html
 Clay brawler party game
 ```
 
-**Promotional Text** (141/170)
+**Promotional Text** (112/170)
 
 ```
-New: Clay League! Play ranked matches against bots, climb the ranks and claim season rewards. Plus ground pounds, clay punches and new items.
+New: ride the hot springs on the Cotton Terrace map, pull rivals in with the Octo Arm and chase 16 achievements!
 ```
 
 **Keywords** (94/100)
@@ -110,7 +110,7 @@ New: Clay League! Play ranked matches against bots, climb the ranks and claim se
 clay,arena,brawl,platform,party,friends,multiplayer,knockout,bots,leaderboard,team,funny,smash
 ```
 
-**Description** (2633/4000)
+**Description** (2736/4000)
 
 ```
 Clay heroes, colorful arenas and lots of flying! Savrul! is a cheerful party brawler where you knock your rivals off the stage.
@@ -139,8 +139,8 @@ Be the top flinger in Quick Play and Custom Matches against bots. Easy, Medium a
 SMART BOTS
 Every bot has a personality: aggressive, cautious, collector or edge hunter. They climb to the top platforms, grab crates and corner you at the edge.
 
-14 ARENAS
-Fight across clay cities from Istanbul to Cappadocia, Paris to Rio, Cairo to Singapore. Map events like storms, ice, balloons, low gravity, quakes and crate drops make every match different.
+15 ARENAS
+Fight across a clay world, from Istanbul and Cappadocia to the hot springs of Pamukkale, from Paris and Rio to Singapore. Map events like storms, ice, balloons, low gravity, quakes and crate drops make every match different.
 
 WORKSHOP
 Shape your hero: clay color, pattern, finish, hats, accessories and weapons. Save your designs and share them with friends by code. Unlock special powers with a skill tree that grows out of clay.
@@ -149,7 +149,7 @@ BEST MOMENT
 Replay the best fling of the match, save it as a GIF and share it.
 
 EVENTS
-Daily tasks, seasonal recipes, Clay Calendar gifts and a Clay Pass that renews every month mean there is always a new reward.
+Daily tasks, seasonal recipes, Clay Calendar gifts and a Clay Pass that renews every month mean there is always a new reward. Complete 16 achievements with three tiers each and earn Hamur Coins.
 
 Play in English, Turkish, Arabic, French or Spanish. Play against bots even without an internet connection; online matches and the leaderboard need internet. The game is free to play and includes optional in-app purchases and rewarded ads.
 
@@ -170,10 +170,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 معارك الصلصال مع الأصدقاء
 ```
 
-**Promotional Text** (132/170)
+**Promotional Text** (104/170)
 
 ```
-جديد: دوري الصلصال! العب مباريات مصنّفة ضد الروبوتات وارتقِ في الرتب واحصل على جوائز الموسم. مع ضربة أرضية ولكمة صلصال وعناصر جديدة.
+جديد: انطلق عاليًا مع الينابيع الحارة في خريطة شرفة القطن، واسحب خصومك بذراع الأخطبوط، وأكمل 16 إنجازًا!
 ```
 
 **Keywords** (77/100)
@@ -182,7 +182,7 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 صلصال,ساحة,قتال,منصات,حفلة,أصدقاء,متعدد اللاعبين,روبوتات,ترتيب,فريق,مضحك,ممتع
 ```
 
-**Description** (2328/4000)
+**Description** (2395/4000)
 
 ```
 أبطال من الصلصال وساحات ملوّنة والكثير من الطيران! ‏Savrul!‏ لعبة قتال جماعية مرحة تحاول فيها إسقاط خصومك من المنصّة.
@@ -211,8 +211,8 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 روبوتات ذكية
 لكل روبوت شخصية: مهاجم أو حذر أو جامع أو صيّاد الحواف. يتسلّقون إلى المنصات العليا ويلتقطون الصناديق ويحاصرونك عند الحافة.
 
-14 ساحة
-قاتل في مدن من الصلصال من إسطنبول إلى كابادوكيا، ومن باريس إلى ريو، ومن القاهرة إلى سنغافورة. أحداث الخريطة مثل العواصف والجليد والبالونات والجاذبية المنخفضة والزلازل وسقوط الصناديق تجعل كل مباراة مختلفة.
+15 ساحة
+قاتل في عالم من الصلصال: من إسطنبول وكابادوكيا إلى ينابيع باموق قلعة الحارة، ومن باريس وريو إلى سنغافورة. أحداث الخريطة مثل العواصف والجليد والبالونات والجاذبية المنخفضة والزلازل وسقوط الصناديق تجعل كل مباراة مختلفة.
 
 الورشة
 اصنع بطلك: لون الصلصال والنقش والطلاء والقبعات والإكسسوارات والأسلحة. احفظ تصاميمك وشاركها مع أصدقائك برمز. افتح قدرات خاصة بشجرة مهارات تنمو من الصلصال.
@@ -221,7 +221,7 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 أعد مشاهدة أجمل إطاحة في المباراة واحفظها بصيغة GIF وشاركها.
 
 الفعاليات
-مهام يومية ووصفات موسمية وهدايا تقويم الصلصال وبطاقة الصلصال التي تتجدد كل شهر، فهناك دائمًا جائزة جديدة.
+مهام يومية ووصفات موسمية وهدايا تقويم الصلصال وبطاقة الصلصال التي تتجدد كل شهر، فهناك دائمًا جائزة جديدة. أكمل 16 إنجازًا بثلاث درجات لكل منها واربح Hamur Coin.
 
 متوفرة بالعربية والإنجليزية والتركية والفرنسية والإسبانية. يمكنك اللعب ضد الروبوتات دون إنترنت؛ المباريات عبر الإنترنت والترتيب تحتاج إلى اتصال. اللعبة مجانية وتتضمن مشتريات اختيارية داخل التطبيق وإعلانات بمكافأة.
 
@@ -242,10 +242,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 Bagarre en pâte à modeler
 ```
 
-**Promotional Text** (149/170)
+**Promotional Text** (135/170)
 
 ```
-Nouveau : la Ligue Pâte ! Affronte les bots en matchs classés, grimpe les rangs et gagne des récompenses de saison. Avec de nouveaux coups et objets.
+Nouveau : envole-toi avec les sources chaudes de la Terrasse de coton, attire tes rivaux avec le Bras de poulpe et décroche 16 succès !
 ```
 
 **Keywords** (92/100)
@@ -254,7 +254,7 @@ Nouveau : la Ligue Pâte ! Affronte les bots en matchs classés, grimpe les rang
 pâte,arène,combat,plateforme,fête,amis,multijoueur,bots,classement,équipe,drôle,baston,party
 ```
 
-**Description** (3030/4000)
+**Description** (3117/4000)
 
 ```
 Des héros en pâte à modeler, des arènes colorées et beaucoup de vols planés ! Savrul! est un jeu de bagarre festif où tu dois éjecter tes rivaux de la plateforme.
@@ -283,8 +283,8 @@ Deviens le meilleur lanceur en Partie rapide et en Match perso contre les bots. 
 BOTS MALINS
 Chaque bot a sa personnalité : agressif, prudent, collectionneur ou chasseur de bord. Ils grimpent sur les plateformes, ramassent les caisses et te coincent au bord.
 
-14 ARÈNES
-Combats dans des villes en pâte à modeler, d’Istanbul à la Cappadoce, de Paris à Rio, du Caire à Singapour. Tempêtes, glace, ballons, gravité réduite, secousses et pluies de caisses rendent chaque match différent.
+15 ARÈNES
+Combats dans un monde en pâte à modeler : Istanbul, la Cappadoce, les sources chaudes de Pamukkale, Paris, Rio, Singapour et d’autres. Tempêtes, glace, ballons, gravité réduite, secousses et pluies de caisses rendent chaque match différent.
 
 ATELIER
 Façonne ton héros : couleur, motif, finition, chapeaux, accessoires et armes. Enregistre tes créations et partage-les avec un code. Débloque des pouvoirs grâce à un arbre de talents qui pousse dans la pâte.
@@ -293,7 +293,7 @@ MEILLEUR MOMENT
 Revois le plus beau lancer du match, enregistre-le en GIF et partage-le.
 
 ÉVÉNEMENTS
-Missions quotidiennes, recettes de saison, cadeaux du Calendrier Pâte et un Pass Pâte renouvelé chaque mois : il y a toujours une nouvelle récompense.
+Missions quotidiennes, recettes de saison, cadeaux du Calendrier Pâte et un Pass Pâte renouvelé chaque mois : il y a toujours une nouvelle récompense. Termine 16 succès à trois paliers et gagne des Hamur Coins.
 
 Disponible en français, anglais, turc, arabe et espagnol. Joue contre les bots même sans connexion ; les matchs en ligne et le classement nécessitent Internet. Le jeu est gratuit et propose des achats intégrés facultatifs et des publicités avec récompense.
 
@@ -314,10 +314,10 @@ Politique de confidentialité: https://oyun.dolcefarniente.com.tr/gizlilik-fr.ht
 Peleas de plastilina
 ```
 
-**Promotional Text** (146/170)
+**Promotional Text** (128/170)
 
 ```
-Novedad: ¡Liga Plastilina! Juega partidas clasificatorias contra bots, sube de rango y gana premios de temporada. Además, golpes y objetos nuevos.
+Novedad: ¡vuela con las aguas termales de la Terraza de algodón, atrae a tus rivales con el Brazo de pulpo y consigue 16 logros!
 ```
 
 **Keywords** (98/100)
@@ -326,7 +326,7 @@ Novedad: ¡Liga Plastilina! Juega partidas clasificatorias contra bots, sube de 
 plastilina,arena,pelea,plataformas,fiesta,amigos,multijugador,bots,clasificación,equipos,divertido
 ```
 
-**Description** (2929/4000)
+**Description** (3002/4000)
 
 ```
 ¡Héroes de plastilina, arenas llenas de color y muchos vuelos! Savrul! es un juego de peleas festivo en el que tienes que sacar a tus rivales de la plataforma.
@@ -355,8 +355,8 @@ Conviértete en quien más lanza en Juego rápido y Partida libre contra bots. F
 BOTS LISTOS
 Cada bot tiene su personalidad: agresivo, prudente, recolector o cazabordes. Suben a las plataformas altas, recogen cajas y te arrinconan en el borde.
 
-14 ARENAS
-Pelea en ciudades de plastilina de Estambul a Capadocia, de París a Río, de El Cairo a Singapur. Tormentas, hielo, globos, poca gravedad, temblores y lluvias de cajas hacen que cada partida sea distinta.
+15 ARENAS
+Pelea en un mundo de plastilina: Estambul, Capadocia, las aguas termales de Pamukkale, París, Río, Singapur y más. Tormentas, hielo, globos, poca gravedad, temblores y lluvias de cajas hacen que cada partida sea distinta.
 
 TALLER
 Moldea tu héroe: color, estampado, acabado, sombreros, accesorios y armas. Guarda tus diseños y compártelos con un código. Desbloquea poderes con un árbol de habilidades que crece de la plastilina.
@@ -365,7 +365,7 @@ MEJOR MOMENTO
 Vuelve a ver el mejor lanzamiento de la partida, guárdalo como GIF y compártelo.
 
 EVENTOS
-Misiones diarias, recetas de temporada, regalos del Calendario Plastilina y un Pase Plastilina que se renueva cada mes: siempre hay un premio nuevo.
+Misiones diarias, recetas de temporada, regalos del Calendario Plastilina y un Pase Plastilina que se renueva cada mes: siempre hay un premio nuevo. Completa 16 logros de tres niveles y gana Hamur Coins.
 
 Disponible en español, inglés, turco, árabe y francés. Juega contra bots incluso sin conexión; las partidas en línea y la clasificación necesitan internet. El juego es gratuito e incluye compras opcionales dentro de la app y anuncios con recompensa.
 
@@ -446,6 +446,14 @@ Leaderboard (user-visible names):
 - Every row on both lists has a flag button: "Report and hide" reports the name and hides that player for the reporter immediately. A name reported by 3 different players is hidden automatically until reviewed.
 - We review reports daily and can hide, ban or remove any player from the server.
 - "Show me on the leaderboard" can be turned off at any time; this deletes the player's record from the server.
+
+New in 1.3:
+- Achievements: Main menu > profile picture > "Achievements". Rewards are the in-game soft currency.
+- iCloud key-value storage keeps a backup of the player's progress in their own iCloud. It is never sent to us.
+- Anonymous daily counters (matches played, app opens) without any player or device identifier; can be turned off in Settings > "Anonymous statistics".
+- After several wins the system rating prompt (requestReview) may appear on the result screen.
+- If an online player disconnects, they can return to the same match for about 20 seconds. If no rival is found, the player can choose to start with bots.
+
 - Contact: tunahankorkmaz6@gmail.com
 ```
 
