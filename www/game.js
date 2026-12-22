@@ -374,9 +374,9 @@ function trainMark(){
 }
 
 /* ---------- input ---------- */
-const inp=[0,1].map(()=>({mx:0,down:false,fire:false,jump:false,jp:false,move:null})),touches=new Map(),keys={};
-function clearInput(){touches.clear();for(const code of Object.keys(keys))delete keys[code];for(const k of inp){k.mx=0;k.move=null;k.down=k.fire=k.jump=k.jp=false}}
-const actionKeys=['jump','fire','move'];
+const inp=[0,1].map(()=>({mx:0,pull:false,deep:false,hold:{from:null,at:0},fire:false,jump:false,jp:false,move:null})),touches=new Map(),keys={};
+function clearInput(){touches.clear();for(const code of Object.keys(keys))delete keys[code];for(const k of inp){k.mx=0;k.move=null;k.pull=k.deep=k.fire=k.jump=k.jp=false;k.hold.from=null}}
+const actionKeys=['jump','fire','move'],layKeys=[...actionKeys,'stick'];
 function layout(){
  const bottom=ch-SA.b, left=SA.l, right=cw-SA.r, width=right-left;
  const pair=state!=='layout'&&two();
@@ -411,13 +411,15 @@ function layout(){
   }
   return c;
  }
- return pair?[controls(true),controls(false)]:[controls(!!cfg.hand)];
+ const all=pair?[controls(true),controls(false)]:[controls(!!cfg.hand)];
+ for(const c of all)c.stick=SavrulControls.stick(pair?null:cfg.lay?.stick,c.zone,{cw,ch,sa:SA},r*1.3);
+ return all;
 }
-function buttonRadius(c,key){return key==='move'?c.mr:key==='fire'?c.r*1.15:c.r}
-function closestButton(x,y){
+function buttonRadius(c,key){return key==='move'?c.mr:key==='stick'?c.stick.R:key==='fire'?c.r*1.15:c.r}
+function closestButton(x,y,names=actionKeys){
  let best=null,dist=1.22;
  layout().forEach((c,i)=>{
-  for(const key of actionKeys){
+  for(const key of names){
    const d=Math.hypot(x-c[key].x,y-c[key].y)/buttonRadius(c,key);
    if(d<dist){best={i,key};dist=d}
   }
@@ -432,8 +434,12 @@ let drag=null;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const x=e.clientX,y=e.clientY;
  if(state==='replay'){clipFinish();return}
  if(!['play','count','ending','layout'].includes(state))return;
- const button=closestButton(x,y);
- if(state==='layout'){if(button)drag={id:e.pointerId,k:button.key};return}
+ const button=closestButton(x,y,state==='layout'?layKeys:actionKeys);
+ if(state==='layout'){
+  // Parmak tuşun neresinden tuttuysa orada kalır; ikinci parmak süren taşımayı bozmaz.
+  if(button&&!drag){const at=layout()[0][button.key];drag={id:e.pointerId,k:button.key,dx:at.x-x,dy:at.y-y}}
+  return;
+ }
  audio();
  if(button){
   const {i,key}=button;
@@ -443,15 +449,15 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();const x=e.clientX,y=e.c
   sync();return;
  }
  const L=layout();
- for(let i=0;i<L.length;i++)if(x>=L[i].zone[0]&&x<=L[i].zone[1]&&y>ch*.3){
+ for(let i=0;i<L.length;i++)if(x>=L[i].stick.zone[0]&&x<=L[i].stick.zone[1]&&y>L[i].stick.top){
   for(const t of touches.values())if(t.p===i&&t.kind==='stick')return;
   touches.set(e.pointerId,{p:i,kind:'stick',ox:x,oy:y,x,y,up:false});sync();return}});
 addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId){
   const c=layout()[0],r=buttonRadius(c,drag.k)+4;
-  const x=clamp(e.clientX,SA.l+r,cw-SA.r-r),y=clamp(e.clientY,SA.t+r+46,ch-SA.b-r);
-  if(actionKeys.some(k=>k!==drag.k&&Math.hypot(c[k].x-x,c[k].y-y)<r+buttonRadius(c,k)))return;
-  const next=Object.fromEntries(actionKeys.map(k=>[k,[c[k].x/cw,c[k].y/ch]]));
+  const x=clamp(e.clientX+drag.dx,SA.l+r,cw-SA.r-r),y=clamp(e.clientY+drag.dy,SA.t+r+46,ch-SA.b-r);
+  if(layKeys.some(k=>k!==drag.k&&Math.hypot(c[k].x-x,c[k].y-y)<r+buttonRadius(c,k)))return;
+  const next=Object.fromEntries(layKeys.map(k=>[k,[c[k].x/cw,c[k].y/ch]]));
   next[drag.k]=[x/cw,y/ch];cfg.lay=next;return;
  }
  const t=touches.get(e.pointerId);if(!t)return;const R=layout()[0].r*1.3;
@@ -460,9 +466,9 @@ addEventListener('pointermove',e=>{
  let dx=t.x-t.ox,dy=t.y-t.oy,m=Math.hypot(dx,dy);if(m>R){t.ox=t.x-dx/m*R;t.oy=t.y-dy/m*R}
  if((t.y-t.oy)/R<-.65&&!t.up){t.up=true;inp[t.p].jp=true}else if((t.y-t.oy)/R>-.3)t.up=false;sync()});
 const up=e=>{if(drag&&drag.id===e.pointerId){drag=null;saveCfg()}if(touches.delete(e.pointerId))sync()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
-function sync(){const R=layout()[0].r*1.3;for(const k of inp){k.mx=0;k.down=k.fire=k.jump=false}
+function sync(){const R=layout()[0].r*1.3;for(const k of inp){k.mx=0;k.pull=k.deep=k.fire=k.jump=false}
  for(const t of touches.values()){const k=inp[t.p];if(t.kind==='fire')k.fire=true;else if(t.kind==='jump')k.jump=true;
-  else if(t.kind==='stick'){const dx=(t.x-t.ox)/R,dy=(t.y-t.oy)/R;k.mx=Math.abs(dx)<.2?0:clamp(dx,-1,1);k.down=dy>.6}}}
+  else if(t.kind==='stick')Object.assign(k,SavrulControls.read((t.x-t.ox)/R,(t.y-t.oy)/R))}}
 addEventListener('keydown',e=>{if(!keys[e.code]){const j=e.code==='KeyW'?0:e.code==='ArrowUp'?(two()?1:0):-1;if(j>=0)inp[j].jp=true;if(state==='play'&&e.code==='KeyE')requestMove(0);if(state==='play'&&e.code==='ShiftRight')requestMove(two()?1:0)}keys[e.code]=true;
  if(state==='intro'&&/Space|Enter/.test(e.code)){enterMenu();e.preventDefault()}
  if(state!=='menu'&&/Arrow|Space|Enter/.test(e.code)&&document.activeElement===document.body)e.preventDefault();if(e.code==='Escape')pause()});
@@ -471,11 +477,19 @@ function axis(i){const k=inp[i],tp=two(),s0=i===0;
  const a=s0?(keys.KeyA||(!tp&&keys.ArrowLeft)):keys.ArrowLeft,d=s0?(keys.KeyD||(!tp&&keys.ArrowRight)):keys.ArrowRight;
  return clamp(k.mx+(d?1:0)-(a?1:0),-1,1)
 }
-function humanInput(i){const k=inp[i],tp=two(),s0=i===0;
+// Aşağı komutu platforma ve suya göre süzülür; kurallar touch-controls.js içinde.
+function humanDown(k,key,fire,p){
+ if(!p)return key||k.pull;
+ const still=!!(p.ground||p.hang),y=p.y+(still?10:-6);
+ return SavrulControls.down(k.hold,{pull:k.pull,deep:k.deep,key,fire,still,hang:!!p.hang,t:T,below:plats.some(pl=>terrain.contains(pl,p.x,-4)&&terrain.height(pl,p.x)>y)});
+}
+function humanInput(i,p){const k=inp[i],tp=two(),s0=i===0;
  const dn=s0?(keys.KeyS||(!tp&&keys.ArrowDown)):keys.ArrowDown,f=s0?(keys.Space||keys.KeyF||(!tp&&keys.Enter)):keys.Enter;
- const o={mx:axis(i),move:k.move,down:k.down||!!dn,fire:k.fire||!!f,jump:k.jp};k.jp=false;k.move=null;return o}
+ const fire=k.fire||!!f,o={mx:axis(i),move:k.move,down:humanDown(k,!!dn,fire,p),fire,jump:k.jp};k.jp=false;k.move=null;return o}
 
 /* ---------- physics helpers ---------- */
+// Platformdan inen, yalnız ayrıldığı platformun içinden geçer; alttaki platform onu tutar.
+const floorsFor=p=>p.drop>0?plats.filter(pl=>pl!==p.dropPl):plats;
 const support=(x,y)=>plats.some(pl=>terrain.contains(pl,x,-4)&&terrain.height(pl,x)>=y-6);
 function surfaceBurst(platform,x,y,strength){
  const mood=terrain.effect(platform||plats[0]);
@@ -1212,7 +1226,7 @@ function update(dt){
      p.x=deck.x+deck.w/2+side*(deck.w/2-80);p.y=deck.y-90;p.face=-side;
     }else{p.x=W/2+rnd(-140,140);p.y=-20}
     p.vx=0;p.vy=0;const hl=helpLv(p);p.inv=1.8+HELP.inv*hl;if(hl){texts.push({x:p.x,y:Math.max(170,p.y-70),txt:'Hamur desteği!',c:'#c98a00',l:1.4});ring(p.x,p.y-24,60,'#f3c13a',.4,6)}p.stun=0;p.ground=null;p.lastSurface=null;p.stepFx=0;p.tilt=0;p.jumps=maxJumps(p);p.trapT=0;p.lastT=0;p.sp=.7}continue}
-  const o=!live?{mx:0}:p.remote?remoteInput(p):p.human?humanInput(p.i):aiInput(p,dt);
+  const o=!live?{mx:0}:p.remote?remoteInput(p):p.human?humanInput(p.i,p):aiInput(p,dt);
   if(p.ground){p.x+=p.ground.dx;p.y+=p.ground.dy}
   p.sq*=Math.pow(.0004,dt);p.hT-=dt;p.kT-=dt;p.exT-=dt;p.sp-=dt;p.cd-=dt;p.dj-=dt;p.inv-=dt;p.stun-=dt;p.drop-=dt;p.lastT-=dt;p.punch-=dt;p.jb-=dt;p.ledgeLock-=dt;p.shieldT=(p.shieldT||0)-dt;p.trapT=(p.trapT||0)-dt;p.coy=p.ground?.1:p.coy-dt;
   actions.advance(p,dt/game.speed);
@@ -1234,7 +1248,7 @@ function update(dt){
   if(o.jump&&p.stun<.2){p.jb=.13;if(!p.ground&&p.coy<=0&&p.jumps>0){p.jumps--;p.jb=0;p.vy=-700*(1+.04*AB(p,'jump'))*stJmp(p);p.dj=.3;p.sq=.22;EV('j',p.x|0,p.y|0);if(p.human&&!p.remote&&!tut&&!demo&&game.kind!=='train')daily('dj',1);ring(p.x,p.y,46,'#ffffffaa',.25,4);sfx.jump();surfaceBurst(p.lastSurface,p.x,p.y,440);if(tut&&p.human&&tut.step===2)tutNext()}}
   if(p.jb>0&&(p.ground||p.coy>0)&&p.stun<.2){p.jb=0;p.coy=0;p.vy=-800*(1+.04*AB(p,'jump'))*stJmp(p);p.ground=null;p.sq=.25;sfx.jump();EV('J');surfaceBurst(p.lastSurface,p.x,p.y,360);if(tut&&p.human&&tut.step===1)tutNext()}
   if(!o.down)p.downLock=false;
-  if(o.down&&p.ground&&!p.downLock){p.drop=.25;p.ground=null}
+  if(o.down&&p.ground&&!p.downLock){p.drop=.25;p.dropPl=p.ground;p.ground=null}
   if(live&&Number.isFinite(p.weaponTime)&&(p.weaponTime-=dt/game.speed)<=0)equip(p,'pistol');
   if(p.emptyT>0&&(p.emptyT-=dt/game.speed)<=0&&p.ammo===0)equip(p,'pistol');
   p.fh=o.fire?(p.fh||0)+dt:0;
@@ -1252,8 +1266,8 @@ function update(dt){
   actions.drift(p,weather,dt);evPush(p,ev,dt);
   if(live&&!demo&&!tut)fanDrift(p,dt);
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.ground=null;slamTick(p);if(p.sw&&(p.sw.t-=dt)<=0)resolveSwing(p);
-  if(p.vy>=0&&p.drop<=0){
-   const floor=wasG&&terrain.contains(wasG,p.x,8)?wasG:terrain.landing(plats,px,py,p.x,p.y,8);
+  if(p.vy>=0){
+   const floor=wasG&&terrain.contains(wasG,p.x,8)?wasG:terrain.landing(floorsFor(p),px,py,p.x,p.y,8);
    if(floor){
     p.y=terrain.height(floor,p.x);p.vy=0;p.ground=floor;p.lastSurface=floor;p.jumps=maxJumps(p);p.grabbed=0;if(!wasG&&o.down&&(p.ff||p.slam>0))p.downLock=true;p.ff=false;
     if(p.slam>0&&!(p.slamW>0))slamLand(p,floor);
@@ -1984,11 +1998,10 @@ function drawControls(){const L=layout(),tp=two()&&state!=='layout',ts=tut&&tut.
   ctx.globalAlpha=behind?.45:1;
   moveButton(c,P[tp?i:meI()],ts===3||ts===4,tp&&PC[i]);
   ctx.globalAlpha=1;
-  if(state==='layout')return;
-  let st=null;for(const t of touches.values())if(t.p===i&&t.kind==='stick')st=t;const R=c.r*1.3;
-  const ox=st?st.ox:(c.zone[0]+c.zone[1])/2,oy=st?st.oy:ch-SA.b-R-24;
+  let st=null;for(const t of touches.values())if(t.p===i&&t.kind==='stick')st=t;const R=c.stick.R;
+  const ox=st?st.ox:c.stick.x,oy=st?st.oy:c.stick.y;
   if(ts===0||ts===4){const s=FX()?1+.1*Math.sin(T*6):1;ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(ox,oy,R*1.2*s,0,7);ctx.stroke()}
-  const kx=st?ox+clamp(st.x-ox,-R,R):ox,ky=st?oy+clamp(st.y-oy,-R,R):oy,kc=tp?PC[i]:PC[0];ctx.globalAlpha=falls.some(f=>Math.abs(ax+f.x*as-ox)<R+48)? .25 : st?.95:.6;
+  const kx=st?ox+clamp(st.x-ox,-R,R):ox,ky=st?oy+clamp(st.y-oy,-R,R):oy,kc=tp?PC[i]:PC[0];ctx.globalAlpha=falls.some(f=>Math.abs(ax+f.x*as-ox)<R+48)? .25 : st||state==='layout'?.95:.6;
   ctx.fillStyle='#ffffff2e';ctx.beginPath();ctx.arc(ox,oy,R,0,7);ctx.fill();ctx.strokeStyle='#ffffffc8';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#b89c70';ctx.beginPath();ctx.arc(kx,ky+4,R*.46,0,7);ctx.fill();ctx.fillStyle=clayTex();ctx.beginPath();ctx.arc(kx,ky,R*.46,0,7);ctx.fill();
   if(tp){ctx.fillStyle=kc;ctx.beginPath();ctx.arc(kx,ky,R*.15,0,7);ctx.fill()}ctx.fillStyle='#ffffffc0';ctx.beginPath();ctx.ellipse(kx-R*.16,ky-R*.2,R*.13,R*.07,-.6,0,7);ctx.fill();ctx.globalAlpha=1})}
@@ -3342,7 +3355,7 @@ function onlineTick(dt){if(!ON||!ON.net)return;ON.uiT-=dt;
  }else{
   if(onlineLive()&&ON.me>=0){ON.quiet+=dt;if(ON.quiet>RE.quiet&&!ON.re)reconnect(false)}
   if(ON.re){}
-  else if(onlineLive()){const o=humanInput(0);if(o.jump)ON.jc++;
+  else if(onlineLive()){const o=humanInput(0,P[ON.me]);if(o.jump)ON.jc++;
    if(o.move!=null&&state==='play'){ON.mc++;ON.move=o.move}
    const i={mid:ON.mid,mc:ON.mc,move:ON.move,mx:r2(o.mx),dn:o.down?1:0,f:o.fire?1:0,jc:ON.jc},k=JSON.stringify(i);ON.inT-=dt;
    ON.lastO=o;if(k!==ON.lastIn||ON.inT<=0){ON.lastIn=k;ON.inT=.5;i.t=Math.round(performance.now());ON.net.send({p:myProfile(),i,pg:ON.ping==null?undefined:Math.round(ON.ping)})}}
@@ -3370,11 +3383,11 @@ function predictMe(L,dt,now){const p=P[ON.me],Q=L.s.P[ON.me];if(!p||!Array.isArr
   if(o.jump){r.jb=.13;if(!r.ground&&r.coy<=0&&r.jumps>0){r.jumps--;r.jb=0;r.vy=-700*(1+.04*AB(p,'jump'))}}
   if(r.jb>0&&(r.ground||r.coy>0)){r.jb=0;r.coy=0;r.vy=-800*(1+.04*AB(p,'jump'));r.ground=null}
   if(!o.down)r.downLock=false;
-  if(o.down&&r.ground&&!r.downLock){r.drop=.25;r.ground=null}
+  if(o.down&&r.ground&&!r.downLock){r.drop=.25;r.dropPl=r.ground;r.ground=null}
   r.vy=Math.min(r.vy+G*(1-.45*evOf(ev,'float'))*dt,1500);if(o.down&&!r.ground&&r.vy>FF.min)r.vy=Math.max(r.vy,FF.v);{const sk=evOf(ev,'storm');if(sk)r.x+=ev.dir*(r.ground?58:150)*sk*(RM?1:.7+.3*Math.sin(game.clock*2.4))*dt}
   const px=r.x,py=r.y,wasG=r.ground;r.x+=r.vx*dt;r.y+=r.vy*dt;r.ground=null;
   const lvR=r.vy;
-  if(r.vy>=0&&r.drop<=0){const fl=wasG&&terrain.contains(wasG,r.x,8)?wasG:terrain.landing(plats,px,py,r.x,r.y,8);if(fl){if(!wasG&&o.down&&lvR>FF.v*.9)r.downLock=true;r.y=terrain.height(fl,r.x);r.vy=0;r.ground=fl;r.jumps=maxJumps(p)}}
+  if(r.vy>=0){const fl=wasG&&terrain.contains(wasG,r.x,8)?wasG:terrain.landing(floorsFor(r),px,py,r.x,r.y,8);if(fl){if(!wasG&&o.down&&lvR>FF.v*.9)r.downLock=true;r.y=terrain.height(fl,r.x);r.vy=0;r.ground=fl;r.jumps=maxJumps(p)}}
   if(r.ground&&Math.abs(r.vx)>30)r.walk+=dt*Math.abs(r.vx)/30;
   r.h.push({t:now,x:r.x,y:r.y});while(r.h.length>PRED.hist)r.h.shift();
  }
