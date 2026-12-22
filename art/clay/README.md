@@ -13,7 +13,7 @@ Depo kökünde `python3 -m http.server 8080 --bind 127.0.0.1 --directory www` ko
 1. Atölye → Karakter altında gözleri, kulakları ve başın üstündeki aksesuarları dene. Bir kostüm seçip koşma, zıplama, hasar ve zafer hareketlerini karşılaştır.
 2. Atölye → Silahlar altında bir silah seç. **Eklentileri dene** bir sonraki kademeyi gösterir. **Antrenmanda dene** ile kuklaya ateş et. Bu işlem satın alma yapmaz.
 3. İki rakibi yaklaştır. Yatayda 104 ve dikeyde 58 oyun biriminden daha az mesafede portal açılır. Geçerli bir yakın isabette oklava görünür. Aynı ikili için 1,35 saniye bekleme vardır. Efekt hasar, savrulma veya konum değiştirmez.
-4. Sistem hareket azaltma tercihini ve oyun içi güç tasarrufunu kontrol et. Ek portal ve isabetler bu koşullarda veya düşük kare hızındaki son kalite kademesinde kapatılır.
+4. Sistem hareket azaltma tercihini ve oyun içi güç tasarrufunu kontrol et. Ek portal ve isabetler bu koşullarda veya düşük kare hızındaki son kalite kademesinde kapatılır. Ara kademelerde izler, yıldızlar ve portal halkaları seyrekleşir.
 
 ## Dosyalar ve sınırlar
 
@@ -22,7 +22,15 @@ Depo kökünde `python3 -m http.server 8080 --bind 127.0.0.1 --directory www` ko
 - `www/game.js` maç ve podyum çizimini bağlar. `www/workshop-art.js`, `www/workshop-stage.js` ve `www/workshop-ui.js` karakter, kaplama ve silah önizlemelerini işler. `www/index.html` yalnızca yeni betiği yükler.
 - Tabanca, Makineli, Pompalı, Roket, Yaylı Eldiven, Sakız Balığı, Şeker Çarkı, Bulut Bandosu ve Gül Yayı için 0–3 arası modeller vardır. **Ahtapot Kolu** kendi görselini ve çekme mekaniğini korur.
 - Kademe, silaha özel parçanın, hasarın ve sürenin en yüksek seviyesidir. Görsel sırası temel, mekanik, hareketli ve altındır. Oyun her yükseltmenin etkisini ayrı hesaplar. Çevrimiçi modda kaplamalar korunur, yükseltme gösterilmez.
-- Yakın isabet animasyonları yerel isabet işlemini izler. Uzak istemcilere yeni efekt paketi gönderilmez. Çevrimiçi oyuncularda oklavanın aynı anda görünmesi garanti edilmez. Seçilen sevinç dansı varsa karakterin varsayılan zafer animasyonundan önce gelir.
+- Yakın isabet animasyonları yerel isabet işlemini izler. Çevrimiçi maçta kurucu, var olan vuruş olayının sonuna vuranı ve silahı ekler. Konuk efekti bununla çizer; ayrı bir paket yoktur ve eski sürümler fazladan alanları okumaz. Kurucu eski sürümse konukta isabet efekti görünmez. Geri tepme konukta mermiden ve yumruktan, En İyi An tekrarında kayıttan okunur.
+- Seçilen sevinç dansı varsa karakterin varsayılan zafer animasyonundan önce gelir.
+
+## Yükleme ve hız
+
+- Açılışta yalnız ilk maçta görülebilecek resimler istenir: beş oyuncu gövdesi, dokuz silahın temel hâli, oklava, oyuncunun kendi kostümü ve takılı kademeleri. Kalanı oyun dosyaları bitince üçer üçer iner. Resmi gelmemiş bir kademe istenirse öne alınır, o sırada aynı silahın alt kademesi görünür.
+- Geri sayımda o maçın gövdeleri ve silahları çözülür, oyuncunun kaplamalı silahları boyanır. Böylece ilk sandık maçın ortasında takılma yapmaz.
+- Parıltı, yıldız ve ezikler bir kez boyanıp resim olarak basılır. Karede yeni geçiş (gradient) kurma: `test/clay-fx.test.cjs` bunu denetler.
+- `SavrulClay.level` oyunun kalite kademesidir (0 tam, 1–2 seyrek). Yeni bir efekt eklerken bu değere uy.
 
 ## Blender ve dışa aktarım
 

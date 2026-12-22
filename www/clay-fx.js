@@ -9,42 +9,107 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
  const images={}, tau=2*Math.PI, {sin,cos,abs,min,max}=Math;
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const grade=u=>min(3,max(0,u?.damage||0,u?.perk||0,u?.duration||0));
- const ready=Promise.all([...ids,'roller',...arms.flatMap(w=>[0,1,2,3].map(l=>w+l))].map(id=>{
-  const i=images[id]=new Image();i.decoding='async';i.src='assets/clay/'+id+'.webp';
-  return i.decode ? i.decode().catch(()=>{}) : new Promise(done=>{i.onload=i.onerror=done});
- }));
- const model=u=>{const m=images[u?.name+String(grade(u))];return m?.naturalWidth?m:null};
+ /* Loading order matters on phones: 57 images used to queue in front of the game's own files.
+    first  = what the menu and an ordinary match show; the rest follows once the game has loaded. */
+ const all=[...ids,'roller',...arms.flatMap(w=>[0,1,2,3].map(l=>w+l))], loads=new Map();
+ for(const id of all){images[id]=new Image();images[id].decoding='async'}
+ function load(id){
+  let job=loads.get(id);
+  if(!job){const i=images[id];loads.set(id,job=new Promise(done=>{i.onload=i.onerror=()=>done()}));i.src='assets/clay/'+id+'.webp'}
+  return job
+ }
+ // Decode off the main thread, so that the first frame that needs a layer does not wait for it.
+ const prepare=id=>load(id).then(()=>images[id].naturalWidth&&images[id].decode?.()).catch(()=>{});
+ function needed(players){
+  const need=new Set(['roller']);
+  for(const p of players){
+   need.add(p.body);
+   for(const w of arms)need.add(w+grade(p.loadout?.[w]))
+  }
+  return [...need].filter(id=>images[id])
+ }
+ const own=[0,1].map(i=>({body:shop.character?.(i)?.body,loadout:Object.fromEntries(arms.map(w=>[w,shop.weapon?.(i,w)]))}));
+ const first=Promise.all(needed([...['red','blue','green','purple','orange'].map(body=>({body})),...own]).map(prepare));
+ let settle,following=false;
+ const ready=new Promise(done=>{settle=done});
+ function rest(){
+  if(following)return ready;following=true;
+  first.then(()=>{
+   const queue=all.filter(id=>!loads.has(id));
+   const next=()=>queue.length?load(queue.shift()).then(next):null;
+   return Promise.all([next(),next(),next()])
+  }).then(()=>Promise.all(loads.values())).then(settle);
+  return ready
+ }
+ setTimeout(rest,8000); // The game normally asks earlier, when its own files are in.
+ // During the countdown, decode exactly what this match's players can hold.
+ const warm=players=>Promise.all(needed(players.map(p=>({body:(p.appearance||stock(p.row??p.i)).body,loadout:p.loadout}))).map(prepare));
+ function model(u){
+  const n=u?.name,l=grade(u);
+  if(!images[n+l])return null;
+  if(images[n+l].naturalWidth)return images[n+l];
+  load(n+l);
+  // Until a higher look arrives, stay in the same family instead of flashing the old artwork.
+  for(let k=l-1;k>=0;k--)if(images[n+k].naturalWidth)return images[n+k];
+  return null
+ }
  const select=(im,u)=>model(u)||im;
- // Recoil is local rendering state. Do not include it in snapshots, saves or packets.
+ // Recoil is local rendering state. Do not include it in saves or packets.
+ // Replay frames are copies of the players, so they carry the recorded value in `fire`.
  const fired=new WeakMap();
- function markShot(p,t){fired.set(p,{wp:p.wp,t})}
- function recoil(p,t){const shot=fired.get(p);return shot?.wp===p.wp?max(0,1-(t-shot.t)/.17):0}
+ function markShot(p,t){const shot=fired.get(p);if(shot){shot.wp=p.wp;shot.t=t}else fired.set(p,{wp:p.wp,t})}
+ function recoil(p,t){
+  if(p.fire!==undefined)return p.fire;
+  const shot=fired.get(p);return shot&&shot.wp===p.wp&&t>=shot.t?max(0,1-(t-shot.t)/.17):0
+ }
  const defaults=['red','blue','green','purple','orange'].map(body=>({...shop.standard,body,mouth:'smile'}));
  const stock=n=>defaults[n%defaults.length]||defaults[0];
  function oval(g,x,y,r,h,c,a=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,h,a,0,tau);g.fill()}
  function arc(g,x,y,r,c,w,a=0,b=tau){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()}
+ /* Glows, stars and dents are painted once and then stamped. Building gradients and star paths
+    for every player and bullet in every frame was the most expensive part of this layer. */
+ const stamps=new Map();
+ function stamp(key,size,paint,frames=1){
+  let c=stamps.get(key);
+  if(!c){
+   c=document.createElement('canvas');c.width=size*frames;c.height=size;const g=c.getContext('2d');
+   for(let k=0;k<frames;k++){g.setTransform(1,0,0,1,size*(k+.5),size/2);paint(g,size/2,k)}
+   stamps.set(key,c)
+  }
+  return c
+ }
  function shine(g,x,y,r,c){
-  const light=g.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,c);light.addColorStop(1,c.slice(0,7)+'00');
-  g.fillStyle=light;g.fillRect(x-r,y-r,r*2,r*2)
+  const im=stamps.get(c)||stamp(c,128,(s,h)=>{
+   const light=s.createRadialGradient(0,0,0,0,0,h);light.addColorStop(0,c);light.addColorStop(1,c.slice(0,7)+'00');
+   s.fillStyle=light;s.fillRect(-h,-h,h*2,h*2)
+  });
+  g.drawImage(im,x-r,y-r,r*2,r*2)
  }
+ // A star repeats itself every 1/n turn: eight steps of that turn are enough for a smooth spin without canvas state changes.
+ const starKeys={4:'4',5:'5',8:'8'};
  function star(g,x,y,r,c,a=0,n=5){
-  g.fillStyle=c;g.beginPath();
-  for(let k=0;k<n*2;k++){const b=a+k*Math.PI/n,d=r*(k%2?.49:1);g.lineTo(x+d*cos(b),y+d*sin(b))}g.closePath();g.fill()
+  if(!(r>0))return;
+  const part=tau/n,im=stamp(starKeys[n]+c,64,(s,_,f)=>{
+   s.fillStyle=c;s.beginPath();
+   for(let k=0;k<n*2;k++){const b=(k+f/4)*Math.PI/n,d=k%2?14.7:30;s.lineTo(d*cos(b),d*sin(b))}s.closePath();s.fill()
+  },8),h=r*32/30,f=Math.floor((a%part+part)%part/part*8)%8;
+  g.drawImage(im,f*64,0,64,64,x-h,y-h,h*2,h*2)
  }
+ const dents=()=>stamps.get('dents')||stamp('dents',196,s=>{
+  s.scale(2,2);
+  for(const [x,b,r,a] of [[-30,10,7,-.5],[27,19,6,.75],[10,-30,4,-.3],[-6,32,4,.3]]){
+   oval(s,x,b+1,r,r*.58,'#fff2c15f',a);
+   const shade=s.createLinearGradient(x,b-r*.5,x,b+r*.5);
+   shade.addColorStop(0,'#39152d99');shade.addColorStop(1,'#5d251b12');
+   oval(s,x,b,r,r*.58,shade,a);
+  }
+ });
  function body(g,id,y,R,o){
-  const im=images[id];if(!im?.naturalWidth)return false;
+  const im=images[id];if(!im?.naturalWidth){if(im)load(id);return false}
   const dmg=min(1,(o.damage||0)/155),t=reduce.matches?0:o.time||0;
   g.save();g.translate(0,y);
   g.drawImage(im,-49,-49,98,98);
-  if(dmg>.1){
-   g.globalAlpha*=dmg;
-   for(const [x,b,r,a] of [[-30,10,7,-.5],[27,19,6,.75],[10,-30,4,-.3],[-6,32,4,.3]]){
-    oval(g,x,b+1,r,r*.58,'#fff2c15f',a);
-    const shade=g.createLinearGradient(x,b-r*.5,x,b+r*.5);
-    shade.addColorStop(0,'#39152d99');shade.addColorStop(1,'#5d251b12');
-    oval(g,x,b,r,r*.58,shade,a);
-   }
-  }
+  if(dmg>.1){g.globalAlpha*=dmg;g.drawImage(dents(),-49,-49,98,98)}
   g.restore();
   if(o.fx!==false){
    shine(g,-17+sin(t*2)*5,y-20,17,'#fff2bf37');
@@ -82,7 +147,8 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
   return {tilt,lift,dx,step,sx:1/sy,sy,yaw,glide:id==='lagoon'}
  }
  const palette=['#ff4470','#ff9523','#ffe631','#6df76d','#29ddff','#ad6bff'];
- const colors={pistol:'#43eeec',smg:'#ffb029',shot:'#ff5364',rocket:'#ff8937',glove:'#f83556',gum:'#ff68b8',swirl:'#76ebff',band:'#39fff3',rose:'#f9316c'};
+ // No prototype: the weapon name can come from an online event.
+ const colors={__proto__:null,pistol:'#43eeec',smg:'#ffb029',shot:'#ff5364',rocket:'#ff8937',glove:'#f83556',gum:'#ff68b8',swirl:'#76ebff',band:'#39fff3',rose:'#f9316c'};
  function drawModel(g,im,x,y,w,h,u){
   const a=u?.fire||0, name=u?.name;
   if(!a||reduce.matches||!['glove','pistol'].includes(name)){g.drawImage(im,x,y,w,h);return}
@@ -142,6 +208,8 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
   for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
    const p=P[i],q=P[j],key=pair(p,q);
    if(p.dead||q.dead||p.out||q.out||p.inv>0||q.inv>0||mates(p,q)||!near(p,q))continue;
+   // In a five-player pile-up ten pairs qualify at once; more portals would only overlap.
+   if(!gates.has(key)&&gates.size>=5-api.level)continue;
    const gate=gates.get(key)||{start:t};
    gate.x=(p.x+q.x)/2;gate.y=max(p.y,q.y);gate.seen=t;gates.set(key,gate)
   }
@@ -166,13 +234,14 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
    g.save();g.translate(f.x,f.y+2);g.scale(b,.32*b);
    shine(g,0,0,85,'#84fffee6');oval(g,0,0,59,59,'#251046ed');
    g.lineCap='round';
-   for(let j=0;j<6;j++){
+   for(let j=0;j<6;j+=api.level>1?2:1){
     const r=62-j*9,a=t*(3+j*.6)+j*2;
     arc(g,0,0,r,j%2?'#8b56ff':'#40ffee',j?4:7,a,a+4.7);
-    arc(g,0,0,r+1,'#fffdeb',2,a+.8,a+1.65)
+    if(!api.level)arc(g,0,0,r+1,'#fffdeb',2,a+.8,a+1.65)
    }
-   g.restore();g.save();g.globalAlpha*=b;
-   for(let j=0;j<9;j++){const a=j*2.4+t*4;star(g,f.x+cos(a)*55*b,f.y-((j*.31+t*1.7)%1)*49,3+1.4*sin(a),j%2?'#aaffff':'#ebb2ff',a,4)}
+   g.restore();if(api.level>1)continue;
+   g.save();g.globalAlpha*=b;
+   for(let j=0;j<9;j+=api.level?2:1){const a=j*2.4+t*4;star(g,f.x+cos(a)*55*b,f.y-((j*.31+t*1.7)%1)*49,3+1.4*sin(a),j%2?'#aaffff':'#ebb2ff',a,4)}
    g.restore()
   }
  }
@@ -184,19 +253,21 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
   for(let k=0;k<7;k++){const a=k*tau/7+t;oval(g,x+r*.58*cos(a),y+r*.58*sin(a),r*.5,r*.41,k%2?'#ff4060':'#ff7383',a)}
   oval(g,x,y,r*.55,r*.55,'#cd1245');arc(g,x,y,r*.27,'#ffac9c',r*.15,t,t+4.7)
  }
- function trail(g,b,t){
-  const n=b.t,L=b.lv||0,c=colors[n];if(!c)return;
-  if(L<2&&!['gum','rocket','rose','swirl','band'].includes(n))return;
+ const always=new Set(['gum','rocket','rose','swirl','band']);
+ function trail(g,b,t,L=b.lv||0){
+  const n=b.t,c=colors[n],low=api.level;if(!c)return;
+  if((L<2||low>1)&&!always.has(n))return;
   g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy||0,b.vx||1));g.lineCap='round';
   if(n==='rocket'){
-   for(let i=7;i>0;i--){g.globalAlpha=.79-i*.09;const y=8*sin(i*.77-t*17);
+   for(let i=7;i>0;i-=low?2:1){g.globalAlpha=.79-i*.09;const y=8*sin(i*.77-t*17);
     oval(g,-20-i*13,y,6+i*1.4,6+i*1.3,i<3?'#ffad30':'#fff2de')}
   }else if(n==='swirl'||n==='gum'||n==='rose'){
    const rainbow=n==='swirl', gum=n==='gum';
-   for(let j=0;j<(rainbow?6:2);j++){
+   const bends=low?7:14;
+   for(let j=0;j<(rainbow?6:2);j+=rainbow&&low>1?2:1){
     g.strokeStyle=rainbow?palette[j]:gum?j?'#ffbbe4':c:j?'#c7fb7c':'#38a458';g.lineWidth=rainbow?3:gum?j?2:6:j?1:4;
-    g.beginPath();for(let k=0;k<=14;k++){
-     const u=k/14;g.lineTo(-u*(L>=2?110:61),sin(u*5-t*13)*u*11+(rainbow?(j-2.5)*2.7:gum?j*sin(u*6)*4:j))
+    g.beginPath();for(let k=0;k<=bends;k++){
+     const u=k/bends;g.lineTo(-u*(L>=2?110:61),sin(u*5-t*13)*u*11+(rainbow?(j-2.5)*2.7:gum?j*sin(u*6)*4:j))
     }g.stroke()
    }
    if(n==='rose')for(let i=1;i<4;i++)oval(g,-18*i,cos(i+t*8)*7,5,2.5,i===2?'#56ba28':'#ff708d',i+t*5)
@@ -205,16 +276,16 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
     arc(g,-i*23,0,8+i*4,i%2?'#8af7ff':'#ffe487',2,-.9,.9);
     note(g,-i*24,sin(t*14+i)*12,7,i%2?'#6430cd':'#ff5792')
    }
-  }else for(let j=1;j<6;j++){g.globalAlpha=1-j*.13;
+  }else for(let j=1;j<6;j+=low?2:1){g.globalAlpha=1-j*.13;
    star(g,-j*12,sin(j+t*28)*(n==='shot'?7:3),n==='smg'?2.6:4,n==='shot'?palette[j]:c,t*13+j,4)}
-  if(L===3){g.globalAlpha=1;star(g,-36,-9,5,'#fff899',t*9,4)}
+  if(L===3&&low<2){g.globalAlpha=1;star(g,-36,-9,5,'#fff899',t*9,4)}
   g.restore()
  }
  function effects(g,t){
   for(const f of bursts){
    const age=t-f.t,u=age/(f.roll?.68:f.L===3?.56:.38);
    if(u<0||u>=1)continue;
-   const n=f.wp,c=colors[n]||'#aa61ec',count=f.L===3?11:7,rad=(1-(1-u)**3)*(f.L===3?73:48);
+   const n=f.wp,c=colors[n]||'#aa61ec',count=(f.L===3?11:7)-2*api.level,rad=(1-(1-u)**3)*(f.L===3?73:48);
    g.save();g.translate(f.x,f.y);g.globalAlpha*=min(1,2*(1-u));g.lineCap='round';
    if(n==='rocket'||n==='glove'&&!f.roll||f.L===3&&!f.roll){
     arc(g,0,0,rad*(n==='rocket'?1.86:1),f.L===3?'#ffdf52':c,4*(1-u)+.8);
@@ -251,5 +322,7 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
    }
   }
  }
- return {ready,ids,arms,images,stock,grade,model,select,markShot,recoil,body,victory,drawModel,motion,nearby,impact,clear,portals,trail,effects}
+ // level follows the game's quality ladder: 0 full, 1 and 2 thin the extras out, 3 switches them off in game.js.
+ const api={level:0,ready,first,rest,warm,ids,arms,images,stock,grade,model,select,markShot,recoil,body,victory,drawModel,motion,nearby,impact,clear,portals,trail,effects};
+ return api
 })();

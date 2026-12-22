@@ -144,6 +144,8 @@ window.SavrulWorkshopArt = (() => {
     if (!imprint?.naturalWidth) imprint = null;
     const sprite = claySprite(hex, shine, size, (Math.round(rx * 3 + ry * 5) & 1), pattern, imprint);
     const unit = size * .46;
+    // Most parts are upright: placing them directly gives the same pixels without touching the canvas state.
+    if (!angle) { const w = size * rx / unit, h = size * ry / unit; ctx.drawImage(sprite, x - w / 2, y - h / 2, w, h); return; }
     ctx.save();
     ctx.translate(x, y); ctx.rotate(angle); ctx.scale(rx / unit, ry / unit);
     ctx.drawImage(sprite, -size / 2, -size / 2);
@@ -950,7 +952,7 @@ window.SavrulWorkshopArt = (() => {
       }
     }
     g.putImageData(pixels,0,0);
-    if(finishes.size>=12)finishes.delete(finishes.keys().next().value);
+    if(finishes.size>=16)finishes.delete(finishes.keys().next().value);
     finishes.set(key,c);
     return c;
   }
@@ -975,12 +977,23 @@ window.SavrulWorkshopArt = (() => {
     if(im.naturalWidth)paint();else im.addEventListener('load',paint,{once:true});
     return cv;
   }
+  // Painted once at full strength; the pulse only changes its opacity.
+  let halo=null;
+  function goldHalo(){
+    if(halo)return halo;
+    halo=document.createElement('canvas');halo.width=halo.height=128;
+    const g=halo.getContext('2d'),light=g.createRadialGradient(64,64,1,64,64,64);
+    light.addColorStop(0,'rgba(255,224,122,1)');light.addColorStop(1,'rgba(255,224,122,0)');
+    g.fillStyle=light;g.fillRect(0,0,128,128);
+    return halo;
+  }
   function drawWeapon(ctx, image, x, y, w, h, skin, extra) {
     ctx.save();
     if(extra&&extra.damage>=3&&!reducedMotion.matches){
-      const t=extra.time||0,g=ctx.createRadialGradient(x+w/2,y+h/2,1,x+w/2,y+h/2,w*.7);
-      g.addColorStop(0,'rgba(255,224,122,'+(.35+.15*Math.sin(t*5))+')');g.addColorStop(1,'rgba(255,224,122,0)');
-      ctx.fillStyle=g;ctx.fillRect(x-w*.2,y-h*.3,w*1.4,h*1.6);
+      const t=extra.time||0,r=w*.7,half=Math.min(r,h*.8),cut=64*half/r,old=ctx.globalAlpha;
+      ctx.globalAlpha=old*(.35+.15*Math.sin(t*5));
+      ctx.drawImage(goldHalo(),0,64-cut,128,cut*2,x+w/2-r,y+h/2-half,r*2,half*2);
+      ctx.globalAlpha=old;
     }
     mold(ctx,image,x,y,w,h,skin,extra);
     if(window.SavrulClay?.model(extra))window.SavrulClay.motion(ctx,x,y,w,h,extra);else if(extra)decorate(ctx,extra.name,x,y,w,h,extra);
@@ -1050,5 +1063,5 @@ window.SavrulWorkshopArt = (() => {
       ctx.restore();
     }
   }
-  return { paint, part, drawOrbit, orbitLayout, orbitIcon, hasOrbit, orbitHeight, headHeight, garden, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
+  return { paint, finish, part, drawOrbit, orbitLayout, orbitIcon, hasOrbit, orbitHeight, headHeight, garden, motifs, toyIcon, ready, drawWeapon, drawWeapon3D, drawCoin3D, bubble, clay, rope, groove, claySprite, PATTERNS, cheerPose, CHEER_WORDS, CHEER_LEN, ANCHOR, EXPRESSIONS };
 })();
