@@ -205,7 +205,7 @@ const SavrulScenes = (() => {
     }
     return c;
   }
-  function boundary(g, scene, t, left, right, img=()=>null) {
+  function boundary(g, scene, t, left, right, img=()=>null, bottom=edge) {
     const image=img(strips[scene.kind]);
     if(!image){ plainBoundary(g,scene,t,left,right);return; }
     const c=clayEdge(scene,image), w=300, h=w*c.height/c.width, {kind,deep}=scene;
@@ -213,10 +213,17 @@ const SavrulScenes = (() => {
     const sway=strips[kind]==='s_ot'?5:0, hidden=Math.min(1,cover[strips[kind]]+(16+8)/h);
     g.fillStyle=deep;g.fillRect(left,edge+h*.62,right-left,1200);
     // arka sıra koyu ve yavaş, ön sıra açık ve ters yönde akar
-    for(const [dy,dir,phase] of [[-19,-.6,.37],[-3,1,0]]){
+    const rows=[[-19,-.6,.37],[-3,1,0]];
+    // tablet gibi uzun ekranlarda şeridin altı düz renk kalmasın: ekran dibine kadar sıra ekle
+    for(let dy=-3+h*.5,k=1;edge+dy+h*.3<bottom&&k<9;dy+=h*.5,k++)rows.push([dy,k%2?-.6:1,k*.37%1]);
+    for(const [dy,dir,phase] of rows){
       const x0=((dir*flow*t+sway*Math.sin(t*1.3+phase*9)+phase*w)%w+w)%w, y=edge-h*.2+dy+(flow?Math.sin(t*1.7+phase*8)*2.5:0);
-      const part=dir<0?hidden:1; // arka sıranın ön sırada kalan altı çizilmez
+      const part=dy===-19?hidden:1; // arka sıranın ön sırada kalan altı çizilmez
       for(let x=left-((left-x0)%w+w)%w;x<right;x+=w)g.drawImage(c,0,0,c.width,c.height*part,x,y,w+.6,h*part);
+    }
+    if(rows.length>2){ // aşağı indikçe koyulaşır; geçiş sahne başına bir kez kurulur
+      if(!scene.dip){const d=scene.dip=g.createLinearGradient(0,edge+h*.55,0,edge+h*4);d.addColorStop(0,deep+'00');d.addColorStop(.45,deep+'8c');d.addColorStop(1,deep+'f2')}
+      g.fillStyle=scene.dip;g.fillRect(left,edge+h*.55,right-left,Math.max(0,bottom-edge)+40);
     }
   }
 

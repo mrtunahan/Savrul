@@ -1135,7 +1135,7 @@ function ko(p){LOOT.clear(p);if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions
  bestKO(p,by,ex,ey);
  
  if(demo||game.kind==='train')p.lives=99;if(p.lives<=0)p.out=true;p.dmg=p.dummy&&tut?70:0;equip(p,p.wp0||game.wp);p.vx=p.vy=0;lastKO={i:p.i,t:T}}
-function tutNext(){tut.step++;sfx.step();buzz(20);const p=P[0];burst(p.x,p.y-30,'#f3c13a',20,300,6);if(tut.step>=TUT.length){tut.done=1.4;if(!prog.tut)stat('tutorial_complete');prog.tut=true;saveProg()}}
+function tutNext(){tut.step++;sfx.step();buzz(20);const p=P[0];p.recovery=Math.min(p.recovery||0,.35);burst(p.x,p.y-30,'#f3c13a',20,300,6);if(tut.step>=TUT.length){tut.done=1.4;if(!prog.tut)stat('tutorial_complete');prog.tut=true;saveProg()}}
 function snapshot(){return{falls:falls.map(f=>({...f})),P:P.map(p=>({i:p.i,x:p.x+(p.ox||0),y:p.y+(p.oy||0),face:p.face,stun:p.stun,ground:!!p.ground,vx:p.vx,vy:p.vy,dj:p.dj,walk:p.walk,abilities:p.abilities,hat:p.hat,wp:p.wp,punch:p.punch,appearance:p.appearance,loadout:p.loadout,guard:p.guard,dash:p.dash,tilt:p.tilt,dead:p.dead,inv:0,human:p.human,sq:p.sq,hT:0,sp:0,slam:p.slam>0&&!(p.slamW>0)?1:0,ff:!!p.ff,chg:p.chg||0,item:p.item||null,lt:LOOT.pack(p),dmg:p.dmg,fire:clayFX?clayFX.recoil(p,T):0})),
  B:bullets.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,t:b.t,rot:b.rot,o:b.o,rocket:b.rocket,toss:b.toss,it:b.it})),O:booms.map(q=>({x:q.x,y:q.y,l:q.l})),C:crates.map(c=>({x:c.x,y:c.y,support:c.support,ground:c.ground,t:c.t,w:c.w})),L:plats.filter(pl=>!pl.ev).map(pl=>[pl.x,pl.y]),t:T,ck:game.clock,E:evSnap()}}
 /* ---------- en iyi an: son 10 sn kaydı, KO puanı, ağır çekim tekrar ---------- */
@@ -1276,10 +1276,11 @@ function lootBanner(){const p=P[meI()];if(!p||p.dead||game.kind==='online'&&meI(
  ctx.save();ctx.globalAlpha=a;ctx.translate(cw/2,SA.t+ch*.2);ctx.scale(.8+.08*a,.8+.08*a);ctx.translate(-cw/2,0);banner(I.n,I.d,0,SavrulHazards.pic(lootTip.k));ctx.restore()}
 // Maç başında haritanın tuzağını ve özel sandığını tanıtan iki hamur rozet.
 function drawMapCard(){if(!hazOn()||tut)return;const k=state==='count'?1:state==='play'?clamp((2.4-game.clock)/.4,0,1):0;if(k<=0)return;
- const h=(SavrulHazards.LIST[map.bg]||[])[0],own=LOOT.BY_MAP[map.bg],L=[['Tuzak',SavrulHazards.NAME[map.bg],h?h.art:'sifa'],['Özel sandık',LOOT.ITEM[own].n,own]],s=clamp(ch/390,.8,1.5);
+ const h=(SavrulHazards.LIST[map.bg]||[])[0],own=LOOT.BY_MAP[map.bg],L=[['Tuzak',SavrulHazards.NAME[map.bg],h?h.art:'sifa'],['Özel sandık',LOOT.ITEM[own].n,own]],tall=ch>cw,s=clamp(tall?cw/430:ch/390,.8,1.5);
  ctx.save();ctx.globalAlpha=k;ctx.textBaseline='middle';const F='"Baloo 2",system-ui,sans-serif',fs=[11*s,14*s];
  const ws=L.map(([a,b])=>{ctx.font=`700 ${fs[0]}px ${F}`;const x=ctx.measureText(a).width;ctx.font=`800 ${fs[1]}px ${F}`;return Math.max(x,ctx.measureText(b).width)+58*s}),gap=10*s;
- let x=cw/2-(ws[0]+ws[1]+gap)/2;const y=ch*.79,H=42*s;
+ const sum=ws[0]+ws[1]+gap,fit=Math.min(1,(cw-16)/sum);if(fit<1){ctx.translate(cw/2,0);ctx.scale(fit,1);ctx.translate(-cw/2,0)}
+ let x=cw/2-sum/2;const y=tall?SA.t+ch*.25:ch*.79,H=42*s;
  L.forEach(([a,b,art],i)=>{const w=ws[i],col=i?'#7b3fc9':'#d9402f';ctx.fillStyle=i?'#4b2380':'#8f1f16';rr(x,y+4*s,w,H,15*s);ctx.fill();ctx.fillStyle=col;rr(x,y,w,H,15*s);ctx.fill();ctx.fillStyle='#ffffff2e';rr(x+7*s,y+3*s,w-14*s,5*s,2.5*s);ctx.fill();
   const im=SavrulHazards.pic(art);if(im){const z=38*s,k2=im.naturalHeight/im.naturalWidth;ctx.drawImage(im,x+6*s,y+H/2-z*Math.min(1,k2)/2,z,z*k2)}
   ctx.textAlign='left';ctx.fillStyle='#ffe9b8';ctx.font=`700 ${fs[0]}px ${F}`;ctx.fillText(a,x+48*s,y+13*s);ctx.fillStyle='#fff';ctx.font=`800 ${fs[1]}px ${F}`;ctx.fillText(b,x+48*s,y+28*s);x+=w+gap});ctx.restore()}
@@ -1868,7 +1869,7 @@ function drawFalls(players,exits){
   }
  }
  // Kamera yukarıdayken alt kenar ekranın dışında kalır; görünmeyen çimen çizilmez.
- if(ay+(scenes.edge-60)*as<ch+shake)scenes.boundary(ctx,scene,RM?0:T,left-120,right+120,sceneImg);
+ if(ay+(scenes.edge-60)*as<ch+shake)scenes.boundary(ctx,scene,RM?0:T,left-120,right+120,sceneImg,(ch-ay)/as);
  for(const f of exits){
   const age=f.age-f.delay;
   if(age>=0&&age<.86)scenes.impact(ctx,scene,clamp(f.x,left+44,right-44),RM?.24:age,FX(),sceneImg);
