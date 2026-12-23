@@ -513,24 +513,17 @@
 @media (orientation:landscape) and (max-height: 370px) {
   .atelier-panel .at-orbits .own { display:none; }
 }
-.atelier-panel .at-parts { display:flex; align-items:center; justify-content:space-between; gap:5px; }
-.at-parts button { font-size:clamp(12px,1.65cqw,16px); min-height:36px; padding:0 12px; background:var(--evgrain),linear-gradient(#fff28d,#ffc125); box-shadow:0 3px #d7890e; }
-.at-parts button[aria-pressed=true] { background:var(--evgrain),var(--plum); color:white; box-shadow:0 3px #581488; }
-.atelier-panel .at-ups { grid-template-columns:1fr; }
 .atelier-panel .at-chips button:has(img,canvas) {
   white-space:normal; font-size:clamp(12px,1.55cqw,16px); line-height:1.07;
   text-wrap:balance; min-height:39px;
 }
 .atelier-panel .at-chips button[data-choice=rose] canvas { height:31px; }
-.atelier-panel .at-parts strong { line-height:1.12; text-wrap:balance; }
-.atelier-panel .at-parts button { flex:none; line-height:1.14; }
 .atelier-panel .at-h small { font-size:clamp(12px,1.45cqw,15px); opacity:.94; }
 .atelier-panel .at-train canvas.ic { flex:none; }
 @media (max-width:680px) {
   .atelier-panel .at-up { grid-template-columns:32px minmax(0,1fr) auto; gap:6px; }
   .atelier-panel .at-up .ic { width:32px; height:32px; }
   .atelier-panel .at-up button { padding-inline:6px; }
-  .atelier-panel .at-parts button { padding-inline:9px; }
   .atelier-panel .at-code { flex-wrap:wrap; }
   .atelier-panel .at-code .code { flex-basis:164px; }
   .atelier-panel .at-code button { padding-inline:8px; }

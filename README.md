@@ -90,8 +90,9 @@ Cihazın hareketi azalt ayarı açıkken süsler sabit durur.
 Sandıktan çıkan yay 10 kez kullanılabilir. Her pil seviyesi 2 kullanım daha ekler.
 Bu dört oyuncağı da maç sandıklarında, antrenmanda ve [çevrimiçi başlangıç seçiminde](docs/menuler/gul-yayi-oda.webp) bulabilirsin.
 
-**Eklentileri dene** düğmesi sonraki seviyeyi ücretsiz gösterir. Yükseltmeyi satın aldığında
-parça takılır. Üzerindeki sarı noktalar seviyeyi gösterir. Her oyuncağın özel yeteneğini
+Tezgâhın altındaki **0–3** düğmeleri kademeleri ücretsiz gösterir. **Atış dene** görünen kademeyle
+antrenmanı açar, **Karşılaştır** iki kademeyi yan yana koyar. **Yükselt** önce şimdiki ve sonraki seviyeyi
+gösterir, yeşil düğmeye basınca satın alır. Her oyuncağın özel yeteneğini
 farklı bir parça temsil eder. Sakız Balığı’na yüzgeç, Bulut Bandosu’na nota takılır.
 Yıldız hasarı, pil ise süre ve kullanım sayısını artırır. Her hasar seviyesi %8 hasar ekler.
 Sandık oyuncağının başlangıç süresi 45 saniyedir. Her pil seviyesi 10 saniye ekler.

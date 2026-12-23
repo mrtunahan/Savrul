@@ -11,13 +11,14 @@ window.SavrulAtelier = (() => {
     const image = new Image(); image.src = 'assets/w_' + name + '.webp'; return [name, image];
   }));
   const PLAYER = 0;
-  let previewParts = false;
+  const compare = $('upCompare'), actions = $('atelier-actions');
+  let sheet = 'ups', look = null; // Silahlar: açık sayfa ve tezgâhta denenen kademe (null: takılı olan)
   let tab = 'character', category = 'body', weapon = 'pistol', busy = false;
   let reward = null, products = null, loading = false, playCheer = () => {};
   let trial = null;            // {kind:'part'|'skin'|'set', ...}
   let popNext = false, toastTimer = 0, treeSel = null, confirmSlot = -1, confirmTimer = 0, codeDraft = '';
   const bench = $('atelier-stage');
-  const stage = kit.create(bench, { visible: () => !bench.hidden && !panel.hidden && !document.hidden, character: art.paint });
+  const stage = kit.create(bench, { visible: () => !bench.hidden && !panel.hidden && !document.hidden && !compare.open, character: art.paint });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !panel.hidden && !bench.hidden) stage.start(); });
 
   function el(tag, text, cls) {
@@ -88,8 +89,7 @@ window.SavrulAtelier = (() => {
   function partIcon(kind, level) {
     const cv = el('canvas', '', 'ic');
     cv.setAttribute('aria-hidden', 'true');
-    const toy = kind === 'perk' ? weapon : null;
-    thumb(cv, (g,w,h) => art.part(g,kind,w/2,h/2-1,Math.min(w,h)*.93,level,toy));
+    thumb(cv, (g,w,h) => art.part(g,kind,w/2,h/2-1,Math.min(w,h)*.93,level));
     return cv;
   }
   function clayIcon(kind, opts) {
@@ -98,20 +98,6 @@ window.SavrulAtelier = (() => {
     return cv;
   }
 
-  /* tek bir yükseltme satırı: hamur simgesi, ad + seviye noktaları, şimdiki → sonraki etki, satın alma */
-  function upRow({ kind, label, level, next, now, after, onBuy, value }) {
-    const row = el('div', '', 'at-up');
-    const txt = el('div'), st = el('strong', label), pips = el('span', '', 'pips');
-    for (let k = 1; k <= 3; k++) pips.append(el('i', '', k <= level ? 'on' : ''));
-    st.append(pips);
-    txt.append(st, el('small', now));
-    if (next) txt.append(el('small', '→ ' + after, 'nx'));
-    const b = btn('', onBuy, { disabled: !next || shop.coins() < (next || 0), value });
-    if (next) b.append('Yükselt', coinIcon(), fmt.format(next)); else b.append('En yüksek');
-    if (next && shop.coins() < next) b.title = 'Hamur Coin yetersiz';
-    row.append(partIcon(kind,level), txt, b);
-    return row;
-  }
   function trainButton(text, opts) {
     const b = btn('', () => startTraining(opts), { cls: 'at-wide at-train' });
     b.append(clayIcon('star', { hex: '#2a9d5c' }), text);
@@ -484,48 +470,156 @@ window.SavrulAtelier = (() => {
     buyBar();
   }
 
-  /* ---------- silahlar ---------- */
+  /* ---------- silahlar ----------
+     Solda tezgâh (ad, önceki/sonraki silah, kademe denemesi) ve iki düğme; sağda silah şeridi ile
+     Yükseltmeler / Kaplamalar sayfaları. Yükselt düğmesi satın almadan önce karşılaştırmayı açar. */
+  const GRADES = ['Temel', 'Mekanik', 'Hareketli', 'Altın']; // görünüm sırası, bkz. art/clay/README.md
+  const ownLevels = () => shop.weapon(PLAYER, weapon);
+  const gradeOf = u => Math.max(u.damage, u.perk, u.duration);
+  function levelsAt(n) {
+    const own = ownLevels();
+    return n == null || n === gradeOf(own) ? own : { ...own, damage: n, perk: n, duration: weapon === 'pistol' ? 0 : n };
+  }
   function weaponSkin() {
     if (trial && trial.kind === 'skin' && trial.weapon === weapon) return trial.id;
-    return shop.weapon(PLAYER, weapon).skin;
+    return ownLevels().skin;
   }
-  function renderWeapons() {
-    const chips = el('div', '', 'at-chips');
+  function upgradesOf(name) {
+    const perk = shop.perks[name];
+    return [
+      { type: 'perk', label: perk.name, effect: l => perk.effect(l), hint: perk.hint },
+      { type: 'damage', label: 'Hasar', effect: l => `%${l * 8} daha fazla hasar` },
+      { type: 'duration', label: 'Süre ve kapasite', effect: l => `+${l * 10} sn · +${shop.extraUses(name, { duration: l })} kullanım` }
+    ].filter(u => u.type !== 'duration' || name !== 'pistol');
+  }
+  const effectAt = (u, level) => level ? u.effect(level) : 'Henüz açılmadı';
+
+  // Değişmeyen küçük resimler bir kez boyanır, her yenilemede yeni bir tuvale kopyalanır.
+  // Aynı tuvali çıkarıp geri takmak olmaz: Safari onu boş gösteriyor.
+  const painted = new Map();
+  function blank(w, h, cls) { const cv = el('canvas', '', cls); cv.width = w; cv.height = h; cv.setAttribute('aria-hidden', 'true'); return cv; }
+  function sprite(key, draw, cls = 'ic') {
+    const cv = blank(96, 96, cls);
+    art.ready.then(() => {
+      let master = painted.get(key);
+      if (!master) { master = blank(96, 96); draw(master.getContext('2d'), 96); painted.set(key, master); }
+      cv.getContext('2d').drawImage(master, 0, 0);
+    });
+    return cv;
+  }
+  function armIcon(name) {
+    const own = shop.weapon(PLAYER, name), image = window.SavrulClay?.select(pictures[name], { ...own, name }) || pictures[name];
+    if (!image.naturalWidth) return art.toyIcon(image, own.skin); // resim inince kendisi boyar
+    const sign = image.src + own.skin; let old = painted.get('arm:' + name);
+    if (old?.sign !== sign) painted.set('arm:' + name, old = { sign, cv: art.toyIcon(image, own.skin) });
+    const cv = blank(old.cv.width, old.cv.height); cv.getContext('2d').drawImage(old.cv, 0, 0); return cv;
+  }
+  function starIcon(g, z) {
+    const star = (r, c) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .5 : r; g[i ? 'lineTo' : 'moveTo'](z / 2 + Math.cos(a) * q, z * .53 + Math.sin(a) * q); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = z * .1; g.strokeStyle = g.fillStyle = c; g.fill(); g.stroke(); };
+    g.save(); g.translate(0, z * .035); star(z * .4, '#a8641a'); g.restore(); star(z * .4, '#ffc93c'); star(z * .15, '#6a35b5');
+  }
+  function paintIcon(g, z) {
+    for (const [x, y, c] of [[.3, .66, '#e23b36'], [.7, .66, '#2f6fd8'], [.5, .33, '#f3b52e']]) art.clay(g, z * x, z * y, z * .23, z * .22, c);
+  }
+
+  function pickWeapon(name) {
+    if (weapon !== name) { weapon = name; look = null; }
+    trial = null; armSeen = ''; pop(); render();
+  }
+  function stepWeapon(dir) { const all = Object.keys(shop.arms); pickWeapon(all[(all.indexOf(weapon) + dir + all.length) % all.length]); }
+  function arrow(dir, label, fn, cls) {
+    const b = btn('', fn, { cls: 'at-arrow ' + cls, value: cls + dir });
+    b.classList.add(dir < 0 ? 'prev' : 'next'); b.setAttribute('aria-label', label); return b;
+  }
+
+  /* tezgâhın üstündeki düğmeler: bir kez kurulur, her yenilemede yalnız metin ve seçim değişir */
+  const over = el('div', '', 'at-over'), plate = el('b', '', 'at-plate'), pills = el('div', '', 'at-grades');
+  pills.setAttribute('role', 'group'); pills.setAttribute('aria-label', 'Kademe önizlemesi');
+  const grades = GRADES.map((name, n) => {
+    const b = btn(String(n), () => { const own = gradeOf(ownLevels()); look = n === own ? null : n; stage.play('pop'); render(); }, { value: 'grade:' + n });
+    b.setAttribute('aria-label', n + '. kademe · ' + name); pills.append(b); return b;
+  });
+  over.append(plate, arrow(-1, 'Önceki silah', () => stepWeapon(-1), 'turn'), arrow(1, 'Sonraki silah', () => stepWeapon(1), 'turn'), pills);
+  bench.append(over);
+  // Silahın çizileceği boş alan: adın altı ile kademe düğmelerinin üstü (sahne pikseli).
+  function clearSpace() {
+    const box = bench.getBoundingClientRect(), a = plate.getBoundingClientRect(), b = pills.getBoundingClientRect();
+    return a.height ? [a.bottom - box.top, b.top - box.top] : null;
+  }
+  function renderBench() {
+    const on = tab === 'weapons', own = gradeOf(ownLevels()), shown = look ?? own;
+    over.hidden = actions.hidden = !on;
+    if (!on) return;
+    const more = trial ? trial.name : look == null ? '' : GRADES[look];
+    plate.replaceChildren(shop.arms[weapon], ...(more ? [' · ', more] : [])); // ayrı parçalar ayrı ayrı çevrilir
+    plate.classList.toggle('try', Boolean(trial) || look != null);
+    grades.forEach((b, n) => { b.setAttribute('aria-pressed', String(n === shown)); b.classList.toggle('own', n === own); });
+    if (trial) {
+      const can = shop.coins() >= trial.cost, go = btn('', buyTrial, { cls: 'go', disabled: !can, value: 'skin-buy' });
+      go.append(can ? 'Satın al' : 'Yetersiz', priceTag(trial.cost, 'cost'));
+      actions.replaceChildren(go, btn('Vazgeç', () => { trial = null; render(); }, { value: 'skin-cancel' }));
+      return;
+    }
+    const fire = btn('', () => { const { damage, perk, duration } = levelsAt(look); startTraining({ wp: weapon, weapon: { name: weapon, damage, perk, duration } }); }, { cls: 'fire', value: 'fire' });
+    fire.append(el('i', '', 'i-play'), 'Atış dene');
+    const both = btn('', openCompare, { value: 'compare' });
+    both.setAttribute('aria-haspopup', 'dialog');
+    both.append(el('i', '', 'i-swap'), 'Karşılaştır');
+    actions.replaceChildren(fire, both);
+  }
+
+  /* silah şeridi: oklar listeyi sayfa sayfa kaydırır, seçimi değiştirmez */
+  let stripX = 0, armSeen = '';
+  function armStrip() {
+    const bar = el('div', '', 'at-arms'), row = el('div', '', 'at-armrow');
     for (const [key, name] of Object.entries(shop.arms)) {
-      const b = btn('', () => { weapon = key; previewParts = false; trial = null; choices.scrollTop = 0; pop(); render(); }, { pressed: weapon === key, value: key });
-      const chosen=shop.weapon(PLAYER,key);
-      const icon=window.SavrulClay?.select(pictures[key],{...chosen,name:key})||pictures[key];
-      b.append(art.toyIcon(icon,chosen.skin), name); chips.append(b);
+      const b = btn('', () => pickWeapon(key), { pressed: weapon === key, value: key });
+      b.append(armIcon(key), el('span', name)); row.append(b);
     }
-    const current = shop.weapon(PLAYER, weapon);
-    const h2 = el('div', '', 'at-h at-parts');
-    const complete = current.perk===3 && current.damage===3 && (weapon==='pistol'||current.duration===3);
-    h2.append(el('strong',shop.arms[weapon]),btn(complete ? 'Tümü takılı' : previewParts ? 'Takılı parçalar' : 'Eklentileri dene', () => {
-      previewParts = !previewParts; stage.play('pop'); render();
-    }, { value:'preview-parts', pressed:previewParts, disabled:complete }));
-    const ups = el('div', '', 'at-ups'), perk = shop.perks[weapon];
-    const kinds = [
-      ['perk', perk.name, 'perk', l => perk.effect(l)],
-      ['damage', 'Hasar', 'damage', l => `+%${l * 8} hasar`],
-      ['duration', 'Süre ve kapasite', 'duration', l => `+${l * 10} sn · +${shop.extraUses(weapon, { duration: l })} kullanım`]
-    ];
-    const tryLevels = {};
-    for (const [type, label, kind, effect] of kinds) {
-      if (type === 'duration' && weapon === 'pistol') continue;
-      const level = current[type], next = shop.grades[type][level + 1];
-      tryLevels[type] = Math.min(3, level + 1);
-      const piece = { perk:art.motifs[weapon], damage:'Yıldız', duration:'Pil' }[type];
-      ups.append(upRow({ kind, label: piece + ' · ' + label, level, next, value: type,
-        now: level ? effect(level) : 'Henüz açılmadı', after: next ? effect(level + 1) : '',
-        onBuy: () => {
-          const before = shop.coins(), r = shop.upgrade(PLAYER, weapon, type);
-          if (!r.ok) { toast(r.message); return; }
-          previewParts = false; pop(); burst(20, ['#f3c13a', '#f08a24', '#e23b36', '#fff']); bumpBalance(shop.coins() - before);
-          stage.play('hammer', { text: label + ' ' + (level + 1) + '!' }); toast(label + ' ' + (level + 1) + '. seviye!'); render();
-        } }));
-    }
-    const head = el('div', '', 'at-h'); head.style.marginTop = '10px'; head.append('Kaplama', el('small', 'Bir kez al, bütün silahlarda kullan'));
-    const grid = el('div', '', 'at-grid');
+    row.addEventListener('scroll', () => { stripX = row.scrollLeft; }, { passive: true });
+    const turn = dir => {
+      const step = row.clientWidth + parseFloat(getComputedStyle(row).columnGap || 0), end = row.scrollWidth - row.clientWidth;
+      const at = row.scrollLeft, left = dir > 0 ? (at >= end - 4 ? 0 : at + step) : (at <= 4 ? end : at - step);
+      row.scrollTo({ left, behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    bar.append(arrow(-1, 'Önceki silahlar', () => turn(-1), 'page'), row, arrow(1, 'Sonraki silahlar', () => turn(1), 'page'));
+    return bar;
+  }
+  // Uzun adlar (öbür dillerde daha çok) biraz küçülür, yetmezse iki satıra bölünür.
+  function fitNames(row) {
+    const names = [...row.querySelectorAll('span')];
+    for (const s of names) { s.style.fontSize = ''; s.classList.remove('two'); }
+    const k = names.map(s => s.clientWidth / (s.scrollWidth || 1));
+    names.forEach((s, i) => { if (k[i] < .84) s.classList.add('two'); else if (k[i] < 1) s.style.fontSize = k[i] * .98 + 'em'; });
+  }
+  // Seçili silah şeritte görünmüyorsa onun sayfasına geç.
+  function alignArms(force) {
+    const row = choices.querySelector('.at-armrow'), b = row?.querySelector('[aria-pressed=true]');
+    if (!b || !b.offsetWidth) return;
+    queueMicrotask(() => fitNames(row)); // çeviri de mikro görevde yapılır, ondan sonra ölç
+    row.scrollLeft = stripX;
+    if (!force && armSeen === weapon) return;
+    armSeen = weapon;
+    const x = b.offsetLeft - row.offsetLeft;
+    if (x >= row.scrollLeft - 2 && x + b.offsetWidth <= row.scrollLeft + row.clientWidth + 2) return;
+    const gap = parseFloat(getComputedStyle(row).columnGap || 0), per = Math.max(1, Math.round((row.clientWidth + gap) / (b.offsetWidth + gap)));
+    row.scrollLeft = stripX = Math.floor([...row.children].indexOf(b) / per) * (row.clientWidth + gap);
+  }
+
+  function upgradeRow(u, level) {
+    const toy = u.type === 'perk' ? weapon : null, next = shop.grades[u.type][level + 1], row = el('div', '', 'at-gear'), txt = el('div'), st = el('strong', u.label), pips = el('span', '', 'pips');
+    for (let k = 1; k <= 3; k++) pips.append(el('i', '', k <= level ? 'on' : ''));
+    st.append(pips); txt.append(st, el('small', next ? 'Sonraki · ' + u.effect(level + 1) : u.effect(level)));
+    const b = btn('', () => openUpgrade(u), { disabled: !next, value: u.type, cls: next ? '' : 'full' });
+    if (next) {
+      b.append('Yükselt', priceTag(next, 'cost')); b.setAttribute('aria-haspopup', 'dialog');
+      b.setAttribute('aria-label', u.label + ' · Yükselt · ' + amount(next));
+    } else b.append('En yüksek');
+    row.append(sprite(u.type + ':' + (toy || ''), (g, z) => art.part(g, u.type, z / 2, z / 2, z * .92, 0, toy)), txt, b);
+    return row;
+  }
+  function skinGrid(current) {
+    const grid = el('div', '', 'at-skins');
     shop.skins.filter(item => !item.card || shop.owns('skin:' + item.id, item.cost)).forEach((item, i) => {
       const owned = shop.owns('skin:' + item.id, item.cost);
       const choose = () => {
@@ -538,21 +632,82 @@ window.SavrulAtelier = (() => {
         trialOn: trial && trial.kind === 'skin' && trial.id === item.id,
         onClick: choose, onDrop: choose,
         draw: (g, w, h) => {
-          const im = window.SavrulClay?.select(pictures[weapon], { ...current,name:weapon }) || pictures[weapon]; const go = () => { const k = Math.min(w * .8 / im.naturalWidth, h * .9 / im.naturalHeight);
+          const im = window.SavrulClay?.select(pictures[weapon], { ...current,name:weapon }) || pictures[weapon]; const go = () => { const k = Math.min(w * .8 / im.naturalWidth, h * .96 / im.naturalHeight);
             art.drawWeapon(g, im, (w - im.naturalWidth * k) / 2, (h - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k, item.id, { time:1 }); };
           im.complete && im.naturalWidth ? go() : im.addEventListener('load', go, { once: true });
         }
       });
     });
-    choices.append(categories(chips), h2);
-    if (previewParts) choices.append(el('p','Önizleme · Sonraki seviye','at-note'));
-    else if (perk.hint) choices.append(el('p',perk.hint,'at-note'));
-    choices.append(ups,
-      trainButton('Antrenmanda dene · sonraki seviyelerle', { wp: weapon, weapon: { name: weapon, ...tryLevels } }),
-      head, grid,
-      el('p', 'Güçlendirmeler bilgisayara karşı hızlı ve özel maçta çalışır. Kaplamalar her modda görünür.', 'at-note'));
-    buyBar();
+    return grid;
   }
+  function renderWeapons() {
+    const current = ownLevels(), seg = el('div', '', 'at-seg'), page = el('div', '', 'at-sheet ' + sheet);
+    for (const [id, label, icon] of [['ups', 'Yükseltmeler', starIcon], ['skins', 'Kaplamalar', paintIcon]]) {
+      const b = btn('', () => { if (sheet === id) return; sheet = id; trial = null; render(); }, { pressed: sheet === id, value: 'sheet:' + id });
+      b.append(sprite('seg:' + id, icon), label); seg.append(b);
+    }
+    if (sheet === 'ups') page.append(...upgradesOf(weapon).map(u => upgradeRow(u, current[u.type])));
+    else page.append(skinGrid(current), el('p', 'Kaplamayı bir kez al, bütün silahlarda ve her modda kullan.', 'at-note'));
+    choices.append(armStrip(), seg, page);
+  }
+
+  /* ---------- karşılaştırma penceresi ---------- */
+  let onGo = null;
+  function fillCompare({ from, to, title, level, note, lack, cancel, go }) {
+    const skin = weaponSkin(), sides = compare.querySelectorAll('figure');
+    [from, to].forEach((side, i) => {
+      const [cv, cap, list] = sides[i].children;
+      cap.textContent = GRADES[gradeOf(side.levels)];
+      list.replaceChildren(...side.effects.map(text => el('li', text)));
+      const extra = { ...side.levels, name: weapon, time: .45, still: true }; // still: küçük tuvalde kesik görünen ışık halesi yok
+      const draw = () => thumb(cv, (g, w, h) => {
+        const im = window.SavrulClay?.select(pictures[weapon], extra) || pictures[weapon]; if (!im.naturalWidth) return;
+        const k = Math.min(w / im.naturalWidth, h / im.naturalHeight), ww = im.naturalWidth * k, hh = im.naturalHeight * k;
+        art.drawWeapon(g, im, (w - ww) / 2, (h - hh) / 2, ww, hh, skin, extra);
+      });
+      draw();
+      // Kademenin resmi daha inmediyse gelince yeniden çiz.
+      window.SavrulClay?.warm([{ appearance: { body: 'red' }, loadout: { [weapon]: extra } }]).then(() => { if (compare.open) draw(); });
+    });
+    $('upTitle').textContent = title;
+    compare.querySelector('.uc-level').textContent = level;
+    const p = compare.querySelector('.uc-note'); p.textContent = lack || note; p.classList.toggle('lack', Boolean(lack));
+    $('upCancel').textContent = cancel;
+    const b = $('upGo'); b.className = go.cls; b.disabled = Boolean(go.disabled); b.replaceChildren(...go.content); b.setAttribute('aria-label', go.label); onGo = go.run;
+    if (!compare.open) compare.showModal();
+  }
+  const WHERE = 'Bilgisayara karşı hızlı ve özel maçta çalışır.';
+  function openUpgrade(u) {
+    const own = ownLevels(), level = own[u.type], cost = shop.grades[u.type][level + 1], short = cost - shop.coins();
+    if (!cost) return;
+    fillCompare({
+      from: { levels: own, effects: [effectAt(u, level)] }, to: { levels: { ...own, [u.type]: level + 1 }, effects: [u.effect(level + 1)] },
+      title: u.label, level: `Seviye ${level} → ${level + 1}`, note: u.hint || WHERE, lack: short > 0 && fmt.format(short) + ' Hamur Coin eksik', cancel: 'Vazgeç',
+      go: { cls: 'go', content: [coinIcon(), fmt.format(cost)], label: 'Yükselt · ' + amount(cost), disabled: short > 0, run: () => buyUpgrade(u, level) }
+    });
+  }
+  function buyUpgrade(u, level) {
+    const before = shop.coins(), r = shop.upgrade(PLAYER, weapon, u.type);
+    if (!r.ok) { toast(r.message); return; }
+    look = null; trial = null; pop(); render();
+    burst(20, ['#f3c13a', '#f08a24', '#e23b36', '#fff'], choices.querySelector(`[data-choice="${u.type}"]`)); bumpBalance(shop.coins() - before);
+    stage.play('hammer', { text: u.label + ' ' + (level + 1) + '!' }); toast(u.label + ' ' + (level + 1) + '. seviye!');
+  }
+  // Takılı kademe ile denenen (yoksa bir sonraki) kademe yan yana; satın alma yapmaz.
+  function openCompare() {
+    const own = gradeOf(ownLevels()), other = look ?? (own < 3 ? own + 1 : 0), [a, b] = [own, other].sort((x, y) => x - y), list = upgradesOf(weapon);
+    const side = n => { const levels = levelsAt(n); return { levels, effects: list.map(u => levels[u.type] ? u.effect(levels[u.type]) : u.label + ' · —') }; };
+    const levels = levelsAt(other);
+    fillCompare({
+      from: side(a), to: side(b), title: shop.arms[weapon], level: `Kademe ${a} → ${b}`, note: WHERE, cancel: 'Kapat',
+      go: { cls: 'fire', content: [el('i', '', 'i-play'), 'Atış dene'], label: 'Atış dene · ' + GRADES[other],
+        run: () => startTraining({ wp: weapon, weapon: { name: weapon, damage: levels.damage, perk: levels.perk, duration: levels.duration } }) }
+    });
+  }
+  $('upCancel').addEventListener('click', () => compare.close());
+  $('upGo').addEventListener('click', () => { const run = onGo; onGo = null; compare.close(); run?.(); });
+  compare.addEventListener('click', e => { if (e.target === compare) compare.close(); });
+  compare.addEventListener('close', () => { onGo = null; if (!panel.hidden && !bench.hidden) stage.start(); });
 
   /* ---------- coin dükkânı ---------- */
   async function storeAction(fn, success) {
@@ -661,11 +816,7 @@ window.SavrulAtelier = (() => {
 
   function sceneFor() {
     if (tab === 'weapons') {
-      const extra = { ...shop.weapon(PLAYER, weapon), name: weapon };
-      if (previewParts) for (const key of Object.keys(shop.grades)) {
-        if (key !== 'duration' || weapon !== 'pistol') extra[key] = Math.min(3, extra[key] + 1);
-      }
-      return { kind:'weapon', image:pictures[weapon], skin:weaponSkin(), extra };
+      return { kind:'weapon', image:pictures[weapon], skin:weaponSkin(), extra:{ ...levelsAt(look), name:weapon }, space:clearSpace };
     }
     const abilities = shop.ability(PLAYER);
     if (category === 'abilities' && treeSel) abilities[treeSel.key] = treeSel.k;
@@ -680,10 +831,10 @@ window.SavrulAtelier = (() => {
     if (chip.offsetLeft >= row.scrollLeft && chip.offsetLeft + chip.offsetWidth <= row.scrollLeft + row.clientWidth) return;
     row.scrollLeft = Math.max(0, chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2);
   }
-  if (window.ResizeObserver) new ResizeObserver(alignSelection).observe(choices);
+  if (window.ResizeObserver) new ResizeObserver(() => { alignSelection(); alignArms(true); }).observe(choices);
 
   function render() {
-    const keepScroll = choices.scrollTop;
+    const keepScroll = choices.scrollTop, keepSheet = choices.querySelector('.at-sheet')?.scrollTop || 0;
     const focused = document.activeElement?.dataset?.choice;
     balance();
     panel.querySelectorAll('[data-atelier-tab]').forEach(b => b.setAttribute('aria-pressed', String(tab === b.dataset.atelierTab)));
@@ -694,19 +845,21 @@ window.SavrulAtelier = (() => {
     else if (tab === 'weapons') renderWeapons();
     else if (tab === 'rewards') renderRewards();
     else renderCoinShop();
+    renderBench();
     if (!bench.hidden) stage.set(sceneFor());
-    alignSelection();
+    alignSelection(); alignArms();
     choices.scrollTop = keepScroll;
-    const again = focused && [...choices.querySelectorAll('[data-choice]')].find(b => b.dataset.choice === focused);
+    const page = choices.querySelector('.at-sheet'); if (page) page.scrollTop = keepSheet;
+    const again = focused && [...panel.querySelectorAll('[data-choice]')].find(b => b.dataset.choice === focused);
     if (again) { again.focus({ preventScroll: true }); if (popNext && !reduce.matches) again.classList.add('pop'); }
     popNext = false;
   }
 
   panel.querySelectorAll('[data-atelier-tab]').forEach(b => b.addEventListener('click', () => {
-    tab = b.dataset.atelierTab; reward = null; previewParts = false; trial = null; choices.scrollTop = 0; render();
+    tab = b.dataset.atelierTab; reward = null; look = null; trial = null; armSeen = ''; choices.scrollTop = 0; render();
   }));
   function open(callback) {
-    playCheer = callback; reward = null; previewParts = false; trial = null;
+    playCheer = callback; reward = null; look = null; trial = null; armSeen = '';
     render();
   }
   return { open };
