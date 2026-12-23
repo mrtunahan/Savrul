@@ -1373,6 +1373,9 @@ function update(dt){
     if(tut&&p.dummy){
      const deck=plats[0],side=P[0].x<W/2?1:-1;
      p.x=deck.x+deck.w/2+side*(deck.w/2-80);p.y=deck.y-90;p.face=-side;
+    }else if(tut&&P[1]){ // düşen öğrenci üst tahtaya değil, kuklanın karşısına doğar
+     const deck=plats[0],side=P[1].x<W/2?1:-1;
+     p.x=deck.x+deck.w/2+side*(deck.w/2-200);p.y=deck.y-90;p.face=-side;
     }else{p.x=W/2+rnd(-140,140);p.y=-20}
     p.vx=0;p.vy=0;const hl=helpLv(p);p.inv=1.8+HELP.inv*hl;if(hl){texts.push({x:p.x,y:Math.max(170,p.y-70),txt:'Hamur desteği!',c:'#c98a00',l:1.4});ring(p.x,p.y-24,60,'#f3c13a',.4,6)}p.stun=0;p.ground=null;p.lastSurface=null;p.stepFx=0;p.tilt=0;p.jumps=maxJumps(p);p.trapT=0;p.lastT=0;p.sp=.7}continue}
   const o=!live?{mx:0}:p.remote?remoteInput(p):p.human?humanInput(p.i,p):aiInput(p,dt);
