@@ -77,6 +77,8 @@
 #profile .pf-choice canvas { width:100%; height:100%; object-fit:contain; min-height:0; min-width:0; }
 #profile [data-avatar="char"] { grid-column:span 2; border-radius:6cqh; display:flex; justify-content:center; gap:.55em; }
 #profile [data-avatar="char"] canvas { height:88%; width:auto; border-radius:50%; flex:none; }
+#profile [data-avatar="char"] { padding-inline:.35em .85em; line-height:1; }
+#profile [data-avatar="char"] span { min-width:0; }
 #profile .pf-choice[aria-pressed=true] {
   background:var(--evgrain),linear-gradient(#fff3a7,#ffcf24);
   box-shadow:inset 0 0 0 .6cqh #ffc32a,inset 0 1cqh .78cqh #fff9,

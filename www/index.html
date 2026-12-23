@@ -74,11 +74,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--ink)}
 #pz{position:fixed;left:calc(8px + var(--sal));top:calc(8px + var(--sat));z-index:4;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:14px;box-shadow:0 3px 0 var(--ink)}
 #pz[hidden],#lay[hidden]{display:none}
-#lay{box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px - var(--sal,0px) - var(--sar,0px));position:fixed;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);z-index:4;display:flex;gap:8px;align-items:center;background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:6px 8px;box-shadow:0 4px 0 var(--ink);font-weight:700;font-size:14px}
+#lay{box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px - var(--sal,0px) - var(--sar,0px));position:fixed;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);z-index:4;display:flex;gap:8px;align-items:center;color:#50200e;background:var(--grain),linear-gradient(#fff9ea,#ffe3bf);border-radius:20px;padding:8px 10px;box-shadow:inset 0 2px 2px #fff,0 5px #d49242,0 9px 14px #2b0e1e55;font:800 15px/1.1 var(--fd)}
 #lay span{padding:0 4px}
 #lay button{flex:none;white-space:nowrap}
-#rot{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:var(--bg);text-align:center;padding:24px;font:800 28px/1.15 var(--fd)}
-#rot svg{display:block;margin:0 auto 14px}
+#rot{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:linear-gradient(#5b2a8a40,#3a165f80),url(assets/sc/valley.webp) 50% 50%/cover #8a4fc0;text-align:center;padding:24px;color:#50200e;font:800 28px/1.15 var(--fd)}
+#rot>div{padding:22px 26px 26px;border-radius:32px;background:var(--grain),linear-gradient(#fff9ea,#ffe3bf);box-shadow:inset 0 3px 3px #fff,0 6px #d49242,0 14px 24px #2b0e1e66}
+#rot svg{display:block;margin:0 auto 10px}
+#rot p{margin:0}
+.rot-phone{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.rot-phone{animation:rotPhone 2.6s cubic-bezier(.5,0,.2,1) infinite}@keyframes rotPhone{0%,22%{transform:none}48%,82%{transform:rotate(90deg)}100%{transform:none}}}
 @media (orientation:portrait) and (pointer:coarse){body.playing:not(.force) #rot{display:grid}}
 #rot button{margin-top:16px;font-size:15px}
 
@@ -747,7 +751,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
  <div class="lang-list" id="langList" translate="no"></div>
  <form method="dialog"><button type="submit">Kapat</button></form>
 </dialog>
-<div id="rot"><div><svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><rect x="30" y="10" width="30" height="54" rx="6" fill="#fff6e2" stroke="#2a2118" stroke-width="4"/><path d="M14 70 Q45 92 76 70" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round"/><path d="M70 62 l7 8 -10 2" fill="none" stroke="#2a2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Telefonu yan çevir<br><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
+<div id="rot"><div><svg width="150" height="118" viewBox="0 0 150 118" aria-hidden="true"><defs><linearGradient id="rotA" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#b169ea"/><stop offset="1" stop-color="#7422b4"/></linearGradient><linearGradient id="rotB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8be0ff"/><stop offset="1" stop-color="#3ca7e4"/></linearGradient></defs><path d="M22 78a56 40 0 0 0 88 20" fill="none" stroke="#c8881f" stroke-width="11" stroke-linecap="round" transform="translate(0 3)"/><path d="M22 78a56 40 0 0 0 88 20" fill="none" stroke="#ffcf4a" stroke-width="10" stroke-linecap="round"/><path d="M103 80l19 9-12 18z" fill="#ffcf4a" stroke="#ffcf4a" stroke-width="7" stroke-linejoin="round"/><g class="rot-phone"><rect x="50" y="9" width="50" height="86" rx="13" fill="#561793"/><rect x="50" y="5" width="50" height="86" rx="13" fill="url(#rotA)"/><rect x="57" y="14" width="36" height="64" rx="7" fill="url(#rotB)"/><path d="M57 62q9-9 18-3t18-4v16a7 7 0 0 1-7 7H64a7 7 0 0 1-7-7z" fill="#5fc85a"/><circle cx="75" cy="50" r="10" fill="#e83c3f"/><circle cx="71.500" cy="48" r="3" fill="#fff"/><circle cx="79" cy="48" r="3" fill="#fff"/><circle cx="72" cy="48.500" r="1.400" fill="#2a1408"/><circle cx="79.500" cy="48.500" r="1.400" fill="#2a1408"/><path d="M56 12q4-4 12-4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/><circle cx="75" cy="84.500" r="3" fill="#fff6de"/></g></svg><p>Telefonu yan çevir</p><button id="force" type="button">Dikey oynamaya devam et</button></div></div>
 <script src="analytics.js"></script>
 <script src="arena-scenes.js"></script>
 <script src="hud-layout.js"></script>

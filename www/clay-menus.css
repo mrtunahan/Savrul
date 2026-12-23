@@ -128,7 +128,11 @@
   position: relative;
   font-size: min(1.79cqw,3.75cqh);
 }
-.clay-menu .opt .seg button::after { content: ""; position: absolute; inset: -14% 0; }
+/* Dokunma alanı satır aralığının tamamıdır; tuş küçük görünse de parmağa yeter. */
+.clay-menu .opt .seg button::after { content: ""; position: absolute; inset: min(-14%,50% - 18px) -.28cqw; }
+.clay-menu .hats .none { position: relative; display: block; width: min(56%,4cqh); aspect-ratio: 1; margin: auto; border: max(2px,.5cqh) solid currentColor; border-radius: 50%; opacity: .72; }
+.clay-menu .hats .none::after { content: ""; position: absolute; left: -6%; right: -6%; top: calc(50% - max(1px,.25cqh)); height: max(2px,.5cqh); background: currentColor; transform: rotate(-45deg); }
+.clay-menu .hats .on .none { opacity: 1; }
 .clay-menu :is(.seg button.on, .hats button.on, .atelier-tabs button[aria-pressed=true]) {
   --tint: var(--plum);
   --edge: #581488;

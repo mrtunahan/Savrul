@@ -15,8 +15,8 @@ const SavrulHazards = (() => {
     bg_istanbul: [{ k: 'leap', art: 'yunus', x: 116, dx: 44, top: 396, every: 7.4, ph: 0, w: 104 },
       { k: 'leap', art: 'yunus', x: 1164, dx: -44, top: 396, every: 7.4, ph: 3.7, w: 104 }],
     bg_cappadocia: [{ k: 'roll', art: 'comlek', pl: 0, every: 13, dur: 4.6, r: 26, seed: 1 }],
-    bg_kyoto: [{ k: 'swing', art: 'can', x: 277, y: 382, len: 74, arc: .95, sp: 2.1, w: 62, rx: 28, ry: 26 },
-      { k: 'swing', art: 'can', x: 1002, y: 382, len: 74, arc: -.95, sp: 2.1, w: 62, rx: 28, ry: 26 }],
+    bg_kyoto: [{ k: 'swing', art: 'can', x: 277, y: 382, len: 74, arc: .95, sp: 1.7, w: 62, rx: 26, ry: 20, kn: 400, dm: 5 },
+      { k: 'swing', art: 'can', x: 1002, y: 382, len: 74, arc: -.95, sp: 1.7, w: 62, rx: 26, ry: 20, kn: 400, dm: 5 }],
     bg_paris: [{ k: 'roll', art: 'kruvasan', pl: 0, every: 11, dur: 4.2, r: 25, seed: 0 }],
     bg_venice: [{ k: 'bounce', art: 'davul', pl: 0, o: 300, w: 78, h: 52, v: 1080 }, { k: 'bounce', art: 'davul', pl: 0, o: 580, w: 78, h: 52, v: 1080 }],
     bg_rio: [{ k: 'fall', art: 'mango', every: 4.6, slant: 0, seed: 7, w: 52 }],
@@ -96,7 +96,7 @@ const SavrulHazards = (() => {
   function touch(h, s, p) {
     if (!s || !s.on && !s.land) return null;
     const dx = p.x - s.x, dy = p.y - 24 - s.y;
-    if (h.k === 'swing') return Math.abs(dx) < h.rx + 18 && Math.abs(dy) < h.ry + 24 ? { hit: [s.dir, -.75, 560, 7] } : null;
+    if (h.k === 'swing') return Math.abs(dx) < h.rx + 18 && Math.abs(dy) < h.ry + 24 ? { hit: [s.dir, -.75, h.kn || 560, h.dm || 7] } : null;
     // Balık ve yunus yukarı atar: kenardaki oyuncuyu fırlatır, suya düşeni de kurtarabilir.
     if (h.k === 'leap') return Math.hypot(dx, dy) < h.w * .34 + 20 ? { hit: [(Math.sign(dx) || 1) * .3, -1.2, 660, 4] } : null;
     if (h.k === 'fall') {
