@@ -373,7 +373,10 @@
   background: var(--evgrain), linear-gradient(#ffeb8a,#ffc221);
   box-shadow: inset 0 2px 2px #fff8, 0 3px 0 #d6870e;
   margin-bottom: 5px;
+  position: relative;
 }
+/* Görünümü büyütmeden dokunma alanını 46 piksele çıkarır. */
+.at-categories > button::after { content: ""; position: absolute; inset: -5px -3px; }
 /* Tam görünen kategori düğmeleri. Sürükle, okla geç veya doğrudan dokun. */
 .at-categories .at-chips {
   position: relative;

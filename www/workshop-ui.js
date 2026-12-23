@@ -392,7 +392,7 @@ window.SavrulAtelier = (() => {
       const active = shop.character(PLAYER)?.[recipe.part] === recipe.id, trying = trial?.kind === 'part' && trial.id === recipe.id;
       const card = el('div', '', 'at-up at-recipe' + (open || owned ? '' : ' closed') + (trying ? ' trial' : ''));
       const cv = el('canvas', '', 'ic');
-      thumb(cv, (g, w, h) => art.paint(g, thumbSetup(recipe.part, recipe.id), w / 2, h * .97, h * .75, { frame: 0, time: 0 }));
+      thumb(cv, (g, w, h) => { const s = thumbSetup(recipe.part, recipe.id); art.paint(g, s, w / 2, h * .97, h * Math.min(.75, .95 / art.headHeight(s)), { frame: 0, time: 0 }); });
       const info = el('div'), name = el('strong', recipe.name);
       info.append(name, el('small', shop.parts[recipe.part].name + (recipe.season ? ' · ' + shop.seasons[recipe.season].name : '')));
       if (!owned) info.append(el('div', recipe.clay + ' hamur · ' + recipe.cost + ' HC', 'recipe-price'));
@@ -453,7 +453,8 @@ window.SavrulAtelier = (() => {
     let size=Math.min((h-4)/headroom, w*(dance ? .68 : walk ? .76 : .96)), y=h-3;
     // Only crop the unchanged part of the silhouette. Leave room for tall ears and hair.
     if (key==='eyes'||key==='mouth') {
-      size=Math.min(w*1.14,h*1.31);
+      // Tall, narrow tablet cards have room for a closer look at the face.
+      size=Math.min(w*(1.14+.2*Math.min(1,Math.max(0,h/w-1.3)*2)),h*1.31);
       y=h*.49+size*(key==='eyes'?.56:.43);
     } else if(key==='hair'||key==='ears'){
       size=Math.min(w*1.03,(h-8)/Math.max(.9,height-.19));
@@ -555,7 +556,7 @@ window.SavrulAtelier = (() => {
         tile(friends,i,{
           label:item.name, value:'body:'+item.id, owned:true, item, selected:saved.body===item.id && !trial,
           onClick:choose, onDrop:choose,
-          draw:(g,w,h)=>art.paint(g,thumbSetup('body',item.id),w/2,h*.97,Math.min(w*.83,h*.84),{yaw:.2})
+          draw:(g,w,h)=>{const s=thumbSetup('body',item.id);art.paint(g,s,w/2,h*.97,Math.min(w*.83,h*.84,h*.95/art.headHeight(s)),{yaw:.2})}
         });
       }
       choices.append(el('div','Hamur dostları','at-h'),friends);

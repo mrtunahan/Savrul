@@ -218,8 +218,9 @@
   font-size:clamp(11px,min(1.56cqw,3.33cqh),19px);
   box-shadow:inset 0 2px 1px #fffe,0 .75cqh #d2a06a,0 1cqh 1.4cqh #71351229;
 }
+/* Out of the flow: Safari sizes a canvas in a flexible row from its own pixels, which pushed it over the name. */
 #atelier .piece-grid .at-tile canvas {
-  min-width:0; min-height:0; width:100%; height:100%; border-radius:2.25cqh;
+  position:absolute; inset:0; grid-area:1/1/2/2; width:100%; height:100%; border-radius:2.25cqh;
   background:radial-gradient(ellipse at 48% 75%,#fff5cb,#f6dfae);
   box-shadow:inset 0 .32cqh .55cqh #62341122,0 .3cqh #fff9;
 }
@@ -229,12 +230,12 @@
 #atelier:is([data-detail=cheer],[data-detail=motion]) .piece-grid canvas {
   background:radial-gradient(ellipse at 50% 72%,#f1edff,#ccb7ff);
 }
-#atelier .piece-grid .at-tile b { font-weight:800; line-height:1.05; }
+#atelier .piece-grid .at-tile b { grid-row:2; font-weight:800; line-height:1.05; }
 #atelier .piece-grid .at-tile .rar {
   left:1px;top:-3px;font-size:clamp(8px,2.1cqh,12px);line-height:1.55;padding:0 .42em;
 }
 #atelier .piece-grid .at-tile .lock { width:clamp(11px,3.4cqh,18px);height:clamp(13px,3.9cqh,21px);top:1px;right:1px; }
-#atelier .piece-grid .at-tile :is(.price,.own) { margin:0; line-height:1.14; font-size:clamp(10px,min(1.55cqw,3.2cqh),18px);font-weight:800; }
+#atelier .piece-grid .at-tile :is(.price,.own) { grid-row:3; margin:0; line-height:1.14; font-size:clamp(10px,min(1.55cqw,3.2cqh),18px);font-weight:800; }
 #atelier .piece-grid .price { padding:.13em .54em; background:linear-gradient(#ffea87,#ffbe22); box-shadow:0 1px #efa431; }
 #atelier .piece-grid .at-tile[aria-pressed=true] {
   background:var(--evgrain),linear-gradient(#fff2ab,#ffcf3a);
@@ -245,9 +246,15 @@
   box-shadow:0 0 0 3px #9534d7,0 1cqh #682093;
 }
 #atelier .piece-grid .trial .price { color:white; background:#8228c3; box-shadow:0 1px #5a148d; }
-/* The longer FR and ES selection labels share the line with no icon. */
-@media (min-aspect-ratio:11/10) {
-  :is(html:lang(es),html:lang(fr)) #atelier .piece-grid .at-tile .own { font-size:min(1.22cqw,3.15cqh,16px); }
+/* Small landscape phones: six names have to fit without breaking a word. */
+@media (max-width:640px) and (min-aspect-ratio:11/10) {
+  #atelier .piece-grid { gap:4px; padding-inline:3px; }
+  #atelier .piece-grid .at-tile { padding-inline:0; }
+  #atelier .piece-grid .at-tile b { font-size:10px; letter-spacing:-.025em; }
+}
+/* Tablets have the height for larger category names. */
+@media (min-height:600px) and (min-aspect-ratio:11/10) {
+  @container chips (min-width:400px) { #atelier .at-categories .at-chips button.tubchip { --count:5; font-size:12.5px; } }
 }
 .piece-grid .worn {
   position:absolute;right:-2px;top:-4px;display:grid;place-items:center;width:clamp(16px,5.4cqh,31px);

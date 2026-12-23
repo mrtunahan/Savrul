@@ -1652,14 +1652,15 @@ function paintClayStock(g,row,fr,hz,scale=1,ex='normal',opts={}){
  const bob=RM?0:Math.sin((opts.time??T)*9)*1.5;
  const x=-width/2+2+bob,y=-(fr===5?75:fr===3||fr===6?112:fr===4?107:101)+(im?hz.sink/CS:0)-height+bob;
  const wrap=im&&hz.n==='headphones';
+ // Şapka, yürürken yaylanan ve yatan gövdeyle birlikte hareket eder.
+ const step=im&&!RM&&!opts.win&&(fr===1||fr===2||fr===0&&Math.abs(opts.vx||0)>30)?workshopArt.stride(setup.motion,opts.time??T,opts.fx===false):null;
+ const hat=part=>{g.save();if(step){g.translate(0,-step.lift*1.11);g.rotate(step.tilt);g.scale(1/step.sy,step.sy)}
+  g.drawImage(im,0,0,im.naturalWidth*part,im.naturalHeight,x,y,width*part,height);g.restore()};
  g.save();g.scale(scale,scale);
 
- if(wrap)g.drawImage(im,x,y,width,height);
+ if(wrap)hat(1);
  workshopArt.paint(g,setup,0,0,111,{frame:fr,expr:ex,time:T,...opts});
- if(im){
-  const visible=wrap ? .5 : 1;
-  g.drawImage(im,0,0,im.naturalWidth*visible,im.naturalHeight,x,y,width*visible,height);
- }
+ if(im)hat(wrap ? .5 : 1);
  g.restore();
 }
 // Use sprite-cell coordinates everywhere so hats and expressions stay in
@@ -1802,7 +1803,7 @@ function drawPlayer(p){if(p.dead)return;const lk=lookRow(p);if(lk>=0){lookEnv.T=
  ctx.scale(f*(1-sq*.6),clayFX?Math.max(.49,1+sq):1+sq);
  ctx.save();ctx.rotate(f*(p.tilt||0));
  const ex=exprOf(p);
- const motion={frame:fr,time:T,expr:ex};
+ const motion={frame:fr,time:T,expr:ex,lite:true};
  if(clayFX)Object.assign(motion,{damage:p.dmg,vy:p.vy,vx:p.vx*f,flash:FX()?clayFX.recoil(p,T):0,fx:FX()});
  if(p.appearance)head=workshopArt.paint(ctx,p.appearance,0,0,57,motion);
  else if(ok('chars'))paintStock(ctx,p.row??p.i,fr,HATS[p.hat],CS,ex,motion);
@@ -2833,7 +2834,7 @@ const BOT_LOOKS=[{body:'blue',eyes:'wide',mouth:'grin',accessory:'beanie'},{body
  {body:'mango',ears:'bunny',accessory:'scarf'},{body:'pumpkin',eyes:'wide',accessory:'wizard'},{body:'lagoon',mouth:'grin',accessory:'sunhat'}].map(o=>({...LOOK0,...o}));
 const botLook=(i,k)=>BOT_LOOKS[(i+k)%BOT_LOOKS.length];
 function clayChar(g,a,x,y,s,flip){g.save();if(flip){g.translate(x,0);g.scale(-1,1);g.translate(-x,0)}
- if(workshopArt.hasOrbit(a))s=Math.min(s,(y-3)/(workshopArt.headHeight(a)+workshopArt.orbitHeight));
+ s=Math.min(s,(y-3)/(workshopArt.headHeight(a)+(workshopArt.hasOrbit(a)?workshopArt.orbitHeight:0)));
  g.fillStyle='#2a211833';g.beginPath();g.ellipse(x,y,s*.42,s*.07,0,0,7);g.fill();
  try{workshopArt.paint(g,a,x,y,s,{frame:0,time:0,yaw:.35,orbit:true})}catch(e){}g.restore()}
 /* A photo uses the same scene, ground profile and player look as the game. */
@@ -3255,7 +3256,7 @@ function paintChar(cv,ch,wp,skin){
  if(ch.a){
   const tall=ch.a.ears==='bunny'||ch.a.hair!=='none'||['crown','halo','beanie','sunhat'].includes(ch.a.accessory);
   const size=workshopArt.hasOrbit(ch.a) ? .93/(workshopArt.headHeight(ch.a)+workshopArt.orbitHeight) : ch.a.accessory==='wizard' ? .56 : tall ? .7 : .85;
-  workshopArt.paint(g,ch.a,x,h*.95,h*size,{yaw:wp ? .42 : .16,orbit:true});
+  workshopArt.paint(g,ch.a,x,h*.95,h*Math.min(size,.93/workshopArt.headHeight(ch.a)),{yaw:wp ? .42 : .16,orbit:true});
  }else if(ok('chars')){
   const hz=HATS[ch.h],hi=hz&&IMG['hat_'+hz.n];
   const hatHeight=hi?.naturalWidth?hz.w/CS*hi.naturalHeight/hi.naturalWidth:0;

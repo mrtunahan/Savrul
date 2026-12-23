@@ -4,12 +4,12 @@ const { runInNewContext } = require('node:vm');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-function art(reduce = false) {
-  const window = {};
+function art(reduce = false, createElement = () => ({}), shop) {
+  const window = shop ? { SavrulWorkshop: shop } : {};
   runInNewContext(readFileSync(join(__dirname, '../www/workshop-art.js'), 'utf8'), {
     window, matchMedia: () => ({ matches: reduce }),
-    document: { createElement: () => ({}) },
-    Image: class { complete = true; }
+    document: { createElement },
+    Image: class { complete = true; naturalWidth = 64; naturalHeight = 64; }
   });
   return window.SavrulWorkshopArt;
 }
@@ -72,4 +72,41 @@ test('yüksek başlık ve kulaklar önizleme için yeterli pay bırakır', () =>
   assert.ok(headHeight(rabbit)>headHeight(plain));
   assert.ok(headHeight({...rabbit,accessory:'halo'})>headHeight(rabbit));
   assert.ok(headHeight({...flame,accessory:'wizard'})>headHeight(flame));
+});
+
+test('tasarruf modunda sade yürüyüş dik kalır, satın alınan yürüyüşler değişmez', () => {
+  const { stride } = art();
+  assert.ok(Math.abs(stride('normal',.15).tilt)>0);
+  assert.equal(stride('normal',.15,true).tilt,0);
+  assert.equal(stride('normal',.15,true).lift,stride('normal',.15).lift);
+  for (const id of ['bounce','spring','wobble','slide']) assert.deepEqual(stride(id,.15,true),stride(id,.15));
+});
+
+test('maç içi çizim her karede degrade kurmaz ve tezgâhtakinden hafiftir', () => {
+  let calls = 0, gradients = 0;
+  const context = () => new Proxy({}, {
+    get(target, key) {
+      if (key in target) return target[key];
+      return () => {
+        calls++;
+        if (/Gradient$/.test(key)) gradients++;
+        return { addColorStop() {}, setTransform() {}, data: new Uint8ClampedArray(4*64*64), width: 8 };
+      };
+    },
+    set(target, key, value) { target[key] = value; return true; }
+  });
+  const shop = { pickColor: () => '#e63946' };
+  const { paint } = art(false, () => { const g = context(); return { width: 64, height: 64, getContext: () => g }; }, shop);
+  const g = context();
+  const setup = { body:'red', eyes:'sleepy', ears:'round', mouth:'grin', motion:'normal', accessory:'halo', cheer:'none', hair:'flame', orbit:'none' };
+  const count = opts => { calls = gradients = 0; paint(g, setup, 0, 0, 57, { frame:1, vx:200, time:.31, fx:true, ...opts }); return { calls, gradients }; };
+  count({ lite:true }); count({});
+  const match = count({ lite:true }), bench = count({});
+  assert.equal(match.gradients, 0);
+  assert.ok(match.calls < bench.calls, `${match.calls} < ${bench.calls}`);
+});
+
+test('maç içi oyuncu çizimi hafif kipi kullanır', () => {
+  const game = readFileSync(join(__dirname, '../www/game.js'), 'utf8');
+  assert.match(game, /const motion=\{[^}]*lite:true\}/);
 });
