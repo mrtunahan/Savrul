@@ -16,11 +16,9 @@ const gameWithCue =
   fs.readFileSync(path.join(__dirname, 'scenes.js'), 'utf8') +
   '\n' +
   game.slice(at);
-const lang = 'tr',
-  origin = 'http://127.0.0.1:4173';
-const out = path.resolve(process.argv[2] || 'raw');
+const { lang, device, viewport, dpr, locale, ids: shots, raw: out } = require('./format.cjs');
+const origin = 'http://127.0.0.1:4173';
 fs.mkdirSync(out, { recursive: true });
-const shots = (process.argv[3] || '1,2,3,4,5,6,7,8').split(',').map(Number);
 const names = ['Mateo', 'Lara', 'Yuki', 'Amira', 'Chloé', 'Leo', 'Hana', 'Ella'];
 const rows = names.map((n, i) => ({
   n,
@@ -44,13 +42,14 @@ function reply(url) {
     };
   return {};
 }
-async function pageFor(b, errors) {
+async function pageFor(b, errors, n) {
+  const wide = device === 'iphone' && n === 6;
   const p = await b.newPage({
-    viewport: { width: 956, height: 440 },
-    deviceScaleFactor: 3,
+    viewport: wide ? { width: 1434, height: 660 } : viewport,
+    deviceScaleFactor: wide ? 2 : dpr,
     isMobile: true,
     hasTouch: true,
-    locale: 'tr-TR',
+    locale,
     serviceWorkers: 'block',
   });
   p.on('pageerror', (e) => errors.push(e.stack.slice(0, 350)));
@@ -81,7 +80,7 @@ async function pageFor(b, errors) {
       localStorage.setItem('savrul-net-server', origin);
       set('savrul_rank', { id: 'player1', key: 'offline', sent: 'Lara' });
       set('savrul-online', { nm: 'Lara', ch: 'c0', wp: 'pistol' });
-      set('savrul-cfg', { map: 5, stats: 0, sfx: 0, music: 0, notif: 0, hat0: 4, btn: 0, aim: 0 });
+      set('savrul-cfg', { map: 5, stats: 0, sfx: 1, music: 1, notif: 0, hat0: 4, btn: 0, aim: 0 });
       set('savrul-prog', { xp: 2240, camp: 6, tut: true });
       set('savrul-workshop-v1', {
         login: { last, n: 3 },
@@ -89,6 +88,7 @@ async function pageFor(b, errors) {
         clay: 18,
         owned: ['accessory:crown', 'accessory:scarf', 'mouth:grin', 'mouth:smile'],
         weapons: [{}, {}],
+        abilities: { speed: 2, jump: 2, armor: 1, guard: 1 },
         characters: [{ body: 'red', accessory: 'crown', mouth: 'grin' }, null],
         credited: {},
       });
@@ -108,7 +108,8 @@ async function pageFor(b, errors) {
     await window.SavrulWorkshopArt.ready;
     await document.fonts.ready;
   });
-  if ((await p.evaluate(() => localStorage.savrul_lang)) !== lang) throw Error('Dil');
+  if ((await p.evaluate(() => localStorage.savrul_lang === SavrulI18n.lang && SavrulI18n.lang)) !== lang)
+    throw Error('Dil');
   return p;
 }
 (async () => {
@@ -122,11 +123,11 @@ async function pageFor(b, errors) {
     for (const n of shots) {
       if (!p || n > 5) {
         await p?.close();
-        p = await pageFor(b, errors);
+        p = await pageFor(b, errors, n);
       }
-      console.log(n, await p.evaluate((n) => window.storeTake(n), n));
+      console.log(n, await p.evaluate((n) => window.storeTake(...n), [n, device]));
       if (n === 7) await p.waitForSelector('#lgList .me');
-      if (n === 6) await p.waitForSelector('#upCompare[open]');
+      if (n === 6) await p.waitForSelector('#atelier .at-tree .tn');
       await p.waitForTimeout(n === 8 ? 3400 : n >= 6 ? 1100 : 300);
       await p.evaluate(async () => {
         await document.fonts.ready;
@@ -139,6 +140,18 @@ async function pageFor(b, errors) {
           'Facts',
           await p.locator('#lgFacts').evaluate((el) => [el.scrollHeight, el.clientHeight, el.innerText]),
         );
+      if (n >= 6)
+        console.log(
+          await p
+            .locator('body')
+            .innerText()
+            .then((t) => t.replaceAll('\n', ' / ').slice(0, 850)),
+        );
+      if (
+        n === 6 &&
+        /ücretsiz|free|gratuit|gratis|مجانا|مجاني/iu.test(await p.locator('#atelier').innerText())
+      )
+        throw Error('Atölye seçimi');
       if (errors.length) throw Error(errors.join('\n'));
       await p.screenshot({ path: path.join(out, n + '.png') });
     }

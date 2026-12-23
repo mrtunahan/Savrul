@@ -1,19 +1,14 @@
 // Ekrandaki nesnelerin ve efektlerin tamamını oyunun kendi işlevleri üretir.
-window.storeTake = async (n) => {
+window.storeTake = async (n, device) => {
   if (n === 8) return 'menu';
   if (n === 7) {
     SavrulLeague.open();
     return 'league';
   }
   if (n === 6) {
-    openAtelierTab('weapons');
-    for (const item of ['rocket', 'grade:3', 'compare']) {
-      const b = document.querySelector('#atelier [data-choice="' + item + '"]');
-      if (!b) throw Error('Silah seçilemedi ' + item);
-      b.click();
-      await new Promise((done) => setTimeout(done, 200));
-    }
-    return $('upCompare').innerText;
+    openAtelierTab('character');
+    $('atelier').querySelector('[data-choice="abilities"]').click();
+    return 'abilities';
   }
   window.storeStill = true;
   let seed = n * 7117;
@@ -188,14 +183,10 @@ window.storeTake = async (n) => {
   }
   shake = flashA = 0;
   // Retina çözünürlükte, dokunmatik kontroller ve oyun kamerasıyla çiz.
-  const [x, y, z] = [
-    null,
-    [640, 373, 1.65],
-    [640, 399, 1.205],
-    [618, 379, 1.65],
-    [640, 333, 1.52],
-    [640, 321, 1.65],
-  ][n];
+  const [x, y, z] =
+    device === 'ipad'
+      ? [null, [640, 359, 1.61], [640, 386, 1.01], [602, 361, 1.78], [640, 351, 1.49], [640, 332, 1.56]][n]
+      : [null, [640, 373, 1.65], [640, 399, 1.205], [618, 379, 1.65], [640, 333, 1.52], [640, 321, 1.65]][n];
   Object.assign(cam, { x, y, z });
   applyCam();
   dpr = devicePixelRatio;
