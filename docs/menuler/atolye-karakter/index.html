@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../../../www/">
+<title>Savrul! · Karakter provası</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-content:center;background:#25172f;color:#fff3de;font:750 1.1rem 'Baloo 2',system-ui,sans-serif}
+  canvas{display:block;width:min(100vw,150vh,1500px);height:auto}
+  nav{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;padding:1em .2em}
+  button{font:inherit;padding:.35em .9em;background:#fff3de;color:#552819;border-radius:2rem;border:0;cursor:pointer}
+  button[aria-pressed=true]{background:#ffce40}button:focus-visible{outline:3px solid #66eacb;outline-offset:3px}
+  button:last-child{color:white;background:#932ade}
+</style>
+<canvas width="1600" height="900" aria-label="Atölye parçaları ve hareketleri"></canvas>
+<nav aria-label="Önizleme"></nav>
+<script src="workshop.js"></script>
+<script src="workshop-art.js"></script>
+<script src="clay-fx.js"></script>
+<script>
+'use strict';
+// Render examples directly with the game code. No purchases or character changes.
+const A = window.SavrulWorkshopArt, S = window.SavrulWorkshop;
+const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
+const menu = document.querySelector('nav');
+const cast = [
+  {body:'blue',hair:'flame',mouth:'grin',eyes:'round'},
+  {body:'red',hair:'curl',eyes:'wide',mouth:'smile'},
+  {body:'purple',ears:'bunny',eyes:'heart',mouth:'smile'},
+  {body:'green',hair:'spike',eyes:'star',mouth:'surprise'},
+  {body:'gold',hair:'tuft',ears:'round',eyes:'sleepy',mouth:'grin'}
+];
+const scenes = [
+  { title:'Saç ve yüz', parts:cast, labels:['Alev saç','Kıvırcık','Tavşan','Dik saç','Perçem'],
+    notes:['Dişli','Kocaman','Kalp','Yıldız','Uykulu'] },
+  { title:'Aksesuar', parts:[
+    {body:'red',mouth:'grin',accessory:'crown'},
+    {body:'cat',eyes:'wide',accessory:'wizard'},
+    {body:'puffin',accessory:'glasses'},
+    {body:'dino',accessory:'flower',eyes:'wide'},
+    {body:'purple',ears:'bunny',mouth:'smile',accessory:'halo'}
+  ], field:'accessory' },
+  { title:'Hareket', parts:cast.map((part,i)=>({...part,motion:['normal','bounce','wobble','slide','spring'][i]})), field:'motion' },
+  { title:'Sevinç dansı', parts:[
+    {body:'red',accessory:'crown',cheer:'yay'},
+    {body:'blue',mouth:'smile',hair:'curl',cheer:'wow'},
+    {body:'gold',accessory:'glasses',mouth:'grin',cheer:'ta'},
+    {body:'purple',eyes:'wide',accessory:'scarf',cheer:'slide'},
+    {body:'green',eyes:'star',cheer:'flip',hair:'tuft'}
+  ],field:'cheer'}
+];
+const palette=[['#c4e9ff','#6bb7ec'],['#ffddd4','#ff9c85'],['#f2e7ff','#bc99f3'],['#d4f8df','#81d6ae'],['#ffefc5','#fbc76a']];
+const board = new Image(), logo = new Image();
+board.src='assets/menu-board.webp';logo.src='assets/sc/lobby-word.webp';
+function text(s,x,y,size,color,max=1200){
+  g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';
+  g.font='800 '+size+'px "Baloo 2",sans-serif';g.fillText(s,x,y,max);
+}
+function rect(x,y,w,h,r,c){
+  g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();
+}
+function shadow(x,y,w,h){
+  g.save();g.translate(x,y);g.scale(w,h);
+  const gr=g.createRadialGradient(0,0,.12,0,0,1);
+  gr.addColorStop(0,'#42203462');gr.addColorStop(1,'#42203400');
+  g.fillStyle=gr;g.fillRect(-1,-1,2,2);g.restore();
+}
+function background(){
+  g.drawImage(board,0,0,1600,900);
+  for(let i=0;i<5;i++){
+    const x=232+284*i;
+    shadow(x,747,164,51);
+    rect(x-132,266,264,484,48,'#cc9250');
+    rect(x-132,256,264,484,48,'#fff9ed');
+    const grad=g.createLinearGradient(x,264,x,681);
+    grad.addColorStop(0,palette[i][0]);grad.addColorStop(1,palette[i][1]);
+    rect(x-124,264,248,360,42,grad);
+    g.save();g.beginPath();g.roundRect(x-124,264,248,360,42);g.clip();
+    g.fillStyle='#ffffff38';g.beginPath();g.ellipse(x,612,190,84,0,0,Math.PI*2);g.fill();g.restore();
+    g.fillStyle='#a762393f';g.beginPath();g.ellipse(x,583,105,21,0,0,Math.PI*2);g.fill();
+    A.clay(g,x,576,105,23,'#d99858',0,false);
+    A.clay(g,x,568,105,22,'#fff3d8',0,false);
+  }
+  g.drawImage(logo,695,772,210,58);
+}
+const base=document.createElement('canvas');base.width=1600;base.height=900;
+const duration=A.CHEER_LEN;
+function draw(t){
+  const step=Math.floor(t/duration+1e-8), n=step%scenes.length, u=Math.max(0,t-step*duration);
+  const scene=scenes[n];
+  g.drawImage(base,0,0);
+  text('Atölye',800,95,89,'#952912');text('Atölye',800,88,89,'#fff8dc');
+  text(scene.title,800,199,57,'#50220f');
+  for(const d of [-1,1]){
+    const side=800+d*248;
+    for(let j=0;j<3;j++) A.clay(g,side+d*(j===1?11:0),196+(j-1)*21,16,6.5,'#ffb51b',(j-1)*d*.68);
+  }
+  scene.parts.forEach((part,i)=>{
+    const s={...S.standard,...part}, x=232+284*i;
+    const walk=scene.field==='motion', dance=scene.field==='cheer';
+    const yaw=reduced.matches ? .18 : walk ? .44+.35*Math.sin(2.6*u) : dance ? .02 : .09+.47*Math.sin(2.62*u+i*.25);
+    const size=dance?169:walk?184:Math.min(221,271/A.headHeight(s));
+    const lift=dance?A.cheerPose(s.cheer,u).lift:walk&&!reduced.matches?A.stride(s.motion,u).lift:0;
+    shadow(x,567,94-lift,15-lift*.22);
+    A.paint(g,s,x,566,size,{time:u,walk,yaw,cheer:dance?s.cheer:null,cheerTime:u});
+    const title=scene.labels?.[i]||S.parts[scene.field].items.find(item=>item.id===s[scene.field]).name;
+    const [name,word]=title.split(' · '), note=word || scene.notes?.[i];
+    text(name,x,note?662:684,36,'#50220f',235);
+    if(note) text(note,x,703,31,'#8533b0',227);
+  });
+  return n;
+}
+let elapsed=0, anchor=0, current=-1, frame=0;
+const toggle=document.createElement('button');
+const buttons=scenes.map((scene,i)=>{
+  const b=document.createElement('button');b.textContent=scene.title;
+  b.onclick=()=>{elapsed=i*duration+(playing?0:.44);anchor=performance.now();render();};
+  menu.append(b);return b;
+});
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let playing=!reduced.matches;
+function render(){
+  cancelAnimationFrame(frame);
+  const t=elapsed+(playing?(performance.now()-anchor)/1000:0);
+  const n=draw(t);
+  if(n!==current){
+    current=n;
+    const scene=scenes[n];
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+    canvas.setAttribute('aria-label',scene.title+' · '+scene.parts.map((p,i)=>
+      scene.labels?.[i] || S.parts[scene.field].items.find(a=>a.id===p[scene.field]).name).join(', '));
+  }
+  const buttonText=playing?'Duraklat':'Oynat';
+  if(toggle.textContent!==buttonText)toggle.textContent=buttonText;
+  if(playing)frame=requestAnimationFrame(render);
+}
+toggle.onclick=()=>{
+  if(playing)elapsed+=(performance.now()-anchor)/1000;
+  anchor=performance.now();playing=!playing;render();
+};
+Promise.all([board.decode(),logo.decode(),A.ready,window.SavrulClay?.rest(),document.fonts.load('800 48px "Baloo 2"','ÇĞİŞAtölye')]).then(()=>{
+  background();base.getContext('2d').drawImage(canvas,0,0);
+  menu.append(toggle);anchor=performance.now();render();
+});
+</script>
+</html>
