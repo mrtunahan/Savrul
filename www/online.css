@@ -33,7 +33,7 @@
   width:100%; height:9cqh; padding:0 2em 0 .68em;
   border:none; border-radius:5cqh; color:#4b210f; background:var(--evgrain),#fffae9;
   font:800 clamp(16px,2.1cqw,4.5cqh)/1 var(--fd);
-  box-shadow:inset 0 .5cqh .6cqh #8a3d1959,0 .33cqh #fff8; user-select:text;
+  box-shadow:inset 0 .5cqh .6cqh #8a3d1959,0 .33cqh #fff8; -webkit-user-select:text; user-select:text;
 }
 #onChosen { font-size:clamp(11px,min(1.7cqw,3.6cqh),20px); line-height:1.1; text-align:center; }
 #onPick button { gap:.4cqw; }

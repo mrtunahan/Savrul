@@ -49,6 +49,13 @@ Sürüm 1.3, Build 7 (1.2 için en son Build 6 gönderildi):
 sed -i '' 's/MARKETING_VERSION = [^;]*/MARKETING_VERSION = 1.3/; s/CURRENT_PROJECT_VERSION = [^;]*/CURRENT_PROJECT_VERSION = 7/' ios/App/App.xcodeproj/project.pbxproj
 ```
 
+Önerilen: en düşük iOS sürümünü 16 yap. Menü ölçüleri (`cqh`) ve bazı çizimler iOS 16 ile geldi; iOS 15'te ekranlar
+bozuk görünür. iOS 15'teki oyuncular App Store'dan eski sürümü almaya devam eder.
+
+```bash
+sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [^;]*/IPHONEOS_DEPLOYMENT_TARGET = 16.0/' ios/App/App.xcodeproj/project.pbxproj
+```
+
 ```bash
 npx cap open ios
 ```

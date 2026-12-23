@@ -252,7 +252,7 @@ const BR=()=>clamp(Math.min(cw,ch)*.1,30,46)*[.82,1,1.2][cfg.btn];
 
 /* ---------- sound ---------- */
 let ac=null,mus=null;
-function audio(){if(!ac&&window.AudioContext)ac=new AudioContext();try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(cfg.music)musicStart()}
+function audio(){try{if(!ac&&window.AudioContext)ac=new AudioContext();ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(cfg.music)musicStart()}
 function snd(f1,f2,d,type,vol,preview=false){if(!ac||(!preview&&(!cfg.sfx||demo)))return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function cheer(id,preview=false){
  const words=workshopArt.CHEER_WORDS;
