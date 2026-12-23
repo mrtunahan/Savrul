@@ -132,6 +132,7 @@
 .clay-menu .opt .seg:has(> button:nth-child(4)) button { flex: 1 1 auto; }
 /* Dokunma alanı satır aralığının tamamıdır; tuş küçük görünse de parmağa yeter. */
 .clay-menu .opt .seg button::after { content: ""; position: absolute; inset: min(-14%,50% - 18px) -.28cqw; }
+.clay-menu .hats button::after { content: ""; position: absolute; inset: -14% -.18cqw min(-14%,50% - 22px); }
 .clay-menu .hats .none { position: relative; display: block; width: min(56%,4cqh); aspect-ratio: 1; margin: auto; border: max(2px,.5cqh) solid currentColor; border-radius: 50%; opacity: .72; }
 .clay-menu .hats .none::after { content: ""; position: absolute; left: -6%; right: -6%; top: calc(50% - max(1px,.25cqh)); height: max(2px,.5cqh); background: currentColor; transform: rotate(-45deg); }
 .clay-menu .hats .on .none { opacity: 1; }
@@ -438,6 +439,8 @@
     font-size: min(3.7cqw,3.15cqh);
   }
   #settingsGrid { grid-template: repeat(9,minmax(0,1fr)) / 1fr; grid-auto-rows: 5.2cqh; gap: 1.35cqh; }
+  /* Rehber açıkken uzun başlık ("Comment jouer ?") sağdaki düğmenin altına girmesin: düğme iki satıra iner. */
+  #set .clay-head #setGuide[aria-expanded=true] { max-width: 20cqw; padding-inline: 1.2cqw; font-size: 2.8cqw; line-height: 1.05; text-wrap: balance; }
   /* Cüzdan ile kurdele üst üste binmesin. */
   #atelier .clay-head h2 { transform: translateX(-7.5cqw); }
   .clay-icon, .custom-settings .clay-icon, .map-change i { width: min(9cqw,7cqh); }
