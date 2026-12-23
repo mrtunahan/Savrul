@@ -53,6 +53,6 @@ test('every portal stands on its platform, clear of edges, hazards and the start
 
 test('portals stay off in camp, training and rooms with an older version', () => {
   assert.match(game, /demo\|\|tut\|\|game\.kind==='camp'\|\|game\.kind==='online'&&!ON\?\.po/);
-  assert.match(game, /ON\.po=!ON\.legacy/);
+  assert.match(game, /ON\.hz=ON\.po=ON\.pl\.every/);
   assert.match(game, /ON\.po=!!g\.po/);
 });

@@ -45,7 +45,7 @@
 }
 .clay-body { inset: 19.7cqh var(--side) max(8.4cqh, var(--sab) + 1.5cqh); }
 .clay-menu :is(.clay-head button, .seg button, .hats button, .atelier-tabs button,
-    .clay-gold, :where(#mapPick, .clay-play, #guidePanel article), .clay-wallet output),
+    .clay-gold, :where(#mapPick, .clay-play, .guide-page article, .guide-tabs button, #fs, #langBtn), .clay-wallet output),
 .clay-menu .opt {
   background: var(--evgrain), var(--tint, var(--face));
   box-shadow: inset .16cqh .32cqh .45cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
@@ -158,27 +158,29 @@
   border-radius: 8cqh;
   font-size: min(2.6cqw,5cqh);
 }
-#guidePanel {
-  height: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2cqw;
-}
-#guidePanel article {
-  padding: 2cqh 2.5cqw;
-  font-size: min(2.12cqw,4cqh);
-  font-weight: 600;
-  line-height: 1.3;
-  overflow: auto;
-}
-#guidePanel h3 {
-  font: 800 1.55em/1 var(--fd);
-  display: flex;
-  align-items: center;
-  gap: .4em;
-  margin-bottom: 2cqh;
-}
-#guidePanel p { margin: 0 0 .6em; }
+#guidePanel { height: 100%; display: grid; grid-template-rows: 12.5cqh minmax(0,1fr); gap: 2.4cqh; }
+#guidePanel[hidden], #guidePanel .guide-page[hidden] { display: none; }
+#guidePanel .guide-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1cqw; }
+#guidePanel .guide-tabs button { --round: 6cqh; font-size: min(2.2cqw,4.5cqh); }
+#guidePanel .guide-tabs button.on { --tint: var(--plum); --edge: #581488; color: #fff9ee; text-shadow: 0 .26cqh .18cqh #43085b; }
+#guidePanel .guide-page { overflow: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.6cqh 1cqw; grid-auto-rows: max-content; align-content: start; padding: .2cqh .4cqw 2cqh; scrollbar-width: none; }
+#guidePanel .guide-page::-webkit-scrollbar { display: none; }
+#guidePanel .guide-page article { display: grid; grid-template-columns: 5.6cqw minmax(0,1fr); gap: .8cqw; align-items: start; padding: 1.7cqh 1cqw; --round: 3.4cqh; font-size: min(1.62cqw,3.3cqh); font-weight: 600; line-height: 1.22; }
+#guidePanel .guide-page article > img { width: 100%; filter: drop-shadow(0 .4cqh .3cqh #5a240a40); }
+#guidePanel .guide-page h3 { font: 800 1.24em/1.05 var(--fd); margin: 0 0 .25em; }
+#guidePanel .guide-page p { margin: 0; }
+#guidePanel .guide-maps .guide-lead { display: block; grid-column: 1/-1; font-size: min(1.75cqw,3.5cqh); font-weight: 700; padding: 0 .4cqw; }
+#guidePanel .guide-keys { grid-template-columns: 1fr 1fr; }
+#guidePanel .guide-keys article { grid-template-columns: 1fr; font-size: min(1.85cqw,3.7cqh); }
+#guidePanel .guide-maps article { grid-template-columns: 1fr; gap: .7cqh; }
+#guidePanel .guide-maps .guide-map { display: grid; grid-template-columns: 6.4cqw minmax(0,1fr); gap: .8cqw; align-items: center; }
+#guidePanel .guide-maps .guide-map .evscene { position: relative; display: block; aspect-ratio: 16/10; border-radius: 1.6cqh; overflow: hidden; }
+#guidePanel .guide-maps h3 { margin: 0; }
+#guidePanel .guide-maps p { display: grid; grid-template-columns: 4.2cqw minmax(0,1fr); gap: .7cqw; align-items: center; }
+#guidePanel .guide-maps p img { width: 100%; }
+#guidePanel .guide-maps p span { display: grid; line-height: 1.14; }
+#guidePanel .guide-maps p small { font-size: .8em; color: #a4521a; font-weight: 700; }
+#guidePanel .guide-maps p em { font-style: normal; font-size: .88em; opacity: .85; }
 
 /* Özel maç */
 .custom-grid {
@@ -216,6 +218,14 @@
 }
 #mapScene { clip-path: inset(1.6% round 3.8cqh); }
 .map-name { display: grid; place-content: center; font-size: min(3cqw,5.3cqh); line-height: 1.08; }
+.map-plus { position: absolute; z-index: 1; top: 2.6cqh; left: 1.7cqw; right: 1.7cqw; display: flex; justify-content: space-between; gap: .6cqw; pointer-events: none; }
+.map-plus[hidden] { display: none; }
+.map-plus.off { opacity: .55; filter: saturate(.3); }
+.map-plus-i { display: flex; align-items: center; gap: .4cqw; min-width: 0; padding: .5cqh .9cqw .5cqh .4cqw; border-radius: 2.6cqh; background: #fff6e2ee; box-shadow: 0 .5cqh 0 #c98a4a; font-size: min(1.42cqw,2.9cqh); line-height: 1.02; text-align: left; }
+.map-plus-i img { width: 1.9em; height: 1.9em; object-fit: contain; flex: none; }
+.map-plus-i > span { display: grid; min-width: 0; }
+.map-plus-i small { font-size: .78em; font-weight: 700; color: #a4521a; }
+.map-plus-i b { font-weight: 800; }
 .map-name small { font-size: .58em; color: #865330; }
 .map-name .map-ev { font-style: normal; font-size: .48em; color: #8b46d8; }
 /* Çevrilmiş harita adları daha uzun olabilir; yazı küçülür ki alttaki düğmeyle çakışmasın. */
@@ -423,8 +433,15 @@
   .clay-menu :is(.opt .seg button, .hats button) { font-size: min(3.55cqw,3.1cqh); }
   .clay-menu :is(.opt .seg, .hats) { gap: 1cqw; }
   #editLay { width: 82%; font-size: 4.1cqw; }
-  #guidePanel { grid-template-columns: 1fr; }
-  #guidePanel article { font-size: min(4cqw,3.1cqh); padding: 3cqw; }
+  #guidePanel { grid-template-rows: 6.5cqh minmax(0,1fr); }
+  #guidePanel .guide-tabs button { font-size: 3.5cqw; }
+  #guidePanel .guide-page, #guidePanel .guide-keys { grid-template-columns: 1fr; gap: 2.4cqw; }
+  #guidePanel .guide-page article { grid-template-columns: 14cqw minmax(0,1fr); gap: 2.4cqw; padding: 2.6cqw; font-size: 3.7cqw; }
+  #guidePanel .guide-keys article, #guidePanel .guide-maps article { grid-template-columns: 1fr; font-size: 3.7cqw; }
+  #guidePanel .guide-maps .guide-lead { font-size: 3.8cqw; }
+  #guidePanel .guide-maps .guide-map { grid-template-columns: 18cqw minmax(0,1fr); gap: 2.4cqw; }
+  #guidePanel .guide-maps p { grid-template-columns: 11cqw minmax(0,1fr); gap: 2.4cqw; }
+  .map-plus-i { font-size: 2.9cqw; }
   .custom-grid { grid-template: minmax(0, 1.6fr) minmax(0, 1fr) / 1fr; gap: 2cqh; }
   .custom-settings [data-key=mode] button { font-size: min(4cqw,3cqh); }
   .hat-row .lbl { font-size: 3.3cqw; }
@@ -451,14 +468,17 @@
   justify-content: center;
   gap: 1.3cqw;
 }
-.screen-options #fs { border-radius: 8cqh; width: 35%; font-size: min(2.6cqw,5cqh); }
+#settingsGrid > #fs { font-size: min(2.3cqw,4.6cqh); font-weight: 800; --round: 6cqh; display: flex; align-items: center; justify-content: center; gap: .5em; --tint: linear-gradient(#bfe6ff,#8fc9f2); --edge: #4f8fc0; }
+#settingsGrid > #fs[hidden] { display: none; }
+#fs .clay-icon { width: min(4.4cqw,8.6cqh); }
 .screen-options #langBtn {
   display: flex; align-items: center; justify-content: center; gap: .4em;
-  border-radius: 8cqh; width: 30%; padding: 0 1em; font-size: min(2.6cqw,5cqh);
+  --round: 8cqh; font-weight: 800; flex: 1; padding: 0 1em; font-size: min(2.6cqw,5cqh); --tint: linear-gradient(#d6f5c8,#a8e08e); --edge: #5fa04a;
 }
+.screen-options #editLay { flex: 1.35; width: auto; }
 .screen-options #langBtn img { height: 1.7em; width: auto; }
 @media (max-aspect-ratio: 11/10) {
-  .screen-options #fs { font-size: 3.8cqw; padding: 0; }
+  #settingsGrid > #fs { font-size: 3.8cqw; }
   .screen-options #langBtn { font-size: 3.8cqw; }
 }
 

@@ -369,6 +369,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    <div class="custom-map">
     <button id="mapPick" aria-controls="map-options" aria-expanded="false">
      <i id="mapScene" class="evscene"></i>
+     <span id="mapPlus" class="map-plus" hidden></span>
      <span class="map-name" id="mapName"></span>
      <span class="map-change"><i class="clay-icon island"></i>Harita Seç</span>
     </button>
@@ -588,40 +589,44 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
     <div class="opt"><div class="lbl"><i class="clay-icon battery"></i>Pil tasarrufu</div><div class="seg" role="group" aria-label="Pil tasarrufu" data-key="saver" data-num><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
     <div class="opt"><div class="lbl"><i class="clay-icon clock"></i>Anonim istatistik</div><div class="seg" role="group" aria-label="Anonim istatistik" data-key="stats" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
     <div class="opt" id="optNotif" hidden><div class="lbl"><i class="clay-icon phone"></i>Hediye hatırlatma</div><div class="seg" role="group" aria-label="Günlük hediye hatırlatma bildirimi" data-key="notif" data-num><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+    <button id="fs" type="button"><i class="clay-icon gamepad" aria-hidden="true"></i>Tam ekran</button>
     <div class="screen-options">
      <button id="editLay" class="clay-gold"><i class="clay-icon stick"></i>Tuşları yerleştir</button>
-     <button id="fs" type="button">Tam ekran</button>
      <button id="langBtn" type="button" aria-haspopup="dialog" aria-controls="langPick"><img src="assets/ev/globe.webp" alt=""><span id="langName" translate="no">Türkçe</span></button>
     </div>
    </div>
    <div id="guidePanel" hidden>
-    <article>
-     <h3><i class="clay-icon stick"></i>Dokunmatik</h3>
-     <p>Hareket etmek için kolu sürükle. Havada bir kez daha zıplayabilirsin.</p>
-     <p>Mavi tuşla kalkan aç. Yön verirken aynı tuşla yerde veya havada atıl. Beyaz halka dolunca yeniden kullanabilirsin.</p>
-     <p><b>Kenara tutun:</b> Düşerken bir platformun kenarına yaklaşırsan ona yapışırsın. Sarı okla yukarı fırla, kolu platforma doğru iterek tırman, aşağı çekerek bırak.</p>
-     <p><b>Alt platforma in:</b> Kolu dümdüz aşağı çek ve kısa bir an tut. Altında platform yoksa inmezsin.</p>
-     <p><b>Hızlı in:</b> Havada kolu aşağı çek.</p>
-     <p><b>Yere çak:</b> Havada kolu aşağı çekerken kırmızı tuşa bas. Altındaki rakibi aşağı gömersin, yere inince çevreni sarsarsın.</p>
-     <p><b>Kusursuz kalkan:</b> Vuruş gelmeden hemen önce kalkan açarsan yakındaki rakip sersemler ve kalkanın hemen dolar.</p>
-     <p><b>Boş silah:</b> Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.</p>
-     <p><b>Hamur yumruğu:</b> Tabanca elindeyken kırmızı tuşu basılı tut, yumruğun şişsin. Bırakınca güçlü bir yumruk atarsın; çok hasar almış rakibi bitirir. Kısa basış normal atış yapar.</p>
-     <p><b>Çarpışma:</b> İki yumruk aynı anda gelirse ikiniz de geri sekersiniz.</p>
-     <p><b>Kovala:</b> Rakibe vurduktan hemen sonra mavi tuşa bas, ona doğru atıl.</p>
-     <p><b>Seri koruması:</b> Aynı rakibe art arda vurdukça sersemletme süresi kısalır.</p>
-     <p><b>Duruş:</b> Özel maçta seçilir. Güç daha sert vurur ama biraz yavaştır. Hız daha hızlı koşup zıplar ama daha hafif vurur. Savunma daha az savrulur ama daha hafif vurur.</p>
-     <p><b>Portal:</b> Bazı haritalarda iki mor halka durur. Birinden girersen diğerinden çıkarsın.</p>
-     <p><b>Yeni sandıklar:</b> Zıplayan bomba sekerek ilerler ve patlar. Hamur gülle ağırdır, rakibi çok uzağa savurur. Hamur yardımcısı bir süre uçup rakibine dalar.</p>
-    </article>
-    <article>
-     <h3><i class="clay-icon gamepad"></i>Klavye</h3>
-     <p><b>Kırmızı</b> A ve D ile yürü, W ile zıpla, S ile in. Boşluk ile ateş et, E ile hamle yap.</p>
-     <p><b>Mavi</b> Ok tuşlarıyla hareket et, Enter ile ateş et, sağ Shift ile hamle yap.</p>
-     <p>Kenara tutunduğunda W ile fırla, platforma doğru yönle tırman, S ile bırak.</p>
-     <p>Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.</p>
-     <p>Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.</p>
-     <p>Esc ile duraklat. <b>Hamur desteği:</b> Canı az olanın kartında sarı +1 çıkar; daha az savrulur.</p>
-    </article>
+    <div class="guide-tabs" role="group" aria-label="Rehber bölümleri">
+     <button type="button" data-guide="move" class="on" aria-pressed="true">Hareket</button><button type="button" data-guide="fight" aria-pressed="false">Dövüş</button><button type="button" data-guide="maps" aria-pressed="false">Haritalar</button><button type="button" data-guide="keys" aria-pressed="false">Klavye</button>
+    </div>
+    <div class="guide-page" data-page="move">
+     <article><img src="assets/haz/r_kol.webp" alt=""><div><h3>Hareket</h3><p>Hareket etmek için kolu sürükle. Havada bir kez daha zıplayabilirsin.</p></div></article>
+     <article><img src="assets/haz/r_kalkan.webp" alt=""><div><h3>Kalkan ve atılma</h3><p>Mavi tuşla kalkan aç. Yön verirken aynı tuşla yerde veya havada atıl. Beyaz halka dolunca yeniden kullanabilirsin.</p></div></article>
+     <article><img src="assets/haz/r_kenar.webp" alt=""><div><h3>Kenara tutun</h3><p>Düşerken bir platformun kenarına yaklaşırsan ona yapışırsın. Sarı okla yukarı fırla, kolu platforma doğru iterek tırman, aşağı çekerek bırak.</p></div></article>
+     <article><img src="assets/haz/r_in.webp" alt=""><div><h3>Alt platforma in</h3><p>Kolu dümdüz aşağı çek ve kısa bir an tut. Altında platform yoksa inmezsin.</p></div></article>
+     <article><img src="assets/haz/k_motion.webp" alt=""><div><h3>Hızlı in</h3><p>Havada kolu aşağı çek.</p></div></article>
+     <article><img src="assets/haz/r_portal.webp" alt=""><div><h3>Portal</h3><p>Bazı haritalarda iki mor halka durur. Birinden girersen diğerinden çıkarsın.</p></div></article>
+    </div>
+    <div class="guide-page" data-page="fight" hidden>
+     <article><img src="assets/haz/r_yumruk.webp" alt=""><div><h3>Hamur yumruğu</h3><p>Tabanca elindeyken kırmızı tuşu basılı tut, yumruğun şişsin. Bırakınca güçlü bir yumruk atarsın; çok hasar almış rakibi bitirir. Kısa basış normal atış yapar.</p></div></article>
+     <article><img src="assets/haz/r_cak.webp" alt=""><div><h3>Yere çak</h3><p>Havada kolu aşağı çekerken kırmızı tuşa bas. Altındaki rakibi aşağı gömersin, yere inince çevreni sarsarsın.</p></div></article>
+     <article><img src="assets/haz/r_kalkan.webp" alt=""><div><h3>Kusursuz kalkan</h3><p>Vuruş gelmeden hemen önce kalkan açarsan yakındaki rakip sersemler ve kalkanın hemen dolar.</p></div></article>
+     <article><img src="assets/haz/r_kovala.webp" alt=""><div><h3>Kovala</h3><p>Rakibe vurduktan hemen sonra mavi tuşa bas, ona doğru atıl.</p></div></article>
+     <article><img src="assets/haz/r_firlat.webp" alt=""><div><h3>Boş silah</h3><p>Mermi bitince kırmızı tuş silahı rakibe fırlatır ve onu sersemletir.</p></div></article>
+     <article><img src="assets/haz/r_carpisma.webp" alt=""><div><h3>Çarpışma</h3><p>İki yumruk aynı anda gelirse ikiniz de geri sekersiniz.</p></div></article>
+     <article><img src="assets/haz/r_seri.webp" alt=""><div><h3>Seri koruması</h3><p>Aynı rakibe art arda vurdukça sersemletme süresi kısalır.</p></div></article>
+     <article><img src="assets/haz/r_durus.webp" alt=""><div><h3>Duruş</h3><p>Özel maçta seçilir. Güç daha sert vurur ama biraz yavaştır. Hız daha hızlı koşup zıplar ama daha hafif vurur. Savunma daha az savrulur ama daha hafif vurur.</p></div></article>
+     <article><img src="assets/haz/ozel_sandik.webp" alt=""><div><h3>Yeni sandıklar</h3><p>Zıplayan bomba sekerek ilerler ve patlar. Hamur gülle ağırdır, rakibi çok uzağa savurur. Hamur yardımcısı bir süre uçup rakibine dalar.</p></div></article>
+    </div>
+    <div class="guide-page guide-maps" data-page="maps" hidden></div>
+    <div class="guide-page guide-keys" data-page="keys" hidden>
+     <article><div><p><b>Kırmızı</b> A ve D ile yürü, W ile zıpla, S ile in. Boşluk ile ateş et, E ile hamle yap.</p></div></article>
+     <article><div><p><b>Mavi</b> Ok tuşlarıyla hareket et, Enter ile ateş et, sağ Shift ile hamle yap.</p></div></article>
+     <article><div><p>Kenara tutunduğunda W ile fırla, platforma doğru yönle tırman, S ile bırak.</p></div></article>
+     <article><div><p>Havada S ile hızlı in, S basılıyken Boşluk ile yere çak.</p></div></article>
+     <article><div><p>Tabancayla Boşluğu basılı tut: hamur yumruğu. Vurduktan sonra E: kovala.</p></div></article>
+     <article><div><p>Esc ile duraklat. <b>Hamur desteği:</b> Canı az olanın kartında sarı +1 çıkar; daha az savrulur.</p></div></article>
+    </div>
    </div>
   </div>
  </div>
@@ -767,6 +772,8 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <script src="party-toys.js"></script>
 <script src="achievements.js"></script>
 <script src="arena-props.js"></script>
+<script src="hazards.js"></script>
+<script src="map-items.js"></script>
 <script src="gif-encoder.js"></script>
 <script src="look-atlas.js"></script>
 <script src="look.js"></script>
