@@ -294,17 +294,25 @@ function boostSummary(p){if(!p)return null;const a=workshop.abilities,out=[];
  let w=0;for(const n of Object.keys(WP)){const lo=p.loadout?.[n];if(lo&&(lo.damage||lo.duration||lo.perk))w++}
  if(w)out.push(w+' silah güçlü');return out.length?out.join(' · '):null}
 const two=()=>game.kind!=='camp'&&game.kind!=='tut'&&game.kind!=='demo'&&game.kind!=='online'&&game.kind!=='train'&&game.kind!=='league'&&cfg.mode==='2p';
+// Her haritanın kendi süsleri (art/haz/sus.py)
+const PROPS={bg_sunset:['wood_0','wood_1','wood_2','wood_3','wood_4','wood_5'],bg_lake:['stone_0','stone_1','stone_2','stone_3','stone_4','stone_5'],
+ bg_night:['cloud_0','cloud_1','cloud_2','cloud_3','cloud_4','cloud_5'],bg_meadow:['wood_0','wood_1','wood_5','stone_2','stone_0'],bg_istanbul:['wood_3','wood_4','cloud_5'],
+ bg_cappadocia:['stone_1','wood_2','wood_4','wood_0'],bg_kyoto:['stone_3','stone_1','stone_2'],bg_paris:['wood_3','stone_2','cloud_5'],bg_venice:['wood_3','cloud_5','stone_2'],
+ bg_rio:['wood_0','wood_3','stone_5','cloud_5'],bg_cairo:['stone_1','wood_2','wood_4','cloud_3'],bg_newyork:['wood_2','wood_4','cloud_5','wood_3'],
+ bg_iceland:['cloud_4','stone_1','wood_4'],bg_singapore:['stone_0','stone_2','cloud_5','cloud_3'],bg_pamukkale:['stone_2','stone_0','cloud_5']};
+// Esneyen bitkiler, zıplayan hayvanlar
+const SOFT=new Set(['wood_0','wood_5','stone_0','stone_2','stone_4','wood_4'].map(n=>'deco_'+n)),HOP=new Set(['deco_stone_5','deco_cloud_5']);
 function buildMap(i){map=MAPS[i];plats=map.p.map(([x,y,w,mx=0,my=0,sp=0],index)=>
  terrain.prepare({x0:x,y0:y,x,y,w,mx,my,sp,dx:0,dy:0,deco:[]},map.bg,index));
  let sd=i*977+13;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
- const props={bg_sunset:'wood',bg_lake:'stone',bg_night:'cloud',bg_meadow:'wood',bg_rio:'wood'};
- const theme=props[map.bg];
- if(theme)plats.forEach(pl=>{
-  const n=pl.w>420?2:1;
+ const kinds=PROPS[map.bg];
+ plats.forEach((pl,at)=>{
+  // Süs; tuzağın, portalın ve ortadaki doğuş yerinin üstüne gelmez.
+  const busy=[...(map.tr||[]).filter(t=>t.pl===at).map(t=>t.o),...(map.po||[]).flat().filter(e=>e[0]===at).map(e=>e[1])];
+  const n=pl.w>420?3:1,seg=(pl.w-60)/n;
   for(let k=0;k<n;k++){
-   if(r()<.36)continue;
-   const seg=(pl.w-60)/n;
-   pl.deco.push({theme,o:30+seg*k+r()*seg*.75,k:r()*6|0,f:r()<.5?-1:1,ph:r()*6});
+   const skip=r()<.24,o=30+seg*k+r()*seg*.75,name='deco_'+kinds[r()*kinds.length|0],f=r()<.5?-1:1,ph=r()*6;
+   if(!skip&&!busy.some(b=>Math.abs(b-o)<62)&&pl.material!=='pool')pl.deco.push({name,o,f,ph});
   }
  });
  traps=map.tr||[];SavrulHazards.prepare(map.bg);SavrulHazards.pic(LOOT.BY_MAP[map.bg]);SavrulHazards.pic('ozel_sandik');
@@ -1414,7 +1422,7 @@ function update(dt){
     if(p.slam>0&&!(p.slamW>0))slamLand(p,floor);
     if(!wasG&&lv>300){
      p.sq=-Math.min(.32,lv/2800);
-     surfaceBurst(floor,p.x,p.y,lv);
+     surfaceBurst(floor,p.x,p.y,lv);platPress(floor,lv);
      if(lv>1000)ring(p.x,p.y,65,terrain.effect(floor).color,.25,4);
     }
    }
@@ -1856,7 +1864,7 @@ function drawFalls(players,exits){
  if(ay+(scenes.edge-60)*as<ch+shake)scenes.boundary(ctx,scene,RM?0:T,left-120,right+120,sceneImg);
  for(const f of exits){
   const age=f.age-f.delay;
-  if(age>=0&&age<.86)scenes.impact(ctx,scene,clamp(f.x,left+44,right-44),RM?.24:age,FX());
+  if(age>=0&&age<.86)scenes.impact(ctx,scene,clamp(f.x,left+44,right-44),RM?.24:age,FX(),sceneImg);
  }
 }
 // Kademeli merminin parıltısı: her mermi için her karede geçiş kurmak yerine hazır resim basılır.
@@ -1868,6 +1876,21 @@ function shotGlow(lv){
  const gr=g.createRadialGradient(R,R,2,R,R,R);gr.addColorStop(0,LVC[lv]+'aa');gr.addColorStop(1,LVC[lv]+'00');
  g.fillStyle=gr;g.beginPath();g.arc(R,R,R,0,7);g.fill();
  return GLOWS[lv]=c;
+}
+// Hamur platform inişte hafifçe esner. Yalnız çizimdir; çarpışma yüzeyi yerinde kalır.
+function platPress(pl,v){pl.hitT=T;pl.hitA=Math.min(8,v/130)*clamp(330/pl.w,.3,1)}
+const platDip=pl=>{const t=T-(pl.hitT||-9);return t<0||t>.55||!FX()?0:pl.hitA*Math.exp(-t*7)*Math.sin(t*21)};
+function drawProp(pl,d,PP){
+ if(!ok(d.name))return;
+ const im=IMG[d.name],h=d.name.startsWith('deco_cloud')?34:40,w=h*im.naturalWidth/im.naturalHeight,x=pl.x+d.o;
+ let y=terrain.height(pl,x)+2+platDip(pl),lean=0,near=0;
+ if(FX()){
+  const soft=SOFT.has(d.name);if(soft)lean=Math.sin(T*1.7+d.ph)*.07;
+  for(const p of PP){const dx=x-p.x,u=1-Math.abs(dx)/44;if(p.dead||u<=0||Math.abs(p.y-y)>36)continue;near=Math.max(near,u);lean+=(dx<0?-1:1)*u*(soft?.75:.16)}
+  if(HOP.has(d.name))y-=near?Math.abs(Math.sin(T*9+d.ph))*13*near:Math.max(0,Math.sin(T*1.5+d.ph)-.86)*46;
+  else if(d.name==='deco_cloud_0'||d.name==='deco_cloud_3')y+=Math.sin(T*2.4+d.ph)*2-2;
+ }
+ ctx.save();ctx.translate(x,y);ctx.transform(d.f,0,-clamp(lean,-.9,.9),1-near*(SOFT.has(d.name)?.16:0),0,0);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
 }
 function drawWorld(PP,BB,OO,CC,exits=falls,E=evNow()){
  ctx.save();ctx.translate(ax+(Math.random()-.5)*shake,ay+(Math.random()-.5)*shake);ctx.scale(as,as);
@@ -1886,11 +1909,10 @@ function drawWorld(PP,BB,OO,CC,exits=falls,E=evNow()){
  for(const q of stars)if(q.shoot){ctx.globalAlpha=clamp(q.l*2,0,1);const g=ctx.createLinearGradient(q.x,q.y,q.x-q.vx*.18,q.y-q.vy*.18);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-q.vx*.18,q.y-q.vy*.18);ctx.stroke();ctx.globalAlpha=1}
  drawEvent(E,false);
  scenes.supports(ctx,map.bg,plats.filter(pl=>!pl.ev),sceneImg,workshopArt.rope,clayRes());
- for(const pl of plats)if(!pl.ev)drawPlat(pl);
- for(const pl of plats)for(const d of pl.deco){const nm=`deco_${d.theme}_${d.k}`;if(!ok(nm))continue;const im=IMG[nm],h=d.theme==='cloud'&&d.k!==5?26:34,w=h*im.naturalWidth/im.naturalHeight,bob=(d.k===5||(map.pl==='cloud'&&d.k===3))&&!RM?Math.sin(T*3+d.ph)*2:0;
-  ctx.save();ctx.translate(pl.x+d.o,terrain.height(pl,pl.x+d.o)+bob);ctx.scale(d.f,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+ for(const pl of plats)if(!pl.ev){const dip=platDip(pl);if(dip){ctx.translate(0,dip);drawPlat(pl);ctx.translate(0,-dip)}else drawPlat(pl)}
+ for(const pl of plats)for(const d of pl.deco)drawProp(pl,d,PP);
  drawEvent(E,true);
- if(lookOn()&&map.bg==='bg_meadow'&&FX()){LOOK.cast(ctx,plats,terrain.height);if(QL<2)LOOK.grass(ctx,plats,terrain.height,PP,T)}
+ if(lookOn()&&FX()){LOOK.cast(ctx,plats,terrain.height);if(QL<2&&map.bg==='bg_meadow')LOOK.grass(ctx,plats,terrain.height,PP,T)}
  drawTraps();drawHaz();
  for(const c of CC){
   const tt=RM?0:c.t||0;
@@ -1941,7 +1963,7 @@ function drawWorld(PP,BB,OO,CC,exits=falls,E=evNow()){
   else{ctx.fillStyle=PC[b.o];ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill()}ctx.restore()}
  if(state!=='replay'&&!demo){drawHill();drawCoins();drawTeamMarks()}
  drawPortals();
- drawSun();for(const p of PP){const x=p.x,y=p.y;p.x+=p.ox||0;p.y+=p.oy||0;drawPlayer(p);p.x=x;p.y=y}
+ drawSun();for(const p of PP){const x=p.x,y=p.y;p.x+=p.ox||0;p.y+=(p.oy||0)+(p.ground?.hitT?platDip(p.ground):0);drawPlayer(p);p.x=x;p.y=y}
  for(const p of PP){drawShield(p);drawBuffs(p)}
  drawBolts();
  if(state==='play'&&!demo)for(const h of P)if(h.human&&!h.remote){const q=throwTarget(h);if(q)drawThrowHint(q)}
@@ -3559,7 +3581,7 @@ function predictMe(L,dt,now){const p=P[ON.me],Q=L.s.P[ON.me];if(!p||!Array.isArr
   r.vy=Math.min(r.vy+G*(1-.45*evOf(ev,'float'))*dt,1500);if(o.down&&!r.ground&&r.vy>FF.min)r.vy=Math.max(r.vy,FF.v);{const sk=evOf(ev,'storm');if(sk)r.x+=ev.dir*(r.ground?58:150)*sk*(RM?1:.7+.3*Math.sin(game.clock*2.4))*dt}
   const px=r.x,py=r.y,wasG=r.ground;r.x+=r.vx*dt;r.y+=r.vy*dt;r.ground=null;
   hazMove(r,dt);const lvR=r.vy;
-  if(r.vy>=0){const fl=wasG&&terrain.contains(wasG,r.x,8)?wasG:terrain.landing(floorsFor(r),px,py,r.x,r.y,8);if(fl){if(!wasG&&o.down&&lvR>FF.v*.9)r.downLock=true;r.y=terrain.height(fl,r.x);r.vy=0;r.ground=fl;r.jumps=maxJumps(p)}}
+  if(r.vy>=0){const fl=wasG&&terrain.contains(wasG,r.x,8)?wasG:terrain.landing(floorsFor(r),px,py,r.x,r.y,8);if(fl){if(!wasG&&o.down&&lvR>FF.v*.9)r.downLock=true;r.y=terrain.height(fl,r.x);if(!wasG&&lvR>300)platPress(fl,lvR);r.vy=0;r.ground=fl;r.jumps=maxJumps(p)}}
   if(r.ground&&Math.abs(r.vx)>30)r.walk+=dt*Math.abs(r.vx)/30;
   r.h.push({t:now,x:r.x,y:r.y});while(r.h.length>PRED.hist)r.h.shift();
  }

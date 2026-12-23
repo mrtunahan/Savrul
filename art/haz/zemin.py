@@ -275,6 +275,27 @@ def s_buz():
     def sh(x,h,l,c,y):cone((x,y,-.6+h/2),.3,.04,h,M(c,rough=.25,coat=.6),rot=(0,l,.4),seg=5)
     tile([(sh,-2.56+5.12*i/11,(random.uniform(.55,1.0),random.uniform(-.35,.35),('#ffffff','#dcdcdc','#eeeeee')[i%3],random.uniform(-.3,.3))) for i in range(11)])
     tile([(lambda x,r:ball((x,-.4,-.84),r,M('#ffffff'),scale=(1.4,.8,.5),seg=24),-2.56+5.12*(i+.5)/7,(.42,)) for i in range(7)])
+# ---- düşme sıçramaları (renksiz; oyun haritanın rengine boyar) ----
+def fan(n,spread,f):
+    random.seed(n)
+    for i in range(n):
+        a=(-spread+2*spread*i/(n-1))*pi/180;f(i,a,1-.32*abs(i-(n-1)/2)/((n-1)/2)*random.uniform(.8,1.25))
+@strip(300,w=480,cz=1.2)
+def d_sicrat():
+    def dil(i,a,k):
+        L=(1.75 if i%2==0 else 1.2)*k;pts=[(sin(a)*L*t*(1+.25*t),L*t-.28*L*t*t*abs(sin(a))) for t in (0,.14,.28,.42,.56,.7,.84,1)]
+        melt([blob(.25*sin(a)*2+x,z,.33*(1-j/7)+.085,1,1,-.2*(i%2)) for j,(x,z) in enumerate(pts)]+[blob(.5*sin(a)+pts[-1][0],pts[-1][1]+.02,.155,1,1.1,-.2*(i%2))],M(('#ffffff','#dcdcdc')[i%2],rough=.35,coat=.5),vox=.05,disp=.02)
+        ball((.5*sin(a)+pts[-1][0]*1.12+.06*sin(a),-.2,pts[-1][1]+.34+.12*(i%3)),.1-.02*(i%2),M('#ffffff',rough=.35),seg=20)
+    fan(7,62,dil)
+    for i in range(9):ball((-1.25+2.5*i/8,-.55,-.02+.05*(i%2)),.27,M(('#f4f4f4','#d8d8d8')[i%2],rough=.35),scale=(1.2,.8,.62),seg=28)
+@strip(300,w=400,cz=1.2)
+def d_toz():
+    fan(6,72,lambda i,a,k:melt([blob(sin(a)*1.15*k,cos(a)*1.05*k+.1,.42+.06*(i%2),1,1,-.2*(i%2)),blob(sin(a)*.75*k-.15,cos(a)*.62*k+.1,.4,1,1,-.2*(i%2)),blob(sin(a)*1.4*k+.12,cos(a)*1.25*k+.32,.22,1,1,-.3*(i%2))],M(('#ffffff','#dedede')[i%2]),vox=.06,disp=.03))
+    for i in range(6):ball((-1.35+2.7*i/5,-.6,.05),.36,M(('#f6f6f6','#e0e0e0')[i%2]),scale=(1.15,.8,.75),seg=28)
+@strip(300,w=400,cz=1.2)
+def d_kirik():
+    fan(9,66,lambda i,a,k:cone((sin(a)*(.35+.6*(1.5 if i%2==0 else 1)*k),-.25*(i%2),cos(a)*(.35+.6*(1.5 if i%2==0 else 1)*k)-.1),.24,.03,(1.7 if i%2==0 else 1.15)*k,M(('#ffffff','#d6d6d6')[i%2],rough=.22,coat=.6),rot=(0,a,.4*i),seg=5))
+    for i in range(7):ball((-1.2+2.4*i/6,-.6,0),.3,M('#ffffff'),scale=(1.2,.8,.6),seg=24)
 if __name__=='__main__':
     import time
     for n in ARG or list(S):

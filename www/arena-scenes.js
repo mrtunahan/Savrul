@@ -39,7 +39,7 @@ const SavrulScenes = (() => {
     g.fill();
   }
   /* Destekler ve alt sınır hamur parçalardan (art/haz/zemin.py) bir kez çizilir, sonra tek resim olarak basılır. */
-  const pieces = ['d_kiris','d_ayak_p','d_ayak_v','d_kule','d_kaya','d_cephe_k','d_cephe_n','d_cephe_s','d_basamak','s_su','s_ot','s_puf','s_kum','s_buz'];
+  const pieces = ['d_kiris','d_ayak_p','d_ayak_v','d_kule','d_kaya','d_cephe_k','d_cephe_n','d_cephe_s','d_basamak','d_sicrat','d_toz','d_kirik','s_su','s_ot','s_puf','s_kum','s_buz'];
   const needs = { bg_istanbul:'d_kule', bg_sunset:'d_kiris', bg_paris:'d_ayak_p', bg_venice:'d_ayak_v', bg_kyoto:'d_cephe_k', bg_newyork:'d_cephe_n',
     bg_singapore:'d_cephe_s', bg_pamukkale:'d_basamak', bg_lake:'d_kaya', bg_rio:'d_kaya', bg_cappadocia:'d_kaya', bg_cairo:'d_kaya', bg_iceland:'d_kaya' };
   const rockColor = { bg_lake:'#8fa79a', bg_rio:'#d99a5c', bg_cappadocia:'#e08a5c', bg_cairo:'#eeb05c', bg_iceland:'#8ecdf4' };
@@ -242,7 +242,19 @@ const SavrulScenes = (() => {
     }
   }
 
-  function impact(g,scene,x,age,detail) {
+  // Düşenin arkasından sıçrayan hamur: yükselir, yayılır, geri çöker.
+  const bursts = new Map();
+  const burstOf = kind => kind==='water'?'d_sicrat':kind==='ice'?'d_kirik':'d_toz';
+  function burstImage(scene, image) {
+    let c=bursts.get(scene.bg);
+    if(!c||c.of!==image){
+      const light=scene.kind==='water'?'#ffffff':scene.kind==='cloud'?'#efe6ff':scene.accent;
+      c=tinted(image,(g,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,light);s.addColorStop(.35,scene.kind==='water'?'#c9fbff':light);s.addColorStop(1,scene.top);return s;});
+      c.of=image;bursts.set(scene.bg,c);
+    }
+    return c;
+  }
+  function impact(g,scene,x,age,detail,img=()=>null) {
     const {kind,accent,top}=scene;
     const water=kind==='water', ice=kind==='ice';
     const u=Math.min(1,age/.86);
@@ -253,37 +265,26 @@ const SavrulScenes = (() => {
         g.beginPath();g.ellipse(0,8,(24+105*u)*size,(6+18*u)*size,0,0,7);g.stroke();
       }
       if(detail)waterDetails(g,scene.bg,u,accent);
-      const peak=105*Math.sin(Math.min(1,u*2.1)*Math.PI);
-      for(const side of [-1,1]){
-        g.save();g.scale(side,1);
-        g.fillStyle='#c7ffff';
-        g.beginPath();g.moveTo(0,3);
-        g.quadraticCurveTo(26,-7,29,-peak*.9);
-        g.quadraticCurveTo(33,-peak*1.13,38,-peak*.87);
-        g.quadraticCurveTo(36,-peak*.25,68,-peak*.61);
-        g.quadraticCurveTo(39,-peak*.12,78,4);
-        g.closePath();g.fill();
-        g.fillStyle=top;g.beginPath();g.moveTo(20,4);g.lineTo(33,-peak*.53);
-        g.lineTo(41,-peak*.14);g.lineTo(54,-peak*.25);g.lineTo(65,5);g.fill();
-        g.restore();
-      }
-    }else if(ice){
-      for(let j=-2;j<=2;j++)line(g,accent,4,0,0,j*32*u,12,j*50*u,3);
-    }else{
-      for(let j=-3;j<=3;j++){
-        oval(g,j*34*u,-Math.sin(u*Math.PI)*(43-j*j*3),26*u+7,12+u*20,j%2?accent:top);
-      }
+    }
+    const image=img(burstOf(kind));
+    if(image){
+      const c=burstImage(scene,image), rise=Math.sin(Math.min(1,u*1.12+.1)*Math.PI);
+      const w=150+90*u, h=w*c.height/c.width*(.25+1.05*rise);
+      g.drawImage(c,-w/2,14-h,w,h);
+    }else for(let j=-3;j<=3;j++){
+      oval(g,j*34*u,-Math.sin(u*Math.PI)*(43-j*j*3),26*u+7,12+u*20,j%2?accent:top);
     }
     for(let j=0;j<(detail?20:6);j++){
       const dx=(j%2?1:-1)*(25+((j*41)%131))*u;
       const y=-(240+j*71%330)*u+650*u*u;
       if(y>14)continue;
       const color=j%3===0?'#fff':accent;
-      if(ice||kind==='cloud'){
+      if(ice){
         g.save();g.translate(dx,y);g.rotate(j+u*4);g.fillStyle=color;
-        g.fillRect(-4,-8,8,16);
-        if(kind==='cloud')g.fillRect(-8,-4,16,8);
+        g.beginPath();g.moveTo(0,-9);g.lineTo(5,0);g.lineTo(0,9);g.lineTo(-5,0);g.fill();
         g.restore();
+      }else if(kind==='cloud'){
+        oval(g,dx,y,7+j%4,6+j%3,j%2?'#ffffff':'#d9c9ff');
       }else if(kind==='petal'){
         oval(g,dx,y,5,10,j%2?'#ff94be':'#ffe8ed',j+u*7);
         oval(g,dx+4,y-2,4,9,'#ffc9df',j+u*7+.7);
