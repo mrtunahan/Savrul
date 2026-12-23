@@ -227,7 +227,7 @@
 .map-plus { position: absolute; z-index: 1; top: 2.6cqh; left: 1.7cqw; right: 1.7cqw; display: flex; justify-content: space-between; gap: .6cqw; pointer-events: none; }
 .map-plus[hidden] { display: none; }
 .map-plus.off { opacity: .55; filter: saturate(.3); }
-.map-plus-i { display: flex; align-items: center; gap: .4cqw; min-width: 0; padding: .5cqh .9cqw .5cqh .4cqw; border-radius: 2.6cqh; background: #fff6e2ee; box-shadow: 0 .5cqh 0 #c98a4a; font-size: min(1.42cqw,2.9cqh); line-height: 1.02; text-align: left; }
+.map-plus-i { display: flex; align-items: center; gap: .4cqw; min-width: 0; padding: .5cqh .9cqw .5cqh .4cqw; border-radius: 2.6cqh; background: #fff6e2ee; box-shadow: 0 .5cqh 0 #c98a4a; font-size: min(1.38cqw,2.8cqh); line-height: 1.02; text-align: left; }
 .map-plus-i img { width: 1.9em; height: 1.9em; object-fit: contain; flex: none; }
 .map-plus-i > span { display: grid; min-width: 0; }
 .map-plus-i small { font-size: .78em; font-weight: 700; color: #a4521a; }
