@@ -40,13 +40,13 @@ app.use((req, res, next) => {
   next();
 });
 
-// Basit hız sınırı: aynı IP dakikada en fazla 30 ICE isteği.
+// Basit hız sınırı: aynı IP (bir mobil operatörün çıkışı olabilir) dakikada en fazla 150 ICE isteği.
 const hits = new Map();
 setInterval(() => hits.clear(), 60e3).unref();
 app.get('/peerjs/ice', (req, res) => {
   const ip = req.ip || '';
   const n = (hits.get(ip) || 0) + 1; hits.set(ip, n);
-  if (n > 30) return res.status(429).json({ error: 'slow down' });
+  if (n > 150) return res.status(429).json({ error: 'slow down' });
   const ice = [{ urls: 'stun:' + TURN_HOST + ':3478' }, { urls: 'stun:stun.l.google.com:19302' }];
   if (SECRET) {
     const username = Math.floor(Date.now() / 1000 + TTL) + ':savrul';

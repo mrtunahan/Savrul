@@ -49,3 +49,13 @@ test('kayıt yazılamazsa sonraki denemede yine yazılır', { skip: !express }, 
     assert.ok(fs.statSync(file).size > 2, name + ' ikinci denemede yazılır');
   }
 });
+
+test('aynı operatör IP’sinden gelen kalabalık sıralamaya kaydolabilir, sınırsız istek yine durur', { skip: !express }, async c => {
+  const { createRank } = require('../server/signal/rank.js'), http = require('http');
+  const rank = createRank({}), app = express(); app.use('/', rank.api);
+  const s = http.createServer(app); await new Promise(r => s.listen(0, '127.0.0.1', r));
+  c.after(() => { s.closeAllConnections(); s.close(); });
+  const hello = async () => (await fetch('http://127.0.0.1:' + s.address().port + '/hello', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status;
+  const codes = []; for (let i = 0; i < rank.LIMITS.helloPerHour + 1; i++) codes.push(await hello());
+  assert.ok(codes.slice(0, 100).every(x => x === 200)); assert.equal(codes.at(-1), 429);
+});
