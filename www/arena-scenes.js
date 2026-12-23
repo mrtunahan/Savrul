@@ -130,6 +130,34 @@ const SavrulScenes = (() => {
       for(const base of bg==='bg_kyoto'?[platforms[1],platforms[2]]:[p])wall(g,im,base.x+22,base.y+34,base.w-44,edge+18-base.y-34,bg==='bg_kyoto'?80.5:100,0);
   }
   let baked=null;
+  /* Tuvalin dolu parçaları. Küçük bir kopyada boş satır ve sütunlardan bölünür,
+     böylece direklerin arasındaki boşluk her karede yeniden boyanmaz. */
+  function solidParts(c, cell=8) {
+    const w=Math.ceil(c.width/cell),h=Math.ceil(c.height/cell),s=document.createElement('canvas');s.width=w;s.height=h;
+    const g=s.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w*cell,h*cell,0,0,w,h);
+    const data=g.getImageData(0,0,w,h).data,full=(x,y)=>data[(y*w+x)*4+3]>0,out=[];
+    const cut=(x0,y0,x1,y1,depth)=>{
+      const col=x=>{for(let y=y0;y<y1;y++)if(full(x,y))return true;return false},row=y=>{for(let x=x0;x<x1;x++)if(full(x,y))return true;return false};
+      while(x0<x1&&!col(x0))x0++;while(x1>x0&&!col(x1-1))x1--;
+      while(y0<y1&&!row(y0))y0++;while(y1>y0&&!row(y1-1))y1--;
+      if(x0>=x1||y0>=y1)return;
+      if(depth&&out.length<24){
+        let best=null;
+        const gap=(a,b,test,vertical)=>{for(let i=a,start=-1;i<b;i++){if(!test(i)){if(start<0)start=i}else{if(start>=0){const area=(i-start)*(vertical?y1-y0:x1-x0);if(i-start>=3&&area>(best?.area||60))best={area,start,end:i,vertical}}start=-1}}};
+        gap(x0,x1,col,true);gap(y0,y1,row,false);
+        if(best){
+          if(best.vertical){cut(x0,y0,best.start,y1,depth-1);cut(best.end,y0,x1,y1,depth-1);}
+          else{cut(x0,y0,x1,best.start,depth-1);cut(x0,best.end,x1,y1,depth-1);}
+          return;
+        }
+      }
+      // Bir hücrelik pay: küçük kopyada kaybolan ince kenarlar da kalsın.
+      const l=Math.max(0,x0-1)*cell,t=Math.max(0,y0-1)*cell;
+      out.push([l,t,Math.min(c.width,(x1+1)*cell)-l,Math.min(c.height,(y1+1)*cell)-t]);
+    };
+    cut(0,0,w,h,6);
+    return out;
+  }
   // img(name): yüklenmiş resim ya da null. Platform dizisi değişince yeniden çizilir.
   function supports(g, bg, platforms, img, rope, res=1) {
     if(!needs[bg]||!img(needs[bg]))return;
@@ -142,12 +170,14 @@ const SavrulScenes = (() => {
       const b=c.getContext('2d');
       b.setTransform(res,0,0,res,-left*res,-top*res);
       paintSupports(b,bg,platforms,img,rope);
-      baked={p,bg,c,left,top,w:c.width/res,h:c.height/res};
+      baked={p,bg,c,parts:solidParts(c).map(([x,y,w,h])=>[x,y,w,h,left+x/res,top+y/res,w/res,h/res])};
     }
-    g.drawImage(baked.c,baked.left,baked.top,baked.w,baked.h);
+    for(const q of baked.parts)g.drawImage(baked.c,...q);
   }
 
   const strips = { water:'s_su', leaves:'s_ot', grass:'s_ot', petal:'s_puf', cloud:'s_puf', dust:'s_kum', sand:'s_kum', ice:'s_buz' };
+  // Ön sıranın, altını tümüyle örtmeye başladığı yükseklik (şerit boyunun oranı)
+  const cover = { s_su:.09, s_ot:.54, s_puf:.23, s_kum:.24, s_buz:.49 };
   const waves = new Map();
   function clayEdge(scene, image) {
     let c=waves.get(scene.bg);
@@ -163,12 +193,13 @@ const SavrulScenes = (() => {
     if(!image){ plainBoundary(g,scene,t,left,right);return; }
     const c=clayEdge(scene,image), w=300, h=w*c.height/c.width, {kind,deep}=scene;
     const flow=kind==='water'?26:kind==='ice'?0:kind==='cloud'?9:kind==='dust'||kind==='sand'?6:0;
-    const sway=strips[kind]==='s_ot'?5:0;
+    const sway=strips[kind]==='s_ot'?5:0, hidden=Math.min(1,cover[strips[kind]]+(16+8)/h);
     g.fillStyle=deep;g.fillRect(left,edge+h*.62,right-left,1200);
     // arka sıra koyu ve yavaş, ön sıra açık ve ters yönde akar
     for(const [dy,dir,phase] of [[-19,-.6,.37],[-3,1,0]]){
       const x0=((dir*flow*t+sway*Math.sin(t*1.3+phase*9)+phase*w)%w+w)%w, y=edge-h*.2+dy+(flow?Math.sin(t*1.7+phase*8)*2.5:0);
-      for(let x=left-((left-x0)%w+w)%w;x<right;x+=w)g.drawImage(c,x,y,w+.6,h);
+      const part=dir<0?hidden:1; // arka sıranın ön sırada kalan altı çizilmez
+      for(let x=left-((left-x0)%w+w)%w;x<right;x+=w)g.drawImage(c,0,0,c.width,c.height*part,x,y,w+.6,h*part);
     }
   }
 

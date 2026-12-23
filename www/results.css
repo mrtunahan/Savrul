@@ -365,6 +365,7 @@
   font:800 calc(.089 * var(--ribbon))/1 var(--fd);
   text-shadow:0 .055em #ffdfaa,0 .11em #ad2022,0 .15em .18em #79100a;
 }
+#cloudTitle, #walletInfoTitle { font-size:calc(.068 * var(--ribbon)); }
 .post-dialog :is(button,a) {
   display:grid; place-items:center;
   min-height:clamp(40px,8 * var(--unit),70px);

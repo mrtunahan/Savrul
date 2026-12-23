@@ -2401,9 +2401,11 @@ function pauseCards(){
  for(const p of P){
   const card=mk('div','pause-fighter'),stats=mk('div','pause-stats');
   card.style.setProperty('--fighter',PC[p.i]||COL[p.i]);
-  if(p.appearance){
+  if(p.appearance||ok('chars')){
+   // Maçtaki görünüş: kendi şapkasıyla
    const avatar=mk('canvas','pause-avatar');avatar.width=avatar.height=320;
-   paintChar(avatar,{a:p.appearance});
+   if(p.appearance)paintChar(avatar,{a:p.appearance});
+   else{const g=avatar.getContext('2d'),s=212/(CCH-38);g.translate(160,304);g.scale(s,s);paintStock(g,p.row??p.i,0,HATS[p.hat],1,'normal',{time:0})}
    card.append(avatar);
   }else{
    const avatar=mk('img','pause-avatar');
