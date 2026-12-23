@@ -867,7 +867,7 @@ SavrulI18n.add({
   "{#} hamur": "{0} pâtes",
   "{#} Hamur Coin": "{0} Hamur Coin",
   "{#} HC": "{0} HC",
-  "{#} HC + {#} hamur": "{0} HC + {1} pâte",
+  "{#} HC + {#} hamur": "{0} HC + {1} pâtes",
   "{#} kart puanı": "{0} points de carte",
   "{#} KO": "{0} KO",
   "{#} maç": "{0} matchs",

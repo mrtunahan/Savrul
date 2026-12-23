@@ -15,6 +15,15 @@ test('beş sekme kendi panosuna bağlıdır, takvim paneli tektir', () => {
     assert.equal(html.split(`id="${id}"`).length, 2, id);
 });
 
+test('Etkinlikler diğer menülerle aynı çerçeveyi, Geri tuşunu ve bakiye etiketini kullanır', () => {
+  const at = html.indexOf('<section id="events"'), part = html.slice(at, html.indexOf('</section>', at));
+  assert.match(part, /^<section id="events" class="ov scr clay-menu"/);
+  for (const c of ['clay-stage', 'clay-head', 'clay-back', 'clay-wallet', 'clay-body evboard']) assert.ok(part.includes(`class="${c}"`), c);
+  assert.match(cut('function evBadge(', '// Tablette'), /'hc-pill'[\s\S]*'clay-pill'/);
+  // Oyunun geri kalanı gibi yalnız 700 ve 800 kalınlık.
+  for (const [, w] of css.matchAll(/font(?:-weight)?: (\d{3})\b/g)) assert.match(w, /^[78]00$/);
+});
+
 test('görevin düğmesi görevi ilerletebilen maça götürür', () => {
   const calls = [], cfg = {};
   const { taskPlay, DAILY } = new Function('cfg', 'openBook', 'showOnline', 'saveCfg', 'show', '$',
@@ -62,9 +71,10 @@ test('etkinliklerin yeni metinleri dört dilde de vardır', () => {
 
 test('Etkinlikler stilleri başka ekranlara taşmaz', () => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\("data:[^"]*"\)/g, 'url()');
+  const outer = list => { let depth = 0, at = ['']; for (const ch of list) { depth += ch === '(' ? 1 : ch === ')' ? -1 : 0; if (ch === ',' && !depth) at.push(''); else at[at.length - 1] += ch; } return at.map(s => s.trim()).filter(Boolean); };
   // Ortak hamur değişkenleri, harita resmi ve hediye penceresiyle paylaşılan onay işareti dışında her kural ev-/takvim sınıflarına bağlıdır.
-  for (const m of plain.matchAll(/([^{}]+)\{/g)) for (const sel of m[1].split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean)) {
+  for (const m of plain.matchAll(/([^{}]+)\{/g)) for (const sel of outer(m[1])) {
     if (sel.startsWith('@') || /^(from|to|\d+%)$/.test(sel)) continue;
-    assert.match(sel, /^(#events|#calendar|#season|#card|#album|\.ev|\.clay-stage$|#tutorialHud$)/, sel);
+    assert.match(sel, /^(#events|#calendar|#season|#card|#album|\.ev|\.clay-body\.evboard$|\.clay-stage$|#tutorialHud$)/, sel);
   }
 });

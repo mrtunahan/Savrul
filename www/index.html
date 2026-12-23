@@ -307,14 +307,14 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <div class="net-wait" id="netWait" role="status" hidden><i aria-hidden="true"></i><b>Bağlantı koptu</b><span>Maça yeniden bağlanılıyor…</span><button type="button" id="netQuit">Odadan çık</button></div>
 <div class="mtoast" id="mToast" role="status" hidden></div>
 
-<section id="events" class="ov scr" aria-labelledby="events-title" hidden>
- <div class="evstage">
-  <header class="evhead">
-   <button type="button" class="evback" data-back><i aria-hidden="true"></i>Geri</button>
+<section id="events" class="ov scr clay-menu" aria-labelledby="events-title" hidden>
+ <div class="clay-stage">
+  <header class="clay-head">
+   <button type="button" data-back class="clay-back">Geri</button>
    <h2 id="events-title">Etkinlikler</h2>
-   <div class="evbadge" id="evBadge" aria-live="polite"></div>
+   <div class="clay-wallet" id="evBadge"></div>
   </header>
-  <div class="evboard">
+  <div class="clay-body evboard">
    <div class="evtabs" role="tablist" aria-label="Etkinlik bölümleri">
     <button type="button" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyContent"><img src="assets/ev/target.webp" alt=""><span>Görevler</span></button>
     <button type="button" id="cardTab" role="tab" aria-selected="false" aria-controls="cardContent"><img src="assets/ev/star.webp" alt=""><span>Hamur Kartı</span></button>

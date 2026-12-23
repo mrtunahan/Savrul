@@ -2988,10 +2988,11 @@ function evPager(page,max,turn){const p=mk('div','evpg');
   b.onclick=()=>{audio();const box=p.closest('.evpane');turn(d);box.querySelector('.evar'+(d<0?'.prev':':not(.prev)'))?.focus({preventScroll:true})};return b};
  p.append(arrow(-1,'Önceki sayfa'),mk('b','',page+1+' / '+max),arrow(1,'Sonraki sayfa'));return p}
 const evTurn=(page,d,max)=>(page+d+max)%max;
-function evBadge(tab){const b=$('evBadge'),w=mk('div','evwal');
- if(tab==='season'){const n=workshop.album().clay,t=mk('span','',String(n));t.setAttribute('aria-hidden','true');w.append(EVI('clay'),t,mk('span','sr',n+' hamur'))}
- w.append(evCoin(),mk('span','',workshop.coins().toLocaleString('tr-TR')+' HC'));
- if(b.textContent!==w.textContent||!b.firstChild)b.replaceChildren(w)}
+// Bakiye: Atölye ve Profil'deki hamur etiketleriyle aynı görünür.
+function evBadge(tab){const b=$('evBadge'),n=workshop.album().clay,c=workshop.coins().toLocaleString('tr-TR');
+ const pill=(cls,label,...kids)=>{const o=mk('output',cls);o.setAttribute('aria-label',label);o.append(...kids);return o};
+ const list=[pill('hc-pill',c+' Hamur Coin',evCoin(),c)];if(tab==='season')list.unshift(pill('clay-pill',n+' hamur',String(n)));
+ b.replaceChildren(...list)}
 // Tablette iki sıra kart sığar.
 const ARENA_TALL=matchMedia('(min-aspect-ratio: 11/10) and (max-aspect-ratio: 77/50)'),arenaPer=()=>ARENA_TALL.matches?10:5;let albumPage=0;
 function albumUI(){const book=workshop.album(),box=$('albumContent'),per=arenaPer(),max=Math.ceil(MAPS.length/per);albumPage=Math.min(albumPage,max-1);

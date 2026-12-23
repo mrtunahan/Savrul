@@ -278,11 +278,11 @@
 
 /* Atölye */
 .clay-wallet { display: flex; align-items: center; gap: .8cqw; }
-.clay-wallet #atelier-clay {
+.clay-wallet :is(#atelier-clay, .clay-pill) {
   --tint: linear-gradient(165deg,#ffe7ee,#ffafa9);
   --edge: #c96265;
 }
-.clay-wallet #atelier-clay::before {
+.clay-wallet :is(#atelier-clay, .clay-pill)::before {
   content: "";
   width: 1.55em;
   height: 1.55em;
@@ -430,7 +430,7 @@
   }
   .clay-head .clay-wallet output { min-width: 10cqw; }
   .clay-menu .clay-head #walletHelp { width: 8.5cqw; font-size: 3.6cqw; }
-  .clay-wallet .hc, #atelier-clay::before { width: 1.3em; height: 1.2em; }
+  .clay-wallet .hc, :is(#atelier-clay, .clay-pill)::before { width: 1.3em; height: 1.2em; }
   .clay-body {
     inset: 14cqw 4cqw max(4cqw, var(--sab) + 1cqw);
     --depth: .7cqw;

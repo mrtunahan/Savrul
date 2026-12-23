@@ -1,20 +1,7 @@
-/* Etkinlikler: hamur kurdeleli başlık, krem pano ve beş sekme.
+/* Etkinlikler: diğer menülerle aynı hamur çerçeve (.clay-stage), beş kabarık sekme.
    Ölçüler --u birimiyle yazılır: geniş telefonda yüksekliğe, tablette genişliğe göre bir "cqw".
    Yazılar --t kullanır; küçük telefonda okunmayacak kadar küçülmez. */
-#events {
-  padding: 0;
-  grid-template: minmax(0,1fr) / minmax(0,1fr);
-  overflow: hidden;
-  color: #492923;
-  background: linear-gradient(#c9f0ff4d, #fff3dd66 45%, #c9e6a833 85%), url(assets/bg_meadow.webp) center / cover #8fd3ea;
-}
-.evstage {
-  position: relative;
-  width: min(100%, 240vh);
-  height: min(100%, 76vw);
-  container-type: size;
-}
-.evhead, .evboard, .clay-stage, #tutorialHud {
+.clay-stage, #tutorialHud {
   --lift: .38cqh;
   --evgrain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.19'/%3E%3C/svg%3E");
   --edge: #dbaf75;
@@ -23,15 +10,19 @@
   --radius: 4cqh 4.6cqh 3.9cqh 4.3cqh;
   --margin: max(4.6cqw, var(--sal) + 1cqw, var(--sar) + 1cqw);
 }
-.evhead, .evboard {
+.clay-body.evboard {
   --u: min(1cqw, 2.13cqh);
-  --t: max(var(--u), 7.5px);
-  --muted: #7a5945;
-  --purple: #6b2fb1;
-  --line: #e9d8bc;
+  --t: max(1.05*var(--u), 7.8px);
+  --muted: #74502f;
+  --purple: #6b1fae;
+  --line: #e3c79f;
+  bottom: max(10cqh, var(--sab) + 2.4cqh);
+  display: grid;
+  grid-template: 11cqh minmax(0,1fr) / minmax(0,1fr);
+  row-gap: 2.65cqh;
+  font: 700 calc(1.75*var(--t))/1.12 var(--fd);
 }
-/* Düğmelerin gölgesi --sh ile verilir: genel düğme biçiminin basılı hali araya girmez. */
-.evstage :where(button) {
+.evboard :where(button) {
   min-height: 0;
   padding: 0;
   border: 0;
@@ -40,90 +31,22 @@
   color: inherit;
   font: inherit;
   text-shadow: none;
-  touch-action: manipulation;
 }
-.evstage button, .evstage button:active { box-shadow: var(--sh, none); }
-.evstage button:enabled:active { transform: translateY(.35cqh); }
-#events button:focus-visible { outline: max(2px,.4cqh) solid #1562c6; outline-offset: .3cqh; }
-.evstage :is(h2, h3, h4, p) { margin: 0; }
-.evstage img { display: block; object-fit: contain; min-width: 0; min-height: 0; }
+.evboard button { box-shadow: none; }
+.evboard :is(h3, h4, p) { margin: 0; }
+.evboard img { display: block; object-fit: contain; min-width: 0; min-height: 0; }
+/* Kabarık hamur yüzey: düğmeler ve kartlar yalnız rengini (--tint) ve kenarını (--edge) değiştirir. */
+.evboard :is(.evtabs button, .evar, .evach, .evgo, .evgold, .evfeat, .evtask:not(.ok), .evbonus, .evtrail, .evland, .evtable, .lc-hero, .lc-day:not(.got)),
+#calendarContent :is(#loginGet, .lc-remind button) {
+  background: var(--evgrain), var(--tint, var(--face));
+  box-shadow: inset .16cqh .32cqh .45cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
+    0 var(--depth) .15cqh var(--edge), 0 calc(var(--depth) + .65cqh) 1.1cqh var(--shade);
+}
+.evboard :is(.evtabs [aria-selected=true], .evgo, .evgold.armed) { --tint: var(--plum); --edge: #581488; color: #fff9ee; text-shadow: 0 .26cqh .18cqh #43085b; }
 
-/* ---- Başlık ---- */
-.evhead { position: absolute; z-index: 2; inset: 0 0 auto; height: calc(8.6*var(--u)); pointer-events: none; }
-.evhead > button { pointer-events: auto; }
-.evhead h2 {
-  position: absolute;
-  top: calc(.1*var(--u));
-  left: 50%;
-  width: calc(38*var(--u));
-  height: calc(8.5*var(--u));
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  padding-bottom: calc(.3*var(--u));
-  background: url(assets/sc/finish-ribbon.webp) center / 100% 100% no-repeat;
-  color: #fff8df;
-  font: 800 calc(3.9*var(--u))/1 var(--fd);
-  letter-spacing: -.025em;
-  text-shadow: 0 .05em #ffdfbd, 0 .1em #b74d27, 0 .15em .12em #6a1109;
-}
-/* Diğer menülerdeki .clay-back ile aynı ölçü ve kabartma. */
-.evstage .evback {
-  --face: linear-gradient(166deg, #fffaf1, #ffe6c3);
-  --edge: #dbaf75;
-  --shade: #9d562339;
-  position: absolute;
-  display: flex;
-  align-items: center;
-  font-weight: 800;
-  top: 2.65cqh;
-  left: max(2cqw, var(--sal) + 1cqw, var(--sar) + 1cqw);
-  height: 9.7cqh;
-  min-width: 11cqw;
-  padding-inline: 1.6cqw;
-  justify-content: center;
-  border-radius: 6cqh;
-  background: var(--evgrain), var(--face);
-  --sh: inset .16cqh .32cqh .45cqh #fffc, inset 0 -.5cqh .65cqh #8a390c20,
-    0 .6cqh .15cqh var(--edge), 0 1.25cqh 1.1cqh var(--shade);
-  font-size: min(2.4cqw,4.8cqh);
-  text-shadow: 0 .14cqh .1cqh #fffd;
-}
-.evstage .evback:enabled:active { transform: translateY(.4cqh) scale(.98,.96); }
-.evback i::before { content: "➜"; display: block; transform: rotate(180deg); margin-right: .35em; font: 900 1.1em/1 sans-serif; }
-/* Bakiye: düğme değil, yalnız gösterge. */
-.evbadge { position: absolute; top: calc(2.65cqh + 4.85cqh); right: max(2.6cqw, var(--sar) + .6cqw); transform: translateY(-50%); }
-.evwal {
-  display: flex;
-  align-items: center;
-  height: calc(4.4*var(--u));
-  min-height: 30px;
-  padding: 0 .85em 0 .5em;
-  border-radius: 3em;
-  background: linear-gradient(#fffdf4e8,#fff0d6e8);
-  box-shadow: 0 .3cqh .7cqh #61351d38;
-  font: 800 calc(1.85*var(--t))/1 var(--fd);
-  white-space: nowrap;
-}
-.evwal .prize-art, .evwal img { width: 1.6em; height: 1.6em; margin-right: .2em; }
-.evwal .prize-art:not(:first-child) { margin-left: .75em; }
-
-/* ---- Pano ve sekmeler ---- */
-.evboard {
-  position: absolute;
-  inset: calc(7.1*var(--u)) 3cqw max(3.3*var(--u), var(--sab));
-  display: grid;
-  grid-template: calc(5.5*var(--u)) minmax(0,1fr) / minmax(0,1fr);
-  row-gap: calc(1.5*var(--u));
-  padding: calc(2.2*var(--u)) max(2.8cqw, var(--sal) - 2cqw, var(--sar) - 2cqw) calc(1.9*var(--u));
-  border-radius: calc(3.3*var(--u));
-  background: var(--evgrain), linear-gradient(125deg,#fffaef,#fff2dc);
-  box-shadow: 0 calc(.6*var(--u)) #e3b679, 0 calc(.9*var(--u)) #c28648, 0 calc(1.2*var(--u)) calc(1.5*var(--u)) #40280f57,
-    inset 0 calc(.2*var(--u)) calc(.25*var(--u)) #fff, inset 0 calc(-.3*var(--u)) calc(.5*var(--u)) #d6904729;
-  font: 650 calc(1.75*var(--t))/1.12 var(--fd);
-}
+/* ---- Sekmeler: Atölye'nin sekmeleriyle aynı ---- */
 .evboard :is(b, h3, h4, em) { font-weight: 800; font-style: normal; color: inherit; }
-.evtabs { display: flex; gap: .4cqw; }
+.evtabs { display: flex; gap: 1cqw; }
 .evtabs button {
   position: relative;
   flex: 1 1 auto;
@@ -133,27 +56,25 @@
   justify-content: center;
   gap: .6cqw;
   padding: 0 .7cqw;
-  border-radius: 3em;
-  background: none;
-  color: #6b4d3b;
-  font-size: calc(1.85*var(--t));
-  font-weight: 750;
+  border-radius: 6cqh;
+  font-size: calc(2*var(--t));
+  font-weight: 800;
   line-height: 1;
+  text-shadow: 0 .14cqh .1cqh #fffd;
 }
-.evtabs button::before, .evback::before, .evar::before, .evgold::before, .evach::before {
+.evtabs button::before, .evar::before, .evgold::before, .evach::before {
   content: "";
   position: absolute;
   inset: 50% 0 auto;
   height: max(44px,100%);
   transform: translateY(-50%);
 }
-.evtabs button[aria-selected=true] { background: #e9d8fd; color: #6227a3; font-weight: 800; --sh: inset 0 0 0 max(1px,.12cqw) #cdaef4; }
 .evtabs img { flex: none; width: calc(3.1*var(--u)); height: calc(3.1*var(--u)); }
 .evtabs button[data-ready]:not([data-ready=""])::after, #calendarTab.ready::after {
   content: attr(data-ready);
   position: absolute;
-  top: -.25em;
-  right: .3em;
+  top: -.6em;
+  right: .25em;
   min-width: 1.5em;
   height: 1.5em;
   padding: 0 .3em;
@@ -163,8 +84,9 @@
   font: 800 max(10.5px,.78em)/1.45 var(--fd);
   text-align: center;
   box-shadow: 0 0 0 .14em #fff7e6;
+  text-shadow: none;
 }
-#calendarTab.ready::after { content: ""; min-width: 0; width: .95em; height: .95em; padding: 0; top: .1em; }
+#calendarTab.ready::after { content: ""; min-width: 0; width: .95em; height: .95em; padding: 0; }
 #events .evpane[hidden] { display: none; }
 .evpane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #cardContent, #albumContent { touch-action: pan-y; }
@@ -189,7 +111,7 @@
 .evh .evt { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em 1.3cqw; min-width: 0; }
 .evh h3 { font-size: calc(2.9*var(--t)); line-height: 1.02; letter-spacing: -.02em; }
 .evh.sub h3 { font-size: calc(2.3*var(--t)); }
-.evsub { color: var(--muted); font-weight: 650; font-size: calc(1.65*var(--t)); }
+.evsub { color: var(--muted); font-weight: 700; font-size: calc(1.65*var(--t)); }
 .evgo {
   position: relative;
   display: flex;
@@ -197,21 +119,18 @@
   justify-content: center;
   gap: .4em;
   border-radius: 3em;
-  background: linear-gradient(175deg,#9c55de,#7130b9);
-  color: #fffcf8;
   font-weight: 800;
   line-height: 1.05;
-  text-shadow: 0 .06em #491e77;
-  --sh: inset 0 .1em .13em #ffffff42, inset 0 -.1em .16em #6020913d, 0 .19em #59228f, 0 .3em .36em #6235902e;
 }
 .evgo i { flex: none; width: .62em; height: .74em; background: #fff6cf; clip-path: polygon(5% 3%,100% 50%,5% 97%); }
 .evgo:disabled { filter: grayscale(.7); opacity: .7; }
 .evgo.small { min-height: max(34px, 3.9*var(--u)); padding: 0 1.1em; font-size: calc(1.75*var(--t)); }
 .evpg { flex: none; display: flex; align-items: center; gap: .9cqw; }
 .evpg b { min-width: 3em; font-size: calc(1.75*var(--t)); text-align: center; white-space: nowrap; }
-.evar { position: relative; width: max(40px, 4.6*var(--u)); height: max(32px, 3.9*var(--u)); border-radius: 2em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M15 9l11 11-11 11' fill='none' stroke='%235f351d' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / auto 58% no-repeat #f3dfbf; }
+.evar { position: relative; width: max(40px, 5*var(--u)); height: max(32px, 4*var(--u)); border-radius: 6cqh; }
+.evboard .evpg .evar { background: var(--arrow, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M15 9l11 11-11 11' fill='none' stroke='%234b210f' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")) center / auto 58% no-repeat, var(--evgrain), var(--face); }
 .evar::before { inset-inline: -.35cqw; }
-.evar.prev { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M25 9l-11 11 11 11' fill='none' stroke='%235f351d' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.evar.prev { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M25 9l-11 11 11 11' fill='none' stroke='%234b210f' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
 /* ---- Görevler ---- */
 .evfocus { flex: 1; display: grid; grid-template: minmax(0,1fr) / minmax(0,1.5fr) minmax(0,1fr); gap: 2.7cqw; min-height: 0; }
@@ -222,8 +141,8 @@
   display: flex;
   align-items: center;
   border-radius: calc(2.5*var(--u));
-  background: linear-gradient(112deg,#c0e5f6,#e1f3fc 52%,#e2f4f8);
-  box-shadow: inset 0 0 0 max(1px,.13cqw) #b0d7e9;
+  --tint: linear-gradient(112deg,#b5e0f5,#dcf1fb 52%,#def2f7);
+  --edge: #7fb6d3;
 }
 .evart { --a: var(--u); position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none; }
 /* Resimler kartın ortasına göre dizilir: kart uzasa da silah karakterin elinde kalır. */
@@ -243,23 +162,23 @@
 .evbrief .evsplit { margin: calc(1.2*var(--u)) 0 calc(.6*var(--u)); color: #384e6b; font-size: calc(1.85*var(--t)); font-weight: 800; }
 .evbrief .evbar { background: #b3d2e2; }
 .evbrief .evgo { width: 100%; height: max(44px, 5.5*var(--u)); margin-top: calc(1.8*var(--u)); font-size: calc(2.25*var(--t)); }
-.evside { display: flex; flex-direction: column; justify-content: center; gap: calc(.65*var(--u)); min-width: 0; }
+.evside { display: flex; flex-direction: column; justify-content: center; gap: calc(1*var(--u)); min-width: 0; }
 .evside h3 { font-size: calc(2.1*var(--t)); }
 .evtask { display: flex; align-items: center; gap: .55em; min-height: calc(4.4*var(--u)); text-align: start; }
 .evtask b { flex: 1; min-width: 0; color: #654c3c; font-weight: 700; line-height: 1.08; text-wrap: balance; }
 .evtask.ok + .evtask.ok { border-top: max(1px,.11cqw) solid var(--line); padding-top: calc(.6*var(--u)); }
 .evtask.ok .evck { width: calc(2.4*var(--u)); height: calc(2.4*var(--u)); }
-.evtask:not(.ok) { min-height: max(44px, 5.4*var(--u)); padding: 0 .7em 0 .5em; border-radius: calc(1.6*var(--u)); background: #dff0fa; --sh: inset 0 0 0 max(1px,.13cqw) #a9d2e6; }
+.evtask:not(.ok) { min-height: max(44px, 5.4*var(--u)); padding: 0 .7em 0 .5em; border-radius: calc(1.6*var(--u)); --tint: linear-gradient(165deg,#e6f5fd,#c6e6f6); --edge: #8abdd6; }
 .evtask:not(.ok) img { flex: none; width: calc(4.6*var(--u)); height: calc(3.9*var(--u)); }
 .evtask:not(.ok) b { color: #2e3447; }
-.evtask .evn { color: #3c5573; font-size: .92em; font-weight: 750; white-space: nowrap; }
-.evbonus { display: flex; align-items: center; gap: .8cqw; margin-top: calc(.4*var(--u)); padding: calc(.85*var(--u)) 1.2cqw; border-radius: calc(1.6*var(--u)); background: #ffe7ac; }
+.evtask .evn { color: #3c5573; font-size: .92em; font-weight: 800; white-space: nowrap; }
+.evbonus { display: flex; align-items: center; gap: .8cqw; margin-top: calc(.4*var(--u)); padding: calc(.85*var(--u)) 1.2cqw; border-radius: calc(1.6*var(--u)); --tint: linear-gradient(165deg,#fff0ae,#ffd772); --edge: #d99a35; }
 .evbonus > img { flex: none; width: calc(5*var(--u)); height: calc(3.9*var(--u)); }
 .evbonus > div { flex: 1; min-width: 0; display: grid; gap: .15em; }
 .evbonus b { font-size: 1.05em; }
-.evbonus small { color: #774718; font-size: .9em; font-weight: 650; }
-.evbonus.ok { background: #d9f0d3; }
-.evbonus.ok small { color: #1f6b3d; font-weight: 750; }
+.evbonus small { color: #774718; font-size: .9em; font-weight: 700; }
+.evbonus.ok { --tint: linear-gradient(165deg,#e4f7d6,#b9e6a5); --edge: #74ab62; }
+.evbonus.ok small { color: #1f6b3d; font-weight: 800; }
 
 /* ---- Hamur Kartı ---- */
 .evacts { display: flex; gap: .9cqw; }
@@ -271,19 +190,18 @@
   min-height: max(32px, 4*var(--u));
   padding: 0 1em;
   border-radius: 3em;
-  background: linear-gradient(#ffe499,#ffce62);
-  --sh: 0 .16em #d39a33;
-  color: #5a3208;
+  --tint: linear-gradient(165deg, #fff28d, #ffcd26 70%, #ffb30e);
+  --edge: #da8713;
+  color: #4b210f;
   font: 800 calc(1.75*var(--t))/1.05 var(--fd);
   white-space: nowrap;
 }
 .evgold .prize-art { width: 1.4em; }
-.evgold.armed { background: linear-gradient(#9c55de,#7130b9); --sh: 0 .16em #59228f; color: #fff; }
-.evgold.on { background: #ffe7ac; }
+.evboard .evgold.on { box-shadow: none; background: #ffe49a; }
 .evprog { display: grid; gap: calc(.55*var(--u)); padding: calc(.5*var(--u)) 0 calc(1.15*var(--u)); }
 .evprog b { color: #654836; font-weight: 700; }
 .evprog .evsplit span { color: var(--purple); font-weight: 800; white-space: nowrap; }
-.evtable { flex: 1; display: grid; grid-template-columns: 1.15fr repeat(5,minmax(0,1fr)); min-height: 0; border-radius: calc(1.4*var(--u)); overflow: hidden; background: #fffbf3; box-shadow: 0 0 0 max(1px,.14cqw) #e8d6ba; }
+.evtable { flex: 1; display: grid; grid-template-columns: 1.15fr repeat(5,minmax(0,1fr)); min-height: 0; border-radius: calc(1.4*var(--u)); overflow: hidden; --tint: #fff7e8; }
 .evtable > div { position: relative; display: grid; grid-template: minmax(0,.66fr) minmax(0,1fr) minmax(0,1fr) / minmax(0,1fr); min-height: 0; }
 .evtable > div > * { display: flex; align-items: center; justify-content: center; gap: .35em; min-width: 0; min-height: 0; font-weight: 800; }
 .evtable > div > :first-child { background: #f5e8d2; color: #6f4f3a; font-size: calc(1.55*var(--t)); }
@@ -302,33 +220,33 @@
 .evcell.rare .evrw { white-space: normal; font-size: calc(1.45*var(--t)); line-height: 1; }
 .evcell.rare.ready .evrw > span { display: none; }
 .evcell.got .evrw { opacity: .62; }
-.evtable .evcell.ready { margin: max(2px,.22cqw); border-radius: calc(.9*var(--u)); background: #e9d8fd; --sh: inset 0 0 0 max(1.5px,.18cqw) #9860ce; cursor: pointer; }
+.evtable .evcell.ready { margin: max(2px,.22cqw); border-radius: calc(.9*var(--u)); background: #ecd9ff; box-shadow: inset 0 0 0 max(1.5px,.2cqw) #8d2bda; cursor: pointer; }
 .evcell.ready { gap: .25em; }
 .evcell.ready .evrw { gap: .12em; }
-.evcell.ready em { padding: .28em .5em .34em; border-radius: 1em; background: #7130b9; color: #fff; font-size: calc(1.4*var(--t)); line-height: 1; }
+.evcell.ready em { padding: .28em .5em .34em; border-radius: 1em; background: var(--plum); color: #fff9ee; font-size: calc(1.4*var(--t)); line-height: 1; }
 .evfoot { display: flex; align-items: center; justify-content: space-between; gap: 1.2cqw; padding-top: calc(1*var(--u)); color: #6f503c; }
 .evfoot p { flex: 1; min-width: 0; font-size: calc(1.45*var(--t)); line-height: 1.16; }
 .evfoot p span { display: block; }
-.evfoot p span:first-child { font-weight: 750; }
+.evfoot p span:first-child { font-weight: 800; }
 
 /* ---- Sezon ---- */
 #seasonContent .evh { min-height: calc(3.4*var(--u)); }
-.evach { position: relative; min-height: max(28px, 3.4*var(--u)); padding: .1em 1.1em .2em; border-radius: 2em; background: #f3dfbf; color: #5f351d; font-weight: 800; font-size: calc(1.6*var(--t)); line-height: 1; white-space: nowrap; }
-.evrule { display: flex; align-items: center; gap: .35em; color: #8b3357; font-weight: 750; font-size: calc(1.7*var(--t)); }
+.evach { position: relative; min-height: max(28px, 3.4*var(--u)); padding: .1em 1.1em .2em; border-radius: 6cqh; font-weight: 800; font-size: calc(1.6*var(--t)); line-height: 1; white-space: nowrap; }
+.evrule { display: flex; align-items: center; gap: .35em; color: #8b3357; font-weight: 800; font-size: calc(1.7*var(--t)); }
 .evrule img { width: 1.9em; height: 1.6em; }
-.evtrail { display: flex; align-items: center; gap: 3.4cqw; margin: calc(1.05*var(--u)) 0 calc(1.1*var(--u)); padding: calc(1.3*var(--u)) 2.3cqw calc(1.4*var(--u)); border-radius: calc(2*var(--u)); background: #ffe6da; }
+.evtrail { display: flex; align-items: center; gap: 3.4cqw; margin: calc(1.05*var(--u)) 0 calc(1.1*var(--u)); padding: calc(1.3*var(--u)) 2.3cqw calc(1.4*var(--u)); border-radius: calc(2*var(--u)); --tint: linear-gradient(165deg,#ffeae2,#ffc9bd); --edge: #d58f7f; }
 .evgoal { flex: 0 1 auto; max-width: 42%; }
 .evgoal h4 { font-size: calc(2.3*var(--t)); line-height: 1.05; }
 .evgoal span { display: block; margin-top: .25em; color: #7d4837; font-size: calc(1.6*var(--t)); }
-.evline { position: relative; flex: 1; height: calc(.9*var(--u)); margin: 0 2.6cqw calc(1.9*var(--u)) 0; border-radius: 1em; background: #ebc6b6; }
-.evfill { display: block; height: 100%; border-radius: inherit; background: #d6708f; }
+.evline { position: relative; flex: 1; height: calc(.9*var(--u)); margin: 0 2.6cqw calc(1.9*var(--u)) 0; border-radius: 1em; background: #dba793; box-shadow: inset 0 .15cqh .25cqh #7d2f1f4d; }
+.evfill { display: block; height: 100%; border-radius: inherit; background: #cf4f78; }
 .evstop { position: absolute; top: 50%; display: grid; justify-items: center; gap: calc(.3*var(--u)); transform: translate(-50%, calc(-1.55*var(--u))); font-size: calc(1.45*var(--t)); white-space: nowrap; }
 .evstop > :first-child { width: calc(3.1*var(--u)); height: calc(3.1*var(--u)); }
 .evstop > img { width: calc(4*var(--u)); }
 .evmedals { flex: 1; display: grid; grid-template: minmax(0,1fr) / repeat(4,minmax(0,1fr)); align-items: center; margin-top: calc(.8*var(--u)); min-height: 0; }
 .evmedal { display: grid; justify-items: center; gap: calc(.55*var(--u)); padding: 0 .5cqw; text-align: center; line-height: 1.05; }
 .evmedal + .evmedal { border-inline-start: max(1px,.11cqw) solid var(--line); }
-.evmp { --mh: min(9*var(--u), 100cqh - 41*var(--u)); position: relative; width: calc(1.6*var(--mh)); height: var(--mh); }
+.evmp { --mh: min(9*var(--u), 56.6cqh - 20*var(--u)); position: relative; width: calc(1.6*var(--mh)); height: var(--mh); }
 .evmp img { width: 100%; height: 100%; }
 .evmedal:not(.ok) img { filter: saturate(.5) opacity(.8); }
 .evmp .evck { position: absolute; top: calc(-.3*var(--u)); right: calc(-.7*var(--u)); width: calc(2.3*var(--u)); height: calc(2.3*var(--u)); box-shadow: 0 0 0 .2cqw #fff7e7; }
@@ -336,8 +254,8 @@
 
 /* ---- Arenalar ---- */
 .evlands { flex: 1; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); align-content: center; gap: 1.3cqw; min-height: 0; }
-.evland { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: calc(.55*var(--u)); border-radius: calc(1.6*var(--u)); background: #fffdf8; --sh: 0 calc(.32*var(--u)) calc(.6*var(--u)) #75411830, 0 calc(.16*var(--u)) calc(.2*var(--u)) #794d2133; }
-.evph { display: block; height: min(15.5cqw, 100cqh - 34.4*var(--u)); border-radius: calc(1.15*var(--u)); overflow: hidden; }
+.evland { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: calc(.55*var(--u)); border-radius: calc(1.6*var(--u)); --tint: linear-gradient(166deg,#fffdf8,#fff0d8); }
+.evph { display: block; height: min(15.5cqw, 56.6cqh - 14.2*var(--u)); border-radius: calc(1.15*var(--u)); overflow: hidden; }
 .evph .evscene { width: 100%; height: 100%; clip-path: none; }
 .evland b { display: grid; place-items: center; height: calc(3.7*var(--t)); padding-top: .15em; font-size: calc(1.62*var(--t)); line-height: 1.02; letter-spacing: -.01em; text-align: center; text-wrap: balance; }
 .evland:not(.won) .evph { filter: saturate(.18) contrast(.84) opacity(.86); }
@@ -347,35 +265,34 @@
 
 /* ---- Takvim (panel, ilk açılıştaki hediye penceresiyle ortak) ---- */
 #calendarContent #loginPanel { flex: 1; display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr) auto; gap: calc(1.2*var(--u)) 1.4cqw; min-height: 0; padding-top: calc(.7*var(--u)); }
-#calendarContent .lc-hero { display: flex; align-items: center; justify-content: center; grid-area: 1 / 1 / 2 / 3; gap: 1.6cqw; min-height: calc(7*var(--u)); padding: calc(.8*var(--u)) 1.8cqw; border-radius: calc(2*var(--u)); background: #fbe0e3; color: #6d2c3c; }
+#calendarContent .lc-hero { display: flex; align-items: center; justify-content: center; grid-area: 1 / 1 / 2 / 3; gap: 1.6cqw; min-height: calc(7*var(--u)); padding: calc(.8*var(--u)) 1.8cqw; border-radius: calc(2*var(--u)); --tint: linear-gradient(165deg,#ffeaee,#ffc6cd); --edge: #d28a94; color: #6d2338; }
 #calendarContent #loginPanel.act .lc-hero { grid-column-end: 2; justify-content: flex-start; }
 #calendarContent .lc-hic { display: flex; flex: none; }
 #calendarContent .lc-hic > * { width: calc(6.2*var(--u)); height: calc(5*var(--u)); transform: rotate(-7deg); }
 #calendarContent .lc-hic > .prize-art { width: calc(5.2*var(--u)); height: auto; }
-#calendarContent .lc-sub { font-size: calc(1.6*var(--t)); font-weight: 650; outline: none; }
+#calendarContent .lc-sub { font-size: calc(1.6*var(--t)); font-weight: 700; outline: none; }
 #calendarContent .lc-big { display: block; margin-top: .15em; font-size: calc(2.2*var(--t)); line-height: 1.05; }
 #calendarContent .lc-days { grid-area: 2 / 1 / 3 / 3; display: grid; grid-template: minmax(0,1fr) / repeat(6,minmax(0,1fr)) minmax(0,1.34fr); gap: 1cqw; min-height: 0; margin: 0; padding: 0; list-style: none; }
-#calendarContent .lc-day { justify-content: center; gap: calc(.6*var(--u)); min-width: 0; padding: .3cqw; border-radius: calc(1.7*var(--u)); background: #f5e8d1; box-shadow: none; color: inherit; text-align: center; opacity: 1; transform: none; }
-#calendarContent .lc-day b { color: #6f503c; font-size: calc(1.55*var(--t)); font-weight: 750; }
-#calendarContent .lc-day span { color: #492923; font-size: calc(1.62*var(--t)); font-weight: 800; line-height: 1.05; text-shadow: none; text-wrap: balance; }
+#calendarContent .lc-day { justify-content: center; gap: calc(.6*var(--u)); min-width: 0; padding: .3cqw; border-radius: calc(1.7*var(--u)); color: inherit; text-align: center; opacity: 1; transform: none; }
+#calendarContent .lc-day b { color: #6f503c; font-size: calc(1.55*var(--t)); font-weight: 800; }
+#calendarContent .lc-day span { min-height: 2.1em; color: inherit; font-size: calc(1.62*var(--t)); font-weight: 800; line-height: 1.05; text-shadow: none; text-wrap: balance; }
 #calendarContent .lc-ic { height: calc(4.6*var(--u)); filter: none; }
 #calendarContent .lc-ic > img { width: calc(5.6*var(--u)); height: calc(4.7*var(--u)); margin: 0; filter: none; }
 #calendarContent .lc-ic > .prize-art { width: calc(4.6*var(--u)); }
 #calendarContent .lc-ic > .evck { width: calc(3.5*var(--u)); height: calc(3.5*var(--u)); }
-#calendarContent .lc-day.got { background: none; }
+#calendarContent .lc-day.got { background: none; box-shadow: none; }
 #calendarContent .lc-day.got span { color: var(--muted); }
-#calendarContent .lc-day.last { background: #ffe09a; }
+#calendarContent .lc-day.last:not(.got) { --tint: linear-gradient(165deg,#fff0ae,#ffd05c); --edge: #d99a35; }
 #calendarContent .lc-day.last .lc-ic > img { width: calc(8*var(--u)); height: calc(5.4*var(--u)); }
-#calendarContent .lc-day.today { background: #f0e1ff; box-shadow: inset 0 0 0 max(1.5px,.2cqw) #a56bd8; }
+#calendarContent .lc-day.today:not(.got) { --tint: linear-gradient(165deg,#f4e6ff,#dcbcfb); --edge: #9a5fd0; }
 #calendarContent .lc-day.today :is(b, span) { color: #5f2799; font-weight: 800; }
 #calendarContent :is(.lc-btns, .lc-remind) { grid-area: 1 / 2; align-self: center; }
 #calendarContent .lc-btns { display: flex; }
-#calendarContent #loginGet, #calendarContent .lc-remind button { box-shadow: var(--sh,none); }
-#calendarContent #loginGet { position: relative; min-width: 24cqw; height: max(40px, 4.9*var(--u)); padding: 0 1.4em; border-radius: 3em; background: linear-gradient(175deg,#9c55de,#7130b9); color: #fffcf8; font: 800 calc(2.05*var(--t))/1 var(--fd); text-shadow: 0 .06em #491e77; --sh: inset 0 .1em .13em #ffffff42, 0 .17em #59228f; }
+#calendarContent #loginGet { position: relative; min-width: 24cqw; height: max(40px, 4.9*var(--u)); padding: 0 1.4em; border-radius: 6cqh; --tint: var(--plum); --edge: #581488; color: #fff9ee; font: 800 calc(2.05*var(--t))/1 var(--fd); text-shadow: 0 .26cqh .18cqh #43085b; }
 #calendarContent .lc-remind { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5em .8cqw; max-width: 46cqw; margin: 0; padding: 0; line-height: 1.1; text-align: center; background: none; box-shadow: none; font-size: calc(1.55*var(--t)); }
 #calendarContent .lc-remind > :not(button) { flex-basis: 100%; }
-#calendarContent .lc-remind button { min-height: 34px; padding: 0 1.2em; border-radius: 2em; background: #f3dfbf; font-weight: 800; }
-#calendarContent #remindYes { background: #7130b9; color: #fff; text-shadow: none; }
+#calendarContent .lc-remind button { min-height: 34px; padding: 0 1.2em; border-radius: 6cqh; font-weight: 800; }
+#calendarContent #remindYes { --tint: var(--plum); --edge: #581488; color: #fff9ee; text-shadow: 0 .26cqh .18cqh #43085b; }
 #calendarContent :is(form, [hidden]) { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -383,14 +300,30 @@
   @keyframes evEnter { from { opacity: .55; } }
 }
 
+/* ---- Bilgisayar ve 16:9 telefon: pano biraz daha yüksek, içerik onunla büyür ---- */
+@media (min-aspect-ratio: 77/50) and (max-aspect-ratio: 19/10) {
+  .clay-body.evboard { --t: max(1.15*var(--u), 7.8px); }
+  .evart { --a: calc(1.06*var(--u)); }
+  .evbrief .evgo { height: max(44px, 6.4*var(--u)); }
+  .evside { gap: calc(1.5*var(--u)); }
+  .evtask:not(.ok) { min-height: max(44px, 6.4*var(--u)); }
+  .evbonus { padding-block: calc(1.3*var(--u)); }
+  .evtrail { padding-block: calc(1.8*var(--u)); }
+  .evmp { --mh: min(9.5*var(--u), 56.6cqh - 23*var(--u)); }
+  .evph { height: min(15.5cqw, 56.6cqh - 15.4*var(--u)); }
+  #calendarContent .lc-day { gap: calc(1.1*var(--u)); }
+  #calendarContent .lc-ic { height: calc(5.6*var(--u)); }
+  #calendarContent .lc-ic > img { width: calc(6.8*var(--u)); height: calc(5.7*var(--u)); }
+  #calendarContent .lc-ic > .prize-art { width: calc(5.6*var(--u)); }
+  #calendarContent .lc-ic > .evck { width: calc(4.2*var(--u)); height: calc(4.2*var(--u)); }
+  #calendarContent .lc-day.last .lc-ic > img { width: calc(9.4*var(--u)); height: calc(6.4*var(--u)); }
+}
+
 /* ---- Tablet: yükseklik bol, pano ve resimler büyür ---- */
 @media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 77/50) {
-  .evhead, .evboard { --t: calc(1.14*var(--u)); }
-  .evhead h2 { width: calc(43*var(--u)); height: calc(9.7*var(--u)); font-size: calc(4.5*var(--u)); }
-  .evwal { height: calc(5.2*var(--u)); }
-  .evboard { inset-block: calc(10.6*var(--u)) max(4*var(--u), var(--sab) + 1cqh); grid-template-rows: calc(6.2*var(--u)) minmax(0,1fr); row-gap: calc(2.2*var(--u)); padding-block: calc(2.4*var(--u)) calc(2.6*var(--u)); }
+  .clay-body.evboard { --t: calc(1.14*var(--u)); }
   .evfeat { flex-direction: column; align-items: stretch; }
-  .evart { --a: min(1.3*var(--u), (100cqh - 48.5*var(--u))/20); position: relative; inset: auto; flex: 1; width: 100%; min-height: 0; }
+  .evart { --a: min(1.3*var(--u), (56.6cqh - 20.5*var(--u))/20); position: relative; inset: auto; flex: 1; width: 100%; min-height: 0; }
   .evart > *, .evart::before { translate: 0 calc(1.5*var(--a)); }
   .evbrief { width: auto; margin: 0 3cqw calc(3*var(--u)); }
   .evbrief .evgo { height: calc(6.4*var(--u)); }
@@ -410,9 +343,9 @@
   .evcell.ready .evrw :is(.prize-art, img) { width: 2.1em; height: 2em; }
   .evcell > .evck { position: absolute; top: 8%; right: 8%; }
   .evtrail { margin: calc(2*var(--u)) 0 calc(2.6*var(--u)); padding-block: calc(3*var(--u)); }
-  .evmp { --mh: min(12*var(--u), 100cqh - 58.5*var(--u)); }
+  .evmp { --mh: min(12*var(--u), 56.6cqh - 30.5*var(--u)); }
   .evlands { gap: calc(2.2*var(--u)) 1.3cqw; }
-  .evph { height: min(13cqw, 50cqh - 24.2*var(--u)); }
+  .evph { height: min(13cqw, 28.3cqh - 10.2*var(--u)); }
   #calendarContent #loginPanel { gap: calc(2*var(--u)) 1.4cqw; padding-top: calc(1.4*var(--u)); }
   #calendarContent .lc-hero { min-height: calc(9.5*var(--u)); }
   #calendarContent .lc-day { gap: calc(1.8*var(--u)); }
@@ -425,17 +358,12 @@
 
 /* ---- Dikey telefon (tarayıcı): pano uzun, içerik gerekirse kayar ---- */
 @media (max-aspect-ratio: 11/10) {
-  .evstage { width: 100%; height: 100%; }
-  .evhead, .evboard { --u: min(1.9cqw, 1.15cqh); --t: max(var(--u), 7.2px); }
-  .evhead { top: var(--sat); height: 24cqw; }
-  .evhead h2 { top: 11.5cqw; width: 62cqw; height: 13cqw; font-size: 6.6cqw; }
-  .evstage .evback { top: 2cqw; left: 3cqw; height: 9cqw; min-height: 34px; min-width: 20cqw; font-size: max(14px,3.7cqw); border-radius: 6cqw; }
-  .evbadge { top: 6.5cqw; right: 3cqw; }
-  .evboard { inset: calc(21.5cqw + var(--sat)) 2.5cqw max(3.5cqw, var(--sab) + 1cqw); padding: calc(2.6*var(--u)) 3.4cqw calc(2*var(--u)); grid-template-rows: auto minmax(0,1fr); border-radius: 5cqw; }
+  .clay-body.evboard { --u: min(1.9cqw, 1.15cqh); --t: max(var(--u), 7.6px); grid-template-rows: auto minmax(0,1fr); gap: 3cqw; }
+  #events .clay-head h2 { font-size: 6.4cqw; }
   .evtabs { justify-content: space-between; }
-  .evtabs button { flex: 1 1 0; flex-direction: column; gap: 1cqw; min-height: 52px; padding: 1.4cqw .3cqw; border-radius: 3.4cqw; font-size: max(10.5px,2.9cqw); text-align: center; }
+  .evtabs button { flex: 1 1 0; flex-direction: column; gap: 1cqw; min-height: 52px; padding: 1.4cqw .3cqw; border-radius: 3.4cqw; font-size: max(10.5px,2.75cqw); text-align: center; }
   .evtabs img { width: 7.4cqw; height: 6.4cqw; }
-  .evpane { overflow: hidden auto; overscroll-behavior: contain; padding: 0 .6cqw 1cqw; }
+  .evpane { overflow: hidden auto; overscroll-behavior: contain; padding: .4cqw .8cqw 3cqw; }
   .evh { flex-wrap: wrap; padding-bottom: 1.6cqw; }
   .evfocus { flex: none; grid-template: auto auto / minmax(0,1fr); gap: 4cqw; }
   .evfeat { min-height: 52cqw; }
@@ -462,6 +390,7 @@
   #calendarContent :is(.lc-btns, .lc-remind) { grid-area: 2 / 1; justify-self: center; max-width: none; }
   #calendarContent .lc-days { grid-area: 3 / 1; grid-template: repeat(2,30cqw) 26cqw / repeat(3,minmax(0,1fr)); gap: 2.2cqw; }
   #calendarContent .lc-day.last { grid-column: span 3; flex-direction: row; gap: 4cqw; }
+  #calendarContent .lc-day.last span { min-height: 0; }
 }
 
 /* ---- Harita resmi: Özel Maç, lig ve kamp ekranları da kullanır ---- */
