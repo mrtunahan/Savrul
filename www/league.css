@@ -14,30 +14,37 @@
 #lgHub { display:grid; grid-template:minmax(0,1fr) / 41% minmax(0,1fr); gap:1.6cqw; padding-inline:.5cqw; }
 .lg-card {
   min-height:0; display:grid; gap:.5em; padding:.8em .9em .9em;
-  grid-template:"emb info" auto "facts facts" minmax(0,1fr) "status status" auto "claim claim" auto "play play" auto / auto minmax(0,1fr);
+  grid-template:"emb info" auto "road road" auto "facts facts" minmax(0,1fr) "status status" auto "claim claim" auto "play play" auto / auto minmax(0,1fr);
   --tint:linear-gradient(175deg,#fff8dd,#ffe3a8); --edge:#d49015; --round:1.2em;
 }
-.lg-emblem {
-  grid-area:emb; width:min(9.5cqw,17cqh); aspect-ratio:1; border-radius:50%; position:relative;
-  display:grid; place-items:center; --tc:#f4d9a8;
-  background:radial-gradient(circle at 32% 26%,#fff9 0 10%,transparent 34%),
-    radial-gradient(circle at 50% 50%,var(--tc) 0 55%,color-mix(in srgb,var(--tc),#5a2a0a 30%) 70%);
-  box-shadow:inset 0 -.35em .45em #5a250a40, inset 0 .25em .3em #fff8, 0 .22em 0 color-mix(in srgb,var(--tc),#3a1a05 45%), 0 .5em .6em #6b2d0a40;
+.lg-emblem { grid-area:emb; width:min(10.5cqw,19cqh); aspect-ratio:1; position:relative; background:center / contain no-repeat; filter:drop-shadow(0 .22em .18em #6b2d0a55); }
+.lg-emblem b {
+  position:absolute; left:50%; bottom:-.12em; transform:translateX(-50%); min-width:1.7em; padding:.1em .4em; border-radius:1em; text-align:center;
+  font:900 min(2.1cqw,3.9cqh)/1.1 var(--fd); color:#fff9ee; background:var(--evgrain),var(--plum); box-shadow:0 .16em 0 #57148f; text-shadow:0 .06em 0 #40106b;
 }
-.lg-emblem::before {
-  content:""; position:absolute; inset:-9%; border-radius:50%; z-index:-1;
-  background:repeating-conic-gradient(from 8deg,color-mix(in srgb,var(--tc),#fff 25%) 0 15deg,color-mix(in srgb,var(--tc),#7a3a0f 25%) 15deg 30deg);
-  -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%); mask:radial-gradient(circle,transparent 62%,#000 63%);
-}
-.lg-emblem { isolation:isolate; }
-.lg-emblem b { font:900 min(4.2cqw,7.6cqh)/1 var(--fd); color:color-mix(in srgb,var(--tc),#2e1203 62%); text-shadow:0 .06em 0 #fff8; }
+.lg-emblem b[hidden] { display:none; }
+.lg-road { grid-area:road; min-width:0; padding:.35em .5em .45em; border-radius:1em; background:#fff6dd; box-shadow:inset 0 .12em .2em #b8762a55; }
+.lg-ladder { list-style:none; max-width:32em; margin:0 auto; padding:0; display:flex; align-items:center; justify-content:space-between; position:relative; }
+.lg-ladder::before { content:""; position:absolute; left:4%; right:4%; top:50%; height:.34em; margin-top:-.17em; border-radius:1em; background:#e3bd86; box-shadow:inset 0 .1em .12em #8a4d1a55; }
+.lg-ladder li { position:relative; flex:0 1 13.2%; aspect-ratio:1; display:grid; place-items:center; }
+#lgBox .lg-ladder button { width:88%; aspect-ratio:1; box-shadow:none; background:center / contain no-repeat; border-radius:50%; position:relative; filter:drop-shadow(0 .1em .06em #6b2d0a44); transition:transform .15s; }
+#lgBox .lg-ladder button::after { content:""; position:absolute; inset:-.55em -.1em; }
+.lg-ladder li:not(.past,.now) button { opacity:.72; }
+#lgBox .lg-ladder .now button { transform:scale(1.2); }
+#lgBox .lg-ladder button[aria-pressed=true] { opacity:1; box-shadow:0 0 0 .16em #fff,0 0 0 .32em #8b46d8; }
+.lg-ladder .now::after { content:""; position:absolute; bottom:-.32em; border:.32em solid transparent; border-bottom-color:#8b46d8; border-top:0; }
+.lg-prize { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 .7em; margin-top:.5em !important; font-size:.76em; line-height:1.3; color:#70390a; }
+.lg-prize b { font-weight:800; color:#572504; }
+.lg-prize .coin { display:inline-flex; align-items:center; gap:.3em; color:#a4500a; font-weight:800; }
+.lg-prize .coin::after { content:""; width:1.5em; height:1.3em; background:url(assets/ev/coin.webp) center / contain no-repeat; }
 .lg-info { grid-area:info; align-self:center; display:grid; gap:.3em; min-width:0; }
 #lgTier { font:800 1.35em/1.05 var(--fd); color:#572504; text-wrap:balance; }
-.lg-lp { font-size:1.05em; color:#8a3f0a; }
+.lg-lp { font-size:.86em; font-weight:800; color:#8a3f0a; text-wrap:balance; }
 .lg-bar { height:.75em; border-radius:1em; background:#e8c79a; box-shadow:inset 0 .12em .16em #6a2d0a44; overflow:hidden; }
 .lg-bar i { display:block; height:100%; width:0; border-radius:inherit; background:var(--evgrain),linear-gradient(#9ee154,#57ad31); transition:width .6s; }
 .lg-next { font-size:.78em; color:#70390a; }
-.lg-facts { grid-area:facts; list-style:none; padding:0; display:flex; flex-direction:column; justify-content:center; gap:.3em; min-height:0; overflow:auto; font-size:.74em; color:#5c2a0c; }
+.lg-boost { display:none; align-self:center; white-space:nowrap; padding:.1em .6em; border-radius:1em; font-size:.68em; font-weight:800; color:#fff; background:#8b46d8; box-shadow:inset 0 .12em .1em #ffffff66,0 .14em 0 #5d2aa0; }
+.lg-facts { grid-area:facts; list-style:none; padding:0; display:flex; flex-direction:column; justify-content:safe center; gap:.3em; min-height:0; overflow:auto; font-size:.74em; color:#5c2a0c; }
 .lg-facts li { display:flex; align-items:center; gap:.45em; line-height:1.15; }
 .lg-facts li::before { content:""; flex:none; width:1.35em; height:1.35em; background:url(assets/ev/target.webp) center / contain no-repeat; }
 .lg-facts li.cal::before { background-image:url(assets/ev/cal.webp); }
@@ -66,7 +73,7 @@
 .lg-list { flex:1; --visible:5; }
 #lgBox .lg-row { font-size:.86em; }
 #lgBox .lg-row:not(.ask) { grid-template-columns:auto auto minmax(0,1fr) auto auto 1.9em; }
-.lg-dot { width:.95em; height:.95em; border-radius:50%; flex:none; --tc:#e9a86b; background:radial-gradient(circle at 35% 30%,#fffa 0 18%,var(--tc) 45%); box-shadow:0 .08em 0 #5a250a55; }
+.lg-dot { width:1.45em; height:1.45em; margin:-.2em 0; flex:none; background:center / contain no-repeat; }
 .lg-tl { font-size:.78em; color:#7a4310; white-space:nowrap; }
 
 /* maç öncesi seçim */
@@ -74,15 +81,21 @@
 #lgPickH { font:800 1.3em/1.1 var(--fd); color:#572504; }
 #lgPickP { font-size:.85em; color:#70390a; min-height:1.2em; text-wrap:balance; }
 .lg-choices { flex:1; min-height:0; width:100%; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:1.4cqw; align-items:stretch; }
-#lgBox .lg-map { display:flex; flex-direction:column; gap:.4em; padding:.45em; --round:1em; position:relative; overflow:hidden; }
-.lg-map .evscene { flex:1; min-height:0; width:100%; transform:none; clip-path:inset(0 round .7em); }
+#lgBox .lg-map { align-self:center; max-height:100%; display:flex; flex-direction:column; gap:.4em; padding:.45em; --round:1em; position:relative; overflow:hidden; }
+.lg-map .evscene { flex:0 1 auto; aspect-ratio:.86; min-height:0; width:100%; transform:none; clip-path:inset(0 round .7em); }
 .lg-map span { font-size:.85em; }
 #lgBox .lg-map:disabled { opacity:1; }
-#lgBox .lg-map.ban { filter:grayscale(.85) brightness(.85); }
-#lgBox .lg-map.ban::after { content:"✕"; position:absolute; inset:0; display:grid; place-items:center; font:900 3.4em/1 system-ui,sans-serif; color:#d8201a; text-shadow:0 .05em 0 #fff; }
+#lgBox .lg-map.ban { --tint:#d9cfc6; --edge:#a3968b; color:#6b5a50; }
+#lgBox .lg-map.ban .evscene { filter:grayscale(.85) brightness(.8); }
+#lgBox .lg-map.ban::after { content:"✕"; position:absolute; inset:0; display:grid; place-items:center; font:900 3.6em/1 system-ui,sans-serif; color:#ef3a34; padding-bottom:.35em; text-shadow:0 .06em 0 #8f1f16,0 0 .12em #fff6e2,0 0 .12em #fff6e2; }
 #lgBox .lg-map.bot::before { content:"Bot"; position:absolute; top:.4em; left:.4em; z-index:1; padding:.1em .5em; border-radius:1em; background:#7a3ab0; color:#fff; font-size:.7em; }
 #lgBox .lg-map.sel { --tint:linear-gradient(165deg,#9ee154,#57ad31); --edge:#2f7a14; color:#fff; text-shadow:0 .1em .08em #2b6a10; }
-#lgBox .lg-stance { display:flex; flex-direction:column; justify-content:center; gap:.45em; padding:.7em .6em; --round:1.2em; }
+#lgBox .lg-stance { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.45em; padding:.7em .6em; --round:1.2em; }
+.lg-stance i { flex:0 1 5.4em; min-height:0; width:86%; background:center/contain no-repeat; filter:drop-shadow(0 .12em .1em #7f4c2355); }
+[data-st=denge] i { background-image:url(assets/haz/r_durus.webp); }
+[data-st=guc] i { background-image:url(assets/haz/r_yumruk.webp); }
+[data-st=hiz] i { background-image:url(assets/ev/boot.webp); }
+[data-st=savunma] i { background-image:url(assets/haz/r_kalkan.webp); }
 .lg-stance b { font:800 1.25em/1 var(--fd); }
 .lg-stance small { font-size:.72em; font-weight:700; color:#7a4310; text-wrap:balance; }
 #lgBox .lg-stance.sel { --tint:var(--plum); --edge:#57148f; color:#fff9ee; text-shadow:0 .1em .08em #530a84; }
@@ -92,13 +105,31 @@
 #lgBox .lg-pickfoot .lg-play { min-width:12em; padding:0 1.6em; }
 
 /* maç sonu şeridi */
-#end #eR .lg-dot { width:1.2em; height:1.2em; }
+#end #eR .lg-dot { width:1.9em; height:1.9em; }
 
+/* Alçak ekranda sezon ödülü beklerken rütbe yolu gizlenir: bilgiler ve düğme sığar. */
+@media (min-aspect-ratio:3/2) {
+  .lg-card:has(.lg-claim:not([hidden])) .lg-road { display:none; }
+  /* Kısa ekranda boş satırların aralığı kalkar; bilgilerin hepsi görünür. */
+  .lg-card { row-gap:0; padding-block:.6em .7em; }
+  .lg-card > :is(.lg-road,.lg-facts,.lg-play,.lg-claim) { margin-top:.4em; }
+  .lg-emblem { width:min(10cqw,17.5cqh); }
+  .lg-info { grid-template-columns:minmax(0,1fr) auto; gap:.12em .4em; }
+  .lg-info > :not(.lg-next,.lg-boost) { grid-column:1 / -1; }
+  .lg-boost:not([hidden]) { display:block; }
+  .lg-info > :is(.lg-lp,.lg-next) { line-height:1.2; }
+  .lg-facts { flex-flow:row wrap; justify-content:flex-start; align-content:safe center; gap:.25em .9em; }
+  .lg-facts .fmt { order:1; }
+  .lg-facts .boost { display:none; }
+}
 @media (max-aspect-ratio:11/10) {
   #lgHub { grid-template:auto minmax(0,1fr) / 1fr; gap:2.7cqw; }
-  .lg-card { font-size:2.7cqw; }
+  .lg-card { font-size:3.3cqw; gap:.7em .8em; }
   .lg-emblem { width:17cqw; }
   .lg-facts { overflow:visible; }
+  .lg-list { --visible:9; }
+  #lgBox .lg-map:last-child:nth-child(odd) { grid-column:span 2; justify-self:center; width:calc(50% - .7cqw); }
   #lgBox .lg-ko { font-size:2.6cqw; }
-  .lg-choices { grid-auto-flow:row; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); }
+  .lg-map .evscene { aspect-ratio:1.25; }
+  .lg-choices { align-content:center; grid-auto-flow:row; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,auto); }
 }

@@ -62,8 +62,9 @@ window.SavrulLeague = (() => {
          <h3 id="lgTier">Hamur Ligi</h3>
          <p class="lg-lp" id="lgLp"></p>
          <div class="lg-bar" id="lgBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-         <p class="lg-next" id="lgNext"></p>
+         <p class="lg-next" id="lgNext"></p><p class="lg-boost" id="lgBoost" hidden>+%10 LP</p>
         </div>
+        <div class="lg-road"><ol class="lg-ladder" id="lgLadder"></ol><p class="lg-prize" id="lgPrize" role="status"></p></div>
         <ul class="lg-facts" id="lgFacts"></ul>
         <p class="lg-status" id="lgStatus" role="status"></p>
         <div class="lg-claim" id="lgClaim" hidden><span id="lgClaimT"></span><button type="button" id="lgClaimB">Ödülü al</button></div>
@@ -106,11 +107,27 @@ window.SavrulLeague = (() => {
   }
   function showHub() { $('#lgHub').hidden = false; $('#lgPick').hidden = true; $('#lgTitle').textContent = 'Hamur Ligi'; }
 
+  // Yedi rütbenin yolu: geçilenler renkli, sıradakiler soluk. Dokununca sezon sonu ödülü görünür.
+  const medal = key => 'url(assets/lig/' + key + '.webp)';
+  function ladder(now, pick) {
+    $('#lgLadder').replaceChildren(...R.TIERS.map((T, i) => {
+      const li = mk('li', i < now ? 'past' : i === now ? 'now' : ''), b = mk('button');
+      b.type = 'button'; b.style.backgroundImage = medal(T.key);
+      b.setAttribute('aria-label', T.n); b.setAttribute('aria-pressed', String(i === pick));
+      b.addEventListener('click', () => { ladder(now, i); $('#lgLadder').children[i].firstChild.focus({ preventScroll: true }); });
+      li.append(b); return li;
+    }));
+    const T = R.TIERS[pick];
+    $('#lgPrize').replaceChildren(mk('b', '', T.n), mk('span', '', T.at + ' LP'), mk('span', 'coin', 'Sezon ödülü +' + T.coins));
+  }
   function paintTier(lp) {
     const T = R.tierOf(lp), em = $('#lgEmblem');
     em.style.setProperty('--tc', T.color);
     em.dataset.tier = T.key;
-    em.querySelector('b').textContent = T.roman || '★';
+    em.style.backgroundImage = medal(T.key);
+    em.querySelector('b').textContent = T.roman;
+    em.querySelector('b').hidden = !T.roman;
+    ladder(T.t, Math.min(T.t + (T.t < R.TIERS.length - 1 ? 1 : 0), R.TIERS.length - 1));
     $('#lgTier').textContent = T.label;
     $('#lgLp').textContent = lp + ' LP';
     const pct = T.next ? Math.round(T.into / T.span * 100) : 100;
@@ -129,13 +146,20 @@ window.SavrulLeague = (() => {
 
   // Sunucu bu cihazı tanımıyorsa (kayıt silinmiş) kimliği yenile.
   const stale = e => { if (!e || e.status !== 401) return false; RK().authFail(); stash.set(OUT, null); return true; };
+  function facts(s) {
+    const rows = [[left(s.end - Date.now()), 'cal'], [fmtText(s.fmt), 'fmt'], ['Rakip bot: ' + botName(s.fmt.bot), 'bot']];
+    if (s.lp < s.boostTo) rows.push(['Hızlandırma: ' + R.tierOf(s.boostTo).label + ' rütbesine kadar galibiyetler +%10', 'boost']);
+    $('#lgBoost').hidden = !(s.lp < s.boostTo);
+    $('#lgFacts').replaceChildren(...rows.map(([text, cls]) => mk('li', cls, text)));
+  }
   async function render(again) {
     again = again === true;
-    const my = ++seq, facts = $('#lgFacts');
-    facts.replaceChildren();
+    const my = ++seq;
     $('#lgClaim').hidden = true;
     $('#lgStatus').textContent = notice; notice = '';
-    paintTier(cache.season === R.seasonKey() ? cache.lp | 0 : 0);
+    const known = cache.season === R.seasonKey() ? cache.lp | 0 : 0;
+    paintTier(known);
+    facts({ lp: known, end: R.seasonEnd(Date.now()), fmt: R.format(known), boostTo: 0 });
     const lvl = G()?.level?.() ?? 99, locked = lvl < R.UNLOCK_LEVEL, play = $('#lgPlay');
     play.disabled = true;
     play.textContent = locked ? 'Lig ' + R.UNLOCK_LEVEL + '. seviyede açılır' : 'Lig maçı';
@@ -155,12 +179,7 @@ window.SavrulLeague = (() => {
       me = st; remember(st); settleClaim(st);
       paintTier(st.lp);
       if (st.games) $('#lgLp').textContent = st.lp + ' LP · ' + st.wins + '/' + st.games + ' galibiyet' + (st.place ? ' · \u2066#' + st.place.rank + '\u2069' : '');
-      const f = st.fmt;
-      const li = (t, cls) => facts.append(mk('li', cls || '', t));
-      li(left(st.end - Date.now()), 'cal');
-      li(fmtText(f), 'fmt');
-      li('Rakip bot: ' + botName(f.bot), 'bot');
-      if (st.lp < st.boostTo) li('Hızlandırma: ' + R.tierOf(st.boostTo).label + ' rütbesine kadar galibiyetler +%10', 'boost');
+      facts(st);
       if (st.prev && st.prev.coins) {
         $('#lgClaim').hidden = false;
         $('#lgClaimT').textContent = 'Geçen sezon: ' + R.tierOf(st.prev.lp).label + ' · ' + st.prev.coins + ' Hamur Coin';
@@ -182,7 +201,7 @@ window.SavrulLeague = (() => {
       const T = R.tierOf(r.lp), row = mk('li', 'rk-row lg-row' + (r.me ? ' me' : '') + (r.r <= 3 ? ' top' + r.r : ''));
       const nm = mk('span', 'rk-n'), nb = mk('bdi', '', r.n); nb.setAttribute('translate', 'no'); nm.append(nb);
       if (r.me) nm.append(' ', mk('small', 'rk-you', '(sen)'));
-      const dot = mk('i', 'lg-dot'); dot.style.setProperty('--tc', T.color);
+      const dot = mk('i', 'lg-dot'); dot.style.backgroundImage = medal(T.key);
       row.append(mk('b', 'rk-r', String(r.r)), nm, mk('span', 'lg-tl', T.label), mk('span', 'rk-s', r.lp + ' LP'));
       row.prepend(dot);
       if (!r.me) row.append(RK().flag(row, r));
@@ -274,7 +293,7 @@ window.SavrulLeague = (() => {
     pickView(head, info);
     for (const k of STK) {
       const b = mk('button', 'lg-stance'); b.type = 'button'; b.dataset.st = k;
-      b.append(mk('b', '', STN[k]), mk('small', '', STD[k]));
+      b.append(mk('i'), mk('b', '', STN[k]), mk('small', '', STD[k]));
       b.addEventListener('click', () => {
         for (const x of $('#lgChoices').children) { x.classList.toggle('sel', x === b); }
         match.st0 = k;
@@ -337,7 +356,7 @@ window.SavrulLeague = (() => {
     send(false).then(r => {
       if (match !== m) return; // oyuncu çoktan yeni maça geçti
       const t = resultText(r);
-      ui.pill(t.pill, t.color, t.up);
+      ui.pill(t.pill, t.key, t.up);
       ui.note(left, t.small);
     });
     return true;
@@ -389,7 +408,7 @@ window.SavrulLeague = (() => {
     if (r.boosted) bits.push('Hızlandırma +%10');
     if (r.place) bits.push('Sezon sırası #' + r.place.rank);
     if (r.abandoned) bits.push('Yarım kalan maç: ' + r.abandoned.delta + ' LP');
-    return { pill: (d >= 0 ? '+' : '') + d + ' LP · ' + b.label, color: b.color, small: bits.join(' · '), up: b.i > a.i };
+    return { pill: (d >= 0 ? '+' : '') + d + ' LP · ' + b.label, key: b.key, small: bits.join(' · '), up: b.i > a.i };
   }
   // Maçtan çıkış (duraklat → menü ya da raund arasında ayrılma): yenilgi sayılır.
   function leave() {

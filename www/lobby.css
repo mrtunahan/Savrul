@@ -116,7 +116,7 @@
 #mProf {
   left: 2cqw;
   top: 2cqh;
-  width: clamp(142px,36cqh,30cqw);
+  width: clamp(158px,44cqh,30cqw);
   padding: .65cqh 1.9cqh .65cqh .65cqh;
   display: flex;
   align-items: center;
@@ -492,9 +492,11 @@
 html:not([lang="tr"]) #quick .quick-art { display: none; }
 html:not([lang="tr"]) #quick:enabled #quickT {
   inset: 0;
-  gap: .3em;
+  gap: .35em;
   grid-auto-flow: column;
-  padding: 0 .6em;
+  justify-content: center;
+  font-size: .93em;
+  padding: 0 .5em;
   color: #f6e2b8;
   font-weight: 800;
   white-space: nowrap;

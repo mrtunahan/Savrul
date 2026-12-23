@@ -316,7 +316,7 @@ window.SavrulWorkshop = (() => {
     { id: 'win', name: 'İlk zafer', earned: (_, match) => match.won },
     { id: 'triple', name: 'Tek maçta 3 KO', earned: (_, match) => match.ko >= 3 },
     { id: 'perfect', name: 'Düşmeden kazan', earned: (_, match) => match.won && !match.falls },
-    { id: 'world', name: '14 arenayı gez', earned: data => data.cards.length >= 14 }
+    { id: 'world', name: '15 arenayı gez', earned: data => data.cards.length >= 15 }
   ];
 
   function album(date = new Date(), data = state) {

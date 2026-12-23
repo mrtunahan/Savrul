@@ -314,6 +314,7 @@
 .ltab:has(.tst) > span:first-child { transform: translateY(-18%); }
 @media (max-aspect-ratio: 4/5) {
   .pg-task { grid-template-rows: 5cqh minmax(0,1fr) 5cqh 4.6cqh 5cqh 6cqh; }
+  .pg-task .gd { font-size: min(4.2cqw,2.5cqh); }
   .goals { gap: 1.4cqw; }
   .goals li { font-size: min(3.3cqw,2.1cqh); border-radius: 3cqw; }
   #levels { grid-template: repeat(3,minmax(0,1fr)) / repeat(5,minmax(0,1fr)); gap: 1cqh 1.8cqw; }

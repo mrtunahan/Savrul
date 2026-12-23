@@ -201,10 +201,11 @@
   display: grid;
   grid-template: minmax(0,1fr) / 20% 1fr 21%;
   align-items: center;
+  column-gap: 1.2cqw;
   padding-inline: 1.3cqw;
 }
 .evrow > img, .evbonus > img, .evb img { filter: drop-shadow(.15cqh .3cqh .23cqh #60210640); }
-.evrow > img { height: 100%; }
+.evrow > img { height: 100%; max-width: 100%; object-fit: contain; }
 .evrow .et { display: grid; align-content:center; gap: 1.2cqh; font-size: min(2.6cqw,5cqh); }
 .evbar {
   position: relative;
@@ -372,7 +373,7 @@
     box-shadow: inset 0 .4cqh .6cqh #fffa, inset 0 -.6cqh 1cqh #b0673044, 0 .6cqh #d39343;
   }
   .evboard .evback, .evbadge { top: 14.2cqw; height: 9.6cqw; }
-  .evboard .evback { left: var(--margin); width: 22cqw; }
+  .evboard .evback { left: var(--margin); width: 22cqw; font-size: 3.6cqw; }
   .evbadge { right: var(--margin); }
   .evboard .evstreak { margin-right: 7cqw; outline-width: .75cqw; padding-inline: 3cqw; }
   .evstreak::after { height: 12cqw; width: 7cqw; right: -4cqw; top: -1.8cqw; }
@@ -398,7 +399,7 @@
   .evbonus b { font-size: 4.6cqw; justify-self: center; }
   .evbonus .pill { font-size: 3.7cqw; padding: .65cqh 2cqw; align-self: start; }
   #seasonContent { grid-template-rows: 9% 18% 9% minmax(0,1fr); row-gap: 1.6cqh; }
-  .evh { gap: 1.4cqw; font-size: min(3.5cqw,3cqh); }
+  .evh { gap: .4cqh 1.4cqw; flex-wrap: wrap; font-size: min(3.5cqw,3cqh); }
   .evh h3 { font-size: 1.4em; }
   .evh span { padding-left: 1.4cqw; }
   .evh .m { font-size: 1.1em; }
@@ -439,15 +440,16 @@
 .clv b { font-size: 4.6cqh; line-height: .9; }
 .clv small { font-size: 2.1cqh; }
 .cprog { flex: 1; display: grid; gap: .8cqh; min-width: 0; }
-.cprog small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cprog small { line-height: 1.1; text-wrap: balance; }
 .cgold {
   --face: linear-gradient(160deg,#fff3a6,#ffd53e 55%,#f5a900);
   --edge: #c07d00; --shade: #a8600066;
   flex: none; display: flex; align-items: center; gap: .6cqw;
-  height: 9.5cqh; padding: 0 1.6cqw;
-  font-size: min(2.3cqw,4.4cqh); white-space: nowrap;
+  height: min(9.5cqh,7cqw);
+  font-size: min(2.1cqw,4.4cqh); white-space: nowrap;
 }
-.evboard .cgold img { width: 3.4cqw; height: 5.6cqh; }
+.evboard .cgold { padding: 0 2cqw; }
+.evboard .cgold img { width: 3.4cqw; height: min(5.6cqh,3.4cqw); }
 .cgold.armed { --face: linear-gradient(160deg,#ffb27a,#ff7a2e 60%,#e5530f); --edge: #a83a06; color: #fff9eb; text-shadow: 0 .2cqh .2cqh #7a2a00; }
 .cgold.on { --face: linear-gradient(160deg,#fff8d8,#ffe58a); cursor: default; border-radius: var(--radius); }
 div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh .38cqh .5cqh #fffd, 0 var(--lift) .1cqh var(--edge); }
@@ -533,11 +535,12 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
   #cardContent { grid-template-rows: auto minmax(0,1fr) auto; row-gap: 1.4cqh; }
   .chead { flex-wrap: wrap; gap: 1cqh 2.4cqw; }
   .ctitle { flex: 1; }
-  .ctitle h3 { font-size: 5.4cqw; }
+  .ctitle h3 { font-size: 4.6cqw; }
   .clv { width: 13cqw; height: 13cqw; }
   .clv b { font-size: 5.6cqw; } .clv small { font-size: 2.8cqw; }
   .cprog { order: 3; flex-basis: 100%; }
-  .cgold { height: 11cqw; padding: 0 3cqw; font-size: 3.8cqw; }
+  .cgold { height: 11cqw; font-size: 3.8cqw; }
+  .evboard .cgold { padding: 0 3cqw; }
   .evboard .cgold img { width: 6cqw; height: 6cqw; }
   .ctrack { gap: 2cqw; scroll-padding-left: 18cqw; }
   .crows, .ccol { grid-template-rows: minmax(0,1.15fr) 4cqh minmax(0,1fr); }
@@ -568,9 +571,10 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
 #calendarContent :is(form,[hidden]), #calendarContent .lc-btns:has(#loginGet[hidden]) { display:none; }
 #calendarContent :is(p,ol,.lc-remind) { margin:0; }
 #calendarContent p { color:#7e431e; }
-#calendarContent .lc-ic { height: min(10cqh,6.2cqw); }
-#calendarContent .lc-ic img { width: min(6cqw,10cqh); height:100%; }
-#calendarContent .lc-day { justify-content:center; padding:1.45cqh .35cqw; }
+#calendarContent .lc-ic { height: min(11cqh,8cqw); }
+#calendarContent .lc-ic img { width: min(7.6cqw,11cqh); height:100%; }
+#calendarContent .lc-day.big .lc-ic img { width: min(6.4cqw,11cqh); }
+#calendarContent .lc-day { justify-content:center; min-height:min(31cqh,23cqw); padding:1.45cqh .35cqw; }
 #calendarContent .lc-day b { font-size: max(12px,1.98cqw); }
 #calendarContent .lc-day span { font-size:max(11px,1.76cqw); }
 #calendarContent button { min-height:38px; padding: .35em 1.45em; }
@@ -579,8 +583,9 @@ div.cgold.on { background: var(--evgrain), var(--face); box-shadow: inset .18cqh
 }
 @media (max-aspect-ratio:11/10) {
   #calendarContent .lc-ic { height: min(12cqw,8cqh); }
-  #calendarContent .lc-ic img { width: min(11cqw,8cqh); }
+  #calendarContent .lc-day .lc-ic img { width: min(11cqw,8cqh); }
   #calendarContent .lc-days { grid-template-columns: repeat(3,minmax(0,1fr)); gap:1.7cqh 2cqw; }
+  #calendarContent .lc-day { min-height:0; }
   #calendarContent .lc-day.big { grid-column:span 3; flex-direction:row; gap:3cqw; }
   #calendarContent .lc-day :is(b,span) { font-size:3.6cqw; }
   #calendarContent #loginPanel { gap:1.6cqh; }
