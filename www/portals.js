@@ -1,37 +1,49 @@
 'use strict';
-/* Işınlayan portal: haritada iki sabit halka durur, birinden giren diğerinden çıkar.
+/* Kaçış portalı: haritanın iki kenarında, tahtaların dışında boşlukta asılı iki halka.
+   Savrulan ya da köşeye sıkışan birine girer, karşı kenardan sahneye doğru fırlar. Her kaçıştan sonra ikisi de kısa süre kapanır.
    Kurallar saf işlevlerdir (test/portals.test.cjs). Çizim iki önbellekli resimden oluşur, kare başına geçiş kurmaz. */
 const SavrulPortals = (() => {
-  // dx/up/down: giriş alanı. wait: iki geçiş arası (sn). keep: çıkışta kalan yatay hız. hop: çıkıştaki küçük sıçrama.
-  const RULE = { dx: 24, up: 62, down: 8, wait: .9, keep: .45, hop: -170 };
-  const inside = (a, p) => Math.abs(p.x - a.x) < RULE.dx && a.y - p.y < RULE.up && a.y - p.y > -RULE.down;
-  /* pairs: [[uç, uç], …], uç = { x, y, pl }. Geçiş olacaksa { from, to } döner.
-     Çıkan oyuncu halkadan ayrılmadan geri dönmez; bekleme bitince halkada duran yeniden geçer. */
-  function step(p, pairs, dt) {
+  // rx/ry: girişin yarı ölçüsü. shut: kaçıştan sonra kapalı süre. vx/hop: çıkıştaki fırlatma. stun: fırlatmanın korunduğu an. inv: çıkışta dokunulmazlık (sn).
+  const RULE = { rx: 40, ry: 52, shut: 2.5, vx: 450, hop: -640, stun: .3, inv: .6 };
+  const MID = 41, BODY = 24; // halkanın ve oyuncunun ortası, ayak hizasından yukarı
+  const inside = (a, p) => ((p.x - a.x) / RULE.rx) ** 2 + ((p.y - BODY - a.y + MID) / RULE.ry) ** 2 < 1;
+  /* pairs: [[sol uç, sağ uç], …], uç = { x, y }. Geçiş olacaksa { from, to, dir, x, y } döner: çıkış yeri ve içeri bakan yön.
+     Çıkan oyuncu halkadan ayrılmadan geri dönmez; kapalıyken kimse geçemez. */
+  function step(p, pairs, dt, open = true) {
     p.portT = Math.max(0, (p.portT || 0) - dt);
     for (const [a, b] of pairs) {
       const from = inside(a, p) ? a : inside(b, p) ? b : null;
       if (!from) continue;
-      if (p.portIn || p.portT > 0) return null;
-      p.portIn = true; p.portT = RULE.wait;
-      return { from, to: from === a ? b : a };
+      if (!open || p.portIn || p.portT > 0) return null;
+      p.portIn = true; p.portT = .4;
+      const to = from === a ? b : a, dir = Math.sign(from.x - to.x) || 1;
+      return { from, to, dir, x: to.x + dir * 14, y: to.y - MID + BODY };
     }
     p.portIn = false;
     return null;
   }
-  /* Bot: hedefe portaldan gitmek belirgin biçimde kısaysa girilecek halkanın yeri, değilse null. */
-  function plan(p, ground, tx, ty, pairs) {
-    const far = (x, y, u, v) => Math.abs(x - u) + Math.abs(y - v) * 1.6;
-    let best = null, cost = far(p.x, p.y, tx, ty) * .7;
-    for (const [a, b] of pairs) for (const [s, e] of [[a, b], [b, a]]) {
-      if (s.pl !== ground || p.portIn && inside(s, p)) continue;
-      const via = Math.abs(s.x - p.x) + far(e.x, e.y, tx, ty) + 150;
-      if (via < cost) { cost = via; best = s.x; }
+  // Düşen botun tutunacağı yer: kapıya giriş hizası ve uzaklığı. Yetişemeyecekse null.
+  function save(p, pairs) {
+    let best = null;
+    for (const a of pairs.flat()) {
+      const y = a.y - MID + BODY;
+      if (p.y > y + (p.jumps > 0 ? 110 : 20)) continue;
+      const d = Math.abs(a.x - p.x) + Math.max(0, p.y - y) * .9 + 30;
+      if (!best || d < best.d) best = { x: a.x, y: y + 10, d };
     }
     return best;
   }
+  // Köşeye sıkışan bot: çok hasarlı, rakip iç tarafta ve yakında, kapı bir sıçrayış ötede.
+  function flee(p, foe, pairs) {
+    if (!foe || p.dmg < 60 || Math.abs(foe.x - p.x) > 200 || Math.abs(foe.y - p.y) > 90) return null;
+    for (const a of pairs.flat()) {
+      const dx = a.x - p.x;
+      if (Math.abs(dx) < 300 && dx * (foe.x - p.x) < 0 && a.y > p.y - 150) return a;
+    }
+    return null;
+  }
   /* ---------- çizim ---------- */
-  const RX = 21, RY = 30, MID = 41, HOT = .4;
+  const RX = 21, RY = 30, HOT = .4;
   let ring = null, swirl = null;
   function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function paintSwirl() {
@@ -55,26 +67,29 @@ const SavrulPortals = (() => {
   function paintRing(clay) {
     const c = canvas(210, 260), g = c.getContext('2d');
     g.scale(2.5, 2.5); g.translate(42, 50);
-    for (const s of [-1, 1]) clay(g, s * 15, 40, 14, 8, '#6a3fc4');
+    // Halkayı boşlukta taşıyan hamur bulut.
+    for (const [x, y, r] of [[-25, 41, 9], [25, 41, 9], [-13, 43, 11], [13, 43, 11], [0, 44, 12]]) clay(g, x, y, r * 1.15, r * .74, '#fff6e6');
     for (let k = 0; k < 20; k++) {
       const a = k / 20 * Math.PI * 2;
       clay(g, Math.cos(a) * (RX + 5), Math.sin(a) * (RY + 5), 8.6, 8.2, k % 5 === 0 ? '#ffd166' : k % 2 ? '#8d5bf0' : '#a77bff');
     }
     return c;
   }
-  /* t: zaman (azaltılmış harekette 0), hot: son geçişten bu yana sn, level: kalite kademesi. */
-  function draw(g, clay, at, { t = 0, hot = 9, sparks = false } = {}) {
+  /* t: zaman (azaltılmış harekette 0), hot: son geçişten bu yana sn, full: 0 kapalı … 1 açık, call: düşen oyuncuyu çağırır. */
+  function draw(g, clay, at, { t = 0, hot = 9, sparks = false, full = 1, call = false } = {}) {
     swirl ||= paintSwirl(); ring ||= paintRing(clay);
-    const bump = hot < HOT ? 1 + .16 * Math.sin(Math.PI * hot / HOT) : 1;
-    g.save(); g.translate(at.x, at.y); g.scale(bump, bump); g.translate(0, -MID);
-    g.save(); g.scale((RX + 2) / 64, (RY + 2) / 64); g.rotate(t * 1.9); g.drawImage(swirl, -64, -64); g.restore();
+    const open = full >= 1, bump = (hot < HOT ? 1 + .16 * Math.sin(Math.PI * hot / HOT) : 1) * (call && open ? 1.06 + .06 * Math.sin(t * 11) : 1);
+    g.save(); g.translate(at.x, at.y - MID + Math.sin(t * 1.7 + at.x) * 3); g.scale(bump, bump);
+    if (!open) { g.fillStyle = '#3a2470'; g.beginPath(); g.ellipse(0, 0, RX + 1, RY + 1, 0, 0, 7); g.fill(); }
+    const k = open ? 1 : .18 + .6 * full;
+    g.save(); if (!open) g.globalAlpha = .75; g.scale((RX + 2) / 64 * k, (RY + 2) / 64 * k); g.rotate(t * (open ? 1.9 : .7)); g.drawImage(swirl, -64, -64); g.restore();
     g.drawImage(ring, -42, -50, 84, 104);
-    if (sparks) for (let k = 0; k < 3; k++) {
+    if (sparks && open) for (let k = 0; k < 3; k++) {
       const u = (t * .45 + k / 3) % 1, a = k * 2.3 + t;
       clay(g, Math.cos(a) * 31, 26 - u * 74, 3.4 * (1 - u), 3.4 * (1 - u), k % 2 ? '#d9fffb' : '#ffd166');
     }
     g.restore();
   }
-  return { RULE, inside, step, plan, draw };
+  return { RULE, MID, BODY, inside, step, save, flee, draw };
 })();
 if (typeof module !== 'undefined') module.exports = SavrulPortals;
