@@ -62,7 +62,7 @@ window.SavrulLeague = (() => {
          <h3 id="lgTier">Hamur Ligi</h3>
          <p class="lg-lp" id="lgLp"></p>
          <div class="lg-bar" id="lgBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-         <p class="lg-next" id="lgNext"></p>
+         <p class="lg-next" id="lgNext"></p><p class="lg-boost" id="lgBoost" hidden>+%10 LP</p>
         </div>
         <div class="lg-road"><ol class="lg-ladder" id="lgLadder"></ol><p class="lg-prize" id="lgPrize" role="status"></p></div>
         <ul class="lg-facts" id="lgFacts"></ul>
@@ -149,6 +149,7 @@ window.SavrulLeague = (() => {
   function facts(s) {
     const rows = [[left(s.end - Date.now()), 'cal'], [fmtText(s.fmt), 'fmt'], ['Rakip bot: ' + botName(s.fmt.bot), 'bot']];
     if (s.lp < s.boostTo) rows.push(['Hızlandırma: ' + R.tierOf(s.boostTo).label + ' rütbesine kadar galibiyetler +%10', 'boost']);
+    $('#lgBoost').hidden = !(s.lp < s.boostTo);
     $('#lgFacts').replaceChildren(...rows.map(([text, cls]) => mk('li', cls, text)));
   }
   async function render(again) {
@@ -292,7 +293,7 @@ window.SavrulLeague = (() => {
     pickView(head, info);
     for (const k of STK) {
       const b = mk('button', 'lg-stance'); b.type = 'button'; b.dataset.st = k;
-      b.append(mk('b', '', STN[k]), mk('small', '', STD[k]));
+      b.append(mk('i'), mk('b', '', STN[k]), mk('small', '', STD[k]));
       b.addEventListener('click', () => {
         for (const x of $('#lgChoices').children) { x.classList.toggle('sel', x === b); }
         match.st0 = k;

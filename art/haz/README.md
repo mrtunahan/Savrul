@@ -8,6 +8,7 @@ Blender (bpy 5.3) ile üretilir; oyundaki kopyaları `www/assets/haz/` altındad
 | `props.py ad…` | Tuzaklar ve özel sandık eşyaları |
 | `simge.py ad…` | Atölye kategori (`k_`) ve rehber (`r_`) simgeleri |
 | `tezgah.py karakter 14` · `silah 14` | Atölye tezgâhı arka planları |
+| `gece.py 26 1280` | Ay Pofuduğu arka planı (`bg_night`) |
 | `zemin.py ad…` | Platform şeritleri (`z_`), köprü ayağı, kaya ve cepheler (`d_`), deniz, bulut ve kum sınırları (`s_`) |
 | `sus.py` | Platform süsleri (`deco_`) |
 | `rutbe.py ad…` | Hamur Ligi madalyaları (`l_`) |

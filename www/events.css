@@ -399,7 +399,7 @@
   .evbonus b { font-size: 4.6cqw; justify-self: center; }
   .evbonus .pill { font-size: 3.7cqw; padding: .65cqh 2cqw; align-self: start; }
   #seasonContent { grid-template-rows: 9% 18% 9% minmax(0,1fr); row-gap: 1.6cqh; }
-  .evh { gap: 1.4cqw; font-size: min(3.5cqw,3cqh); }
+  .evh { gap: .4cqh 1.4cqw; flex-wrap: wrap; font-size: min(3.5cqw,3cqh); }
   .evh h3 { font-size: 1.4em; }
   .evh span { padding-left: 1.4cqw; }
   .evh .m { font-size: 1.1em; }

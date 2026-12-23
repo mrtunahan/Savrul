@@ -2373,7 +2373,7 @@ function drawPod(t){const c=$('pod'),r=c.getBoundingClientRect(),d=Math.min(2,de
 function endRows(order,isMe,nm){const pl=$('plist');pl.textContent='';const tb=$('eB');tb.textContent='';
  order.forEach((p,k)=>{const r=mk('div','er'+(k===0?' win':'')+(isMe(p)?' me':''));r.style.setProperty('--i',k);const cv=mk('canvas');cv.width=cv.height=128;
   paintChar(cv,p.appearance?{a:p.appearance}:{r:p.row??Math.min(3,p.i),h:k===0?4:p.hat});
-  r.append(mk('span','rk',k+1),cv,mk('b','nm',nm(p)+(p.left?' · ayrıldı':'')),mk('span','n',p.ko),mk('span','n',p.falls));pl.append(r);
+  r.append(mk('span','rk',k+1),cv,mk('b','nm'+(nm(p).length>13?' long':''),nm(p)+(p.left?' · ayrıldı':'')),mk('span','n',p.ko),mk('span','n',p.falls));pl.append(r);
   const tr=mk('tr'),td=mk('td'),dt=mk('span','dot');dt.style.background=PC[p.i];td.append(dt,nm(p));tr.append(td,mk('td','n',p.ko),mk('td','n',p.falls));tb.append(tr)})}
 function campStars(i,me){const L=CAMP[i],old=starsOf(i);let m=1;(L.g||[]).forEach((g,k)=>{if(GOALS[g[0]][1](me,g[1]))m|=2<<k});
  const fresh=m&~old;if(!Array.isArray(prog.stars))prog.stars=[];prog.stars[i]=old|m;saveProg();

@@ -159,6 +159,7 @@
 #end .er.win { background: var(--grain),linear-gradient(168deg,#fff49c,#ffdc49 55%,#ffbe11); }
 #end .er :is(.nm,.n) { font-size: clamp(11px,min(57cqh,5.9cqw),26px); font-weight: 800; }
 #end .er .nm { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#end .er .nm.long { font-size: clamp(10px,min(48cqh,4.7cqw),22px); }
 #end .rk {
   display: grid;
   place-items: center;

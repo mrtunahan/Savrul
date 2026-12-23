@@ -128,6 +128,8 @@
   position: relative;
   font-size: min(1.79cqw,3.75cqh);
 }
+/* Dört seçenekli satırda uzun kelime kendi yerini alır. */
+.clay-menu .opt .seg:has(> button:nth-child(4)) button { flex: 1 1 auto; }
 /* Dokunma alanı satır aralığının tamamıdır; tuş küçük görünse de parmağa yeter. */
 .clay-menu .opt .seg button::after { content: ""; position: absolute; inset: min(-14%,50% - 18px) -.28cqw; }
 .clay-menu .hats .none { position: relative; display: block; width: min(56%,4cqh); aspect-ratio: 1; margin: auto; border: max(2px,.5cqh) solid currentColor; border-radius: 50%; opacity: .72; }
@@ -439,8 +441,8 @@
   .clay-menu .opt { padding-inline: 2cqw; }
   .clay-menu .lbl { gap: 1.5cqw; }
   .clay-menu :is(.opt .seg button, .hats button) { font-size: min(3.4cqw,3.1cqh); }
+  .clay-menu .opt .seg:has(> button:nth-child(4)) button { font-size: min(3cqw,2.8cqh); }
   .clay-menu :is(.opt .seg, .hats) { gap: 1cqw; }
-  .clay-menu .opt .seg:has(> button:nth-child(4)) button { flex: 1 1 auto; }
   #editLay { width: 82%; font-size: 4.1cqw; }
   #guidePanel { grid-template-rows: 6.5cqh minmax(0,1fr); }
   #guidePanel .guide-tabs button { font-size: 3.5cqw; }

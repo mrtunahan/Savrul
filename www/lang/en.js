@@ -1047,6 +1047,7 @@ SavrulI18n.add({
   "Sezon bitimine {#} gün": "Season ends in {0} days",
   "Sezon bitimine {#} saat": "Season ends in {0} hours",
   "En iyi 3 raund": "Best of 3",
+  "+%10 LP": "+10% LP",
   "Tek maç": "Single match",
   "Harita yasaklama": "Map ban",
   "Duruş taslağı": "Stance draft",
