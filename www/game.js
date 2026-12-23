@@ -2482,7 +2482,7 @@ function pause(){
 }
 const SCREENS=['menu','tutorial','custom','camp','set','atelier','events','online','profile','ach','pause','end'];
 let menuOpen=false;
-function hideAll(){for(const d of ['endReceipt','walletInfo','loginCal'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
+function hideAll(){for(const d of ['endReceipt','walletInfo','loginCal','upCompare'])if($(d).open)$(d).close();menuOpen=false;tutorial.toggleHud(false);SCREENS.forEach(s=>$(s).hidden=true);$('trainBar').hidden=true}
 function show(id){hideAll();$(id).hidden=false;menuOpen=id==='menu'||id==='atelier'||id==='tutorial';refresh();if(menuOpen||id==='camp'||id==='custom'||id==='set'||id==='online'||id==='profile'||id==='ach'){state='menu';document.body.classList.remove('playing');$('pz').hidden=true;$('lay').hidden=true;if(!demo&&!menuOpen)startDemo()}}
 function enterMenu(){const it=$('intro');if(state!=='intro'||loaded<FILES.length||it.classList.contains('out'))return;audio();sfx.go();it.classList.add('out');
  show('menu');$('quick').focus({preventScroll:true});setTimeout(()=>{it.hidden=true},RM?0:460)}

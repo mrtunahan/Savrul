@@ -989,7 +989,7 @@ window.SavrulWorkshopArt = (() => {
   }
   function drawWeapon(ctx, image, x, y, w, h, skin, extra) {
     ctx.save();
-    if(extra&&extra.damage>=3&&!reducedMotion.matches){
+    if(extra&&extra.damage>=3&&!extra.still&&!reducedMotion.matches){
       const t=extra.time||0,r=w*.7,half=Math.min(r,h*.8),cut=64*half/r,old=ctx.globalAlpha;
       ctx.globalAlpha=old*(.35+.15*Math.sin(t*5));
       ctx.drawImage(goldHalo(),0,64-cut,128,cut*2,x+w/2-r,y+h/2-half,r*2,half*2);

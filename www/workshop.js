@@ -72,7 +72,7 @@ window.SavrulWorkshop = (() => {
     pistol: { name: 'Seri tetik', effect: l => `%${12 * l} daha hızlı ateş` },
     smg: { name: 'Dengeli namlu', effect: l => `%${25 * l} daha az sekme · %${8 * l} hızlı mermi` },
     shot: { name: 'Geniş saçma', effect: l => `+${l} saçma tanesi` },
-    rocket: { name: 'Büyük patlama', effect: l => `%${15 * l} geniş patlama` },
+    rocket: { name: 'Büyük patlama', effect: l => `%${15 * l} daha geniş patlama` },
     glove: { name: 'Uzun yay', effect: l => `+${14 * l} uzanma · %${10 * l} sert itiş` },
     gum: { name: 'Zıp zıp', effect: l => `Toplam ${1 + l} sekme`, hint: 'Sakız topu yere çarpınca seker.' },
     swirl: { name: 'Geniş tur', effect: l => `%${12 * l} daha uzağa gider`, hint: 'Şeker çarkı isabet etmezse geri döner.' },

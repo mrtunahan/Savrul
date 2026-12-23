@@ -62,7 +62,6 @@
 /* dokunma kırıntıları (sahnesiz geri bildirim) */
 .at-bit { position: fixed; z-index: 80; pointer-events: none; border-radius: 50%; box-shadow: inset -1px -2px 0 #0000002a, inset 1px 1px 0 #ffffff66; }
 /* yükseltme bölümleri tam genişlikte iki sütun */
-.at-ups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 10px; }
 /* bildirim */
 .at-toast { position: absolute; left: 50%; top: max(54px, calc(var(--sat) + 50px)); transform: translate(-50%, -14px); margin: 0; padding: 6px 16px; border-radius: 16px;
   font: 700 14px var(--fd); color: #fff6e6; background: #2a2118e6; opacity: 0; pointer-events: none; transition: .25s; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; z-index: 3; }

@@ -208,6 +208,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 </style>
 <link rel="stylesheet" href="events.css">
 <link rel="stylesheet" href="clay-menus.css">
+<link rel="stylesheet" href="workshop-arms.css">
 <link rel="stylesheet" href="camp.css">
 <link rel="stylesheet" href="tutorial.css">
 <link rel="stylesheet" href="lobby.css">
@@ -348,12 +349,26 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
    </nav>
    <div class="atelier-body">
     <div class="at-stage" id="atelier-stage"></div>
+    <div class="at-actions" id="atelier-actions" hidden></div>
     <div class="atelier-panel" id="atelier-choices"></div>
    </div>
   </div>
   <p id="atelier-status" class="at-toast" role="status"></p>
  </div>
 </section>
+
+<!-- yükseltme karşılaştırması (workshop-ui.js doldurur) -->
+<dialog id="upCompare" aria-labelledby="upTitle">
+ <div class="uc-pair">
+  <figure><canvas aria-hidden="true"></canvas><figcaption></figcaption><ul></ul></figure>
+  <i class="uc-arrow" aria-hidden="true"></i>
+  <figure><canvas aria-hidden="true"></canvas><figcaption></figcaption><ul class="nx"></ul></figure>
+ </div>
+ <h3 id="upTitle"></h3>
+ <p class="uc-level"></p>
+ <p class="uc-note"></p>
+ <div class="uc-acts"><button type="button" id="upCancel"></button><button type="button" id="upGo"></button></div>
+</dialog>
 
 <!-- custom match -->
 <section id="custom" class="ov scr clay-menu" aria-labelledby="matchTitle" hidden>

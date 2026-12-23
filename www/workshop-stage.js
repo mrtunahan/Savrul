@@ -373,12 +373,13 @@ window.SavrulStage = (() => {
     let yaw = .4, pitch = 0, vel = 0, drag = null, idle = 9, hinted = false, hover = 0, hoverOn = false;
     let scene = { kind: 'character' }, anims = [], cheer = null, crumbs = [];
     const time0 = performance.now();
-    let shownAt = 0;
+    let shownAt = 0, space; // space: silah tezgâhında düğmelerin açık bıraktığı [üst, alt] aralık
 
     function resize() {
       const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
       if (!r.width || !r.height) return false;
       if (Math.round(r.width * dpr) !== cv.width || Math.round(r.height * dpr) !== cv.height) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+      if (w !== r.width || h !== r.height) space = undefined;
       w = r.width; h = r.height; return true;
     }
     cv.addEventListener('pointerdown', e => {
@@ -545,9 +546,11 @@ window.SavrulStage = (() => {
       const hm = anims.find(a => a.kind === 'hammer');
       let squash = 1;
       if (hm) { for (const hit of [.28, .52, .76]) { const d = hm.p - hit; if (d > 0 && d < .1) squash = Math.min(squash, 1 - .12 * (1 - d / .1)); } }
-      const fit = Math.min(w * .58 / im.naturalWidth, (cy - L.top * .35) * (im.naturalHeight>im.naturalWidth ? .93 : .56) / im.naturalHeight);
+      if (space === undefined) space = scene.space?.() || null;
+      const fit = space ? Math.min(w * .66 / im.naturalWidth, (space[1] - space[0]) * 1.1 / im.naturalHeight) // resimlerin kenarı boş
+        : Math.min(w * .58 / im.naturalWidth, (cy - L.top * .35) * (im.naturalHeight>im.naturalWidth ? .93 : .56) / im.naturalHeight);
       const bob = reduce.matches ? 0 : Math.sin(t * 2) * 3, ww = im.naturalWidth * fit, hh = im.naturalHeight * fit;
-      const wy = cy - ry * .6 - hh * .72 + bob;
+      const wy = (space ? (space[0] + space[1]) / 2 : cy - ry * .6 - hh * .72) + bob;
       art.clay(g, cx, cy - 2, size * .17, size * .075, '#e8674a');
       art.rope(g, '#e8674a', Math.max(6, size * .085), [[cx, cy - 3], [cx, wy + hh * .06]]);
       shadow(g, cx, cy + 2, ww * .4, ry * .5, .25);
@@ -560,7 +563,7 @@ window.SavrulStage = (() => {
         g.save(); g.globalAlpha = Math.min(1, p * 8, (1 - p) * 6);
         hammer(g, hx + s * .5, hy + s * .55, s, -1.1 + swing * .95); g.restore();
         for (const hit of [.28, .52, .76]) if (p > hit && !hm[hit]) { hm[hit] = 1; addCrumbs(cx + ww * .15, wy - hh * .2, 10, ['#ffe07a', '#f3c13a', '#fff'], .9); }
-        if (p > .8) label(g, cx, wy - hh * .7 - (p - .8) * 60, hm.text, clamp(size * .2, 15, 26), Math.min(1, (1 - p) * 6));
+        if (p > .8) label(g, cx, Math.max(wy - hh * .7 - (p - .8) * 60, space ? space[0] + 14 : 0), hm.text, clamp(size * .2, 15, 26), Math.min(1, (1 - p) * 6));
       }
     }
     function drawCoins(L, t) {
@@ -637,7 +640,7 @@ window.SavrulStage = (() => {
       const L = layout();
       if (L.im) { g.imageSmoothingQuality = 'high'; g.drawImage(L.im, L.cx - BENCH.cx * L.k, L.cy - BENCH.cy * L.k, BENCH.w * L.k, BENCH.h * L.k); }
       else { wall(g, w, L.top); desk(g, w, h, L.top); }
-      const hint = !hinted && t - shownAt < 7 ? Math.min(1, (t - shownAt) * 2, (7 - t + shownAt) * 1.5) : 0;
+      const hint = !scene.space && !hinted && t - shownAt < 7 ? Math.min(1, (t - shownAt) * 2, (7 - t + shownAt) * 1.5) : 0;
       if (scene.kind === 'weapon') { if (!L.im) drawWeaponProps(L, t); drawWeapon(L, t); }
       else if (scene.kind === 'coins') { drawCoinProps(L, t); drawCoins(L, t); }
       else {
@@ -663,7 +666,7 @@ window.SavrulStage = (() => {
         g.fillStyle = '#ffd75a'; rr(g, w / 2 - tw / 2 + sw, y - hh / 2, tw, hh, hh / 2); g.fill();
         g.fillStyle = '#5b2a08'; g.fillText(text, w / 2 + sw, y + 1); g.restore();
       }
-      if (hover > .02) { g.save(); g.globalAlpha = hover; label(g, L.cx, h * .1, 'Bırak, giydir!', clamp(h * .07, 15, 22), 1, '#fff6e6', '#4b2380'); g.restore(); }
+      if (hover > .02) { g.save(); g.globalAlpha = hover; label(g, L.cx, space ? space[0] + 16 : h * .1, 'Bırak, giydir!', clamp(h * .07, 15, 22), 1, '#fff6e6', '#4b2380'); g.restore(); }
       raf = requestAnimationFrame(frame);
     }
     function start() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
@@ -672,7 +675,7 @@ window.SavrulStage = (() => {
       start,
       set(next) {
         const kindChanged = next.kind !== scene.kind;
-        scene = next;
+        scene = next; space = undefined;
         if (kindChanged || !shownAt) shownAt = (performance.now() - time0) / 1000;
         if (kindChanged) { pitch = 0; vel = 0; yaw = next.kind === 'weapon' ? .4 : .4; idle = 0; }
         cv.setAttribute('aria-label', next.kind === 'weapon' ? 'Silah tezgâhı. Çevirmek için sürükle.' : next.kind === 'coins' ? 'Dükkân tezgâhı.' : 'Karakter platformu. Çevirmek için sürükle.');

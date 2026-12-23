@@ -11,7 +11,7 @@ Video ayrı grafik demosunda kaydedildi. Videodaki deneme paneli ve geçici baki
 Depo kökünde `python3 -m http.server 8080 --bind 127.0.0.1 --directory www` komutunu çalıştır. Yatay tarayıcıda [yeni grafikleri](http://127.0.0.1:8080/) ve [önceki çizimi](http://127.0.0.1:8080/?clay=0) ayrı sekmelerde karşılaştır. İki sekme aynı kayıtları kullanır. Kayıtları ayırmak için yeni bir tarayıcı profili kullan.
 
 1. Atölye → Karakter altında gözleri, kulakları ve başın üstündeki aksesuarları dene. Bir kostüm seçip koşma, zıplama, hasar ve zafer hareketlerini karşılaştır.
-2. Atölye → Silahlar altında bir silah seç. **Eklentileri dene** bir sonraki kademeyi gösterir. **Antrenmanda dene** ile kuklaya ateş et. Bu işlem satın alma yapmaz.
+2. Atölye → Silahlar altında bir silah seç. Tezgâhın altındaki **0–3** düğmeleri kademeyi gösterir. **Karşılaştır** takılı kademeyi seçilen kademeyle yan yana açar. **Atış dene** ile kuklaya ateş et. Bu düğmeler satın alma yapmaz.
 3. İki rakibi yaklaştır. Yatayda 104 ve dikeyde 58 oyun biriminden daha az mesafede geçerli bir isabette oklava görünür. Aynı ikili için 1,35 saniye bekleme vardır. Efekt hasar, savrulma veya konum değiştirmez. Işınlayan portallar bu katmanın parçası değildir; `www/portals.js` içindedir.
 4. Sistem hareket azaltma tercihini ve oyun içi güç tasarrufunu kontrol et. Ek isabetler bu koşullarda veya düşük kare hızındaki son kalite kademesinde kapatılır. Ara kademelerde izler ve yıldızlar seyrekleşir.
 
