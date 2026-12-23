@@ -2567,12 +2567,23 @@ $('menuB').addEventListener('click',()=>{if(game&&game.kind==='league')window.Sa
 $('quick').addEventListener('click',()=>startGame('quick'));$('go').addEventListener('click',()=>startGame('custom'));
 $('toCamp').addEventListener('click',()=>{audio();openBook()});$('toCustom').addEventListener('click',()=>{audio();show('custom')});
 $('toSet').addEventListener('click',()=>{audio();guide(false);show('set')});
-$('toRank').addEventListener('click',()=>{audio();if(window.SavrulLeague)SavrulLeague.open();else SavrulRank.open(cfg.diff)});
+// Menüdeki sıralama kartı iki sayfa arasında geçer: Hamur Ligi ve KO Sıralaması. Seçim kayıtlı kalır.
+const RANKS=window.SavrulLeague?[['Hamur Ligi','',()=>SavrulLeague.open()],['KO Sıralaması','ko',()=>SavrulRank.open(cfg.diff)]]:[['KO Sıralaması','ko',()=>SavrulRank.open(cfg.diff)]];
+const rankAt=()=>RANKS[cfg.rk]?cfg.rk:0;
+function lobbyRank(){const [n,k]=RANKS[rankAt()];if($('rankName').dataset.n!==n){$('rankName').dataset.n=n;$('rankName').textContent=n;$('rankScene').className='rank-scene '+k}rankTag();evenCards()}
+// Uzun ad iki satıra düşünce iki kart da aynı boyda kalır (çeviri ve yazı tipi yerleştikten sonra ölçülür).
+let evenT=0;function evenCards(){cancelAnimationFrame(evenT);evenT=requestAnimationFrame(()=>{evenT=requestAnimationFrame(()=>{const a=$('arenaName'),b=$('rankName');if($('menu').hidden)return;a.style.minHeight=b.style.minHeight='';const h=Math.max(a.offsetHeight,b.offsetHeight);a.style.minHeight=b.style.minHeight=h+'px'})})}
+addEventListener('resize',evenCards);document.fonts?.ready.then(evenCards);new Image().src='assets/sc/kart-ko.webp';
+function turnRank(dir){cfg.rk=(rankAt()+dir+RANKS.length)%RANKS.length;saveCfg();lobbyRank()}
+$('rankPrev').onclick=()=>turnRank(-1);$('rankNext').onclick=()=>turnRank(1);
+$('rankPrev').hidden=$('rankNext').hidden=RANKS.length<2;
+$('toRank').addEventListener('click',()=>{audio();RANKS[rankAt()][2]()});
+$('toRank').parentElement.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();turnRank(e.key==='ArrowLeft'?-1:1)});
 // Menüdeki plakette bu haftaki son sıran (Türkiye saatiyle pazartesi yenilenir).
 function rankTag(){const l=window.SavrulRank?.last,t=$('rankTag');if(!t)return;const d=new Date(Date.now()+108e5),ws=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-(d.getUTCDay()+6)%7)-108e5;
- const lg=window.SavrulLeague?.tag()||'';if(lg){t.textContent=lg;t.hidden=false;return}
+ if(RANKS[rankAt()][1]!=='ko'){const lg=window.SavrulLeague?.tag()||'';t.textContent=lg;t.hidden=!lg;return}
  const ok=l&&l.week&&l.at>=ws&&!SavrulRank.off;t.textContent=ok?'#'+l.week.rank+' · '+SavrulRank.DIFF_N[l.diff]:'';t.hidden=!ok}
-rankTag();$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
+lobbyRank();$('toEvents').addEventListener('click',()=>{audio();show('events');eventPage('daily')});
 $('toAtelier').addEventListener('click',()=>{
  show('atelier');window.SavrulAtelier.open(cheer);
  $('atelier').querySelector('[data-atelier-tab][aria-pressed=true]').focus({preventScroll:true});
@@ -2659,7 +2670,7 @@ function lobbyArena(){
  // Compare with the source name: the language layer may have translated the visible text.
  if($('arenaName').dataset.n!==level.n){
   $('arenaName').dataset.n=level.n;$('arenaName').textContent=level.n;
-  arenaThumb($('arenaScene'),level.bg);
+  arenaThumb($('arenaScene'),level.bg);evenCards();
  }
 }
 function turnArena(dir){
@@ -3194,7 +3205,7 @@ setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI();else if(!$('profile'
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
 function refresh(){document.querySelectorAll('.seg[data-key]').forEach(el=>el.querySelectorAll('button').forEach(b=>{const on=String(cfg[el.dataset.key])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
  document.querySelectorAll('[data-ai]').forEach(e=>e.style.display=cfg.mode==='ai'?'':'none');{const mo=$('matchOptions');mo.dataset.rule=cfg.rule||'ffa'}document.querySelectorAll('[data-2p]').forEach(e=>e.style.display=cfg.mode==='2p'?'':'none');
- if(!$('menu').hidden){lobbyArena();lobbyPlayer()}
+ if(!$('menu').hidden){lobbyArena();lobbyRank();lobbyPlayer()}
  mapPreview();$('hl0').textContent=cfg.mode==='2p'?'Kırmızı':'Şapkan';hatUI('h0','hat0');hatUI('h1','hat1');levelsUI();eventCounter();paintQuick();
  const cp=Math.min(prog.camp,CAMP.length);$('campProg').textContent=cp+'/'+CAMP.length;$('tutTag').hidden=!!prog.tut;$('sndB').classList.toggle('off',!cfg.music);$('sndB').setAttribute('aria-pressed',String(Boolean(cfg.music)));profileUI()}
 document.querySelectorAll('.ico[data-ico]').forEach(e=>{e.style.backgroundImage=`url(assets/ico_${e.dataset.ico}.webp)`});
@@ -3816,9 +3827,11 @@ requestAnimationFrame(loop);
 // Günün ilk açılışında takvimi göster (menü hâlâ açıksa ve başka pencere yoksa)
 // İlk açılışta önce dil sorulur; pencere kapanınca günün hediyesi gösterilir.
 function firstLanguage(){const d=$('langPick');if(!window.SavrulI18n?.firstRun||!d||$('menu').hidden||document.querySelector('dialog[open]'))return false;
- $('langBtn').click();d.addEventListener('close',()=>{if(!$('menu').hidden&&workshop.login().can)setTimeout(openLogin,RM?0:250)},{once:true});return true}
+ $('langBtn').click();d.style.pointerEvents='none';setTimeout(()=>d.style.pointerEvents='',500); // videoyu geçen parmak dil seçmesin
+ d.addEventListener('close',()=>{if(!$('menu').hidden&&workshop.login().can)setTimeout(openLogin,RM?0:250)},{once:true});return true}
 // Açılış videosu bitmeden pencere açma (pencereler videonun üstüne çıkar).
-(window.SavrulIntro?.done||Promise.resolve()).then(()=>setTimeout(()=>{if(firstLanguage())return;if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100));
+// Dil penceresi menüye dokunmaya fırsat kalmadan, hemen açılır; takvim biraz bekler.
+(window.SavrulIntro?.done||Promise.resolve()).then(()=>{if(firstLanguage())return;setTimeout(()=>{if(!$('menu').hidden&&!document.querySelector('dialog[open]')&&workshop.login().can)openLogin()},RM?300:1100)});
 planRemind();
 window.SavrulStats?.setProperty('language',window.SavrulI18n?.lang||'tr');
 stat('app_open',{day:window.SavrulStats?.summary().daysSinceFirst||0,level:levelOf(prog.xp||0).l,camp:prog.camp|0});

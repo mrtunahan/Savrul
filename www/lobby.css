@@ -44,8 +44,9 @@
   top:3.35cqh; left:50%; translate:-50% 0; width:min(33.2cqw,59cqh);
   padding:0; min-height:0; aspect-ratio:900/211; background:none; box-shadow:none; border:0; overflow:visible;
   touch-action:manipulation; isolation:isolate;
-  filter:drop-shadow(0 .48cqh .3cqh #41122e73);
 }
+/* Gölge harflerin kendisinde: Safari motoru, içinde hareketli harf olan süzgeçli kutuyu hiç çizmeyebiliyor. */
+.lobby-logo i,.lobby-logo::before { filter:drop-shadow(0 .48cqh .3cqh #41122e73); }
 .lobby-logo i {
   position:absolute; top:-16.59%; left:var(--axis); translate:-50% 0;
   width:23.83%; height:133.17%; pointer-events:none;
@@ -262,7 +263,7 @@
   align-items: center;
   gap: 1.45cqh;
 }
-#arenaCard {
+:is(#arenaCard,#toRank) {
   position: relative;
   flex: none;
   width: min(13.45cqw,24.6cqh);
@@ -271,7 +272,7 @@
   rotate: 10deg;
   font-size: max(10px,min(2.72cqh,1.5cqw));
 }
-#arenaCard::before {
+:is(#arenaCard,#toRank)::before {
   content: "";
   position: absolute;
   top: -1.4cqh;
@@ -283,9 +284,9 @@
   background: var(--grain),linear-gradient(#ffde7c,#ffbc20);
   box-shadow: 0 .36cqh .28cqh #71300855,inset 0 .24cqh .35cqh #fffc;
 }
-#arenaScene { aspect-ratio: 1.28; clip-path: inset(1.6% round 1cqh); transform: none; }
-#arenaName { display: block; margin-top: .5cqh; line-height:1.05; text-wrap:balance; letter-spacing: -.025em; }
-#arenaPrev, #arenaNext {
+:is(#arenaScene,#rankScene) { aspect-ratio: 1.28; clip-path: inset(1.6% round 1cqh); transform: none; }
+:is(#arenaName,#rankName) { display: grid; align-content: center; margin-top: .5cqh; line-height:1.05; text-wrap:balance; letter-spacing: -.025em; }
+:is(#arenaPrev,#arenaNext,#rankPrev,#rankNext) {
   position: relative;
   width: max(41px,7.5cqh);
   height: max(44px,9.5cqh);
@@ -295,7 +296,7 @@
   display: grid;
   place-items: center;
 }
-#arenaPrev::before, #arenaNext::before {
+:is(#arenaPrev,#arenaNext,#rankPrev,#rankNext)::before {
   content: "";
   position: absolute;
   width: 77%;
@@ -305,7 +306,7 @@
   background: var(--grain),var(--cream-face);
   box-shadow: inset .3cqh .2cqh .3cqh #fffc, .38cqh .38cqh .24cqh #cd945b,.8cqh .8cqh .9cqh #471f125e;
 }
-#arenaPrev::after, #arenaNext::after {
+:is(#arenaPrev,#arenaNext,#rankPrev,#rankNext)::after {
   content: "";
   width: 20%;
   aspect-ratio: 1;
@@ -315,7 +316,20 @@
   rotate: 135deg;
   margin-left: 12%;
 }
-#arenaNext::after { rotate: -45deg; margin: 0 12% 0 0; }
+:is(#arenaNext,#rankNext)::after { rotate: -45deg; margin: 0 12% 0 0; }
+
+/* Sıralama kartı harita kartının aynadaki eşidir: aynı ölçüler, ters eğim, ters yan. */
+.rank-switch { left: 23%; }
+.lobby #toRank { rotate: -10deg; }
+.lobby #toRank::before { left: 31%; rotate: -3deg; }
+.rank-scene { display: block; background: url(assets/sc/kart-lig.webp) center / cover no-repeat; }
+.rank-scene.ko { background-image: url(assets/sc/kart-ko.webp); }
+#rankTag {
+  position: absolute; left: 50%; bottom: -1em; translate: -50% 0; z-index: 1;
+  font-size: .8em; line-height: 1.25; padding: .2em .65em; border-radius: 1em; white-space: nowrap;
+  background: linear-gradient(#9ee154,#57ad31); color: #fff; text-shadow: 0 .08em 0 #2f6b16; box-shadow: 0 .12em 0 #3c7f1f;
+}
+#rankTag[hidden] { display: none; }
 
 /* Primary action and navigation */
 #quick {
@@ -442,7 +456,8 @@
   .lobby-tools { --side: max(38px,5.6cqw); gap: .7cqw; }
   #mCoin { font-size: max(13px,2.15cqw); gap: .48cqw; }
   .arena-switch { left: 80%; }
-  #arenaCard { padding: .65cqw .65cqw .85cqw; }
+  .rank-switch { left: 20%; }
+  :is(#arenaCard,#toRank) { padding: .65cqw .65cqw .85cqw; }
   .mtiles button { gap: 1cqh; }
 }
 @container (max-width: 620px) {
@@ -464,10 +479,11 @@
   .lobby-logo { top: 10.6cqh; width: min(66cqw,43cqh); }
   .lobby-character { width: min(52cqw,30cqh); bottom: 45.4cqh; }
   .arena-switch { top: 33%; left: 81%; gap: .52cqw; }
-  #arenaCard { width: 17cqw; font-size: max(10px,1.9cqw); padding: .8cqw .6cqw 1.5cqw; }
-  #arenaCard::before { height: 2.5cqw; top: -1cqw; }
-  #arenaPrev, #arenaNext { width: max(34px,6.5cqw); height: max(42px,9cqw); }
-  #arenaPrev::after, #arenaNext::after { border-width: 0 max(3px,.9cqw) max(3px,.9cqw) 0; }
+  .rank-switch { left: 19%; }
+  :is(#arenaCard,#toRank) { width: 17cqw; font-size: max(10px,1.9cqw); padding: .8cqw .6cqw 1.5cqw; }
+  :is(#arenaCard,#toRank)::before { height: 2.5cqw; top: -1cqw; }
+  :is(#arenaPrev,#arenaNext,#rankPrev,#rankNext) { width: max(34px,6.5cqw); height: max(42px,9cqw); }
+  :is(#arenaPrev,#arenaNext,#rankPrev,#rankNext)::after { border-width: 0 max(3px,.9cqw) max(3px,.9cqw) 0; }
   .lobby-rock { width: min(99cqw,77cqh); height: 28cqh; top: 48.2cqh; }
   #quick { width: min(72cqw,48cqh); height: min(18cqw,10.6cqh); top: 56.1cqh; font-size: min(10cqw,6.6cqh); gap: 2.8cqw; }
   .mtiles { grid-template-columns: repeat(3,minmax(0,1fr)); height: 28cqh; gap: 1.7cqh 1.7cqw; bottom: 2cqh; }
@@ -477,9 +493,10 @@
 }
 @container (max-aspect-ratio: 3/4) {
   .arena-switch { top: 28%; left: 78%; }
-  #arenaCard { width: 22cqw; font-size: max(10px,2.5cqw); }
-  #arenaPrev, #arenaNext { width: 9.5cqw; }
-  #arenaScene { clip-path: inset(1.6% round 1.2cqw); }
+  .rank-switch { left: 22%; }
+  :is(#arenaCard,#toRank) { width: 22cqw; font-size: max(10px,2.5cqw); }
+  :is(#arenaPrev,#arenaNext,#rankPrev,#rankNext) { width: 9.5cqw; }
+  :is(#arenaScene,#rankScene) { clip-path: inset(1.6% round 1.2cqw); }
 }
 /* Hamur Kartı ödülü bekliyor */
 .mtiles #toEvents.card-ready::after {
