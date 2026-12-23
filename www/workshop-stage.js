@@ -74,13 +74,13 @@ window.SavrulStage = (() => {
     coin: () => [[[-.24, -.4], [-.24, .4]], [[.24, -.4], [.24, .4]], [[-.24, 0], [.24, 0]]]
   };
   function icon(g, kind, x, y, r, { dim = false, hex } = {}) {
-    const base = dim ? '#cdbfa6' : hex || ICON_COLORS[kind] || '#f08a24';
+    const own = hex || ICON_COLORS[kind] || '#f08a24', base = dim ? mix(own, [255, 240, 214], .52) : own;
     shadow(g, x, y + r * .82, r * .9, r * .22, .28);
     art.clay(g, x, y, r, r * .96, base);
     const lines = (SYMBOLS[kind] || SYMBOLS.star)(), w = Math.max(1.6, r * .2), s = r * .78;
     const pts = l => l.map(([px, py]) => [x + px * s, y + py * s]);
-    for (const l of lines) art.rope(g, dim ? '#b3a58c' : dark(base, .3), w * 1.05, pts(l).map(([px, py]) => [px, py + w * .28]), .55);
-    for (const l of lines) art.rope(g, dim ? '#efe6d4' : '#fff4dc', w, pts(l));
+    for (const l of lines) art.rope(g, dark(own, dim ? .02 : .3), w * 1.05, pts(l).map(([px, py]) => [px, py + w * .28]), .55);
+    for (const l of lines) art.rope(g, '#fff6e2', w, pts(l));
   }
 
   /* ---------- tezgâh ---------- */
@@ -330,7 +330,7 @@ window.SavrulStage = (() => {
     const P = ([x, y]) => [x * w, y * h], tw = clamp(h * .05, 9, 15);
     for (const [key, nodes] of Object.entries(TREE)) {
       const y = ROWS[key], line = smooth([ROOT, TRUNK, [FORK, y], ...nodes].map(P), 10), lvl = levels[key] || 0, color = ICON_COLORS[key];
-      art.rope(g, '#dcc7a2', tw * .72, line.slice(10));
+      art.rope(g, '#b97d4a', tw * .8, line.slice(10));
       if (lvl) {
         art.rope(g, color, tw * .84, line.slice(10, (2 + lvl) * 10 + 1));
         for (let k = 0; k < lvl; k++) { // filiz yaprakları
@@ -348,6 +348,23 @@ window.SavrulStage = (() => {
   }
 
   /* ---------- sahne denetleyicisi ---------- */
+  /* Blender'da modellenen tezgâh arka planları (art/haz/tezgah.py). Tabla ortası resimde 600×633, yarıçapı 217. */
+  const BENCH = { w: 1200, h: 800, cx: 600, cy: 633, rx: 217, ry: 60 }, scenes = {};
+  function bench(kind) {
+    const im = scenes[kind] || (scenes[kind] = Object.assign(new Image(), { src: 'assets/at/' + (kind === 'weapon' ? 'silah' : 'karakter') + '.webp' }));
+    return im.complete && im.naturalWidth ? im : null;
+  }
+  function plate(g, L, yaw, glow, dots) { // tablanın dönen boncukları
+    const { cx, cy, rx, ry } = L;
+    for (let i = 0; i < 10; i++) {
+      const a = Math.PI / 2 - yaw + i * TAU / 10, d = 1 + .12 * Math.sin(a);
+      art.clay(g, cx + Math.cos(a) * rx * .8, cy - ry * .06 + Math.sin(a) * ry * .8, rx * .042 * d, rx * .026 * d, dots[i % dots.length]);
+    }
+    if (glow > 0) {
+      g.save(); g.globalAlpha = glow; g.lineWidth = 4; g.strokeStyle = '#8b46d8'; g.setLineDash([10, 8]); g.lineDashOffset = -performance.now() / 40;
+      g.beginPath(); g.ellipse(cx, cy, rx * 1.1, ry * 1.25, 0, 0, TAU); g.stroke(); g.restore();
+    }
+  }
   function create(host, { visible, character: paintChar }) {
     const cv = document.createElement('canvas'); host.append(cv);
     cv.setAttribute('role', 'img'); cv.tabIndex = 0;
@@ -356,6 +373,7 @@ window.SavrulStage = (() => {
     let yaw = .4, pitch = 0, vel = 0, drag = null, idle = 9, hinted = false, hover = 0, hoverOn = false;
     let scene = { kind: 'character' }, anims = [], cheer = null, crumbs = [];
     const time0 = performance.now();
+    let shownAt = 0;
 
     function resize() {
       const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
@@ -393,8 +411,11 @@ window.SavrulStage = (() => {
     function layout() {
       const wide = w / h > 1.25, top = h * (wide ? .56 : .6);
       const cx = w / 2, cy = h * (wide ? .8 : .79), rx = Math.min(w * (wide ? .23 : .3), h * .36), ry = rx * .28;
-      const size = Math.min((cy - h * .13) / 1.42, w * .5);
-      return { wide, top, cx, cy, rx, ry, size };
+      const size = Math.min((cy - h * .13) / 1.42, w * .5), im = scene.kind === 'coins' ? null : bench(scene.kind);
+      if (!im) return { wide, top, cx, cy, rx, ry, size };
+      // Resim tablanın ortasından sabitlenir ve kutuyu her oranda kaplar.
+      const k = Math.max(w / BENCH.w, cy / BENCH.cy, (h - cy) / (BENCH.h - BENCH.cy));
+      return { wide, top, cx, cy, rx: BENCH.rx * k, ry: BENCH.ry * k, size, im, k };
     }
 
     function drawCharacterProps(L, t, setup) {
@@ -477,7 +498,7 @@ window.SavrulStage = (() => {
 
     function drawCharacter(L, t) {
       const { cx, cy, rx, ry } = L;
-      turntable(g, cx, cy, rx, ry, yaw, '#f2e6cc', hover);
+      if (L.im) plate(g, L, yaw, hover, ['#e8413c', '#ffc22e', '#2fae66', '#2f6fe0', '#7b3fc9']); else turntable(g, cx, cy, rx, ry, yaw, '#f2e6cc', hover);
       const craft = anims.find(a => a.kind === 'craft');
       const setup = scene.setup;
       if (!setup) return;
@@ -509,13 +530,17 @@ window.SavrulStage = (() => {
       const badge = Math.min(w*.13, h*.094);
       let row=0;
       for (const [key,level] of Object.entries(scene.abilities)) {
-        if (level) art.part(g,key,w*.105,h*.192 + row++*badge*1.14,badge,level);
+        if (!level) continue;
+        const bx = w*.09, by = h*.11 + row++*badge*1.3; // hamur madalyon içinde
+        shadow(g, bx, by + badge*.62, badge*.6, badge*.2, .25);
+        art.clay(g, bx, by, badge*.68, badge*.66, '#ffc22e'); art.clay(g, bx, by, badge*.55, badge*.53, '#fff6e2');
+        art.part(g,key,bx,by,badge*.84,level);
       }
     }
     function drawWeapon(L, t) {
       const { cx, cy, rx, ry, size } = L;
       void size;
-      turntable(g, cx, cy, rx * .92, ry * .92, yaw, '#e9dcc0', hover);
+      if (L.im) plate(g, L, yaw, hover, ['#ffc22e', '#2f7fc9', '#e8674a']); else turntable(g, cx, cy, rx * .92, ry * .92, yaw, '#e9dcc0', hover);
       const im = window.SavrulClay?.select(scene.image,scene.extra) || scene.image; if (!im || !im.complete || !im.naturalWidth) return;
       const hm = anims.find(a => a.kind === 'hammer');
       let squash = 1;
@@ -523,8 +548,8 @@ window.SavrulStage = (() => {
       const fit = Math.min(w * .58 / im.naturalWidth, (cy - L.top * .35) * (im.naturalHeight>im.naturalWidth ? .93 : .56) / im.naturalHeight);
       const bob = reduce.matches ? 0 : Math.sin(t * 2) * 3, ww = im.naturalWidth * fit, hh = im.naturalHeight * fit;
       const wy = cy - ry * .6 - hh * .72 + bob;
-      art.rope(g, '#c9b48e', Math.max(5, size * .07), [[cx, cy], [cx, wy + hh * .3]]);
-      art.clay(g, cx, cy - 2, size * .1, size * .05, '#c9b48e');
+      art.clay(g, cx, cy - 2, size * .17, size * .075, '#e8674a');
+      art.rope(g, '#e8674a', Math.max(6, size * .085), [[cx, cy - 3], [cx, wy + hh * .06]]);
       shadow(g, cx, cy + 2, ww * .4, ry * .5, .25);
       g.save(); g.translate(cx, wy); g.scale(1 / squash > 1 ? 1 + (1 - squash) * .5 : 1, squash); g.translate(-cx, -wy);
       art.drawWeapon3D(g, im, cx, wy, ww, hh, scene.skin, { ...scene.extra, time: t }, yaw - .4, pitch);
@@ -610,13 +635,15 @@ window.SavrulStage = (() => {
 
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
       const L = layout();
-      wall(g, w, L.top); desk(g, w, h, L.top);
-      if (scene.kind === 'weapon') { drawWeaponProps(L, t); drawWeapon(L, t); }
+      if (L.im) { g.imageSmoothingQuality = 'high'; g.drawImage(L.im, L.cx - BENCH.cx * L.k, L.cy - BENCH.cy * L.k, BENCH.w * L.k, BENCH.h * L.k); }
+      else { wall(g, w, L.top); desk(g, w, h, L.top); }
+      const hint = !hinted && t - shownAt < 7 ? Math.min(1, (t - shownAt) * 2, (7 - t + shownAt) * 1.5) : 0;
+      if (scene.kind === 'weapon') { if (!L.im) drawWeaponProps(L, t); drawWeapon(L, t); }
       else if (scene.kind === 'coins') { drawCoinProps(L, t); drawCoins(L, t); }
       else {
-        drawCharacterProps(L, t, scene.setup); drawCharacter(L, t);
+        if (!L.im) drawCharacterProps(L, t, scene.setup); drawCharacter(L, t);
         const craft = anims.find(a => a.kind === 'craft'); if (craft) drawCraft(L, t, craft);
-        if (scene.name != null) plaque(g, L.wide ? w * .5 : w * .5, h - clamp(h * .07, 13, 22), scene.name || 'İsimsiz hamur', clamp(h * .052, 11, 16));
+        if (scene.name != null && hint < 1) { g.save(); g.globalAlpha = 1 - hint; plaque(g, w * .5, h - clamp(h * .07, 13, 22), scene.name || 'İsimsiz hamur', clamp(h * .052, 11, 16)); g.restore(); }
         const lv = anims.find(a => a.kind === 'level');
         if (lv) {
           for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + lv.p * 3, rr2 = L.size * (.5 + lv.p * .4); sparkle(g, L.cx + Math.cos(an) * rr2, L.cy - L.size * .55 + Math.sin(an) * rr2 * .8, 6 + 4 * Math.sin(lv.p * 9 + i), 1 - lv.p); }
@@ -627,12 +654,14 @@ window.SavrulStage = (() => {
       crumbs = crumbs.filter(c => c.t < c.l);
       for (const c of crumbs) { g.globalAlpha = Math.min(1, (c.l - c.t) * 4); art.clay(g, c.x, c.y, c.r, c.r * .85, c.c); }
       g.globalAlpha = 1;
-      if (!hinted && t < 7) {
-        const a = Math.min(1, t * 2, (7 - t) * 1.5) * (.8 + .2 * Math.sin(t * 3));
-        g.save(); g.globalAlpha = a; g.font = `700 ${clamp(h * .05, 11, 14)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const text = '‹ çevirmek için sürükle ›', tw = g.measureText(text).width + 18, y = L.cy + L.ry * .35;
-        g.fillStyle = 'rgba(60,30,10,.55)'; rr(g, w / 2 - tw / 2, y - 11, tw, 22, 11); g.fill();
-        g.fillStyle = '#fff6e6'; g.fillText(text, w / 2, y + 1); g.restore();
+      if (hint > 0) { // ipucu isim plakasının yerinde durur, karakteri ve tablayı kapatmaz
+        const sw = reduce.matches ? 0 : Math.sin(t * 3) * 4;
+        g.save(); g.globalAlpha = hint; g.font = `800 ${clamp(h * .05, 11, 15)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const text = '‹ çevirmek için sürükle ›', tw = g.measureText(text).width + 24, y = h - clamp(h * .07, 13, 22), hh = clamp(h * .1, 22, 32);
+        shadow(g, w / 2 + sw, y + hh * .55, tw * .5, hh * .22, .3);
+        g.fillStyle = '#c9851c'; rr(g, w / 2 - tw / 2 + sw, y - hh / 2 + 3, tw, hh, hh / 2); g.fill();
+        g.fillStyle = '#ffd75a'; rr(g, w / 2 - tw / 2 + sw, y - hh / 2, tw, hh, hh / 2); g.fill();
+        g.fillStyle = '#5b2a08'; g.fillText(text, w / 2 + sw, y + 1); g.restore();
       }
       if (hover > .02) { g.save(); g.globalAlpha = hover; label(g, L.cx, h * .1, 'Bırak, giydir!', clamp(h * .07, 15, 22), 1, '#fff6e6', '#4b2380'); g.restore(); }
       raf = requestAnimationFrame(frame);
@@ -644,6 +673,7 @@ window.SavrulStage = (() => {
       set(next) {
         const kindChanged = next.kind !== scene.kind;
         scene = next;
+        if (kindChanged || !shownAt) shownAt = (performance.now() - time0) / 1000;
         if (kindChanged) { pitch = 0; vel = 0; yaw = next.kind === 'weapon' ? .4 : .4; idle = 0; }
         cv.setAttribute('aria-label', next.kind === 'weapon' ? 'Silah tezgâhı. Çevirmek için sürükle.' : next.kind === 'coins' ? 'Dükkân tezgâhı.' : 'Karakter platformu. Çevirmek için sürükle.');
         start();

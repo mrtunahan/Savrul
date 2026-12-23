@@ -396,7 +396,6 @@ window.SavrulAtelier = (() => {
     buyBar();
   }
 
-  const CHIP_DOT = { orbit: '#14b9ec', eyes: '#2b2118', ears: '#f07aa8', mouth: '#e23b36', motion: '#2563eb', accessory: '#f3c13a', cheer: '#8b46d8', hair: '#593644' };
   // Dar ekranlarda yatay kaydırmaya ek olarak tek dokunuşla kategori değiştir.
   function categories(chips) {
     const bar = el('div', '', 'at-categories');
@@ -415,18 +414,19 @@ window.SavrulAtelier = (() => {
   }
   function renderCharacter() {
     const chips = el('div', '', 'at-chips');
-    const special = (label, value, cls, dot) => {
+    const chipIcon = key => { const im = el('img'); im.src = 'assets/haz/k_' + key + '.webp'; im.alt = ''; im.draggable = false; return im; };
+    const special = (label, value, cls) => {
       const b = btn(label, () => { category = value; trial = null; choices.scrollTop = 0; render(); }, { pressed: category === value, value, cls: 'tubchip ' + cls });
-      b.style.setProperty('--dot', dot); chips.append(b);
+      b.prepend(chipIcon(value)); chips.append(b);
     };
-    special('Yetenekler', 'abilities', 'chip-up', '#8b46d8');
-    special('Üret', 'recipes', '', '#2a9d5c');
-    special('Tasarımlarım', 'designs', '', '#f08a24');
+    special('Yetenekler', 'abilities', 'chip-up');
+    special('Üret', 'recipes', '');
+    special('Tasarımlarım', 'designs', '');
     const tabs = ['body','orbit',...Object.keys(shop.parts).filter(k => k!=='body' && k!=='orbit')];
     for (const key of tabs) {
       const group = shop.parts[key];
       const b = btn(group.name, () => { category = key; trial = null; choices.scrollTop = 0; render(); }, { pressed: category === key, cls: 'tubchip', value: 'cat:' + key });
-      b.style.setProperty('--dot', key === 'body' ? shop.pickColor(savedSetup().body) : CHIP_DOT[key]); chips.append(b);
+      b.prepend(chipIcon(key)); chips.append(b);
     }
     choices.append(categories(chips));
     if (category === 'abilities') { renderAbilities(); return; }
@@ -448,7 +448,7 @@ window.SavrulAtelier = (() => {
     const head = el('div', '', 'at-h');
     const hints = { cheer:'Kazanınca dans eder ve bağırır', motion:'Tezgâhta yürüyüşünü izle' };
     head.append(group.name, el('small', hints[category] || 'Dokun ya da tezgâha sürükle'));
-    const grid = el('div', '', category==='orbit' ? 'at-grid at-friends at-orbits' : 'at-grid');
+    const grid = el('div', '', category==='orbit' ? 'at-grid at-friends at-orbits' : ['eyes','mouth','ears','hair'].includes(category) ? 'at-grid at-faces' : 'at-grid');
     group.items.forEach((item, i) => {
       const owned = shop.owns(category + ':' + item.id, item.cost);
       if (shop.friends.includes(item) || ((item.clay || item.card) && !owned)) return;
@@ -466,10 +466,11 @@ window.SavrulAtelier = (() => {
           const s = thumbSetup(part, item.id);
           if (part === 'body') { kit.shadow(g, w / 2, h * .86, h * .34, h * .08, .28); art.clay(g, w / 2, h / 2, h * .38, h * .36, item.color, 0, true, art.PATTERNS[item.id] ? item.id : null); return; }
           const big = ['eyes', 'mouth', 'accessory', 'hair', 'ears'].includes(part);
-          const size = s.accessory==='wizard'?h*.62:big?h*.8:h*.6;
-          art.paint(g, s, w / 2, big ? h * 1.02 : h * .97, size, { yaw: part === 'ears' || part === 'hair' ? .5 : .25, frame: 0, time: 0,
+          // Değişen parça net görünsün diye resim ona yaklaşır; ayaklar kutunun altında kalabilir.
+          const [size, feet] = { eyes: [1.75, 1.5], mouth: [1.75, 1.32], ears: [1.12, 1.3], hair: [1.16, 1.3] }[part]?.map((n, i) => i ? h * (.5 + (n - .5) * Math.min(1, w / h / 1.25)) : n * Math.min(h, w / 1.25)) || (part === 'accessory' ? [h * (s.accessory === 'wizard' ? .68 : .8), h * .99] : [h * .74, h * .97]);
+          art.paint(g, s, w / 2, feet, size, { yaw: part === 'ears' || part === 'hair' ? .5 : .25, frame: 0, time: 0,
             cheer: part === 'cheer' && item.id !== 'none' ? item.id : null, cheerTime: 0 });
-          if (part === 'cheer' && art.CHEER_WORDS[item.id]) { g.font = '800 11px "Baloo 2",sans-serif'; g.fillStyle = '#8b46d8'; g.textAlign = 'left'; g.fillText(art.CHEER_WORDS[item.id], 4, 12); }
+          if (part === 'cheer' && art.CHEER_WORDS[item.id]) { g.font = '800 11px "Baloo 2",sans-serif'; g.fillStyle = '#8b46d8'; g.textAlign = 'left'; g.fillText(art.CHEER_WORDS[item.id], 4, shop.rarityOf(item) === 'common' ? 12 : 26); }
         }
       });
     });
