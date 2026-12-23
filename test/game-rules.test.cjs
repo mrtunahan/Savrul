@@ -46,3 +46,19 @@ test('başka sürümden gelen günlük görev kaydı oyunu durdurmaz', () => {
     assert.equal(prog.daily.list.length, 3); assert.ok(prog.daily.list.every(x => DAILY[x.id]));
   }
 });
+
+test('arka plandan dönünce müzik kaçan notaları bir anda kurmaz', () => {
+  const at = source.indexOf('function musicTick()'), body = source.slice(at, source.indexOf('\nconst CAP=', at));
+  let n = 0; const mus = { next: 1, step: 0 }, ac = { currentTime: 601 };
+  const tick = new Function('mus', 'ac', 'note', 'CHORDS', body + ';return musicTick')(mus, ac, () => n++, [[48, [0, 4, 7, 12]], [45, [0, 3, 7, 12]], [41, [0, 4, 7, 12]], [43, [0, 4, 7, 11]]]);
+  tick(); assert.ok(n > 0 && n < 8, String(n)); assert.ok(mus.next > ac.currentTime);
+  const step = mus.step; ac.currentTime += 1; tick(); assert.ok(mus.step >= step + 4 && mus.step <= step + 5, String(mus.step)); // akış sürer
+});
+
+test('sevinç sözü oyunun dilinde okunur', () => {
+  const at = source.indexOf('function cheer(id'), body = source.slice(at, source.indexOf('\nconst sfx=', at)), said = [], tones = [];
+  const run = (lang, voices) => { const window = { SavrulI18n: { lang, plain: s => lang + ':' + s }, speechSynthesis: { getVoices: () => voices.map(v => ({ lang: v })), speak: u => said.push([u.lang, u.text]) }, SpeechSynthesisUtterance: 1 };
+    new Function('window', 'workshopArt', 'cfg', 'audio', 'snd', 'SpeechSynthesisUtterance', body + ";cheer('yay')")(window, { CHEER_WORDS: { yay: 'Yaşa!' } }, { sfx: 1 }, () => {}, () => tones.push(lang), function (t) { this.text = t; }); };
+  run('en', ['tr-TR', 'en-GB']); run('tr', ['en-GB', 'tr-TR']); run('ar', ['tr-TR', 'en-GB']);
+  assert.deepEqual(said, [['en-GB', 'en:Yaşa!'], ['tr-TR', 'tr:Yaşa!']]); assert.deepEqual(tones, ['ar']);
+});

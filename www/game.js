@@ -262,9 +262,10 @@ function cheer(id,preview=false){
  const fallback=()=>snd(...tones[id],.34,'triangle',.13,preview);
  const speech=window.speechSynthesis;
  if(!speech||!window.SpeechSynthesisUtterance){fallback();return}
- const voice=speech.getVoices().find(candidate=>candidate.lang.toLowerCase().startsWith('tr'));
+ // Söz balonuyla aynı dilde okunur; o dilin sesi yoksa kısa melodi çalar.
+ const lang=window.SavrulI18n?.lang||'tr',voice=speech.getVoices().find(candidate=>candidate.lang.toLowerCase().startsWith(lang));
  if(!voice){fallback();return}
- const utterance=new SpeechSynthesisUtterance(words[id]);utterance.lang='tr-TR';utterance.voice=voice;
+ const utterance=new SpeechSynthesisUtterance(window.SavrulI18n?.plain(words[id])??words[id]);utterance.lang=voice.lang;utterance.voice=voice;
  utterance.rate=1.05;utterance.onerror=fallback;speech.speak(utterance);
 }
 const sfx={shoot:()=>snd(700,240,.07,'square',.04),hit:()=>snd(260,90,.15,'sawtooth',.08),boom:()=>snd(140,35,.5,'sawtooth',.16),jump:()=>snd(300,620,.1,'sine',.05),
@@ -274,6 +275,7 @@ function musicStart(){if(!ac||mus||!cfg.music)return;const g=ac.createGain();g.g
 function musicStop(){if(mus){try{mus.g.disconnect()}catch(e){}mus=null}}
 function note(m,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=mtof(m);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(mus.g);o.start(t);o.stop(t+d)}
 function musicTick(){if(!mus||!ac)return;const e=60/132/2;
+ if(mus.next<ac.currentTime-1)mus.next=ac.currentTime+.1; // sekme arka plandayken kaçan notalar bir anda kurulmaz
  while(mus.next<ac.currentTime+.3){const s=mus.step%32,[root,tones]=CHORDS[s/8|0],b=s%8;
   try{if([0,3,4,6].includes(b))note(root-12+(b===4?12:0),mus.next,e*.9,'triangle',.9);
    if(b%2===0)note(root+12+tones[(b/2)%4],mus.next,e*.8,'square',.18);if(b===7&&s===31)note(root+24,mus.next,e,'sine',.25)}catch(x){}
