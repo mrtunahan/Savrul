@@ -373,7 +373,7 @@ window.SavrulStage = (() => {
     let yaw = .4, pitch = 0, vel = 0, drag = null, idle = 9, hinted = false, hover = 0, hoverOn = false;
     let scene = { kind: 'character' }, anims = [], cheer = null, crumbs = [];
     const time0 = performance.now();
-    let shownAt = 0, space; // space: silah tezgâhında düğmelerin açık bıraktığı [üst, alt] aralık
+    let shownAt = 0, walkUntil = 0, space; // space: silah tezgâhında düğmelerin açık bıraktığı [üst, alt] aralık
 
     function resize() {
       const r = host.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);
@@ -508,23 +508,28 @@ window.SavrulStage = (() => {
       if (pop) { const k = pop.p; sy = 1 + Math.sin(k * Math.PI * 2.2) * .14 * (1 - k); sx = 1 - (sy - 1) * .7; }
       if (craft) reveal = craft.p < .72 ? 0 : backOut(seg(craft.p, .72, 1));
       if (reveal <= 0) return;
-      const pose = cheer && t - cheer.t0 < art.CHEER_LEN ? art.cheerPose(cheer.id,t-cheer.t0) : null;
+      const age = cheer ? Math.max(0, t - cheer.t0) : Infinity;
+      const dance = age < art.CHEER_LEN ? cheer.id : null;
+      const pose = dance ? art.cheerPose(dance, age) : null;
       const overhead = art.hasOrbit(setup);
-      let size = L.size;
-      if (overhead) {
-        // Leave room for the full orbit, even at the peak of a jump preview.
-        const walking = scene.walk || scene.ability?.key==='speed';
-        const extra = scene.ability?.key==='jump' ? .6 : walking && setup.motion==='spring' ? .34 : 0;
-        const body = art.headHeight(setup);
-        size = Math.min(size, (cy - h*.125)/(body + art.orbitHeight + extra));
-        if (pose) size = Math.min(size, (cy - h*.035)/(body*pose.sy + pose.lift/100 + art.orbitHeight));
-      }
+      const demo = Math.max(0, walkUntil - t);
+      const walking = !dance && !reduce.matches && (scene.walk || demo > 0 || scene.ability?.key === 'speed');
+      const body = art.headHeight(setup);
+      // Reserve the whole arc for the preview. Changing the zoom on each frame cancels the jump.
+      const extra = scene.ability?.key === 'jump' ? .6 : dance || scene.focus === 'cheer' ? .50 :
+        walking || scene.focus ? (setup.motion === 'spring' ? .31 : .15) : 0;
+      const headroom = body + (overhead ? art.orbitHeight : 0) + extra;
+      const size = scene.focus || overhead || dance
+        ? Math.min(w * (dance ? .47 : .53), (cy - h * .10) / (headroom * Math.max(1,sy)))
+        : L.size;
       const fx = abilityFx(L, t, scene.ability, cx, cy, size);
-      let frame = fx.frame;
-      if (scene.walk && !fx.frame) frame = reduce.matches ? 0 : [1, 0, 2, 0][Math.floor(t * 7) % 4];
+      const frame = fx.frame || (walking ? [1,0,2,0][Math.floor(t*7)%4] : 0);
       g.save(); g.translate(cx, cy); g.scale(sx * reveal, sy * reveal); g.translate(-cx, -cy);
-      shadow(g, cx, cy, size * .42 * (1 - Math.min(.5, fx.lift / size)), size * .1, .3);
-      paintChar(g, setup, cx, cy - fx.lift, size, { yaw, frame, time: t, pose, orbit:overhead });
+      const airborne = fx.lift/size + (pose?.lift || 0)/100;
+      shadow(g, cx+(pose?.dx || 0)*size/100, cy, size * .42 * (1 - Math.min(.5, airborne)), size * .09, .3);
+      const turn = demo > 0 && !dance ? (reduce.matches ? .66 : .66 * Math.sin(demo * Math.PI / 2.4)) : 0;
+      paintChar(g, setup, cx, cy - fx.lift, size, { yaw:yaw+turn, frame, walk:walking, time:t, pose, orbit:overhead,
+        cheer:dance, cheerTime:age, bubble:!!dance, bubbleScale:.67, maxX:w-6 });
       g.restore();
       fx.after?.();
       // Show trained skills beside the workbench without covering the costume.
@@ -627,7 +632,7 @@ window.SavrulStage = (() => {
         yaw += vel * dt; vel *= Math.pow(.05, dt); if (Math.abs(vel) < .05) vel = 0;
         idle += dt;
         if (idle > 3 && !vel && !reduce.matches) {
-          if (scene.kind === 'character') { const home = .4 + Math.round((yaw - .4) / TAU) * TAU; yaw += (home - yaw) * Math.min(1, dt * 1.6); }
+          if (scene.kind === 'character') { const face = scene.focus ? .18 : .4, home = face + Math.round((yaw - face) / TAU) * TAU; yaw += (home - yaw) * Math.min(1, dt * 1.6); }
           else yaw += dt * .45;
           pitch *= Math.pow(.3, dt);
         }
@@ -640,7 +645,7 @@ window.SavrulStage = (() => {
       const L = layout();
       if (L.im) { g.imageSmoothingQuality = 'high'; g.drawImage(L.im, L.cx - BENCH.cx * L.k, L.cy - BENCH.cy * L.k, BENCH.w * L.k, BENCH.h * L.k); }
       else { wall(g, w, L.top); desk(g, w, h, L.top); }
-      const hint = !scene.space && !hinted && t - shownAt < 7 ? Math.min(1, (t - shownAt) * 2, (7 - t + shownAt) * 1.5) : 0;
+      const hint = !scene.space && !scene.focus && !hinted && t - shownAt < 7 ? Math.min(1, (t - shownAt) * 2, (7 - t + shownAt) * 1.5) : 0;
       if (scene.kind === 'weapon') { if (!L.im) drawWeaponProps(L, t); drawWeapon(L, t); }
       else if (scene.kind === 'coins') { drawCoinProps(L, t); drawCoins(L, t); }
       else {
@@ -675,6 +680,9 @@ window.SavrulStage = (() => {
       start,
       set(next) {
         const kindChanged = next.kind !== scene.kind;
+        if (kindChanged || next.focus !== scene.focus) walkUntil = 0;
+        if (kindChanged || next.setup?.cheer !== cheer?.id || next.focus !== 'cheer') cheer = null;
+        if (next.focus && next.focus !== scene.focus) { yaw=.18; vel=0; idle=0; }
         scene = next; space = undefined;
         if (kindChanged || !shownAt) shownAt = (performance.now() - time0) / 1000;
         if (kindChanged) { pitch = 0; vel = 0; yaw = next.kind === 'weapon' ? .4 : .4; idle = 0; }
@@ -691,6 +699,7 @@ window.SavrulStage = (() => {
         if (L && kind === 'level') addCrumbs(L.cx, L.cy - L.size * .5, 18, ['#ffe07a', '#f3c13a', data.color || '#8b46d8']);
         idle = 0; start();
       },
+      walk() { walkUntil = (performance.now()-time0)/1000 + 2.4; start(); },
       cheer(id) { cheer = { id, t0: (performance.now() - time0) / 1000 }; start(); },
       rect: () => host.getBoundingClientRect(),
       hover(on) { hoverOn = Boolean(on); start(); },

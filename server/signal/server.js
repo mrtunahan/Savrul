@@ -40,13 +40,13 @@ app.use((req, res, next) => {
   next();
 });
 
-// Basit hız sınırı: aynı IP dakikada en fazla 30 ICE isteği.
+// Basit hız sınırı: aynı IP (bir mobil operatörün çıkışı olabilir) dakikada en fazla 150 ICE isteği.
 const hits = new Map();
 setInterval(() => hits.clear(), 60e3).unref();
 app.get('/peerjs/ice', (req, res) => {
   const ip = req.ip || '';
   const n = (hits.get(ip) || 0) + 1; hits.set(ip, n);
-  if (n > 30) return res.status(429).json({ error: 'slow down' });
+  if (n > 150) return res.status(429).json({ error: 'slow down' });
   const ice = [{ urls: 'stun:' + TURN_HOST + ':3478' }, { urls: 'stun:stun.l.google.com:19302' }];
   if (SECRET) {
     const username = Math.floor(Date.now() / 1000 + TTL) + ':savrul';
@@ -64,13 +64,29 @@ app.use('/api/rank', stats.api);
 app.use('/api/rank', rank.api);
 rank.admin.get('/ozet', (req, res) => res.type('text/plain').send(stats.report(Math.min(60, +req.query.gun || 14))));
 app.use('/admin/rank', rank.admin);
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { try { rank.flush(); stats.flush(); } finally { process.exit(0); } });
+function stop(code) {
+  for (const part of [rank, stats]) try { part.flush(); } catch (e) { console.error('kayıt yazılamadı', e.message); }
+  process.exit(code);
+}
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => stop(0));
+// Beklenmeyen bir hatada son skorlar yazılmadan kapanma; systemd yeniden başlatır.
+process.on('uncaughtException', e => { console.error('beklenmeyen hata', e); stop(1); });
 
 const server = http.createServer(app);
 const peers = new Set();
 const ps = ExpressPeerServer(server, { path: '/', proxied: true, allow_discovery: false, alive_timeout: 60000, concurrent_limit: 5000 });
 ps.on('connection', c => peers.add(c.getId()));
 ps.on('disconnect', c => peers.delete(c.getId()));
+// Bozuk paket gönderen tek bir bağlantı kütüphanede hata olayı doğurur; dinlenmezse bütün sunucu kapanır.
+ps.on('error', e => console.warn('peerjs:', e && e.message));
 app.use('/peerjs', ps);
+
+// Hatalı istek (ör. bozuk JSON): ayrıntı ve dosya yolu göstermeden kısa cevap.
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const code = err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (code === 500) console.error('istek hatası', err);
+  res.status(code).json({ error: code === 500 ? 'server' : 'bad' });
+});
 
 server.listen(PORT, HOST, () => console.log(`savrul-signal ${HOST}:${PORT}  turn=${SECRET ? 'on' : 'off'}`));

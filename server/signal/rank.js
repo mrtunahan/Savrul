@@ -23,8 +23,9 @@ const LIMITS = {
   ticketTtl: 45 * 60,  // bilet ömrü (sn)
   startsPerHour: 40,   // cihaz başına maç bileti
   namesPerHour: 20,    // cihaz başına isim değişikliği
-  helloPerHour: 20,    // IP başına yeni kimlik
-  reqPerMin: 120,      // IP başına toplam istek
+  // Mobil operatörler yüzlerce oyuncuyu tek IP'den çıkarır: IP sınırları kalabalığa göre, cihaz sınırları tek kişiye göre.
+  helloPerHour: 150,   // IP başına yeni kimlik
+  reqPerMin: 900,      // IP başına toplam istek
   reportsPerDay: 20,   // cihaz başına şikâyet
   autoHide: 3,         // bu kadar farklı kişi şikâyet edince isim incelemeye kadar gizlenir
   top: 50
@@ -65,7 +66,6 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
 
   function save() {
     if (!file || !dirty) return;
-    dirty = false;
     const tmp = file + '.tmp';
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(tmp, JSON.stringify(db));
@@ -74,6 +74,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
       fs.copyFileSync(file, bak); fs.utimesSync(bak, now() / 1000, now() / 1000);
     }
     fs.renameSync(tmp, file);
+    dirty = false; // yazılamazsa (disk dolu) işaret kalır, sonraki denemede yine yazılır
   }
   function touch() {
     dirty = true; sorted.clear();

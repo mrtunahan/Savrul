@@ -133,10 +133,13 @@ const tutorial=SavrulTutorial,TUT=tutorial.steps;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({stance:'denge',rule:'ffa',mode:'ai',bots:1,diff:1,map:MAPS.findIndex(m=>m.bg==='bg_cappadocia'),hat0:0,hat1:1,lives:5,time:0,ev:1,aim:1,btn:1,hand:0,vib:1,zoom:1,saver:0,music:1,sfx:1,stats:1,lay:null},store.get('savrul-cfg',{}));
 const prog=Object.assign({camp:0,stars:[],tut:false,daily:null,streak:{last:'',n:0}},store.get('savrul-prog',{}));
+// Başka sürümden ya da iCloud'dan gelen kayıtta sınır dışı değer olabilir; oyun yine açılmalı.
+for(const [k,a,b,d] of [['bots',1,4,1],['diff',0,2,1],['lives',1,9,5]])if(!(Number.isInteger(cfg[k])&&cfg[k]>=a&&cfg[k]<=b))cfg[k]=d;
+prog.camp=Math.max(0,prog.camp|0);
 const saveCfg=()=>store.set('savrul-cfg',cfg),saveProg=()=>store.set('savrul-prog',prog);
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dkey(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 const unlocked=()=>{const s=new Set(FREE_HATS);CAMP.forEach((l,i)=>{if(l.reward!=null&&prog.camp>i)s.add(l.reward)});return s};
-function ensureDaily(){const t=today();if(!prog.daily||prog.daily.date!==t||!Array.isArray(prog.daily.list)){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
+function ensureDaily(){const t=today();if(!prog.daily||prog.daily.date!==t||!Array.isArray(prog.daily.list)||prog.daily.list.some(x=>!DAILY[x?.id])){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
   const list=[],used=new Set();while(list.length<DAILY_N){h=(h*1103515245+12345)>>>0;const id=(h>>>8)%DAILY.length;if(used.has(id))continue;used.add(id);list.push({id,p:0,done:false})}
   prog.daily={date:t,list};saveProg()}}
 let dailyJustDone=[],achJust=[],achFrom='profile';
@@ -249,7 +252,7 @@ const BR=()=>clamp(Math.min(cw,ch)*.1,30,46)*[.82,1,1.2][cfg.btn];
 
 /* ---------- sound ---------- */
 let ac=null,mus=null;
-function audio(){if(!ac&&window.AudioContext)ac=new AudioContext();try{ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(cfg.music)musicStart()}
+function audio(){try{if(!ac&&window.AudioContext)ac=new AudioContext();ac&&ac.state!=='running'&&ac.resume()}catch(e){}if(cfg.music)musicStart()}
 function snd(f1,f2,d,type,vol,preview=false){if(!ac||(!preview&&(!cfg.sfx||demo)))return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function cheer(id,preview=false){
  const words=workshopArt.CHEER_WORDS;
@@ -259,9 +262,10 @@ function cheer(id,preview=false){
  const fallback=()=>snd(...tones[id],.34,'triangle',.13,preview);
  const speech=window.speechSynthesis;
  if(!speech||!window.SpeechSynthesisUtterance){fallback();return}
- const voice=speech.getVoices().find(candidate=>candidate.lang.toLowerCase().startsWith('tr'));
+ // Söz balonuyla aynı dilde okunur; o dilin sesi yoksa kısa melodi çalar.
+ const lang=window.SavrulI18n?.lang||'tr',voice=speech.getVoices().find(candidate=>candidate.lang.toLowerCase().startsWith(lang));
  if(!voice){fallback();return}
- const utterance=new SpeechSynthesisUtterance(words[id]);utterance.lang='tr-TR';utterance.voice=voice;
+ const utterance=new SpeechSynthesisUtterance(window.SavrulI18n?.plain(words[id])??words[id]);utterance.lang=voice.lang;utterance.voice=voice;
  utterance.rate=1.05;utterance.onerror=fallback;speech.speak(utterance);
 }
 const sfx={shoot:()=>snd(700,240,.07,'square',.04),hit:()=>snd(260,90,.15,'sawtooth',.08),boom:()=>snd(140,35,.5,'sawtooth',.16),jump:()=>snd(300,620,.1,'sine',.05),
@@ -271,6 +275,7 @@ function musicStart(){if(!ac||mus||!cfg.music)return;const g=ac.createGain();g.g
 function musicStop(){if(mus){try{mus.g.disconnect()}catch(e){}mus=null}}
 function note(m,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=mtof(m);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(mus.g);o.start(t);o.stop(t+d)}
 function musicTick(){if(!mus||!ac)return;const e=60/132/2;
+ if(mus.next<ac.currentTime-1)mus.next=ac.currentTime+.1; // sekme arka plandayken kaçan notalar bir anda kurulmaz
  while(mus.next<ac.currentTime+.3){const s=mus.step%32,[root,tones]=CHORDS[s/8|0],b=s%8;
   try{if([0,3,4,6].includes(b))note(root-12+(b===4?12:0),mus.next,e*.9,'triangle',.9);
    if(b%2===0)note(root+12+tones[(b/2)%4],mus.next,e*.8,'square',.18);if(b===7&&s===31)note(root+24,mus.next,e,'sine',.25)}catch(x){}
@@ -1127,7 +1132,9 @@ function fxKo(i,ex,ey,byI){
  else snd(280,60,.32,'triangle',.15);
  buzz([45,30,70]);
  const p=P[i],by=byI>=0?P[byI]:null;if(by&&by.human&&by.appearance&&workshopArt.CHEER_WORDS[by.appearance.cheer])by.say={id:by.appearance.cheer,t0:T};if(p){feed.unshift({t:pname(p)+' düştü'+(by?' · '+pname(by)+' vurdu':''),l:3.5});feed.length=Math.min(feed.length,3)}}
-function ko(p){LOOT.clear(p);if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions.reset(p);p.rT=1.1;
+// Yarım kalan hamleler (yere çakma, şarj, kovalama, yumruk) düşüşle biter; yeniden doğunca sürmez.
+function dropMoves(p){p.slam=p.slamW=p.chase=p.chaseT=p.chg=p.punch=p.jb=0;p.sw=null;p.ff=false;p.downLock=false}
+function ko(p){LOOT.clear(p);if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions.reset(p);p.rT=1.1;dropMoves(p);
  if(rule()==='coin'&&p.score>0){const n=Math.min(COINS.cap,Math.ceil(p.score*COINS.drop));p.score-=n;for(let k=0;k<n;k++)dropCoin(clamp(p.x,140,W-140)+rnd(-60,60),-40-k*24,rnd(-160,160),0)}
  const ex=clamp(p.x,40,W-40),ey=clamp(p.y,90,scenes.edge);
  const by=p.lastT>0&&p.lastBy>=0&&p.lastBy!==p.i?P[p.lastBy]:null;fxKo(p.i,ex,ey,by?by.i:-1);EV('k',p.i,ex|0,ey|0,by?by.i:-1,p.lastWp||'',by&&!by.ground?1:0);
@@ -1652,14 +1659,15 @@ function paintClayStock(g,row,fr,hz,scale=1,ex='normal',opts={}){
  const bob=RM?0:Math.sin((opts.time??T)*9)*1.5;
  const x=-width/2+2+bob,y=-(fr===5?75:fr===3||fr===6?112:fr===4?107:101)+(im?hz.sink/CS:0)-height+bob;
  const wrap=im&&hz.n==='headphones';
+ // Şapka, yürürken yaylanan ve yatan gövdeyle birlikte hareket eder.
+ const step=im&&!RM&&!opts.win&&(fr===1||fr===2||fr===0&&Math.abs(opts.vx||0)>30)?workshopArt.stride(setup.motion,opts.time??T,opts.fx===false):null;
+ const hat=part=>{g.save();if(step){g.translate(0,-step.lift*1.11);g.rotate(step.tilt);g.scale(1/step.sy,step.sy)}
+  g.drawImage(im,0,0,im.naturalWidth*part,im.naturalHeight,x,y,width*part,height);g.restore()};
  g.save();g.scale(scale,scale);
 
- if(wrap)g.drawImage(im,x,y,width,height);
+ if(wrap)hat(1);
  workshopArt.paint(g,setup,0,0,111,{frame:fr,expr:ex,time:T,...opts});
- if(im){
-  const visible=wrap ? .5 : 1;
-  g.drawImage(im,0,0,im.naturalWidth*visible,im.naturalHeight,x,y,width*visible,height);
- }
+ if(im)hat(wrap ? .5 : 1);
  g.restore();
 }
 // Use sprite-cell coordinates everywhere so hats and expressions stay in
@@ -1802,7 +1810,7 @@ function drawPlayer(p){if(p.dead)return;const lk=lookRow(p);if(lk>=0){lookEnv.T=
  ctx.scale(f*(1-sq*.6),clayFX?Math.max(.49,1+sq):1+sq);
  ctx.save();ctx.rotate(f*(p.tilt||0));
  const ex=exprOf(p);
- const motion={frame:fr,time:T,expr:ex};
+ const motion={frame:fr,time:T,expr:ex,lite:true};
  if(clayFX)Object.assign(motion,{damage:p.dmg,vy:p.vy,vx:p.vx*f,flash:FX()?clayFX.recoil(p,T):0,fx:FX()});
  if(p.appearance)head=workshopArt.paint(ctx,p.appearance,0,0,57,motion);
  else if(ok('chars'))paintStock(ctx,p.row??p.i,fr,HATS[p.hat],CS,ex,motion);
@@ -2833,7 +2841,7 @@ const BOT_LOOKS=[{body:'blue',eyes:'wide',mouth:'grin',accessory:'beanie'},{body
  {body:'mango',ears:'bunny',accessory:'scarf'},{body:'pumpkin',eyes:'wide',accessory:'wizard'},{body:'lagoon',mouth:'grin',accessory:'sunhat'}].map(o=>({...LOOK0,...o}));
 const botLook=(i,k)=>BOT_LOOKS[(i+k)%BOT_LOOKS.length];
 function clayChar(g,a,x,y,s,flip){g.save();if(flip){g.translate(x,0);g.scale(-1,1);g.translate(-x,0)}
- if(workshopArt.hasOrbit(a))s=Math.min(s,(y-3)/(workshopArt.headHeight(a)+workshopArt.orbitHeight));
+ s=Math.min(s,(y-3)/(workshopArt.headHeight(a)+(workshopArt.hasOrbit(a)?workshopArt.orbitHeight:0)));
  g.fillStyle='#2a211833';g.beginPath();g.ellipse(x,y,s*.42,s*.07,0,0,7);g.fill();
  try{workshopArt.paint(g,a,x,y,s,{frame:0,time:0,yaw:.35,orbit:true})}catch(e){}g.restore()}
 /* A photo uses the same scene, ground profile and player look as the game. */
@@ -3134,6 +3142,7 @@ function matchXP(end,won){const k=mxp.ko*10+Math.min(40,Math.floor(mxp.dmg/8));r
 function award(won){const before=levelOf(prog.xp||0).l,g=matchXP(true,won);prog.xp=(prog.xp||0)+g;saveProg();cardPoints(g);const after=levelOf(prog.xp).l;
  if(after>before){stat('level_up',{level:after});window.SavrulStats?.setProperty('level',after)}return{g,before,after}}
 function hearts(){let h=prog.hearts;if(!h||typeof h.n!=='number')h=prog.hearts={n:HMAX,t:Date.now()};
+ if(!(h.t<=Date.now()))h.t=Date.now(); // cihaz saati geri alındıysa dolum yeniden sayar
  if(h.n>=HMAX){h.n=HMAX;h.t=Date.now();return h}const k=Math.floor((Date.now()-h.t)/HREG);if(k>0){h.n=Math.min(HMAX,h.n+k);h.t=h.n>=HMAX?Date.now():h.t+k*HREG;saveProg()}return h}
 const needHeart=kind=>(kind==='quick'||kind==='custom'||kind==='camp')&&!(kind!=='camp'&&cfg.mode==='2p');
 function loseHeart(){const h=hearts();if(!h.n)return false;if(h.n>=HMAX)h.t=Date.now();h.n=Math.max(0,h.n-1);saveProg();return h.n}
@@ -3242,7 +3251,7 @@ function myProfile(){const o=chOptions(),c=o.find(x=>x.id===onCfg.ch)||o[0],un=u
  return{nm:onCfg.nm,wp:onCfg.wp,sk,aim:cfg.aim?1:0,ch:c.a?{a:c.a}:{r:c.r,h:un.has(cfg.hat0)?cfg.hat0:-1}}}
 function sanProf(o){o=o&&typeof o==='object'?o:{};
  // Başkalarının gördüğü isim: küfür/hakaret filtresi (name-filter.js); uygunsuzsa "Oyuncu".
- const raw=String(o.nm||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g,'').trim().slice(0,12),nm=(window.SavrulNames?SavrulNames.clean(raw):raw)||'Oyuncu';
+ const raw=String(o.nm||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g,'').trim().slice(0,12).replace(/[\ud800-\udbff]$/,''),nm=(window.SavrulNames?SavrulNames.clean(raw):raw)||'Oyuncu';
  const wp=WPK.includes(o.wp)?o.wp:'pistol',sk={},sko=o.sk&&typeof o.sk==='object'?o.sk:{};
  for(const w of WPK)sk[w]=workshop.skins.some(x=>x.id===sko[w])?sko[w]:'original';
  const c=o.ch&&typeof o.ch==='object'?o.ch:{};let ch;
@@ -3255,7 +3264,7 @@ function paintChar(cv,ch,wp,skin){
  if(ch.a){
   const tall=ch.a.ears==='bunny'||ch.a.hair!=='none'||['crown','halo','beanie','sunhat'].includes(ch.a.accessory);
   const size=workshopArt.hasOrbit(ch.a) ? .93/(workshopArt.headHeight(ch.a)+workshopArt.orbitHeight) : ch.a.accessory==='wizard' ? .56 : tall ? .7 : .85;
-  workshopArt.paint(g,ch.a,x,h*.95,h*size,{yaw:wp ? .42 : .16,orbit:true});
+  workshopArt.paint(g,ch.a,x,h*.95,h*Math.min(size,.93/workshopArt.headHeight(ch.a)),{yaw:wp ? .42 : .16,orbit:true});
  }else if(ok('chars')){
   const hz=HATS[ch.h],hi=hz&&IMG['hat_'+hz.n];
   const hatHeight=hi?.naturalWidth?hz.w/CS*hi.naturalHeight/hi.naturalWidth:0;
@@ -3532,6 +3541,8 @@ function onRecv(from,st){if(!ON||!st||typeof st!=='object')return;
   if(st.pl&&st.mid===ON.mid&&game.kind==='online')ON.pl.forEach((q,k)=>{if(P[k]&&(P[k].id!==q.id||P[k].nm!==q.nm))dressSeat(P[k],q)});
   {const ack=+(st.s?.P?.[me]||[])[26],r=performance.now()-ack;if(ack>0&&r>=0&&r<3000)ON.ping=ON.ping==null?r:ON.ping+(r-ON.ping)*.08}
   const g=st.g||{};if(st.mid!==ON.mid||game.kind!=='online'||state==='menu'||state==='over'){if(state==='over'&&st.mid===ON.mid)return;ON.mid=st.mid;ON.tl=SavrulSmooth.timeline();ON.pr=null;ON.seenB.clear();ON.cfg=ON.cfg||{};ON.po=g.po===HAZ_V;ON.hz=!!g.hz;
+   // Sürmekte olan maça girince geçmiş olaylar (düşüş, patlama, KO sayımı) yeniden oynatılmaz.
+   {const past=+(Array.isArray(st.s?.E)?st.s.E:[]).at(-1)?.[0];if(past>ON.lastEv&&+st.s.ck>1)ON.lastEv=past}
    beginOnline(ON.pl,MAPS[g.mi]?g.mi:0,clamp(g.lives|0,1,9),[0,120,180,300].includes(g.time)?g.time:0)}
   if(st.s&&Array.isArray(st.s.P))ON.tl.push(st.s,st.tm,performance.now());return}
  if(st.k==='end'){if(st.mid!==ON.mid||ON.endShown===st.mid||game.kind!=='online')return;ON.endShown=st.mid;const r=st.r||{};

@@ -78,13 +78,33 @@ window.SavrulAtelier = (() => {
   }
   function pop() { popNext = true; }
 
-  function thumb(cv, drawFn) {
+  function drawThumb(cv, draw, w, h) {
+    if (!w || !h) return;
     const d = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(w*d);
+    cv.height = Math.round(h*d);
+    const g = cv.getContext('2d');
+    g.setTransform(d, 0, 0, d, 0, 0);
+    draw(g, w, h);
+  }
+  function thumb(cv, draw) {
     art.ready.then(()=>requestAnimationFrame(() => {
-      const r = cv.getBoundingClientRect(); if (!r.width) return;
-      cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-      const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); drawFn(g, r.width, r.height);
+      const r = cv.getBoundingClientRect();
+      drawThumb(cv, draw, r.width, r.height);
     }));
+  }
+  // Use the layout size, not the smaller scale during a card's entrance.
+  // Only observe visible cards and redraw before paint on rotation.
+  const redraw = new WeakMap();
+  const portraits = window.ResizeObserver && new ResizeObserver(entries=>{
+    for (const {target, contentRect:r} of entries) {
+      if (target.isConnected && redraw.has(target)) drawThumb(target, redraw.get(target), r.width, r.height);
+    }
+  });
+  function observePortrait(cv, draw) {
+    if (!portraits) { thumb(cv, draw); return; }
+    redraw.set(cv,draw);
+    art.ready.then(()=>{ if (cv.isConnected) portraits.observe(cv); });
   }
   function partIcon(kind, level) {
     const cv = el('canvas', '', 'ic');
@@ -180,7 +200,9 @@ window.SavrulAtelier = (() => {
     if (!owned) { b.append(priceTag(cost), el('i', '', 'lock')); b.setAttribute('aria-label', label + ', ' + amount(cost)); }
     else b.append(el('span', selected ? 'Seçili' : cost ? 'Senin' : 'Ücretsiz', 'own'));
     if (item) rarityBadge(b, item);
-    grid.append(b); thumb(cv, draw);
+    grid.append(b);
+    if (grid.classList.contains('piece-grid')) observePortrait(cv,draw);
+    else thumb(cv, draw);
     if (onDrop) makeDraggable(b, cv, onDrop);
     return b;
   }
@@ -210,7 +232,7 @@ window.SavrulAtelier = (() => {
       const color = shop.recipes.find(x => x.id === t.id)?.color;
       stage.play('craft', { colors: [color || '#f08a24', '#f3c13a', '#2a9d5c', '#8b46d8'], text: t.name + ' üretildi!' });
       toast(t.name + ' üretildi!');
-    } else { burst(34); stage.play(t.kind === 'skin' ? 'hammer' : 'pop', { text: t.name + '!' }); toast(t.name + ' senin oldu!'); }
+    } else { burst(34); stage.play(t.kind === 'skin' ? 'hammer' : 'pop', { text: t.name }); toast(t.name + ' senin oldu!'); }
     if (t.part === 'cheer') { playCheer(t.id, true); stage.cheer(t.id); }
     render();
   }
@@ -370,7 +392,7 @@ window.SavrulAtelier = (() => {
       const active = shop.character(PLAYER)?.[recipe.part] === recipe.id, trying = trial?.kind === 'part' && trial.id === recipe.id;
       const card = el('div', '', 'at-up at-recipe' + (open || owned ? '' : ' closed') + (trying ? ' trial' : ''));
       const cv = el('canvas', '', 'ic');
-      thumb(cv, (g, w, h) => art.paint(g, thumbSetup(recipe.part, recipe.id), w / 2, h * .97, h * .75, { frame: 0, time: 0 }));
+      thumb(cv, (g, w, h) => { const s = thumbSetup(recipe.part, recipe.id); art.paint(g, s, w / 2, h * .97, h * Math.min(.75, .95 / art.headHeight(s)), { frame: 0, time: 0 }); });
       const info = el('div'), name = el('strong', recipe.name);
       info.append(name, el('small', shop.parts[recipe.part].name + (recipe.season ? ' · ' + shop.seasons[recipe.season].name : '')));
       if (!owned) info.append(el('div', recipe.clay + ' hamur · ' + recipe.cost + ' HC', 'recipe-price'));
@@ -398,6 +420,113 @@ window.SavrulAtelier = (() => {
     bar.append(arrow(-1), chips, arrow(1));
     return bar;
   }
+  const details = new Set(['eyes','ears','mouth','hair','accessory','motion','cheer']);
+  const detailView = () => tab === 'character' && details.has(category);
+  let leaf = 0;
+  function detailItems(key) {
+    return shop.parts[key].items.filter(i => !(i.card || i.clay) || shop.owns(key+':'+i.id,i.cost));
+  }
+  function pageLength(key,n) {
+    // Balance pages so unlocking the sixth dance never leaves a single card on its own.
+    const pages=Math.ceil(n / (key==='eyes' ? 6 : 5));
+    return Math.ceil(n / pages);
+  }
+  function openPart(key) {
+    category = key; trial = null; choices.scrollTop = 0; leaf=0;
+    if(details.has(key)){
+      const all=detailItems(key), equipped=savedSetup()[key];
+      const at=all.findIndex(item=>item.id===equipped);
+      leaf=Math.max(0, Math.floor(at/pageLength(key,all.length)));
+    }
+    render();
+  }
+
+  // Each walk and dance card captures a characteristic moment in its animation.
+  function portrait(g,w,h,key,item) {
+    const s=thumbSetup(key,item.id), dance=key==='cheer'&&item.id!=='none', walk=key==='motion';
+    if(key==='eyes'&&s.accessory==='glasses')s.accessory='none';
+    if(key==='hair'&&['wizard','crown','sunhat','beanie','halo'].includes(s.accessory))s.accessory='none';
+    const t = dance ? ({yay:.46,wow:.97,flip:.84,slide:.58,ta:1.56}[item.id]||.45)
+      : walk ? ({normal:.1,slide:.12,wobble:.47,spring:.16,bounce:.17}[item.id]||.12) : .13;
+    const height = art.headHeight(s);
+    const headroom=height+(dance ? .43 : walk ? .25 : 0);
+    let size=Math.min((h-4)/headroom, w*(dance ? .68 : walk ? .76 : .96)), y=h-3;
+    // Only crop the unchanged part of the silhouette. Leave room for tall ears and hair.
+    if (key==='eyes'||key==='mouth') {
+      // Tall, narrow tablet cards have room for a closer look at the face.
+      size=Math.min(w*(1.14+.2*Math.min(1,Math.max(0,h/w-1.3)*2)),h*1.31);
+      y=h*.49+size*(key==='eyes'?.56:.43);
+    } else if(key==='hair'||key==='ears'){
+      size=Math.min(w*1.03,(h-8)/Math.max(.9,height-.19));
+      y=Math.max(height*size+5, (h+height*size)*.5);
+    } else {
+      const room = size * headroom;
+      y -= Math.max(0, h - 4 - room) * .45;
+      kit.shadow(g,w/2,y-1,size*.35,size*.064,.22);
+    }
+    art.paint(g,s,w/2,y,size,{yaw:walk?.55:.12,frame:walk?1:0,walk,time:t,cheer:dance?item.id:null,cheerTime:t});
+  }
+
+  function renderDetails() {
+    const key=category, saved=savedSetup(), all=detailItems(key), length=pageLength(key,all.length);
+    const count=Math.ceil(all.length/length);
+    leaf=Math.min(leaf,count-1);
+    const header=el('div','','piece-title');
+    header.append(el('strong',shop.parts[key].name));
+    if(count>1){
+      const step=dir=>arrow(dir,dir<0?'Önceki seçenek':'Sonraki seçenek',()=>{
+        leaf=(leaf+count+dir)%count;
+        trial=null;
+        render();
+      },'piece-step');
+      header.append(step(-1),el('span',(leaf+1)+' / '+count),step(1));
+    }else{
+      header.append(el('small',key==='motion'?'Tezgâhta yürüyüşünü izle':key==='cheer'?'Kazanınca dans eder ve bağırır':'Dokun ya da tezgâha sürükle'));
+    }
+    const list=all.slice(leaf*length,leaf*length+length);
+    const grid=el('div','','piece-grid');
+    grid.style.setProperty('--cards',list.length);
+    for(const [i,item] of list.entries()){
+      const owned=shop.owns(key+':'+item.id,item.cost), selected=saved[key]===item.id;
+      const choose=()=>select(key,item);
+      const button=tile(grid,i,{
+        label:item.name,cost:item.cost,owned,value:key+':'+item.id,item,selected,
+        trialOn:trial?.part===key && trial.id===item.id,onClick:choose,onDrop:choose,
+        draw:(g,w,h)=>portrait(g,w,h,key,item)
+      });
+      if(selected)button.append(el('i','','worn'));
+      if(button.classList.contains('trial'))button.setAttribute('aria-current','true');
+    }
+    choices.append(header,grid);
+  }
+
+  function renderDetailButtons(){
+    if(trial){
+      const can = trialOpen(trial) && shop.coins()>=trial.cost && shop.album().clay >= (trial.clay||0);
+      const buy=btn('',buyTrial,{cls:'go',value:'part-buy',disabled:!can});
+      buy.append(can?'Satın al':'Yetersiz',priceTag(trial.cost,'cost'));
+      actions.replaceChildren(btn('Vazgeç',()=>{trial=null;render()},{value:'part-cancel'}),buy);
+      return;
+    }
+    const cheer=currentSetup().cheer;
+    const dance=category==='cheer' && cheer!=='none';
+    const play=btn('',()=>{
+      if(dance){
+        playCheer(cheer,true);
+        stage.cheer(cheer);
+      }else stage.walk();
+    },{cls:'piece-play',value:'part-play'});
+    play.append(el('i','','i-play'),dance?'Nidayı dinle':'Dene');
+    const reset=btn(shop.character(PLAYER)?'Hazır karaktere dön':'Boş hamurla başla',()=>{
+      const result=shop.character(PLAYER) ? shop.resetCharacter(PLAYER) : shop.blankCharacter(PLAYER);
+      if (!result.ok) { toast(result.message); return; }
+      stage.play('pop');
+      pop();
+      openPart(category);
+    },{value:'part-reset'});
+    actions.replaceChildren(play,reset);
+  }
+
   function renderCharacter() {
     const chips = el('div', '', 'at-chips');
     const chipIcon = key => { const im = el('img'); im.src = 'assets/haz/k_' + key + '.webp'; im.alt = ''; im.draggable = false; return im; };
@@ -411,10 +540,11 @@ window.SavrulAtelier = (() => {
     const tabs = ['body','orbit',...Object.keys(shop.parts).filter(k => k!=='body' && k!=='orbit')];
     for (const key of tabs) {
       const group = shop.parts[key];
-      const b = btn(group.name, () => { category = key; trial = null; choices.scrollTop = 0; render(); }, { pressed: category === key, cls: 'tubchip', value: 'cat:' + key });
+      const b = btn(group.name, () => openPart(key), { pressed: category === key, cls: 'tubchip', value: 'cat:' + key });
       b.prepend(chipIcon(key)); chips.append(b);
     }
     choices.append(categories(chips));
+    if (detailView()) { renderDetails(); return; }
     if (category === 'abilities') { renderAbilities(); return; }
     if (category === 'designs') { renderDesigns(); return; }
     if (category === 'recipes') { renderRecipes(); return; }
@@ -426,15 +556,14 @@ window.SavrulAtelier = (() => {
         tile(friends,i,{
           label:item.name, value:'body:'+item.id, owned:true, item, selected:saved.body===item.id && !trial,
           onClick:choose, onDrop:choose,
-          draw:(g,w,h)=>art.paint(g,thumbSetup('body',item.id),w/2,h*.97,Math.min(w*.83,h*.84),{yaw:.2})
+          draw:(g,w,h)=>{const s=thumbSetup('body',item.id);art.paint(g,s,w/2,h*.97,Math.min(w*.83,h*.84,h*.95/art.headHeight(s)),{yaw:.2})}
         });
       }
       choices.append(el('div','Hamur dostları','at-h'),friends);
     }
     const head = el('div', '', 'at-h');
-    const hints = { cheer:'Kazanınca dans eder ve bağırır', motion:'Tezgâhta yürüyüşünü izle' };
-    head.append(group.name, el('small', hints[category] || 'Dokun ya da tezgâha sürükle'));
-    const grid = el('div', '', category==='orbit' ? 'at-grid at-friends at-orbits' : ['eyes','mouth','ears','hair'].includes(category) ? 'at-grid at-faces' : 'at-grid');
+    head.append(group.name, el('small', 'Dokun ya da tezgâha sürükle'));
+    const grid = el('div', '', category==='orbit' ? 'at-grid at-friends at-orbits' : 'at-grid');
     group.items.forEach((item, i) => {
       const owned = shop.owns(category + ':' + item.id, item.cost);
       if (shop.friends.includes(item) || ((item.clay || item.card) && !owned)) return;
@@ -449,14 +578,7 @@ window.SavrulAtelier = (() => {
             art.orbitIcon(g,item.id,w/2,h/2,Math.min(w/(item.id==='all'?1.5:1),h)*.98);
             return;
           }
-          const s = thumbSetup(part, item.id);
-          if (part === 'body') { kit.shadow(g, w / 2, h * .86, h * .34, h * .08, .28); art.clay(g, w / 2, h / 2, h * .38, h * .36, item.color, 0, true, art.PATTERNS[item.id] ? item.id : null); return; }
-          const big = ['eyes', 'mouth', 'accessory', 'hair', 'ears'].includes(part);
-          // Değişen parça net görünsün diye resim ona yaklaşır; ayaklar kutunun altında kalabilir.
-          const [size, feet] = { eyes: [1.75, 1.5], mouth: [1.75, 1.32], ears: [1.12, 1.3], hair: [1.16, 1.3] }[part]?.map((n, i) => i ? h * (.5 + (n - .5) * Math.min(1, w / h / 1.25)) : n * Math.min(h, w / 1.25)) || (part === 'accessory' ? [h * (s.accessory === 'wizard' ? .68 : .8), h * .99] : [h * .74, h * .97]);
-          art.paint(g, s, w / 2, feet, size, { yaw: part === 'ears' || part === 'hair' ? .5 : .25, frame: 0, time: 0,
-            cheer: part === 'cheer' && item.id !== 'none' ? item.id : null, cheerTime: 0 });
-          if (part === 'cheer' && art.CHEER_WORDS[item.id]) { g.font = '800 11px "Baloo 2",sans-serif'; g.fillStyle = '#8b46d8'; g.textAlign = 'left'; g.fillText(art.CHEER_WORDS[item.id], 4, shop.rarityOf(item) === 'common' ? 12 : 26); }
+          if (part === 'body') { kit.shadow(g, w / 2, h * .86, h * .34, h * .08, .28); art.clay(g, w / 2, h / 2, h * .38, h * .36, item.color, 0, true, art.PATTERNS[item.id] ? item.id : null); }
         }
       });
     });
@@ -465,7 +587,6 @@ window.SavrulAtelier = (() => {
     const row = el('div', '', 'at-chips'); row.style.marginTop = '10px';
     if (shop.character(PLAYER)) row.append(btn('Hazır karaktere dön', () => { trial = null; shop.resetCharacter(PLAYER); pop(); stage.play('pop'); render(); }));
     else row.append(btn('Boş hamurla başla', () => { trial = null; shop.blankCharacter(PLAYER); pop(); burst(10); stage.play('pop'); render(); }));
-    if (category === 'cheer') row.append(btn('Nidayı dinle', () => { const c = currentSetup().cheer; if (c !== 'none') { playCheer(c, true); stage.cheer(c); } }));
     choices.append(row);
     buyBar();
   }
@@ -548,7 +669,9 @@ window.SavrulAtelier = (() => {
   }
   function renderBench() {
     const on = tab === 'weapons', own = gradeOf(ownLevels()), shown = look ?? own;
-    over.hidden = actions.hidden = !on;
+    over.hidden = !on;
+    actions.hidden = !on && !detailView();
+    if (detailView()) { renderDetailButtons(); return; }
     if (!on) return;
     const more = trial ? trial.name : look == null ? '' : GRADES[look];
     plate.replaceChildren(shop.arms[weapon], ...(more ? [' · ', more] : [])); // ayrı parçalar ayrı ayrı çevrilir
@@ -624,7 +747,7 @@ window.SavrulAtelier = (() => {
       const owned = shop.owns('skin:' + item.id, item.cost);
       const choose = () => {
         if (!owned) { trial = { kind: 'skin', weapon, id: item.id, cost: item.cost, name: item.name + ' kaplama' }; pop(); stage.play('pop'); render(); return; }
-        trial = null; const r = shop.selectSkin(PLAYER, weapon, item.id); if (!r.ok) toast(r.message); else { pop(); burst(10); stage.play('hammer', { text: item.name + '!' }); } render();
+        trial = null; const r = shop.selectSkin(PLAYER, weapon, item.id); if (!r.ok) toast(r.message); else { pop(); burst(10); stage.play('hammer', { text: item.name }); } render();
       };
       tile(grid, i, {
         label: item.name, cost: item.cost, owned, value: 'skin:' + item.id, item,
@@ -820,7 +943,10 @@ window.SavrulAtelier = (() => {
     }
     const abilities = shop.ability(PLAYER);
     if (category === 'abilities' && treeSel) abilities[treeSel.key] = treeSel.k;
-    return { kind: 'character', abilities, setup: currentSetup(), name: shop.characterName(), walk: category === 'motion',
+    const current = currentSetup();
+    const option = detailView() && shop.parts[category].items.find(i=>i.id===current[category]);
+    return { kind: 'character', abilities, setup: current, focus: detailView() ? category : null,
+      name: option ? option.name : shop.characterName(), walk: category === 'motion',
       ability: category === 'abilities' && treeSel ? { key: treeSel.key, level: treeSel.k } : null };
   }
   // Keep the selected tab in view when the phone rotates or the panel resizes.
@@ -839,7 +965,10 @@ window.SavrulAtelier = (() => {
     balance();
     panel.querySelectorAll('[data-atelier-tab]').forEach(b => b.setAttribute('aria-pressed', String(tab === b.dataset.atelierTab)));
     panel.dataset.page = tab;
+    if (detailView()) panel.dataset.detail = category;
+    else delete panel.dataset.detail;
     bench.hidden = tab === 'coins' || tab === 'rewards';
+    portraits?.disconnect();
     choices.replaceChildren();
     if (tab === 'character') renderCharacter();
     else if (tab === 'weapons') renderWeapons();

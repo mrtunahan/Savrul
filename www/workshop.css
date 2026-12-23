@@ -172,3 +172,108 @@
 #trainBar button[aria-pressed=true] { background: #ffe48a; box-shadow: 0 3px 0 var(--ink), 0 0 0 2px #f3c13a; }
 #trainBar #trainEnd { flex:none; width: auto; padding: 0 12px; font-size: 14px; color: #fff; background: var(--green); }
 @media (max-height: 430px) { #trainBar { top: calc(54px + var(--sat, 0px)); padding: 3px 5px; } #trainBar b { display: none; } #trainBar button { height: 34px; min-height: 34px; width: 40px; } #trainBar b { font-size: 12px; } }
+
+/* Character parts. Keep the stage and actions in view even on short landscape screens. */
+#atelier[data-detail] .atelier-body {
+  grid-template: minmax(0,1fr) max(36px,9.7cqh) / minmax(0,38fr) minmax(0,62fr);
+  gap: 1.9cqh 1.55cqw;
+}
+#atelier[data-detail] .at-stage { grid-area:1/1; box-shadow:0 .6cqh .2cqh #bd804b; }
+#atelier[data-detail] .atelier-panel {
+  grid-area:1/2/span 2; padding:0; min-width:0; overflow:hidden;
+  display:grid; grid-template-rows:auto max(29px,7.6cqh) minmax(0,1fr);
+}
+#atelier[data-detail] .at-categories { margin:0; padding:3px 8px 0; }
+#atelier[data-detail] .tubchip { min-height:max(40px,10cqh); }
+#atelier[data-detail] .tubchip img { height:clamp(22px,6.7cqh,42px); }
+#atelier[data-detail] .at-actions { grid-template-columns: .88fr 1.12fr; gap:1.05cqw; }
+#atelier[data-detail] .at-actions button { line-height:1.02; white-space:normal; font-size:clamp(12px,min(1.79cqw,3.8cqh),20px); text-wrap:balance; }
+#atelier[data-detail] .at-actions .piece-play {
+  color:white; background:var(--evgrain),var(--plum); text-shadow:0 1px 2px #4b1373;
+  box-shadow:inset 0 .5cqh 2px #fff6,0 .9cqh #581488,0 1.4cqh 1.3cqh #7b3a1230;
+}
+#atelier[data-detail] .piece-title {
+  display:flex; align-items:center; padding:0 1.35cqw; gap:.7cqw;
+  font-size:clamp(13px,min(2.1cqw,4.3cqh),24px); line-height:1.04;
+}
+.piece-title strong { font-weight:800; flex:none; margin-inline-end:auto; }
+.piece-title small { color:#84502f; font-size:clamp(10px,min(1.45cqw,3.12cqh),16px); font-weight:700; text-align:end; }
+.piece-title span { font-size:.85em; }
+#atelier .piece-step {
+  position:relative; height:82%; width:clamp(35px,5.4cqw,65px); border-radius:99px;
+  background:var(--evgrain),var(--gold);box-shadow:inset 0 1px #fff5,0 2px #d48b35;
+}
+#atelier .piece-step::after { inset:-3px 0; }
+#atelier .piece-step::before { width: min(17%,1.55cqh); border-width: max(2px,.55cqh) max(2px,.55cqh) 0 0; }
+#atelier .piece-grid {
+  display:grid; gap:clamp(6px,.96cqw,15px); padding:1.65cqh 1.25cqw 2.45cqh;
+  grid-template-columns:repeat(var(--cards),minmax(0,1fr));grid-template-rows:minmax(0,1fr);
+}
+#atelier .piece-grid .at-tile {
+  min-width:0; min-height:0; align-content:stretch; align-items:center;
+  grid-template-rows:minmax(0,1fr) max(22px,5.95cqh) max(16px,4.5cqh);
+  grid-template-columns:minmax(0,1fr); gap:.34cqh;
+  padding: max(3px,.8cqh) max(2px,.36cqw) 1.25cqh; border-radius:3cqh;
+  background:var(--evgrain),linear-gradient(162deg,#fffef8,#ffe6bd);
+  font-size:clamp(11px,min(1.56cqw,3.33cqh),19px);
+  box-shadow:inset 0 2px 1px #fffe,0 .75cqh #d2a06a,0 1cqh 1.4cqh #71351229;
+}
+/* Out of the flow: Safari sizes a canvas in a flexible row from its own pixels, which pushed it over the name. */
+#atelier .piece-grid .at-tile canvas {
+  position:absolute; inset:0; grid-area:1/1/2/2; width:100%; height:100%; border-radius:2.25cqh;
+  background:radial-gradient(ellipse at 48% 75%,#fff5cb,#f6dfae);
+  box-shadow:inset 0 .32cqh .55cqh #62341122,0 .3cqh #fff9;
+}
+#atelier:is([data-detail=eyes],[data-detail=hair],[data-detail=ears],[data-detail=mouth]) .piece-grid canvas {
+  background:radial-gradient(ellipse at 42% 78%,#eafff2,#94dfdb);
+}
+#atelier:is([data-detail=cheer],[data-detail=motion]) .piece-grid canvas {
+  background:radial-gradient(ellipse at 50% 72%,#f1edff,#ccb7ff);
+}
+#atelier .piece-grid .at-tile b { grid-row:2; font-weight:800; line-height:1.05; }
+#atelier .piece-grid .at-tile .rar {
+  left:1px;top:-3px;font-size:clamp(8px,2.1cqh,12px);line-height:1.55;padding:0 .42em;
+}
+#atelier .piece-grid .at-tile .lock { width:clamp(11px,3.4cqh,18px);height:clamp(13px,3.9cqh,21px);top:1px;right:1px; }
+#atelier .piece-grid .at-tile :is(.price,.own) { grid-row:3; margin:0; line-height:1.14; font-size:clamp(10px,min(1.55cqw,3.2cqh),18px);font-weight:800; }
+#atelier .piece-grid .price { padding:.13em .54em; background:linear-gradient(#ffea87,#ffbe22); box-shadow:0 1px #efa431; }
+#atelier .piece-grid .at-tile[aria-pressed=true] {
+  background:var(--evgrain),linear-gradient(#fff2ab,#ffcf3a);
+  box-shadow:inset 0 2px 1px #fff,0 0 0 2px #f49d0d,0 1cqh #d27416;
+}
+#atelier .piece-grid .trial {
+  background:var(--evgrain),linear-gradient(#f8ebff,#e8c1ff);
+  box-shadow:0 0 0 3px #9534d7,0 1cqh #682093;
+}
+#atelier .piece-grid .trial .price { color:white; background:#8228c3; box-shadow:0 1px #5a148d; }
+/* Small landscape phones: six names have to fit without breaking a word. */
+@media (max-width:640px) and (min-aspect-ratio:11/10) {
+  #atelier .piece-grid { gap:4px; padding-inline:3px; }
+  #atelier .piece-grid .at-tile { padding-inline:0; }
+  #atelier .piece-grid .at-tile b { font-size:10px; letter-spacing:-.025em; }
+}
+/* Tablets have the height for larger category names. */
+@media (min-height:600px) and (min-aspect-ratio:11/10) {
+  @container chips (min-width:400px) { #atelier .at-categories .at-chips button.tubchip { --count:5; font-size:12.5px; } }
+}
+.piece-grid .worn {
+  position:absolute;right:-2px;top:-4px;display:grid;place-items:center;width:clamp(16px,5.4cqh,31px);
+  aspect-ratio:1;border-radius:50%;border:2px solid #fff6cc;background:linear-gradient(#7edc33,#159530);box-shadow:0 2px 3px #71351249;
+}
+.piece-grid .worn::before { content:""; width:46%;height:25%;transform:translateY(-15%) rotate(-45deg);border:solid white;border-width:0 0 2.5px 2.5px; }
+@media (max-aspect-ratio:11/10) {
+  #atelier[data-detail] .atelier-body { grid-template:minmax(0,36fr) max(38px,5.4cqh) minmax(0,56fr) / minmax(0,1fr);gap:1.3cqh; }
+  #atelier[data-detail] .atelier-panel { grid-area:3/1;grid-template-rows:auto max(36px,4.6cqh) minmax(0,1fr); }
+  #atelier[data-detail] .at-actions button { font-size:clamp(13px,3.8cqw,18px); }
+  #atelier[data-detail] .tubchip { min-height:42px; }
+  #atelier[data-detail] .tubchip img { height:clamp(24px,6cqw,36px); }
+  #atelier[data-detail] .piece-title { padding-inline:3cqw; gap:2cqw; }
+  #atelier .piece-grid { grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr)); gap:1.25cqh 2cqw; padding:.8cqh 2cqw 1.6cqh;overflow:auto; }
+  #atelier .piece-grid .at-tile { grid-template-rows:minmax(34px,1fr) 2.55em 1.55em; padding:4px 3px 6px; border-radius:3cqw; gap:0; }
+  #atelier .piece-grid .at-tile canvas { border-radius:2.4cqw; }
+  #atelier .piece-grid .at-tile .rar { font-size:9px; }
+  #atelier .piece-grid .at-tile :is(.price,.own) { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #atelier .piece-grid :is(.at-tile,.rar) { animation:none; }
+}

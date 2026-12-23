@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 
-const LIMITS = { perHour: 60, opensPerDay: 40, keys: 60, keysPerDay: 400, count: 5000, keepDays: 400, late: 3 };
+const LIMITS = { perHour: 900, opensPerDay: 40, keys: 60, keysPerDay: 400, count: 5000, keepDays: 400, late: 3 };
 const PLATFORMS = ['ios', 'android', 'web'], LANGS = ['tr', 'en', 'ar', 'fr', 'es'];
 const DAY = 864e5, dayOf = ms => new Date(ms).toISOString().slice(0, 10), msOf = day => Date.parse(day + 'T00:00:00Z');
 const add = (o, k, n) => { o[k] = (Object.hasOwn(o, k) ? o[k] : 0) + n; };
@@ -23,10 +23,10 @@ function createStats({ file, now = () => Date.now() } = {}) {
   let dirty = false, timer = null;
   function save() {
     if (!file || !dirty) return;
-    dirty = false;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file + '.tmp', JSON.stringify(db));
     fs.renameSync(file + '.tmp', file);
+    dirty = false;
   }
   function touch() {
     dirty = true;

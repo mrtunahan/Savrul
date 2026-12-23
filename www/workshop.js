@@ -230,7 +230,7 @@ window.SavrulWorkshop = (() => {
   }
 
   /* ---------- tasarımlar, karakter adı, paylaşım kodu ---------- */
-  const cleanName = text => String(text || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g, '').trim().slice(0, 14);
+  const cleanName = text => String(text || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g, '').trim().slice(0, 14).replace(/[\ud800-\udbff]$/, '');
   const DESIGN_SLOTS = 4;
   function characterName() { return cleanName(state.charName); }
   function nameCharacter(name) {

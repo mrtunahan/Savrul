@@ -45,7 +45,7 @@
   // Görünmez ve yön değiştiren karakterleri at, boşlukları sadeleştir, 12 karakterle sınırla.
   function tidy(name) {
     return String(name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g, '')
-      .replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+      .replace(/\s+/g, ' ').trim().slice(0, 12).replace(/[\ud800-\udbff]$/, '').trim();
   }
   const clean = name => { const t = tidy(name); return t && !bad(t) ? t : ''; };
   // Kimlikten sabit bir "Oyuncu1234" üretir.

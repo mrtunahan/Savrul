@@ -314,7 +314,8 @@ window.SavrulRank = (() => {
     if (st.id && st.key) {
       sw.disabled = true;
       try { await call('POST', '/forget', { id: st.id, key: st.key }); }
-      catch (err) { info.textContent = 'Kaydın silinemedi, internet bağlantını kontrol et.'; return; }
+      // 401: sunucuda böyle bir kayıt yok, silinecek bir şey de yok.
+      catch (err) { if (err.status !== 401) { info.textContent = 'Kaydın silinemedi, internet bağlantını kontrol et.'; return; } }
       finally { sw.disabled = false; }
     }
     sw.checked = false;
