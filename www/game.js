@@ -2496,15 +2496,20 @@ function enterMenu(){const it=$('intro');if(state!=='intro'||loaded<FILES.length
  show('menu');$('quick').focus({preventScroll:true});setTimeout(()=>{it.hidden=true},RM?0:460)}
 /* ---------- Hamur Takvimi ---------- */
 const giftText=g=>[g.coins&&g.coins+' HC',g.clay&&g.clay+' hamur',g.points&&g.points+' kart puanı'].filter(Boolean).join(' + ');
+function giftIcon(g){return[g.coins&&g.clay?EVI('gift'):g.coins?evCoin():g.clay?EVI('clay'):EVI('star')]}
 function loginUI(){const L=workshop.login(),ol=$('loginDays');ol.replaceChildren();
- L.gifts.forEach((g,i)=>{const done=L.can?i<L.day:i<=L.day,today=L.can&&i===L.day;
-  const li=mk('li','lc-day'+(done?' got':'')+(today?' today':'')+(i===6?' big':'')),ic=mk('div','lc-ic');
-  if(g.coins)ic.append(EVI('coin'));if(g.clay)ic.append(EVI('clay'));if(g.points)ic.append(EVI('star'));
-  li.append(mk('b','',(i+1)+'. gün'),ic,mk('span','','+'+giftText(g)));if(done)li.append(mk('i','evok lc-ok'));
-  li.setAttribute('aria-label',(i+1)+'. gün: '+giftText(g)+(done?', alındı':today?', bugün':''));ol.append(li)});
- $('loginSub').textContent=L.can?'Bugünkü hediyen hazır! Gün kaçırsan da sıran kaybolmaz.':'Hediyeni aldın. Yarın '+((L.day+1)%7+1)+'. günün hediyesi seni bekliyor.';
+ // Hediye alındıysa sıradaki gün "Yarın"; yedinci günden sonra takvim birinci günden yeniden başlar.
+ const next=L.can?L.day:(L.day+1)%7,g=L.gifts[next];
+ L.gifts.forEach((g,i)=>{const done=L.can?i<L.day:i<=L.day,today=i===L.day,soon=!L.can&&i===next&&!done;
+  const li=mk('li','lc-day'+(done?' got':'')+(L.can&&today||soon?' today':'')+(i===6?' last':'')),ic=mk('div','lc-ic');
+  if(done)ic.append(mk('i','evck'));else ic.append(...giftIcon(g));
+  li.append(mk('b','',today?'Bugün':soon?'Yarın':(i+1)+'. gün'),ic,mk('span','',giftText(g)));
+  li.setAttribute('aria-label',(i+1)+'. gün: '+giftText(g)+(done?', alındı':L.can&&today?', bugün':''));ol.append(li)});
+ $('loginIcon').replaceChildren(...giftIcon(g));
+ $('loginSub').textContent=L.can?'Bugünkü hediyen hazır! Gün kaçırsan da sıran kaybolmaz.':'Bugünün hediyesini aldın.';
+ $('loginBig').textContent=L.can?giftText(g):'Yarın '+giftText(g)+' seni bekliyor';
  $('loginGet').hidden=!L.can;$('loginClose').textContent=L.can?'Sonra':'Tamam';
- $('loginRemind').hidden=!(LN&&!L.can&&cfg.notif==null)}
+ $('loginRemind').hidden=!(LN&&!L.can&&cfg.notif==null);$('loginPanel').classList.toggle('act',L.can||!$('loginRemind').hidden)}
 /* ---------- Hediye hatırlatma bildirimi (yalnız mobil uygulamada) ----------
    Hediye hazır olduğunda saat 17:00'de bir hatırlatma; oyuncu gelmezse iki gün sonra bir tane daha.
    İzin, ilk hediye alındıktan sonra sorulur; Ayarlar'dan kapatılabilir. */
@@ -2530,7 +2535,7 @@ if(LN){$('optNotif').hidden=false;document.addEventListener('visibilitychange',(
 function openLogin(){const d=$('loginCal');d.append($('loginPanel'));loginUI();if(!d.open)d.showModal();(workshop.login().can?$('loginGet'):$('loginClose')).focus({preventScroll:true})}
 $('loginGet').addEventListener('click',()=>{audio();const r=workshop.claimLogin();if(!r.ok){toast(r.message);loginUI();return}
  sfx.pick();buzz(30);if(r.day===6)confetti();loginUI();
- $('loginSub').textContent='Hediyen alındı! +'+giftText(r.gift)+' · Yarın yine gel.';refresh();eventCounter();planRemind();
+ $('loginSub').textContent='Hediyen alındı! +'+giftText(r.gift);refresh();eventCounter();if(!$('events').hidden)evBadge('calendar');planRemind();
  const day=$('loginDays').children[r.day];if(day&&FX())day.animate([{transform:'scale(1.18)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.6,.5,1)'});($('loginCal').open?$('loginClose'):$('loginSub')).focus({preventScroll:true})});
 $('intro').addEventListener('click',enterMenu);
 function confetti(box=$('cf')){
@@ -2973,52 +2978,67 @@ const BICON={win:'trophy',triple:'star',perfect:'boot',world:'globe'};
 function evBar(v,n,name,label){const b=mk('div','evbar'),f=mk('i');f.style.width=Math.min(100,v/n*100)+'%';b.append(f);
  b.setAttribute('aria-label',name);if(label)b.append(mk('span','',label));
  b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax',String(n));b.setAttribute('aria-valuenow',String(Math.min(v,n)));return b}
-function evBadge(tab){const b=$('evBadge');b.replaceChildren();
- if(tab==='daily')return;
- if(tab==='calendar'){
-  const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;
-  b.append(mk('div','evstreak','Seri: '+n+' gün'));
- }
- else if(tab==='card'){const p=mk('div','evclaypill evcoinpill');p.append(EVI('coin'),workshop.coins().toLocaleString('tr-TR')+' HC');b.append(p)}
- else if(tab==='album'){const c=workshop.album().cards.length;const f=mk('div','evflower',c+'/'+MAPS.length);f.setAttribute('aria-label',c+' / '+MAPS.length+' kart');b.append(f)}
- else{const p=mk('div','evclaypill');p.append(EVI('clay'),workshop.album().clay+' hamur');b.append(p)}}
-function albumUI(){const book=workshop.album(),box=$('albumContent');box.replaceChildren();const cards=mk('div','evcards');
- MAPS.forEach((level,index)=>{const won=book.cards.includes(level.bg),it=mk('button','evcard'+(won?' won':''));it.type='button';
-  const im=mk('i','evscene');arenaThumb(im,level.bg);
-  it.append(im,mk('span','',level.n));it.setAttribute('aria-label',level.n+(won?' · toplandı':' · toplanmadı')+' · Özel maçta seç');
-  it.onclick=()=>{cfg.map=index;cfg.mode='ai';saveCfg();show('custom')};cards.append(it)});
- box.append(cards,mk('p','evfoot',book.cards.length===MAPS.length?'Tüm kartları topladın! Haritayı seçmek için karta dokun.':'Kartı kazanmak için arenada bir maç tamamla.'))}
-function seasonUI(){const book=workshop.album(),box=$('seasonContent');box.replaceChildren();
- const date=new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toLocaleUpperCase('tr-TR'));
- const h=mk('div','evh');h.append(mk('h3','',date),mk('span','m',book.matches+' maç'),mk('span','','Her maç +1 hamur'));
- const ms=mk('div','evms');
- for(const goal of workshop.milestones){const done=book.matches>=goal,c=mk('div','evm'+(done?' ok':'')),rw=mk('div','rw');rw.append(EVI('clay'),'+3');const pg=mk('div','pg');
-  if(done)pg.append(mk('i','evok'),goal+' maç');else pg.append(mk('span','',book.matches+'/'+goal+' maç'),evBar(book.matches,goal,goal+' maç hedefi'));
-  c.setAttribute('aria-label',goal+' maç hedefi'+(done?', tamamlandı':', '+book.matches+'/'+goal)+', ödül 3 hamur');c.append(rw,pg);ms.append(c)}
- const h2=mk('div','evh');const all=mk('button','clay-gold evach','Başarımlar');all.type='button';all.addEventListener('click',()=>openAch('season'));h2.append(mk('h3','','Rozetler'),mk('span','','Her rozet +2 hamur'),all);
- const bd=mk('div','evbd');
- for(const badge of workshop.badges){const done=book.badges.includes(badge.id),c=mk('div','evb'+(done?' ok':'')),t=mk('b');
-  if(done)t.append(mk('i','evok'));t.append(mk('span','',badge.name));c.append(EVI(BICON[badge.id]||'star'),t);
-  if(badge.id==='world'&&!done){const progress=mk('div','evworld');
-   progress.append(evBar(book.cards.length,MAPS.length,badge.name),mk('span','cnt',book.cards.length+'/'+MAPS.length));c.append(progress)}
-  c.setAttribute('aria-label',badge.name+(done?', kazanıldı':''));bd.append(c)}
- box.append(h,ms,h2,bd)}
+const evCoin=()=>mk('i','prize-art prize-coin');
+// Ödül: simge ve miktar. kind: 'coin' ya da 'clay'.
+function evRw(n,kind='coin'){const s=mk('span','evrw '+kind);s.append(kind==='clay'?EVI('clay'):evCoin(),'+'+n);return s}
+function evHead(title,sub,...right){const h=mk('div','evh'),t=mk('div','evt');t.append(mk('h3','',title));if(sub)t.append(mk('span','evsub',sub));h.append(t,...right);return h}
+/* Sayfa okları. Sayfa yeniden çizilince odak aynı okta kalır. */
+function evPager(page,max,turn){const p=mk('div','evpg');
+ const arrow=(d,label)=>{const b=mk('button','evar'+(d<0?' prev':''));b.type='button';b.setAttribute('aria-label',label);
+  b.onclick=()=>{audio();const box=p.closest('.evpane');turn(d);box.querySelector('.evar'+(d<0?'.prev':':not(.prev)'))?.focus({preventScroll:true})};return b};
+ p.append(arrow(-1,'Önceki sayfa'),mk('b','',page+1+' / '+max),arrow(1,'Sonraki sayfa'));return p}
+const evTurn=(page,d,max)=>(page+d+max)%max;
+// Bakiye: Atölye ve Profil'deki hamur etiketleriyle aynı görünür.
+function evBadge(tab){const b=$('evBadge'),n=workshop.album().clay,c=workshop.coins().toLocaleString('tr-TR');
+ const pill=(cls,label,...kids)=>{const o=mk('output',cls);o.setAttribute('aria-label',label);o.append(...kids);return o};
+ const list=[pill('hc-pill',c+' Hamur Coin',evCoin(),c)];if(tab==='season')list.unshift(pill('clay-pill',n+' hamur',String(n)));
+ b.replaceChildren(...list)}
+// Tablette iki sıra kart sığar.
+const ARENA_TALL=matchMedia('(min-aspect-ratio: 11/10) and (max-aspect-ratio: 77/50)'),arenaPer=()=>ARENA_TALL.matches?10:5;let albumPage=0;
+function albumUI(){const book=workshop.album(),box=$('albumContent'),per=arenaPer(),max=Math.ceil(MAPS.length/per);albumPage=Math.min(albumPage,max-1);
+ const cards=mk('div','evlands');
+ MAPS.slice(albumPage*per,(albumPage+1)*per).forEach((level,k)=>{const index=albumPage*per+k,won=book.cards.includes(level.bg),it=mk('button','evland'+(won?' won':''));it.type='button';
+  const im=mk('i','evscene'),ph=mk('span','evph');arenaThumb(im,level.bg);ph.append(im);it.append(ph,mk('b','',level.n));if(won)it.append(mk('i','evck'));
+  it.setAttribute('aria-label',level.n+(won?' · toplandı':' · toplanmadı')+' · Özel maçta seç');
+  it.onclick=()=>{audio();cfg.map=index;cfg.mode='ai';saveCfg();show('custom')};cards.append(it)});
+ box.replaceChildren(evHead('Arena kartları',book.cards.length+' / '+MAPS.length+' kart',evPager(albumPage,max,albumTurn)),
+  cards,mk('p','evtip',book.cards.length>=MAPS.length?'Tüm kartları topladın! Haritayı seçmek için karta dokun.':'Kartı kazanmak için arenada bir maç tamamla.'))}
+function albumTurn(d){albumPage=evTurn(albumPage,d,Math.ceil(MAPS.length/arenaPer()));albumUI()}
+ARENA_TALL.addEventListener?.('change',()=>{if(!$('events').hidden&&!$('albumContent').hidden)albumUI()});
+function seasonUI(){const book=workshop.album(),box=$('seasonContent'),goals=workshop.milestones,last=goals[goals.length-1],n=book.matches,goal=goals.find(g=>n<g);
+ const month=new Date().toLocaleDateString('tr-TR',{month:'long'}).replace(/^./,c=>c.toLocaleUpperCase('tr-TR'));
+ const rule=mk('div','evrule');rule.append(EVI('clay'),mk('span','','Her maç +1 hamur'));
+ const trail=mk('div','evtrail'),say=mk('div','evgoal'),line=mk('div','evline'),fill=mk('i','evfill');
+ say.append(mk('h4','',goal?goal-n+' maç daha oyna':'Tüm hedefler tamam!'),mk('span','',goal?goal+'. maçta +3 hamur kazan.':'Yeni hedefler gelecek ay başlar.'));
+ fill.style.width=Math.min(100,n/last*100)+'%';line.append(fill);
+ line.setAttribute('role','progressbar');line.setAttribute('aria-label','Sezon hedefi');line.setAttribute('aria-valuemin','0');line.setAttribute('aria-valuemax',String(last));line.setAttribute('aria-valuenow',String(Math.min(n,last)));
+ for(const g of goals){const done=n>=g,s=mk('div','evstop'+(done?' ok':''));s.style.left=g/last*100+'%';s.append(done?mk('i','evck'):EVI('clay'),mk('b','',g+' maç'));line.append(s)}
+ trail.append(say,line);
+ const all=mk('button','evach','Başarımlar');all.type='button';all.onclick=()=>{audio();openAch('season')};
+ const medals=mk('div','evmedals');
+ for(const badge of workshop.badges){const done=book.badges.includes(badge.id),c=mk('div','evmedal'+(done?' ok':'')),pic=mk('div','evmp');
+  pic.append(EVI(BICON[badge.id]||'star'));if(done)pic.append(mk('i','evck'));else if(badge.id==='world')pic.append(mk('small','',Math.min(15,book.cards.length)+' / 15'));
+  c.append(pic,mk('b','',badge.name));c.setAttribute('role','img');c.setAttribute('aria-label',badge.name+(done?', kazanıldı':''));medals.append(c)}
+ const h2=evHead('Rozetler','Her yeni rozet +2 hamur',all);h2.classList.add('sub');
+ box.replaceChildren(evHead(month+' sezonu',n+' maç oynadın',rule),trail,h2,medals)}
+function calendarUI(){const n=[today(),yesterday()].includes(prog.streak.last)?prog.streak.n:0;
+ $('calendarContent').replaceChildren(evHead('Günlük hediyeler','',...(n?[mk('span','evsub','Görev serisi: '+n+' gün')]:[])),$('loginPanel'));loginUI()}
 /* ---------- Hamur Kartı ---------- */
 function cardItem(r){if(!r.part)return null;return r.part==='skin'?workshop.skins.find(i=>i.id===r.id):workshop.parts.body.items.find(i=>i.id===r.id)}
 function cardIcon(r){const it=cardItem(r);
  if(r.part==='body'){const cv=mk('canvas');cv.width=cv.height=96;workshopArt.clay(cv.getContext('2d'),48,50,44,41,it.color,0,true,workshopArt.PATTERNS[r.id]?r.id:null);return cv}
  if(r.part==='skin'){const im=EVI('assets/w_rocket.webp');im.className='skin';im.style.filter=workshop.filters[r.id]||'none';return im}
- return EVI(r.coins?'coin':'clay')}
+ return r.coins?evCoin():EVI('clay')}
 function cardLabel(r){const it=cardItem(r);return it?it.name:'+'+(r.coins||r.clay)}
 function cardSay(r){const it=cardItem(r);return it?(r.part==='skin'?it.name+' kaplama':it.name+' hamuru'):r.coins?r.coins+' Hamur Coin':r.clay+' hamur'}
-let cardBuyArm=0,cardScroll=null,cardShop=null,cardShopBusy=false;
+const CARD_PAGE=5;let cardBuyArm=0,cardPage=0,cardShop=null,cardShopBusy=false;
 /* Altın Kartın mağaza ürünü (yalnız mobil uygulamada, RevenueCat ayarlıysa) */
 function cardShopLoad(){const st=window.SavrulCoinStore;if(cardShop||!st?.canPurchase)return;cardShop='loading';
  st.products().then(list=>{cardShop=list.find(p=>p.identifier===st.cardProduct&&p.priceString?.trim())||'none'}).catch(()=>{cardShop=null})
   .finally(()=>{if(!$('cardContent').hidden)cardUI(true)})}
 function cardCash(){const st=window.SavrulCoinStore;if(!st?.canPurchase)return null;cardShopLoad();
- const b=mk('button','cgold cash');b.type='button';const ok=cardShop&&typeof cardShop==='object';
- b.append(mk('i','cg-star'),mk('span','',cardShopBusy?'Bekleniyor…':ok?'Hemen al · '+cardShop.priceString:cardShop==='loading'?'Fiyat yükleniyor…':'Mağazada yok'));
+ const b=mk('button','evgold cash');b.type='button';const ok=cardShop&&typeof cardShop==='object';
+ b.append(mk('span','',cardShopBusy?'Bekleniyor…':ok?'Hemen al · '+cardShop.priceString:cardShop==='loading'?'Fiyat yükleniyor…':'Mağazada yok'));
  b.disabled=!ok||cardShopBusy;b.setAttribute('aria-label',ok?'Altın Kartı '+cardShop.priceString+' karşılığında satın al':'Altın Kart mağazada şu an yok');
  b.onclick=async()=>{audio();if(cardShopBusy)return;cardShopBusy=true;cardUI(true);
   try{const r=await st.buyCard(cardShop);
@@ -3030,46 +3050,55 @@ function cardCash(){const st=window.SavrulCoinStore;if(!st?.canPurchase)return n
 function cardGot(list){const it=list.map(g=>g.dupe?cardSay(g.dupe)+' sende vardı: +'+g.coins+' Hamur Coin':cardSay(g));
  toast(it.length>2?it.length+' ödül alındı: '+it.slice(0,2).join(', ')+'…':'Alındı: '+it.join(', '));sfx.pick();buzz(25);
  if(list.some(g=>g.part||g.dupe)||list.length>2)confetti()}
-function cardUI(keep){const c=workshop.card(),box=$('cardContent'),old=box.querySelector('.ctrack');cardScroll=keep&&old?old.scrollLeft:null;box.replaceChildren();
- const month=new Date().toLocaleDateString('tr-TR',{month:'long'}).replace(/^./,ch=>ch.toLocaleUpperCase('tr-TR'));
- const head=mk('div','chead'),title=mk('div','ctitle');title.append(mk('h3','',month+' Hamur Kartı'),mk('small','',c.daysLeft+' gün kaldı'));
- const lv=mk('div','clv');lv.append(mk('b','',String(c.tier)),mk('small','','kademe'));
- const pr=mk('div','cprog');pr.append(evBar(c.into,c.step,'Sonraki kademe',c.tier>=c.tiers?'Kart tamam!':c.into+'/'+c.step+' puan'),mk('small','','Maçlar ve günlük görevler puan verir'));
- head.append(title,lv,pr);
- if(c.gold){const g=mk('div','cgold on');g.append(mk('i','cg-star'),mk('span','','Altın Kart açık'));head.append(g)}
- else{const g=mk('button','cgold');g.type='button';const armed=Date.now()-cardBuyArm<4000;
-  g.append(mk('i','cg-star'),mk('span','',armed?'Onayla':'Altın Kart'),EVI('coin'),mk('b','',String(c.price)));
+function cardUI(keep){const c=workshop.card(),box=$('cardContent'),max=Math.ceil(c.tiers/CARD_PAGE),full=c.tier>=c.tiers;
+ // Açılışta alınabilir ilk ödülün, yoksa sıradaki kademenin sayfası gelir.
+ if(!keep){let first=0;for(let t=1;t<=c.tier&&!first;t++)if(!c.free.includes(t)||c.gold&&!c.goldClaimed.includes(t))first=t;
+  cardPage=Math.floor(((first||Math.min(c.tiers,c.tier+1))-1)/CARD_PAGE)}
+ const month=new Date().toLocaleDateString('tr-TR',{month:'long'}).replace(/^./,ch=>ch.toLocaleUpperCase('tr-TR')),armed=!c.gold&&Date.now()-cardBuyArm<4000,right=[];
+ if(c.gold){const g=mk('div','evgold on');g.append(mk('span','','Altın Kart açık'),mk('i','evck'));right.push(g)}
+ else{const cash=cardCash();if(cash)right.push(cash);
+  const g=mk('button','evgold');g.type='button';g.append(mk('span','',armed?'Onayla':'Altın Kart'),evCoin(),mk('b','',String(c.price)));
   g.setAttribute('aria-label',armed?'Altın Kartı '+c.price+' Hamur Coin ile almayı onayla':'Altın Kartı aç, '+c.price+' Hamur Coin');
   if(armed)g.classList.add('armed');
   g.onclick=()=>{audio();if(workshop.coins()<c.price){toast('Altın Kart için '+(c.price-workshop.coins())+' Hamur Coin daha gerekiyor.');openAtelierTab('coins');return}
-   if(Date.now()-cardBuyArm>=4000){cardBuyArm=Date.now();cardUI(true);setTimeout(()=>{if(!$('cardContent').hidden&&Date.now()-cardBuyArm>=4000)cardUI(true)},4100);return}
+   if(Date.now()-cardBuyArm>=4000){cardBuyArm=Date.now();cardUI(true);$('cardContent').querySelector('.armed')?.focus({preventScroll:true});setTimeout(()=>{if(!$('cardContent').hidden&&Date.now()-cardBuyArm>=4000)cardUI(true)},4100);return}
    cardBuyArm=0;const r=workshop.buyCard();if(!r.ok){toast(r.message);cardUI(true);return}
    const n=workshop.card().ready;toast('Altın Kart açıldı!'+(n?' '+n+' ödül seni bekliyor.':''));sfx.pick();buzz(40);confetti();cardUI(true);evBadge('card');eventCounter()};
-  head.append(g)}
- const track=mk('div','ctrack'),rows=mk('div','crows');rows.setAttribute('aria-hidden','true');
- const lg=mk('div','crow-l gold');lg.append(mk('i','cg-star'),mk('span','','Altın'));rows.append(lg,mk('div','crow-l num'),mk('div','crow-l free','Ücretsiz'));track.append(rows);
- const cell=(track_,t)=>{const r=c.reward(track_,t),got=(track_==='gold'?c.goldClaimed:c.free).includes(t),reach=t<=c.tier,locked=track_==='gold'&&!c.gold;
-  const ready=reach&&!got&&!locked,el=mk(ready?'button':'div','ccell '+track_+(got?' got':ready?' ready':reach?' wait':' far')+(r.part?' rare':''));
-  if(ready)el.type='button';const owned=r.part&&workshop.owns(r.part+':'+r.id,1);
-  el.append(cardIcon(r),mk('span','',owned&&!got?'+'+c.dupe:cardLabel(r)));
-  if(got)el.append(mk('i','evok'));else if(locked)el.append(Object.assign(EVI('lock'),{className:'lk'}));
-  el.setAttribute('aria-label',t+'. kademe, '+(track_==='gold'?'Altın':'ücretsiz')+' ödül: '+cardSay(r)+(got?', alındı':ready?', almak için dokun':locked?', Altın Kart gerekli':', '+t+'. kademede açılır'));
-  if(ready)el.onclick=()=>{audio();const res=workshop.claimTier(track_,t);if(!res.ok){toast(res.message);return}cardGot(res.rewards);cardUI(true);evBadge('card');eventCounter()};
+  right.push(g)}
+ const acts=mk('div','evacts');acts.append(...right);
+ const pr=mk('div','evprog'),row=mk('div','evsplit');
+ row.append(mk('b','',full?'Kart tamam!':c.tier?c.tier+1+'. kademeye '+(c.step-c.into)+' puan kaldı':'İlk kademeye '+(c.step-c.into)+' puan kaldı'),mk('span','',full?c.tiers+' / '+c.tiers+' kademe':c.into+' / '+c.step+' puan'));
+ pr.append(row,evBar(full?1:c.into,full?1:c.step,'Sonraki kademe'));
+ const cell=(track,t)=>{const r=c.reward(track,t),got=(track==='gold'?c.goldClaimed:c.free).includes(t),reach=t<=c.tier,locked=track==='gold'&&!c.gold,owned=r.part&&workshop.owns(r.part+':'+r.id,1);
+  const ready=reach&&!got&&!locked,el=mk(ready?'button':'div','evcell '+track+(got?' got':ready?' ready':'')+(r.part&&!owned?' rare':''));
+  if(ready)el.type='button';else el.setAttribute('role','img');
+  const what=mk('span','evrw'+(r.clay?' clay':''));what.append(owned&&!got?evCoin():cardIcon(r),mk('span','',owned&&!got?'+'+c.dupe:cardLabel(r)));el.append(what);
+  if(got)el.append(mk('i','evck'));else if(ready)el.append(mk('em','','Al'));
+  el.setAttribute('aria-label',t+'. kademe, '+(track==='gold'?'Altın':'ücretsiz')+' ödül: '+cardSay(r)+(got?', alındı':ready?', almak için dokun':locked?', Altın Kart gerekli':', '+t+'. kademede açılır'));
+  if(ready)el.onclick=()=>{audio();const res=workshop.claimTier(track,t);if(!res.ok){toast(res.message);return}cardGot(res.rewards);cardUI(true);evBadge('card');eventCounter();
+   (box.querySelector('.evcell.ready')||box.querySelector('.evar:not(.prev)')).focus({preventScroll:true})};
   return el};
- let first=0;
- for(let t=1;t<=c.tiers;t++){const col=mk('div','ccol'+(t<=c.tier?' on':'')+(t===c.tier+1?' next':''));
-  const n=mk('div','cnum',String(t));col.append(cell('gold',t),n,cell('free',t));track.append(col);
-  if(!first&&((t<=c.tier&&!(c.free.includes(t)&&(c.goldClaimed.includes(t)||!c.gold)))||t===c.tier+1))first=t}
- const foot=mk('div','cfoot');
- if(c.ready){const all=mk('button','call');all.type='button';all.append(EVI('gift'),mk('span','','Hepsini al ('+c.ready+')'));
-  all.onclick=()=>{audio();const res=workshop.claimAll();if(!res.ok){toast(res.message);return}cardGot(res.rewards);cardUI(true);evBadge('card');eventCounter()};foot.append(all)}
- foot.append(mk('p','',c.gold?'Bu ayın özel ödülleri: '+cardSay({part:'body',id:c.set.body})+' (10. kademe) ve '+cardSay({part:'skin',id:c.set.skin})+' (25. kademe).'
-  :'Altın Kart: '+cardSay({part:'body',id:c.set.body})+', '+cardSay({part:'skin',id:c.set.skin})+', 300+ Hamur Coin ve 27 hamur. Geçtiğin kademelerin ödülleri hemen açılır.'));
- if(!c.gold){const cash=cardCash();if(cash)foot.append(cash)}
- box.append(head,track,foot);
- requestAnimationFrame(()=>{const col=track.children[Math.max(1,first||c.tier+1)];
-  track.scrollLeft=cardScroll!=null?cardScroll:col?Math.max(0,col.offsetLeft-rows.offsetWidth-8):0;cardScroll=null})}
+ const table=mk('div','evtable'),legend=mk('div','evlegend'),gl=mk('b');if(!c.gold)gl.append(EVI('lock'));gl.append(mk('span','','Altın'));
+ legend.setAttribute('aria-hidden','true');legend.append(mk('span','','Kademe'),mk('b','','Ücretsiz'),gl);table.append(legend);
+ for(let t=cardPage*CARD_PAGE+1;t<=Math.min(c.tiers,(cardPage+1)*CARD_PAGE);t++){const col=mk('div','evtier'+(t<=c.tier?' on':t===c.tier+1?' next':''));
+  col.append(mk('span','',String(t)),cell('free',t),cell('gold',t));table.append(col)}
+ const foot=mk('div','evfoot'),tip=mk('p');
+ if(armed||!full&&!c.ready)tip.append(mk('span','',armed?'Geçtiğin kademelerin ödülleri hemen açılır.':'Maçlardan ve günlük görevlerden puan kazan.'));
+ tip.append(mk('span','',c.gold?'Bu ayın özel ödülleri: '+cardSay({part:'body',id:c.set.body})+' (10. kademe) ve '+cardSay({part:'skin',id:c.set.skin})+' (25. kademe).'
+   :'Altın Kart: '+cardSay({part:'body',id:c.set.body})+', '+cardSay({part:'skin',id:c.set.skin})+', 300+ Hamur Coin ve 27 hamur.'));foot.append(tip);
+ if(c.ready){const all=mk('button','evgo small');all.type='button';all.append(mk('span','','Hepsini al ('+c.ready+')'));
+  all.onclick=()=>{audio();const res=workshop.claimAll();if(!res.ok){toast(res.message);return}cardGot(res.rewards);cardUI(true);evBadge('card');eventCounter();box.querySelector('.evar:not(.prev)').focus({preventScroll:true})};foot.append(all)}
+ foot.append(evPager(cardPage,max,cardTurn));
+ box.replaceChildren(evHead(month+' Hamur Kartı',c.daysLeft+' gün kaldı',acts),pr,table,foot)}
+function cardTurn(d){cardPage=evTurn(cardPage,d,Math.ceil(workshop.card().tiers/CARD_PAGE));cardUI(true)}
+/* Kademeler ve arenalar parmakla da kaydırılır; kaydırma, altındaki karta dokunma sayılmaz. */
+for(const [id,turn] of [['cardContent',cardTurn],['albumContent',albumTurn]]){const box=$(id);let x=null,y=0,at=-999;
+ box.addEventListener('pointerdown',e=>{x=e.isPrimary?e.clientX:null;y=e.clientY});
+ box.addEventListener('pointercancel',()=>{x=null});
+ box.addEventListener('pointerup',e=>{if(x==null)return;const dx=e.clientX-x,dy=e.clientY-y;x=null;if(Math.abs(dx)<44||Math.abs(dx)<Math.abs(dy)*1.6)return;at=performance.now();turn(dx<0?1:-1)});
+ box.addEventListener('click',e=>{if(performance.now()-at<350){e.stopPropagation();e.preventDefault()}},true)}
 const eventTabs=['daily','card','season','album','calendar'];
+let evDay='';
 function eventPage(tab){
  $('events').dataset.tab=tab;
  for(const key of eventTabs){
@@ -3078,7 +3107,7 @@ function eventPage(tab){
   button.setAttribute('aria-selected',String(active));
   button.tabIndex=active?0:-1;
  }
- if(tab==='calendar'){ $('calendarContent').append($('loginPanel'));loginUI() }
+ evDay=today();if(tab==='calendar')calendarUI();
  else if(tab==='album')albumUI();else if(tab==='season')seasonUI();else if(tab==='card')cardUI();else dailyUI();
  evBadge(tab);
 }
@@ -3093,14 +3122,37 @@ eventTabs.forEach((key,i)=>{
   const next=$(eventTabs[index]+'Tab');next.click();next.focus({preventScroll:true});
  };
 });
-function dailyUI(){ensureDaily();const d=prog.daily,el=$('daily');el.textContent='';
- d.list.forEach(it=>{const m=DAILY[it.id];const row=mk('div','evrow'+(it.done?' ok':''));
-  const et=mk('div','et');et.append(mk('b','',m.t),evBar(it.done?m.n:it.p,m.n,m.t,it.done?'Tamamlandı':it.p+'/'+m.n));
-  const cn=mk('div','evcoin');cn.append(EVI('coin'),'+'+m.c);row.setAttribute('aria-label',m.t+', '+(it.done?'tamamlandı':it.p+'/'+m.n)+', ödül '+m.c+' Hamur Coin');
-  row.append(EVI(DICON[m.k]||'target'),et,cn);el.append(row)});
- const all=d.list.every(it=>it.done),bo=mk('div','evbonus'+(all?' ok':''));
- bo.append(EVI('gift'),mk('b','',all?'Bonus alındı':'Hepsini bitir'),mk('span','pill','+'+DAILY_BONUS+' Hamur Coin'));
- if(all){const k=mk('i','evok st');bo.append(k)}else bo.append(Object.assign(EVI('lock'),{className:'st'}));el.append(bo)}
+/* Görevi ilerleten maç. Ayarlar yetiyorsa ana menüdeki Hızlı Oyna; yetmiyorsa gereken ayar seçilip Özel Maç açılır. */
+function taskPlay(k){
+ if(k==='camp')return{t:'Kamp Alanı',go:openBook};
+ if(k==='online')return{t:'Çevrimiçi',go:showOnline};
+ const need={};
+ if(k==='win_hard'&&cfg.diff!==2)need.diff=2;
+ if(k==='win_timed'&&!cfg.time)need.time=120;
+ if(cfg.mode==='2p'&&/^(win|flawless|multi)/.test(k))need.mode='ai';
+ return Object.keys(need).length?{t:'Özel Maç',go:()=>{Object.assign(cfg,need);saveCfg();show('custom')}}:{t:'Hızlı Oyna',go:()=>$('quick').click()}}
+// Görevin yanındaki büyük resim; küçük simgelerin büyük halleri.
+const DART={win:'trophy',win_hard:'trophy',win_timed:'trophy',camp:'trophy',play:'star'};
+let dailySel=null;
+function dailyUI(){ensureDaily();const list=prog.daily.list,open=list.filter(it=>!it.done),done=list.length-open.length,box=$('dailyContent');
+ const it=open.find(x=>x.id===dailySel)||open[0],m=it&&DAILY[it.id],focus=mk('div','evfocus'),feat=mk('div','evfeat'+(it?'':' all')),art=mk('div','evart'),brief=mk('div','evbrief');
+ const hero=EVI('assets/sc/rival-'+[1,0,2][it?list.indexOf(it)%3:1]+'.webp'),pic=it?DART[m.k]||DICON[m.k]||'target':'trophy',prop=EVI(pic);hero.className='hero';prop.className=pic.includes('w_')?'gun':'toy';
+ art.setAttribute('aria-hidden','true');art.append(mk('i','floor'),hero,prop,mk('em'),mk('em'));
+ const act=it?taskPlay(m.k):{t:'Hızlı Oyna',go:()=>$('quick').click()},go=mk('button','evgo');go.type='button';go.disabled=loaded<FILES.length;go.append(mk('i'),mk('span','',act.t));go.onclick=()=>{audio();act.go()};
+ if(it){const row=mk('div','evsplit');row.append(mk('span','',it.p+' / '+m.n),evRw(m.c));go.setAttribute('aria-label',m.t+' · '+act.t);
+  brief.append(mk('small','',open.length>1?'Günlük görev':'Kalan görev'),mk('h3',outText(m.t).length>32?'long':'',m.t),row,evBar(it.p,m.n,m.t),go)}
+ else brief.append(mk('small','','Bugünlük bu kadar'),mk('h3','','Bütün görevler tamam!'),mk('p','','Yeni görevler yarın gelecek.'),go);
+ feat.append(art,brief);
+ const side=mk('div','evside'),rest=open.filter(x=>x!==it);side.append(mk('h3','',(rest.length?'Diğer görevler':'Tamamlananlar')+' · '+done+'/'+list.length));
+ for(const x of [...rest,...list.filter(x=>x.done)]){const q=DAILY[x.id],row=mk(x.done?'div':'button','evtask'+(x.done?' ok':'')),t=mk('b','',q.t);
+  if(x.done)row.append(mk('i','evck'),t,evRw(q.c));
+  else{row.type='button';row.append(EVI(DICON[q.k]||'target'),t,mk('span','evn',x.p+' / '+q.n),evRw(q.c));
+   row.onclick=()=>{audio();dailySel=x.id;dailyUI();box.querySelector('.evgo').focus({preventScroll:true})}}
+  if(x.done)row.setAttribute('role','group');
+  row.setAttribute('aria-label',q.t+', '+(x.done?'tamamlandı':x.p+'/'+q.n)+', ödül '+q.c+' Hamur Coin');side.append(row)}
+ const bonus=mk('div','evbonus'+(it?'':' ok')),bt=mk('div');bt.append(mk('b','','Günlük bonus'),mk('small','',!it?'Bonus alındı':open.length===1?'Son görevi de bitir':open.length+' görev daha bitir'));
+ bonus.append(EVI('gift'),bt,evRw(DAILY_BONUS));if(!it)bonus.append(mk('i','evck'));side.append(bonus);
+ focus.append(feat,side);box.replaceChildren(focus)}
 function eventCounter(){
  ensureDaily();
  const list=prog.daily.list,done=list.filter(it=>it.done).length,ep=$('evProg');
@@ -3125,11 +3177,12 @@ function warmUi(){if(warmed)return;warmed=true;const seen=new Set(),urls=[];
  document.querySelectorAll('img[src]').forEach(im=>{if(!im.complete)add(im.src)});
  // JS ile sonradan eklenen simgeler (EVI)
  ['gift','lock','cal','coin','clay','star','trophy','trophy_s','bot','boot','globe','rocket','target','cards'].forEach(n=>add(new URL('assets/ev/'+n+'.webp',location.href).href));
- add(new URL('assets/sc/pin.webp',location.href).href);
+ ['pin','rival-0','rival-1','rival-2'].forEach(n=>add(new URL('assets/sc/'+n+'.webp',location.href).href));
  let i=0;const next=()=>{if(i>=urls.length)return;const im=new Image();im.decoding='async';im.src=urls[i++];warmKeep.push(im);
   (im.decode?im.decode():Promise.resolve()).catch(()=>{}).finally(()=>setTimeout(next,16))};
  for(let k=0;k<3;k++)next()}
 function paintQuick(){const q=$('quick'),pc=Math.round(loaded/FILES.length*100);$('inBar').style.width=pc+'%';$('scBar').style.width=pc+'%';$('scLoad').hidden=loaded>=FILES.length;
+ const ev=document.querySelector('#dailyContent .evgo');if(ev)ev.disabled=loaded<FILES.length;
  if(loaded>=FILES.length&&!warmed)(window.requestIdleCallback||(f=>setTimeout(f,400)))(warmUi,{timeout:1500});
  if(loaded>=FILES.length&&$('inGo').hidden){$('inGo').hidden=false;$('inBarW').hidden=true;$('inHint').textContent='veya ekranın herhangi bir yerine dokun'}
  if(loaded<FILES.length){q.disabled=true;$('quickT').textContent='Yükleniyor… '+Math.round(loaded/FILES.length*100)+'%';return}
@@ -3218,7 +3271,9 @@ function openProfile(){
 function saveName(){const v=$('pfName').value;if(!v.trim()||v===onCfg.nm){$('pfName').value=onCfg.nm;return}
  if(window.SavrulNames?.bad(v)){$('pfName').value=onCfg.nm;toast('Bu isim kullanılamaz, başka bir isim seç.');return}
  onCfg.nm=sanProf({nm:v}).nm;$('pfName').value=onCfg.nm;saveOn();window.SavrulRank?.syncName();profileUI();toast('Adın kaydedildi: '+onCfg.nm)}
-setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI();else if(!$('profile').hidden)profileEnergy()},1000);
+setInterval(()=>{if(menuOpen&&!$('menu').hidden)profileUI();else if(!$('profile').hidden)profileEnergy();
+ else if(evDay&&!$('events').hidden&&evDay!==today()){eventPage($('events').dataset.tab);eventCounter()}},1000); // gece yarısı ekran açıkken yeni görevler ve hediye
+
 function openAtelierTab(tab){audio();show('atelier');window.SavrulAtelier.open(cheer);const b=$('atelier').querySelector('[data-atelier-tab="'+tab+'"]');if(b){b.click();b.focus({preventScroll:true})}}
 function refresh(){document.querySelectorAll('.seg[data-key]').forEach(el=>el.querySelectorAll('button').forEach(b=>{const on=String(cfg[el.dataset.key])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}));
  document.querySelectorAll('[data-ai]').forEach(e=>e.style.display=cfg.mode==='ai'?'':'none');{const mo=$('matchOptions');mo.dataset.rule=cfg.rule||'ffa'}document.querySelectorAll('[data-2p]').forEach(e=>e.style.display=cfg.mode==='2p'?'':'none');
