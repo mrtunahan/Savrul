@@ -133,10 +133,13 @@ const tutorial=SavrulTutorial,TUT=tutorial.steps;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({stance:'denge',rule:'ffa',mode:'ai',bots:1,diff:1,map:MAPS.findIndex(m=>m.bg==='bg_cappadocia'),hat0:0,hat1:1,lives:5,time:0,ev:1,aim:1,btn:1,hand:0,vib:1,zoom:1,saver:0,music:1,sfx:1,stats:1,lay:null},store.get('savrul-cfg',{}));
 const prog=Object.assign({camp:0,stars:[],tut:false,daily:null,streak:{last:'',n:0}},store.get('savrul-prog',{}));
+// Başka sürümden ya da iCloud'dan gelen kayıtta sınır dışı değer olabilir; oyun yine açılmalı.
+for(const [k,a,b,d] of [['bots',1,4,1],['diff',0,2,1],['lives',1,9,5]])if(!(Number.isInteger(cfg[k])&&cfg[k]>=a&&cfg[k]<=b))cfg[k]=d;
+prog.camp=Math.max(0,prog.camp|0);
 const saveCfg=()=>store.set('savrul-cfg',cfg),saveProg=()=>store.set('savrul-prog',prog);
 const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),today=()=>dkey(new Date()),yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)};
 const unlocked=()=>{const s=new Set(FREE_HATS);CAMP.forEach((l,i)=>{if(l.reward!=null&&prog.camp>i)s.add(l.reward)});return s};
-function ensureDaily(){const t=today();if(!prog.daily||prog.daily.date!==t||!Array.isArray(prog.daily.list)){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
+function ensureDaily(){const t=today();if(!prog.daily||prog.daily.date!==t||!Array.isArray(prog.daily.list)||prog.daily.list.some(x=>!DAILY[x?.id])){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;
   const list=[],used=new Set();while(list.length<DAILY_N){h=(h*1103515245+12345)>>>0;const id=(h>>>8)%DAILY.length;if(used.has(id))continue;used.add(id);list.push({id,p:0,done:false})}
   prog.daily={date:t,list};saveProg()}}
 let dailyJustDone=[],achJust=[],achFrom='profile';

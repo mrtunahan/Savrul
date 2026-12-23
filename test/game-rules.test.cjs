@@ -35,3 +35,14 @@ test('günlük görevler dört yıl boyunca her gün üç farklı görevdir', ()
     assert.equal(new Set(prog.daily.list.map(x => DAILY[x.id].k)).size, 3, day);
   }
 });
+
+test('başka sürümden gelen günlük görev kaydı oyunu durdurmaz', () => {
+  const list = source.slice(source.indexOf('const DAILY=['), source.indexOf('const DAILY_N='));
+  const at = source.indexOf('function ensureDaily()'), body = source.slice(at, source.indexOf('\nlet ', at));
+  for (const saved of [[{ id: 99, p: 0, done: false }], [null, 'x'], 'bozuk', null]) {
+    const prog = { daily: { date: 'bugün', list: saved } };
+    const { ensureDaily, DAILY } = new Function('prog', 'today', 'DAILY_N', 'saveProg', list + body + ';return{ensureDaily,DAILY}')(prog, () => 'bugün', 3, () => {});
+    ensureDaily();
+    assert.equal(prog.daily.list.length, 3); assert.ok(prog.daily.list.every(x => DAILY[x.id]));
+  }
+});

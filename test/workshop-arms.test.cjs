@@ -62,3 +62,10 @@ test('silah ekranının birleşik metinleri dört dilde çevrilir', () => {
     for (const text of texts) assert.notEqual(context.SavrulI18n.plain(text), text, lang + ': ' + text);
   }
 });
+
+// Safari (iPhone) tuval filtresi desteklemez: filtreyle boyanan kaplama orada hiç görünmez.
+test('no canvas filter is used, so every skin also shows on iPhone', () => {
+  const { readdirSync } = require('node:fs'), www = join(__dirname, '../www');
+  for (const file of readdirSync(www).filter(f => f.endsWith('.js')))
+    assert.doesNotMatch(readFileSync(join(www, file), 'utf8'), /(?<!style)\.filter\s*=(?!=)/, file);
+});

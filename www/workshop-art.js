@@ -1140,13 +1140,13 @@ window.SavrulWorkshopArt = (() => {
     lava:  [[232,51,32],[255,161,16],[79,41,88]]
   };
   const finishes=new Map();
-  function finish(image,skin) {
-    const palette=claySkins[skin];
-    if(!Array.isArray(palette)||!image.naturalWidth)return image;
-    const key=image.src+'|'+skin;
-    if(finishes.has(key))return finishes.get(key);
+  // Cached recolouring. Width is limited because the source models are far larger than any weapon on screen.
+  function recolour(image,key,width,edit) {
+    key=image.src+'|'+key;
+    const done=finishes.get(key);
+    if(done){finishes.delete(key);finishes.set(key,done);return done}
     const c=document.createElement('canvas');
-    c.width=Math.min(image.naturalWidth,400);
+    c.width=Math.min(image.naturalWidth,width);
     c.height=Math.round(c.width*image.naturalHeight/image.naturalWidth);
     const g=c.getContext('2d',{willReadFrequently:true});
     g.drawImage(image,0,0,c.width,c.height);
@@ -1154,37 +1154,89 @@ window.SavrulWorkshopArt = (() => {
     let pixels;
     try { pixels=g.getImageData(0,0,c.width,c.height); }
     catch { finishes.set(key,image);return image; }
-    const d=pixels.data;
-    const weight=diff=>Math.min(1,Math.max(0,diff/76));
-    for(let i=0;i<d.length;i+=4){
-      if(!d[i+3])continue;
-      const r=d[i],v=d[i+1],b=d[i+2],max=Math.max(r,v,b),min=Math.min(r,v,b);
-      const mix=Math.min(1,Math.max(0,(max-min-28)/60));
-      if(!mix)continue;
-      // Blend around colour boundaries so even a tiny indentation in
-      // turquoise clay cannot switch the entire pixel to the warm palette.
-      const warm=weight(Math.min(r,v)-b-7);
-      const cool=weight(b-r+28)*(1-warm);
-      const shade=.07+max/255,glint=Math.max(0,min-62)*.57;
-      for(let j=0;j<3;j++){
-        const value=palette[0][j]*(1-warm-cool)+palette[1][j]*warm+palette[2][j]*cool;
-        d[i+j]+=(value*shade+glint-d[i+j])*mix;
-      }
-    }
+    edit(pixels.data);
     g.putImageData(pixels,0,0);
-    if(finishes.size>=16)finishes.delete(finishes.keys().next().value);
+    if(finishes.size>=40)finishes.delete(finishes.keys().next().value);
     finishes.set(key,c);
     return c;
   }
+  // Safari has no canvas filters, so the CSS filter steps of a skin are worked out here, pixel by pixel.
+  function filterSteps(css) {
+    return [...css.matchAll(/([a-z-]+)\((-?[\d.]+)(?:deg)?\)/g)].map(([,name,value])=>{
+      const n=+value, c=Math.cos(n*Math.PI/180), s=Math.sin(n*Math.PI/180), k=1-n;
+      if(name==='brightness')return [n,0,0,0,n,0,0,0,n,0];
+      if(name==='contrast')return [n,0,0,0,n,0,0,0,n,127.5*k];
+      if(name==='sepia')return [.393,.769,.189,.349,.686,.168,.272,.534,.131,0];
+      if(name==='grayscale')return [.2126,.7152,.0722,.2126,.7152,.0722,.2126,.7152,.0722,0];
+      if(name==='saturate')return [.213+.787*n,.715*k,.072*k,.213*k,.715+.285*n,.072*k,.213*k,.715*k,.072+.928*n,0];
+      return [.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,
+        .213-c*.213+s*.143,.715+c*.285+s*.14,.072-c*.072-s*.283,
+        .213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072,0];
+    });
+  }
+  function filtered(image,css,width=400) {
+    if(!image.naturalWidth)return image;
+    return recolour(image,css+width,width,d=>{
+      const steps=filterSteps(css), top=v=>v<0?0:v>255?255:v;
+      for(let i=0;i<d.length;i+=4){
+        if(!d[i+3])continue;
+        let r=d[i],v=d[i+1],b=d[i+2];
+        for(const m of steps){
+          const x=top(m[0]*r+m[1]*v+m[2]*b+m[9]), y=top(m[3]*r+m[4]*v+m[5]*b+m[9]);
+          b=top(m[6]*r+m[7]*v+m[8]*b+m[9]);r=x;v=y;
+        }
+        d[i]=r;d[i+1]=v;d[i+2]=b;
+      }
+    });
+  }
+  // Rainbow clay: twelve stored hues, blended into each other so the colour still flows.
+  const HUES=12, blends=new Map();
+  function rainbow(image,time,width) {
+    const at=(time*90/360%1+1)%1*HUES, step=Math.floor(at), hue=k=>filtered(image,'hue-rotate('+k%HUES*360/HUES+'deg) saturate(1.3)',width);
+    const a=hue(step), b=hue(step+1);
+    if(a===image||b===image)return a;
+    let c=blends.get(width);
+    if(!c)blends.set(width,c=document.createElement('canvas'));
+    if(c.width!==a.width||c.height!==a.height){c.width=a.width;c.height=a.height}
+    const g=c.getContext('2d');
+    g.globalCompositeOperation='copy';g.globalAlpha=1;g.drawImage(a,0,0);
+    g.globalCompositeOperation='source-atop';g.globalAlpha=at-step;g.drawImage(b,0,0);
+    return c;
+  }
+  function finish(image,skin) {
+    const palette=claySkins[skin];
+    if(skin==='rainbow'||!image.naturalWidth)return image;
+    if(!Array.isArray(palette)){
+      const css=shop.filters[skin];
+      return css?filtered(image,css):image;
+    }
+    const weight=diff=>Math.min(1,Math.max(0,diff/76));
+    return recolour(image,skin,400,d=>{
+      for(let i=0;i<d.length;i+=4){
+        if(!d[i+3])continue;
+        const r=d[i],v=d[i+1],b=d[i+2],max=Math.max(r,v,b),min=Math.min(r,v,b);
+        const mix=Math.min(1,Math.max(0,(max-min-28)/60));
+        if(!mix)continue;
+        // Blend around colour boundaries so even a tiny indentation in
+        // turquoise clay cannot switch the entire pixel to the warm palette.
+        const warm=weight(Math.min(r,v)-b-7);
+        const cool=weight(b-r+28)*(1-warm);
+        const shade=.07+max/255,glint=Math.max(0,min-62)*.57;
+        for(let j=0;j<3;j++){
+          const value=palette[0][j]*(1-warm-cool)+palette[1][j]*warm+palette[2][j]*cool;
+          d[i+j]+=(value*shade+glint-d[i+j])*mix;
+        }
+      }
+    });
+  }
   function mold(g,im,x,y,w,h,skin,extra){
     im=window.SavrulClay?.select(im,extra)||im;
-    const clayArt=finish(im,skin);
+    let art=finish(im,skin);
     if(skin==='rainbow'){
-      const t=extra?.time??performance.now()/1000;
-      g.filter='hue-rotate('+Math.round(reducedMotion.matches?40:t*90%360)+'deg) saturate(1.3)';
-    }else if(clayArt===im)g.filter=shop.filters[skin]||'none';
-    if(window.SavrulClay)window.SavrulClay.drawModel(g,clayArt,x,y,w,h,extra);else g.drawImage(clayArt,x,y,w,h);
-    g.filter='none';
+      const m=g.getTransform(), width=w*Math.hypot(m.a,m.b)<=200?200:400;
+      art=reducedMotion.matches?filtered(im,'hue-rotate(40deg) saturate(1.3)',width):rainbow(im,extra?.time??performance.now()/1000,width);
+    }
+    if(window.SavrulClay)window.SavrulClay.drawModel(g,art,x,y,w,h,extra);else g.drawImage(art,x,y,w,h);
   }
   function toyIcon(im,skin,label=''){
     const cv=document.createElement('canvas');
@@ -1239,8 +1291,8 @@ window.SavrulWorkshopArt = (() => {
       f.setTransform(dpr,0,0,dpr,0,0);f.clearRect(0,0,W+1,H+1);
       mold(f,image,pad,pad,w,h,skin,extra);
       if(extra&&!window.SavrulClay?.model(extra))decorate(f,extra.name,pad,pad,w,h,extra);
-      d.clearRect(0,0,dark.width,dark.height);d.filter='brightness(.64) saturate(1.24)';
-      d.drawImage(flat,0,0);d.filter='none';
+      d.globalCompositeOperation='copy';d.drawImage(flat,0,0);
+      d.globalCompositeOperation='source-atop';d.fillStyle='rgba(28,4,16,.38)';d.fillRect(0,0,dark.width,dark.height);
       lastModel=key;
     }
     const c=Math.cos(yaw), s=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
