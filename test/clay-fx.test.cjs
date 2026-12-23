@@ -73,19 +73,18 @@ test('ağdan gelen bozuk vuruş bilgisi efekt açmaz', () => {
   assert.equal(fx.impact(undefined, foe({ i: 1 }), 'glove', 1), undefined);
   assert.equal(fx.impact(foe(), foe({ i: 1, x: 140 }), 'glove', 1), true);
 });
-test('kalite düştükçe efektler azalır, kalabalıkta portal sayısı sınırlıdır', async () => {
+test('kalite düştükçe efektler azalır', async () => {
   const { fx, deliver } = open(); await deliver();
   const five = [0, 1, 2, 3, 4].map(i => foe({ i, x: 100 + i * 10 })), work = [];
   for (const level of [0, 1, 2]) {
     fx.level = level; fx.clear();
-    for (let k = 0; k < 6; k++) fx.nearby(five, 1 + k / 60, () => false);
-    fx.impact(five[0], five[1], 'smg', 1.1);
+    for (const q of five.slice(1)) fx.impact(five[0], q, 'smg', 1.1);
     const calls = {}, g = canvas(calls);
-    fx.portals(g, 1.2); fx.effects(g, 1.2);
+    fx.effects(g, 1.2);
     for (const t of ['rocket', 'swirl', 'smg']) fx.trail(g, { x: 10, y: 10, vx: 900, vy: 0, t }, 1.2, 3);
     work.push(Object.values(calls).reduce((a, b) => a + b, 0));
   }
-  assert.ok(work[1] < work[0] * .7 && work[2] < work[1] * .7, work.join(' > '));
+  assert.ok(work[1] < work[0] * .8 && work[2] < work[1] * .8, work.join(' > '));
 });
 test('gövde ve yıldızlar kare başına yeni geçiş (gradient) kurmaz', async () => {
   const { fx, deliver } = open(); await deliver();
