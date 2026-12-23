@@ -136,6 +136,8 @@ const SavrulScenes = (() => {
     const w=Math.ceil(c.width/cell),h=Math.ceil(c.height/cell),s=document.createElement('canvas');s.width=w;s.height=h;
     const g=s.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w*cell,h*cell,0,0,w,h);
     const data=g.getImageData(0,0,w,h).data,full=(x,y)=>data[(y*w+x)*4+3]>0,out=[];
+    // Bir hücrelik pay: küçük kopyada kaybolan ince kenarlar da kalsın.
+    const push=(x0,y0,x1,y1)=>{const l=Math.max(0,x0-1)*cell,t=Math.max(0,y0-1)*cell;out.push([l,t,Math.min(c.width,(x1+1)*cell)-l,Math.min(c.height,(y1+1)*cell)-t]);};
     const cut=(x0,y0,x1,y1,depth)=>{
       const col=x=>{for(let y=y0;y<y1;y++)if(full(x,y))return true;return false},row=y=>{for(let x=x0;x<x1;x++)if(full(x,y))return true;return false};
       while(x0<x1&&!col(x0))x0++;while(x1>x0&&!col(x1-1))x1--;
@@ -151,9 +153,24 @@ const SavrulScenes = (() => {
           return;
         }
       }
-      // Bir hücrelik pay: küçük kopyada kaybolan ince kenarlar da kalsın.
-      const l=Math.max(0,x0-1)*cell,t=Math.max(0,y0-1)*cell;
-      out.push([l,t,Math.min(c.width,(x1+1)*cell)-l,Math.min(c.height,(y1+1)*cell)-t]);
+      // Çapraz direkler: boş sütun yoksa yatay bantlara ayır, her bantta yalnız dolu aralığı al.
+      if((x1-x0)*(y1-y0)>1500){
+        let best={cost:(x1-x0)*(y1-y0),list:null};
+        for(const band of [14,20,28,40]){
+          const list=[];let cost=0;
+          for(let y=y0;y<y1;y+=band){
+            const end=Math.min(y1,y+band),any=x=>{for(let k=y;k<end;k++)if(full(x,k))return true;return false;};
+            for(let x=x0,from=-1,last=-1;x<=x1;x++){
+              const on=x<x1&&any(x);
+              if(on){if(from<0)from=x;last=x;}
+              else if(from>=0&&(x===x1||x-last>12)){list.push([from,y,last+1,end]);cost+=(last-from+3)*(end-y+2)+180;from=-1;}
+            }
+          }
+          if(cost<best.cost*.9)best={cost,list};
+        }
+        if(best.list){for(const q of best.list)push(...q);return;}
+      }
+      push(x0,y0,x1,y1);
     };
     cut(0,0,w,h,6);
     return out;
