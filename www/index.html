@@ -309,18 +309,20 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 
 <section id="events" class="ov scr" aria-labelledby="events-title" hidden>
  <div class="evstage">
-  <div class="evboard">
-   <h2 id="events-title" class="sr">Etkinlikler</h2>
+  <header class="evhead">
    <button type="button" class="evback" data-back><i aria-hidden="true"></i>Geri</button>
+   <h2 id="events-title">Etkinlikler</h2>
    <div class="evbadge" id="evBadge" aria-live="polite"></div>
+  </header>
+  <div class="evboard">
    <div class="evtabs" role="tablist" aria-label="Etkinlik bölümleri">
-    <button type="button" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyContent"><img src="assets/ev/target.webp" alt=""><span>Günlük Görevler</span></button>
+    <button type="button" id="dailyTab" role="tab" aria-selected="true" aria-controls="dailyContent"><img src="assets/ev/target.webp" alt=""><span>Görevler</span></button>
     <button type="button" id="cardTab" role="tab" aria-selected="false" aria-controls="cardContent"><img src="assets/ev/star.webp" alt=""><span>Hamur Kartı</span></button>
     <button type="button" id="seasonTab" role="tab" aria-selected="false" aria-controls="seasonContent"><img src="assets/ev/trophy_s.webp" alt=""><span>Sezon</span></button>
-    <button type="button" id="albumTab" role="tab" aria-selected="false" aria-controls="albumContent"><img src="assets/ev/cards.webp" alt=""><span>Arena Kartları</span></button>
+    <button type="button" id="albumTab" role="tab" aria-selected="false" aria-controls="albumContent"><img src="assets/ev/cards.webp" alt=""><span>Arenalar</span></button>
     <button type="button" id="calendarTab" role="tab" aria-selected="false" aria-controls="calendarContent"><img src="assets/ev/cal.webp" alt=""><span>Takvim</span></button>
    </div>
-   <div class="evpane" id="dailyContent" role="tabpanel" aria-labelledby="dailyTab"><div class="dlist" id="daily"></div></div>
+   <div class="evpane" id="dailyContent" role="tabpanel" aria-labelledby="dailyTab"></div>
    <div class="evpane" id="cardContent" role="tabpanel" aria-labelledby="cardTab" hidden></div>
    <div class="evpane" id="seasonContent" role="tabpanel" aria-labelledby="seasonTab" hidden></div>
    <div class="evpane" id="calendarContent" role="tabpanel" aria-labelledby="calendarTab" hidden></div>
@@ -728,7 +730,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
 <dialog id="loginCal" aria-labelledby="loginCalTitle">
  <h3 id="loginCalTitle">Hamur Takvimi</h3>
  <div id="loginPanel">
-  <p class="lc-sub" id="loginSub" tabindex="-1" role="status"></p>
+  <div class="lc-hero"><i class="lc-hic" id="loginIcon" aria-hidden="true"></i><div><p class="lc-sub" id="loginSub" tabindex="-1" role="status"></p><b class="lc-big" id="loginBig"></b></div></div>
   <ol class="lc-days" id="loginDays"></ol>
   <div class="lc-remind" id="loginRemind" hidden><span>Hediyen hazır olunca sana haber vereyim mi?</span><button type="button" id="remindYes">Evet</button><button type="button" id="remindNo">Hayır</button></div>
   <div class="lc-btns"><button type="button" id="loginGet">Hediyeni al</button><form method="dialog"><button type="submit" id="loginClose" class="lc-close">Sonra</button></form></div>

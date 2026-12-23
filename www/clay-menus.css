@@ -549,7 +549,12 @@
 }
 #loginCal::backdrop { background: #210e31a6; }
 #loginCal h3 { margin: 0 0 4px; color: #ac1e23; font: 800 26px/1 var(--fd); }
-#loginCal .lc-sub { margin: 0 0 12px; color: #7a4520; }
+#loginCal .lc-hero { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 12px; padding: 7px 18px; border-radius: 20px; background: #fbe0e3; text-align: start; }
+#loginCal .lc-hic { flex: none; display: flex; }
+#loginCal .lc-hic > * { width: 48px; height: 44px; object-fit: contain; transform: rotate(-7deg); }
+#loginCal .lc-hic > .prize-art { width: 42px; height: 42px; }
+#loginCal .lc-sub { margin: 0; color: #74373f; }
+#loginCal .lc-big { display: block; margin-top: 1px; color: #6d2c3c; font-size: 19px; line-height: 1.1; }
 .lc-days { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)) minmax(0,1.35fr); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
 .lc-day {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -560,14 +565,14 @@
 .lc-day span { font-size: 12.5px; line-height: 1.1; }
 .lc-ic { display: flex; justify-content: center; align-items: center; height: 46px; }
 .lc-ic img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 2px 2px #60210640); }
-.lc-ic img + img { width: 34px; margin-left: -10px; }
-.lc-day.big { background: linear-gradient(#fff3a6,#ffd53e); box-shadow: inset 0 2px 0 #fffa,0 4px 0 #c07d00; }
-.lc-day.big .lc-ic img { width: 50px; height: 50px; }
+.lc-day.last { background: linear-gradient(#fff3a6,#ffd53e); box-shadow: inset 0 2px 0 #fffa,0 4px 0 #c07d00; }
+.lc-day.last .lc-ic img { width: 50px; height: 50px; }
 .lc-day.today { background: linear-gradient(#f0ddff,#d9b8ff); box-shadow: inset 0 2px 0 #fff9,0 4px 0 #7b20bb, 0 0 0 3px #a446f3; transform: translateY(-3px); }
 .lc-day.today b { color: #6d22c4; }
 .lc-day.got { opacity: .6; }
 .lc-day.got .lc-ic { filter: grayscale(.45); }
-.lc-day .lc-ok { position: absolute; top: 4px; right: 6px; }
+#loginCal .lc-ic .prize-art { width: 40px; }
+#loginCal .lc-ic .evck { width: 32px; height: 32px; }
 .lc-btns { display: flex; justify-content: center; gap: 12px; }
 .lc-btns form { display: contents; }
 #loginCal button { min-width: 140px; min-height: 44px; padding: 0 22px; border-radius: 1.5em; font: 800 17px var(--fd); }
@@ -576,19 +581,24 @@
 @media (max-height: 460px) and (min-width: 561px) {
   #loginCal { padding: 10px 16px 10px; }
   #loginCal h3 { font-size: 21px; }
-  #loginCal .lc-sub { margin-bottom: 8px; font-size: 13px; }
+  #loginCal .lc-hero { margin-bottom: 8px; padding-block: 4px; }
+  #loginCal .lc-sub { font-size: 13px; }
+  #loginCal .lc-big { font-size: 17px; }
+  #loginCal .lc-hic > *, #loginCal .lc-hic > .prize-art { width: 38px; height: 36px; }
   .lc-days { margin-bottom: 10px; }
-  .lc-ic { height: 38px; } .lc-ic img { width: 36px; height: 36px; } .lc-day.big .lc-ic img { width: 42px; height: 42px; }
+  .lc-ic { height: 38px; } .lc-ic img { width: 36px; height: 36px; } .lc-day.last .lc-ic img { width: 42px; height: 42px; }
+  #loginCal .lc-ic .prize-art { width: 33px; }
   #loginCal button { min-height: 40px; }
 }
 @media (max-width: 560px) {
   .lc-days { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .lc-day.big { grid-column: span 3; flex-direction: row; justify-content: center; gap: 12px; }
+  .lc-day.last { grid-column: span 3; flex-direction: row; justify-content: center; gap: 12px; }
   .lc-btns { flex-direction: column-reverse; align-items: stretch; }
 }
 .lc-day span { color: #50200e; }
-.lc-day.big b, .lc-day.big span { color: #6b3400; text-shadow: 0 1px 0 #fff8; }
+.lc-day.last b, .lc-day.last span { color: #6b3400; text-shadow: 0 1px 0 #fff8; }
 .lc-remind { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: -4px 0 12px; padding: 8px 12px; border-radius: 16px; background: #fffaf0; box-shadow: inset 0 2px 0 #fff,0 3px 0 #e0b98a; }
+.lc-remind[hidden] { display: none; }
 #loginCal .lc-remind button { min-width: 84px; min-height: 40px; padding: 0 16px; font-size: 15px; }
 #loginCal #remindYes { color: #fff; text-shadow: 0 2px 0 #276100; background: var(--grain),linear-gradient(#b7f05a,#4fae16); box-shadow: inset 0 2px #fff6,0 4px #2f7a0c; }
 #loginCal #remindNo { color: #6b3a12; background: #f1dcc0; box-shadow: inset 0 2px #fff9,0 4px #cfa271; }
