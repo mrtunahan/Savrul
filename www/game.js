@@ -64,21 +64,22 @@ const PERS={atak:{n:'Atak',c:'#e63946',rg:.45,fire:1.35,guard:.5,dash:1.8,inside
 function givePersonalities(){const bag=PERS_K.slice().sort(()=>Math.random()-.5),force=game.kind==='camp'&&CAMP[game.lvl].pers;let k=0;for(const p of P)if(!p.human&&!p.dummy)p.ai.pers=force&&!mates(p,P[0])?force:bag[k++%bag.length]}
 const persOf=p=>PERS[p.ai&&p.ai.pers]||PERS0;
 const DIFF=[{fire:1.4,aim:80,spd:.65,jump:.6},{fire:3,aim:55,spd:.85,jump:1},{fire:6,aim:38,spd:1,jump:1.6}];
+// po: ışınlayan portal çiftleri, her uç [platform sırası, soldan uzaklık].
 const MAPS=[
  {n:'Kule',bg:'bg_sunset',pl:'wood',p:[[340,500,600],[190,370,220],[870,370,220],[500,260,280],[565,140,150]],tr:[{k:'spikes',pl:3,o:140,w:60},{k:'fan',pl:1,o:26,dir:1}]},
  {n:'Göl',bg:'bg_lake',pl:'stone',p:[[110,470,330],[840,470,330],[490,400,300],[250,290,200],[830,290,200],[540,170,200]],tr:[{k:'fan',pl:0,o:34,dir:1},{k:'fan',pl:1,o:296,dir:-1}]},
- {n:'Bulutlar',bg:'bg_night',pl:'cloud',p:[[290,500,700],[130,360,190,110,0,.7],[960,360,190,-110,0,.7],[520,270,240,0,50,.9],[565,140,150]]},
+ {n:'Bulutlar',bg:'bg_night',pl:'cloud',p:[[290,500,700],[130,360,190,110,0,.7],[960,360,190,-110,0,.7],[520,270,240,0,50,.9],[565,140,150]],po:[[[0,50],[3,190]]]},
  {n:'Çayır',bg:'bg_meadow',bx:[17,1263],pl:'clay',p:[[113,505,1050],[195,317,242],[839,317,244],[483,235,312]]},
- {n:'İstanbul · Boğaz',bg:'bg_istanbul',pl:'stone',p:[[172,515,936],[149,379,246],[885,379,246],[494,342,292],[534,204,212]]},
- {n:'Kapadokya',bg:'bg_cappadocia',pl:'wood',p:[[205,530,870],[240,386,205],[510,443,260],[830,386,205],[476,253,328],[555,151,170]],tr:[{k:'lava',pl:2,o:130,w:120},{k:'spikes',pl:1,o:102,w:56}]},
+ {n:'İstanbul · Boğaz',bg:'bg_istanbul',pl:'stone',p:[[172,515,936],[149,379,246],[885,379,246],[494,342,292],[534,204,212]],po:[[[1,46],[2,200]]]},
+ {n:'Kapadokya',bg:'bg_cappadocia',pl:'wood',p:[[205,530,870],[240,386,205],[510,443,260],[830,386,205],[476,253,328],[555,151,170]],po:[[[3,160],[4,44]]],tr:[{k:'lava',pl:2,o:130,w:120},{k:'spikes',pl:1,o:102,w:56}]},
  {n:'Kyoto',bg:'bg_kyoto',pl:'wood',p:[[175,516,930],[175,348,205],[900,348,205],[465,401,350],[500,260,280]],tr:[{k:'saw',x:640,y:338,mx:0,my:62,sp:1.2}]},
- {n:'Paris · Seine',bg:'bg_paris',pl:'stone',p:[[222,511,836],[121,435,206],[953,435,206],[335,326,250],[698,326,250],[530,213,220]]},
+ {n:'Paris · Seine',bg:'bg_paris',pl:'stone',p:[[222,511,836],[121,435,206],[953,435,206],[335,326,250],[698,326,250],[530,213,220]],po:[[[1,46],[5,174]]]},
  {n:'Venedik',bg:'bg_venice',pl:'wood',p:[[200,515,880],[155,380,238,55,7,.8],[885,380,238,-55,-7,.8],[527,304,226],[550,190,180]]},
  {n:'Rio de Janeiro',bg:'bg_rio',pl:'stone',p:[[175,530,930],[132,399,228],[470,451,340],[915,350,228],[431,278,205],[660,214,185]],tr:[{k:'spikes',pl:2,o:170,w:60}]},
  {n:'Kahire · Gize',bg:'bg_cairo',pl:'stone',p:[[220,544,840],[246,422,200],[835,422,200],[390,344,215],[675,344,215],[519,230,242]],tr:[{k:'lava',pl:0,o:420,w:150},{k:'spikes',pl:5,o:121,w:56}]},
- {n:'New York',bg:'bg_newyork',pl:'stone',p:[[203,520,874],[100,394,245],[930,394,245],[362,305,234,0,36,1],[684,283,234,0,-36,1],[550,164,180]],tr:[{k:'saw',x:640,y:474,mx:310,my:0,sp:.8}]},
+ {n:'New York',bg:'bg_newyork',pl:'stone',p:[[203,520,874],[100,394,245],[930,394,245],[362,305,234,0,36,1],[684,283,234,0,-36,1],[550,164,180]],po:[[[1,48],[2,197]]],tr:[{k:'saw',x:640,y:474,mx:310,my:0,sp:.8}]},
  {n:'İzlanda',bg:'bg_iceland',pl:'cloud',p:[[210,528,860],[143,383,224],[913,383,224],[483,440,314],[440,275,165,60,0,.7],[680,275,165,-60,0,.7],[560,153,160]],tr:[{k:'fan',pl:1,o:30,dir:1},{k:'fan',pl:2,o:194,dir:-1}]},
- {n:'Singapur · Marina Bay',bg:'bg_singapore',pl:'stone',p:[[184,520,912],[110,401,225],[943,401,225],[422,366,436],[420,231,205],[655,231,205]]},
+ {n:'Singapur · Marina Bay',bg:'bg_singapore',pl:'stone',p:[[184,520,912],[110,401,225],[943,401,225],[422,366,436],[420,231,205],[655,231,205]],po:[[[1,46],[5,160]]]},
  {n:'Pamukkale · Travertenler',bg:'bg_pamukkale',pl:'stone',p:[[180,524,920],[116,404,226],[938,404,226],[470,398,340],[372,272,196],[712,272,196],[560,160,160]],tr:[{k:'geyser',pl:0,o:228,w:76,ph:0},{k:'geyser',pl:0,o:692,w:76,ph:2.7}]}];
 for(const level of MAPS){
  level.place=level.n;
@@ -317,7 +318,7 @@ function updAmb(dt){for(const a of amb){if(a.vx===undefined)continue;a.x+=(a.vx+
  if(map.bg==='bg_night'&&FX()&&Math.random()<dt*.25)stars.push({shoot:true,x:rnd(0,W),y:rnd(-120,140),vx:rnd(-700,-500),vy:rnd(220,320),l:.8})}
 function mkP(i,x,o){const player={};actions.reset(player);return Object.assign(player,{i,human:false,dummy:false,x,y:300,vx:0,vy:0,face:x<W/2?1:-1,ground:null,lastSurface:null,stepFx:0,tilt:0,jumps:1,drop:0,stun:0,inv:0,jb:0,coy:0,
   dmg:0,lives:3,wp:'pistol',ammo:Infinity,weaponTime:Infinity,appearance:null,loadout:null,cd:0,walk:0,dead:false,out:false,rT:0,lastBy:-1,lastT:0,lastWp:'',ko:0,falls:0,punch:0,dj:0,ai:{jt:0},hat:-1,sq:0,hT:0,sp:0,kT:0,ex:'normal',exT:0,streak:0},o)}
-function resetFx(){clayFX?.clear();hill=null;coins=[];coinT=1;for(const p of P||[])p.score=0;if(CLIPUI.for)resetClip();falls=[];mxp={ko:0,dmg:0};bullets=[];parts=[];texts=[];crates=[];feed=[];booms=[];rec=[];rings=[];stars=[];rp=null;lastKO=null;evS={n:-1,c:0,q:-1,plat:null};hitLog=[];best=null;bestPend=null;recAcc=0;crateT=6;T=0;shake=0;flashA=0;hitstop=0;stopT=-9}
+function resetFx(){clayFX?.clear();portalFx.at=-9;hill=null;coins=[];coinT=1;for(const p of P||[])p.score=0;if(CLIPUI.for)resetClip();falls=[];mxp={ko:0,dmg:0};bullets=[];parts=[];texts=[];crates=[];feed=[];booms=[];rec=[];rings=[];stars=[];rp=null;lastKO=null;evS={n:-1,c:0,q:-1,plat:null};hitLog=[];best=null;bestPend=null;recAcc=0;crateT=6;T=0;shake=0;flashA=0;hitstop=0;stopT=-9}
 function startDemo(){demo=true;PC=COL.slice();tut=null;game={kind:'demo',lvl:0,speed:1,knock:1,wp:'pistol',inf:false,noCrate:false,diff:1,time:0,clock:0,timeout:false};G=G0;
  buildMap(3);const sx=[W/2-240,W/2+240,W/2-80,W/2+80];
  P=sx.map((x,i)=>mkP(i,x,{lives:99,dmg:rnd(0,60),hat:Math.random()*HATS.length|0}));resetFx();crateT=1.5;
@@ -756,6 +757,34 @@ function drawGeyser(t){
  if(!RM&&!g.on)for(let k=0;k<3;k++){const f=(T*(g.warn?2.3:.55)+k*.34)%1,r=(g.warn?6.5:3.6)*(1-f*.5);ctx.globalAlpha=1-f*f;clay(ctx,(k-1)*w*.17,-4-f*(g.warn?30:12),r,r,'#e9ffff')}
  ctx.globalAlpha=1;
 }
+/* ---------- ışınlayan portallar (portals.js) ---------- */
+// Kamp bölümleri ayarlı kalsın diye portalsızdır. Çevrimiçinde kurucu portalları bilen sürümdeyse açılır.
+const portalFx={at:-9},noPortals=[];
+function portalPairs(){
+ if(!map.po||demo||tut||game.kind==='camp'||game.kind==='online'&&!ON?.po||state==='layout')return noPortals;
+ return map.po.map(ends=>ends.map(([pl,o])=>trapPos({pl,o})));
+}
+function portalTick(dt){
+ if(game.kind==='online'&&ON&&ON.role!=='host')return;
+ const pairs=portalPairs();if(!pairs.length)return;
+ for(const p of P){
+  if(p.dead||p.out||p.dummy||p.hang)continue;
+  const go=SavrulPortals.step(p,pairs,dt);if(!go)continue;
+  const x=p.x,y=p.y,{to}=go;
+  p.x=to.x;p.y=to.y;p.vx*=SavrulPortals.RULE.keep;p.vy=p.stun>0?clamp(p.vy*.5,-420,0):SavrulPortals.RULE.hop;
+  p.ox=p.oy=0;p.ground=null;p.lastSurface=to.pl;p.drop=p.dash=p.chase=p.slam=0;p.ff=false;p.jumps=maxJumps(p);p.grabbed=0;p.airUsed=false;p.sq=.3;p.ports=(p.ports|0)+1;
+  if(!p.human&&p.ai){p.ai.port=null;p.ai.portW=rnd(4,7);p.ai.climb=null;p.ai.gt=0}
+  fxPortal(x,y,p.x,p.y,p.human&&!p.remote);EV('W',x|0,y|0,p.x|0,p.y|0,p.i);
+ }
+}
+function fxPortal(x0,y0,x1,y1,mine){
+ portalFx.at=T;ring(x0,y0-36,60,'#a77bff',.28,6);ring(x1,y1-36,78,'#6fe9e2',.34,7);burst(x1,y1-36,'#c9b3ff',9,230,4);
+ snd(300,980,.2,'sine',mine?.07:.03);if(mine)buzz(15);
+}
+function drawPortals(){
+ const pairs=portalPairs();
+ for(const pair of pairs)for(const at of pair)SavrulPortals.draw(ctx,workshopArt.clay,at,{t:RM?0:T,hot:RM?9:T-portalFx.at,sparks:FX()&&QL<2});
+}
 function trapTick(){
  if(game.kind==='online'&&ON&&ON.role!=='host')return;
  for(const t of traps){
@@ -918,10 +947,17 @@ function aiThink(p,dt){const D=DIFF[game.diff],o={mx:0,down:false,fire:false,jum
  p.ai.eg=false;
  if(tgt&&!goal&&!cr&&sk&&game.diff>0&&p.ground&&!tgt.ground&&!tgt.hang&&!support(tgt.x,tgt.y)){const pl=p.ground,left=tgt.x<pl.x+pl.w/2,ex=left?pl.x+44:pl.x+pl.w-44;if(Math.abs(ex-p.x)<420&&(left?tgt.x<pl.x+60:tgt.x>pl.x+pl.w-60)&&!trapAhead(p,Math.sign(ex-p.x)||1)){tx=ex;ty=p.y;p.ai.eg=true}}
  if(p.ai.roam>0){p.ai.roam-=dt;tx=p.ai.rx;ty=p.y}
- const cl=climbPlan(p,tx,ty,dt);let launch=false;
+ // Portal kısa yolsa oraya yürü; girdikten sonra bir süre yeniden plan yapma.
+ p.ai.portW=(p.ai.portW||0)-dt;
+ if(p.ai.port&&((p.ai.port.t-=dt)<=0||p.ground&&p.ground!==p.ai.port.pl)){p.ai.port=null;p.ai.portW=1.5}
+ if(sk&&!p.ai.port&&p.ground&&p.ai.portW<=0&&!p.ai.eg&&!(p.ai.roam>0)){
+  p.ai.portW=.35;const x=SavrulPortals.plan(p,p.ground,tx,ty,portalPairs());if(x!=null)p.ai.port={x,pl:p.ground,t:3};
+ }
+ if(p.ai.port){tx=p.ai.port.x;ty=p.y}
+ const cl=p.ai.port?null:climbPlan(p,tx,ty,dt);let launch=false;
  if(cl){tx=cl.lx;ty=p.y;const dir=Math.sign(cl.x-p.x)||p.face,edge=!support(p.x+dir*40,p.y);
   if(p.ai.jt<=0&&(Math.abs(p.x-cl.lx)<26||edge&&Math.abs(p.x-cl.lx)<90)){o.jump=true;p.ai.jt=.6;p.ai.gx=cl.x;p.ai.gpl=cl.pl;p.ai.gt=1.6;p.ai.climb=null;o.mx=dir*D.spd;p.face=dir;launch=true}}
- if(!launch&&Math.abs(tx-p.x)>24)o.mx=Math.sign(tx-p.x)*D.spd;
+ if(!launch&&Math.abs(tx-p.x)>(p.ai.port?8:24))o.mx=Math.sign(tx-p.x)*D.spd;
  if(!launch&&o.mx&&p.ai.jt<=0){const dir=Math.sign(o.mx),far=trapAhead(p,dir);
   // Hedef tuzağın ötesindeyse üstünden atla; berisindeyse tuzağa girmeden dur.
   if(far!==false){if((tx-far)*dir>0||tgt&&!goal&&WP[p.wp].melee&&(tgt.x-far)*dir>0&&Math.abs(tgt.y-p.y)<60){o.jump=true;p.ai.jt=.5;p.ai.hold=.9;p.ai.hdir=dir;p.ai.hx=far+dir*24}else if((far-dir*60-p.x)*dir<40)o.mx=0}}
@@ -1081,7 +1117,6 @@ function withView(g,w,h,fn){const sv={ctx,cw,ch,dpr,as0,as,ax,ay,cx:cam.x,cy:cam
  ctx=g;cw=w;ch=h;dpr=1;as0=Math.min(w/W,h/H);SA.t=SA.r=SA.b=SA.l=0;ctx.setTransform(1,0,0,1,0,0);
  try{fn()}finally{({ctx,cw,ch,dpr,as0,as,ax,ay}=sv);cam.x=sv.cx;cam.y=sv.cy;cam.z=sv.cz;Object.assign(SA,sv.sa)}}
 function fxTick(dt){
- if(clayFX&&FX()&&state==='play'&&!demo)clayFX.nearby(P,T,mates);
  glideTick(dt);geyserFx(dt);if(LOOK)LOOK.tick(dt,bullets,FX());
  for(const fall of falls)fall.age+=dt;
  if(falls.length)falls=falls.filter(f=>f.age<1.08);
@@ -1292,7 +1327,7 @@ function update(dt){
   if(p.stun>0&&Math.hypot(p.vx,p.vy)>700&&Math.random()<(cfg.saver?.2:.6))parts.push({x:p.x,y:p.y-24,vx:0,vy:0,l:.3,c:PC[p.i]+'88',r:10});
   if(live&&(p.y>=scenes.edge||p.x<-260||p.x>W+260||p.y<-900))ko(p);
  }
- if(live&&!demo&&!tut)trapTick();
+ if(live&&!demo&&!tut){trapTick();portalTick(dt)}
  for(const b of bullets){
   const travel=Math.min(dt,Math.max(0,b.l)),{dx,dy}=b.it==='buddy'?buddyStep(b,travel):b.toss||b.it?tossStep(b,travel):SavrulToys.step(b,travel);
   let stop=Infinity,target=null,platformHit=false;
@@ -1789,7 +1824,7 @@ function drawWorld(PP,BB,OO,CC,exits=falls,E=evNow()){
    else{const z=bi==='b_bubble'?19:bi==='b_confetti'?15:17;if(bi==='b_confetti'){b.rot+=.3;ctx.rotate(b.rot)}ctx.drawImage(im,-z/2,-z/2,z,z)}}
   else{ctx.fillStyle=PC[b.o];ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill()}ctx.restore()}
  if(state!=='replay'&&!demo){drawHill();drawCoins();drawTeamMarks()}
- if(clayFX&&state==='play'&&!demo&&FX())clayFX.portals(ctx,T);
+ drawPortals();
  drawSun();for(const p of PP){const x=p.x,y=p.y;p.x+=p.ox||0;p.y+=p.oy||0;drawPlayer(p);p.x=x;p.y=y}
  for(const p of PP)drawShield(p);
  if(state==='play'&&!demo)for(const h of P)if(h.human&&!h.remote){const q=throwTarget(h);if(q)drawThrowHint(q)}
@@ -2450,7 +2485,9 @@ function mapPreview(){
  $('mapName').textContent=level.n;
  if(level.place)$('mapName').append(mk('small','',level.place));
  const ev=MAPS[cfg.map]?actions.events[level.bg]:null;
- $('mapName').append(mk('em','map-ev',cfg.ev===0?'Harita olayı kapalı':ev?'Olay: '+ev[1]:'Her haritanın kendi olayı var'));
+ const info=mk('em','map-ev',cfg.ev===0?'Harita olayı kapalı':ev?'Olay: '+ev[1]:'Her haritanın kendi olayı var');
+ if(level.po)info.append(' · ',mk('span','','Portal var'));
+ $('mapName').append(info);
 }
 // The lobby and custom match share the same saved selection, including Random.
 function lobbyArena(){
@@ -3300,7 +3337,7 @@ function onRecv(from,st){if(!ON||!st||typeof st!=='object')return;
   ON.me=me;if(ON.re)backOnline();
   if(st.pl&&st.mid===ON.mid&&game.kind==='online')ON.pl.forEach((q,k)=>{if(P[k]&&(P[k].id!==q.id||P[k].nm!==q.nm))dressSeat(P[k],q)});
   {const ack=+(st.s?.P?.[me]||[])[26],r=performance.now()-ack;if(ack>0&&r>=0&&r<3000)ON.ping=ON.ping==null?r:ON.ping+(r-ON.ping)*.08}
-  const g=st.g||{};if(st.mid!==ON.mid||game.kind!=='online'||state==='menu'||state==='over'){if(state==='over'&&st.mid===ON.mid)return;ON.mid=st.mid;ON.tl=SavrulSmooth.timeline();ON.pr=null;ON.seenB.clear();ON.cfg=ON.cfg||{};
+  const g=st.g||{};if(st.mid!==ON.mid||game.kind!=='online'||state==='menu'||state==='over'){if(state==='over'&&st.mid===ON.mid)return;ON.mid=st.mid;ON.tl=SavrulSmooth.timeline();ON.pr=null;ON.seenB.clear();ON.cfg=ON.cfg||{};ON.po=!!g.po;
    beginOnline(ON.pl,MAPS[g.mi]?g.mi:0,clamp(g.lives|0,1,9),[0,120,180,300].includes(g.time)?g.time:0)}
   if(st.s&&Array.isArray(st.s.P))ON.tl.push(st.s,st.tm,performance.now());return}
  if(st.k==='end'){if(st.mid!==ON.mid||ON.endShown===st.mid||game.kind!=='online')return;ON.endShown=st.mid;const r=st.r||{};
@@ -3316,6 +3353,7 @@ function beginOnline(pl,mi,lives,time){audio();demo=false;stat('match_start',{ki
  state='count';stT=3;sfx.beep();clearInput();hideAll();$('pz').hidden=false;document.body.classList.add('playing')}
 function hostStart(){const c=ON.cfg;ON.mid++;ON.st='game';ON.endRes=null;evLog=[];ON.cs.forEach(()=>{});
  ON.legacy=ON.pl.some(q=>q.id!==ON.net.id&&!isBot(q)&&!ON.keys.has(q.id));
+ ON.po=!ON.legacy; // eski sürümdeki oyuncu portalı göremez: o odada portal açılmaz
  const maps=ON.legacy?OLD_MAPS:MAPS.length;ON.mi=c.map>=0&&c.map<maps?c.map:Math.floor(Math.random()*maps);ON.me=0;beginOnline(ON.pl,ON.mi,c.lives,c.time);
  if(P.some(p=>p.bot))game.diff=levelOf(prog.xp||0).l<3?0:1}
 function remoteInput(p){const st=ON&&ON.cs.get(p.id),i=st&&st.i;if(!i||p.left||p.away||p.qt>1.2||(i.mid!=null&&i.mid!==ON.mid))return{mx:0};
@@ -3332,7 +3370,7 @@ function ackOf(p){const st=p.remote&&ON.cs.get(p.id),i=st&&st.i;return i&&Number
 function hostState(){const c=ON.cfg;
  if(ON.st!=='game')return{v:1,k:'lobby',st:ON.st,go:r2(ON.go),cfg:c,pl:ON.pl,q:ON.quick?r2(Math.max(0,ON.qT)):undefined};
  if(ON.endRes)return{v:1,k:'end',mid:ON.mid,r:ON.endRes};
- const st={v:1,k:'game',tm:Math.round(performance.now()),mid:ON.mid,g:{mi:ON.mi,lives:game.lives,time:game.time},s:{st:state,stT:r2(stT),ck:r2(game.clock),to:game.timeout?1:0,sd:game.sd?1:0,
+ const st={v:1,k:'game',tm:Math.round(performance.now()),mid:ON.mid,g:{mi:ON.mi,lives:game.lives,time:game.time,po:ON.po?1:0},s:{st:state,stT:r2(stT),ck:r2(game.clock),to:game.timeout?1:0,sd:game.sd?1:0,
   P:P.map(p=>[r0(p.x),r0(p.y),r0(p.vx),r0(p.vy),p.face,(p.dead?1:0)|(p.out?2:0)|(p.ground?4:0)|(p.left?8:0)|(p.hang?16:0)|(p.hang?.side>0?32:0)|(p.away?64:0),r2(p.dmg),p.lives,WPK.indexOf(p.wp),p.ammo===Infinity?-1:p.ammo,p.ko,p.falls,r2(p.walk),r2(p.sq),r2(p.tilt),r2(Math.max(0,p.stun)),r2(Math.max(0,p.inv)),r2(Math.max(0,p.punch)),r2(Math.max(0,p.dj)),r2(Math.max(0,p.sp)),r2(Math.max(0,p.hT)),r2(Math.max(0,p.kT)),r2(p.guard),r2(p.dash),r2(p.recovery),EXN.indexOf(exprOf(p)),ackOf(p),r2(Math.max(0,p.shieldT||0)),p.slam>0?1:0,p.ff?1:0,p.ammo===0?1:0,r2(Math.max(0,p.chg||0)),p.chase>0?1:0,p.item?ITEMS.indexOf(p.item):-1]),
   B:bullets.slice(-48).map(b=>[b.id,r0(b.x),r0(b.y),r0(b.vx),r0(b.vy),WPK.indexOf(b.t),b.o,b.toss?1:0,b.it?ITEMS.indexOf(b.it):-1]),
   C:crates.map(q=>[r0(q.x),r0(q.y),q.ground?1:0,itemCode(q.w),r2(q.t),q.support?1:0,q.fuse==null?-1:r2(q.fuse)]),L:plats.map(pl=>[r0(pl.x),r0(pl.y)]),E:evLog.slice(-30)}};
@@ -3414,6 +3452,7 @@ function netStep(dt){T+=dt;fxTick(dt);if(ON.re)return;const now=performance.now(
   if(t==='bloom')flowerBurst(+e[2],+e[3]);
   else if(t==='h'){fxHit(+e[3],+e[4],e[2]|0,+e[5],+e[6],+e[7],(e[2]|0)===me);if(clayFX&&FX()&&state==='play'&&e[7]>0&&typeof e[9]==='string')clayFX.impact(P[Number.isInteger(e[8])?e[8]:-1],P[e[2]|0],e[9],T)}
   else if(t==='x')fxBoom(+e[2],+e[3]);
+  else if(t==='W')fxPortal(+e[2],+e[3],+e[4],+e[5],(e[6]|0)===me);
   else if(t==='t')fxThrow(+e[3],+e[4],+e[5],+e[6],(e[2]|0)===me);
   else if(t==='k'){fxKo(e[2]|0,+e[3],+e[4],e[5]|0);if((e[5]|0)===me&&(e[2]|0)!==me){daily('ko',1);if(WPK.includes(e[6]))daily('ko_'+e[6],1);if(e[7])daily('ko_air',1)}}
   else if(t==='m')fxPunch(+e[2],+e[3],e[4]<0?-1:1);

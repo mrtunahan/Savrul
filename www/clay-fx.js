@@ -200,50 +200,18 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
   }
   g.restore()
  }
- const bursts=[],gates=new Map(),cooldown=new Map();
+ const bursts=[],cooldown=new Map();
  const pair=(p,q)=>min(p.i,q.i)*10+max(p.i,q.i);
  const near=(p,q)=>abs(p.x-q.x)<104&&abs(p.y-q.y)<58;
- const clear=()=>{bursts.length=0;gates.clear();cooldown.clear()};
- function nearby(P,t,mates){
-  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
-   const p=P[i],q=P[j],key=pair(p,q);
-   if(p.dead||q.dead||p.out||q.out||p.inv>0||q.inv>0||mates(p,q)||!near(p,q))continue;
-   // In a five-player pile-up ten pairs qualify at once; more portals would only overlap.
-   if(!gates.has(key)&&gates.size>=5-api.level)continue;
-   const gate=gates.get(key)||{start:t};
-   gate.x=(p.x+q.x)/2;gate.y=max(p.y,q.y);gate.seen=t;gates.set(key,gate)
-  }
-  for(const [k,f] of gates)if(t-f.seen>.34)gates.delete(k);
-  for(let i=bursts.length-1;i>=0;i--)if(t-bursts[i].t>.73)bursts.splice(i,1)
- }
+ const clear=()=>{bursts.length=0;cooldown.clear()};
  function impact(p,q,wp,t){
   if(!p||!q||p===q||p.dead||p.out||q.dead||q.out||q.inv>0||(!colors[wp]&&!['heavy','throw','slam'].includes(wp)))return;
   const k=pair(p,q),roll=near(p,q)&&!(p.inv>0)&&(cooldown.get(k)??-5)<t;
-  if(roll){
-   cooldown.set(k,t+1.35);
-   gates.set(k,{start:t-.2,x:(p.x+q.x)*.5,y:max(p.y,q.y),seen:t+.13});
-  }
+  if(roll)cooldown.set(k,t+1.35);
   const prev=bursts[bursts.length-1];
   if(prev?.q===q.i&&prev?.wp===wp&&t-prev.t<.055&&!roll)return;
   if(bursts.length>17)bursts.shift();
   bursts.push({t,wp,L:grade(p.loadout?.[wp]),x:q.x,y:q.y-26,q:q.i,px:p.x,py:p.y-29,dir:Math.sign(q.x-p.x)||p.face,roll});return roll
- }
- function portals(g,t){
-  for(const f of gates.values()){
-   const b=min(1,(t-f.start)*6,(.34+f.seen-t)*4);if(b<=0)continue;
-   g.save();g.translate(f.x,f.y+2);g.scale(b,.32*b);
-   shine(g,0,0,85,'#84fffee6');oval(g,0,0,59,59,'#251046ed');
-   g.lineCap='round';
-   for(let j=0;j<6;j+=api.level>1?2:1){
-    const r=62-j*9,a=t*(3+j*.6)+j*2;
-    arc(g,0,0,r,j%2?'#8b56ff':'#40ffee',j?4:7,a,a+4.7);
-    if(!api.level)arc(g,0,0,r+1,'#fffdeb',2,a+.8,a+1.65)
-   }
-   g.restore();if(api.level>1)continue;
-   g.save();g.globalAlpha*=b;
-   for(let j=0;j<9;j+=api.level?2:1){const a=j*2.4+t*4;star(g,f.x+cos(a)*55*b,f.y-((j*.31+t*1.7)%1)*49,3+1.4*sin(a),j%2?'#aaffff':'#ebb2ff',a,4)}
-   g.restore()
-  }
  }
  function note(g,x,y,r,c){
   g.save();g.translate(x,y);g.rotate(-.27);oval(g,0,0,r*.46,r*.31,c);
@@ -282,6 +250,7 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
   g.restore()
  }
  function effects(g,t){
+  for(let i=bursts.length-1;i>=0;i--)if(t-bursts[i].t>.73)bursts.splice(i,1);
   for(const f of bursts){
    const age=t-f.t,u=age/(f.roll?.68:f.L===3?.56:.38);
    if(u<0||u>=1)continue;
@@ -323,6 +292,6 @@ if (!window.SAVRUL_PILOT && new URLSearchParams(location.search).get('clay') !==
   }
  }
  // level follows the game's quality ladder: 0 full, 1 and 2 thin the extras out, 3 switches them off in game.js.
- const api={level:0,ready,first,rest,warm,ids,arms,images,stock,grade,model,select,markShot,recoil,body,victory,drawModel,motion,nearby,impact,clear,portals,trail,effects};
+ const api={level:0,ready,first,rest,warm,ids,arms,images,stock,grade,model,select,markShot,recoil,body,victory,drawModel,motion,impact,clear,trail,effects};
  return api
 })();

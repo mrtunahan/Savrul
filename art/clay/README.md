@@ -12,8 +12,8 @@ Depo kökünde `python3 -m http.server 8080 --bind 127.0.0.1 --directory www` ko
 
 1. Atölye → Karakter altında gözleri, kulakları ve başın üstündeki aksesuarları dene. Bir kostüm seçip koşma, zıplama, hasar ve zafer hareketlerini karşılaştır.
 2. Atölye → Silahlar altında bir silah seç. **Eklentileri dene** bir sonraki kademeyi gösterir. **Antrenmanda dene** ile kuklaya ateş et. Bu işlem satın alma yapmaz.
-3. İki rakibi yaklaştır. Yatayda 104 ve dikeyde 58 oyun biriminden daha az mesafede portal açılır. Geçerli bir yakın isabette oklava görünür. Aynı ikili için 1,35 saniye bekleme vardır. Efekt hasar, savrulma veya konum değiştirmez.
-4. Sistem hareket azaltma tercihini ve oyun içi güç tasarrufunu kontrol et. Ek portal ve isabetler bu koşullarda veya düşük kare hızındaki son kalite kademesinde kapatılır. Ara kademelerde izler, yıldızlar ve portal halkaları seyrekleşir.
+3. İki rakibi yaklaştır. Yatayda 104 ve dikeyde 58 oyun biriminden daha az mesafede geçerli bir isabette oklava görünür. Aynı ikili için 1,35 saniye bekleme vardır. Efekt hasar, savrulma veya konum değiştirmez. Işınlayan portallar bu katmanın parçası değildir; `www/portals.js` içindedir.
+4. Sistem hareket azaltma tercihini ve oyun içi güç tasarrufunu kontrol et. Ek isabetler bu koşullarda veya düşük kare hızındaki son kalite kademesinde kapatılır. Ara kademelerde izler ve yıldızlar seyrekleşir.
 
 ## Dosyalar ve sınırlar
 
@@ -71,4 +71,4 @@ node art/clay/verify.cjs
 ENGINE=webkit node art/clay/verify.cjs
 ```
 
-Test, 844 × 390 dokunmatik görünümde ana menü düğmelerini karşılaştırır, Atölye’den antrenmana geçer ve 36 kombinasyonda kuklaya ateş eder. Gövde hareketlerini, portal mesafesini, oklava bekleme süresini, Ahtapot Kolu seçimini ve denemelerin bakiyeyi etkilemediğini kontrol eder. Test tarayıcısı yalnızca yerel dosyaları okur. Fiziksel cihazda performans ve gerçek çok oyunculu oturum ayrıca kontrol edilmelidir.
+Test, 844 × 390 dokunmatik görünümde ana menü düğmelerini karşılaştırır, Atölye’den antrenmana geçer ve 36 kombinasyonda kuklaya ateş eder. Gövde hareketlerini, oklava mesafesini ve bekleme süresini, Ahtapot Kolu seçimini ve denemelerin bakiyeyi etkilemediğini kontrol eder. Test tarayıcısı yalnızca yerel dosyaları okur. Fiziksel cihazda performans ve gerçek çok oyunculu oturum ayrıca kontrol edilmelidir.

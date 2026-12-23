@@ -111,7 +111,7 @@ async function check() {
       const draw=g.drawImage;
       let pins=0;
       g.drawImage=function(im,...rest){if(im===fx.images.roller)pins++;draw.call(this,im,...rest)};
-      fx.portals(g,1.3); fx.effects(g,1.3);
+      fx.effects(g,1.3);
       check(pins===1,'rolling pin');
       fx.clear();
       SavrulGame.train({wp:'octo'});
