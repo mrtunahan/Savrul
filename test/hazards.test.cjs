@@ -76,11 +76,10 @@ test('helpers lift: pads launch only falling players, fish and lamps carry upwar
   }
 });
 
-test('hazards never sit on a portal ring', () => {
-  for (const m of maps) for (const h of H.LIST[m.bg] || []) for (const pair of m.po || []) for (const [pl, o] of pair) {
-    const x = m.p[pl][0] + o, y = m.p[pl][1];
-    if (h.k === 'bounce') assert.ok(m.p[h.pl][1] !== y || Math.abs(m.p[h.pl][0] + h.o - x) > 80, m.n);
-    if (h.k === 'beam' || h.k === 'lift') assert.ok(Math.abs(h.x - x) > 60, m.n);
+test('hazards keep clear of the escape gates at the map edges', () => {
+  for (const m of maps) for (const h of H.LIST[m.bg] || []) for (const pair of m.po || []) for (const [x, y] of pair) {
+    if (h.k === 'beam' || h.k === 'lift' || h.k === 'swing') assert.ok(Math.abs(h.x - x) > 150, m.n);
+    if (h.k === 'leap') assert.ok(Math.abs(x - h.x) >= Math.abs(h.dx) + h.w * .34 + 60, m.n);
   }
 });
 
