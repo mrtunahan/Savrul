@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Savrul! · Etkinlikler</title>
+<style>
+%FONT%
+*{box-sizing:border-box}
+:root{font-family:'Baloo 2',system-ui,sans-serif;color:#492923;--text:#492923;--muted:#81604c;--purple:#7136b8;--orange:#c96a13;--green:#207542;--paper:#fff7e7;--line:#e9d8bc}
+body{margin:0;background:#201d27;display:flex;min-height:100svh;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+button{font:inherit;line-height:1;cursor:pointer;color:inherit;padding:0;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #1280d8;outline-offset:2px}button:not(:disabled):active{transform:translateY(1.5px)}
+button:disabled{cursor:default}img{display:block;object-fit:contain;pointer-events:none;user-select:none}
+button,nav{touch-action:manipulation}
+h1,h2,h3,p,small,figure{margin:0}
+b,strong,h1,h2,h3{font-weight:800}
+.flex,.split,.row,.center{display:flex;align-items:center}
+.split{justify-content:space-between}
+.center{justify-content:center}
+.tool{width:min(1250px,96vw);justify-content:space-between;color:#fff4e5;gap:15px;flex-wrap:wrap;font-size:17px;line-height:1}
+.tool small{font-size:15px;color:#c7c4cd}
+.switch{background:#3a3444;border-radius:25px;padding:4px;gap:2px;font-weight:700}
+.switch button{min-height:39px;padding:0 18px;font-size:16px;color:#f5edf2;border-radius:23px}
+.switch button[aria-pressed=true]{background:#fff3d5;color:#522d27}
+.tip{font-size:15px;color:#d6d0da;line-height:1.28;text-align:center;padding:0 14px}
+#game{isolation:isolate;position:relative;overflow:hidden;width:min(1250px,100vw,calc((100svh - 112px)*1.92));aspect-ratio:1.92;container-type:size;background:#6ec4de;line-height:1.12;font-size:1.7cqw;font-weight:600}
+#game::before{content:"";position:absolute;inset:-.45%;background:center center/cover var(--back);filter:saturate(.78) brightness(.99) blur(1px);z-index:-2}
+#game::after{content:"";position:absolute;inset:0;background:linear-gradient(#aceaff2e,#fff3dd55 45%,#7cbd4c15 85%);z-index:-1}
+#game>header{height:16.6cqh;position:absolute;inset:0 3.6cqw auto;z-index:2;pointer-events:none}
+#game>header button{pointer-events:auto}
+.top,.wallet{background:linear-gradient(#fffdf4,#ffedce);color:var(--text);box-shadow:0 .32cqw #cc9e66,0 .55cqw .95cqw #61351d36,inset 0 .13cqw .18cqw #fffef8;border-radius:5cqw;font-weight:800;font-size:1.95cqw;height:4.55cqw;padding:0 1.48cqw;gap:.65cqw}
+.top svg{width:2.07cqw}
+.wallet{font-size:1.81cqw;gap:.41cqw;padding:0 1.35cqw 0 .82cqw}
+.wallet img{width:3.2cqw}
+#game h1{position:absolute;left:50%;top:0;height:8.5cqw;width:36cqw;transform:translateX(-50%);font-size:3.48cqw;letter-spacing:-.03em;color:#fff4db;text-shadow:0 .19cqw #c76942,0 .35cqw #8b2717,0 .5cqw .55cqw #832a20;display:grid;place-items:center;padding-bottom:.25cqw}
+#game h1:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ribbon) center/100% 96% no-repeat;filter:drop-shadow(0 .4cqw .3cqw #9c401337)}
+.board{position:absolute;inset:13.25cqh 3cqw 6.15cqh;border-radius:3.3cqw;background:linear-gradient(125deg,#fffaef,#fff4e1);box-shadow:0 .62cqw #e3b679,0 .88cqw #c28648,0 1.2cqw 1.45cqw #40280f57,inset 0 .19cqw .25cqw #fff,inset 0 -.3cqw .5cqw #d6904729;display:flex;flex-direction:column;padding:2.45cqw 2.7cqw 2.5cqw;gap:2cqw}
+nav{display:flex;align-items:center;justify-content:space-between;flex:none;height:5.52cqw;gap:.38cqw}
+nav button{font-size:1.78cqw;font-weight:750;letter-spacing:-.015em;gap:.67cqw;height:100%;color:#705340;border-radius:3cqw;flex-grow:1;padding:0 1cqw;white-space:nowrap}
+nav img{width:3.1cqw;height:3.05cqw;max-width:none}
+nav button[aria-selected=true]{font-weight:800;background:#ebdcff;color:#6932a7;box-shadow:inset 0 0 0 .11cqw #d3b6f6}
+nav button:hover:not([aria-selected=true]){background:#f2e4cd}
+#panel{position:relative;min-height:0;flex:1;display:flex;flex-direction:column;font-size:1.8cqw}
+#game[data-style=b] .board{flex-direction:row;gap:2.7cqw;background:linear-gradient(90deg,#f6e7cf 25.4%,#fffaef 25.4%);padding:2.95cqw 3.27cqw 2.65cqw 1.48cqw}
+#game[data-style=b] nav{height:100%;width:22cqw;flex-direction:column;padding-right:1.32cqw;gap:.51cqw}
+#game[data-style=b] nav button{width:100%;flex:1;justify-content:flex-start;padding-left:1.32cqw;border-radius:1.42cqw;gap:.9cqw}
+#game[data-style=b] nav button[aria-selected=true]{background:#fffaf0;box-shadow:0 .27cqw .38cqw #844a2817;color:#6834aa}
+#game[data-style=b] nav img{width:3.35cqw;height:3.35cqw}
+#game[data-style=b] nav button:hover:not([aria-selected=true]){background:#fffaef77}
+#game[data-style=b] #panel>*{font-size:1.78cqw}
+.numeral{font-variant-numeric:tabular-nums}
+.reward{display:inline-flex;align-items:center;gap:.42cqw;color:#6d450e;white-space:nowrap;font-weight:800}
+.reward img{width:2.52cqw;height:2.39cqw}
+.reward.clay{color:#9d3155}
+.reward.star{color:#964019}
+.primary{height:5.6cqw;border-radius:2.3cqw;box-shadow:inset 0 .21cqw .29cqw #ffffff42,inset 0 -.21cqw .34cqw #6020913d,0 .43cqw #59228f,0 .63cqw .75cqw #6235902e;background:linear-gradient(175deg,#9c55de,#7636be);color:#fffcf8;text-shadow:0 .13cqw #491e77;font-size:2.27cqw;font-weight:800;gap:.87cqw;padding:0 2.5cqw}
+.primary:before{content:"";width:1.4cqw;height:1.65cqw;background:#fff6cf;clip-path:polygon(5% 3%,100% 50%,5% 97%);border-radius:26%}
+.progress{background:#e5d9ca;box-shadow:inset 0 .15cqw .19cqw #5b3c271f;border-radius:2cqw;height:.98cqw;overflow:hidden}
+.progress i{display:block;height:100%;background:#9250cf;border-radius:2cqw}
+.check{color:white;width:2.5cqw;height:2.5cqw;flex:none;background:#37945c;border-radius:50%;display:inline-grid;place-items:center}
+.check svg{width:70%}
+.focus{height:100%;display:grid;grid-template-columns:1.52fr 1fr;column-gap:3.25cqw;align-items:stretch}
+.feature{position:relative;isolation:isolate;overflow:hidden;border-radius:2.55cqw;display:flex;align-items:center;background:linear-gradient(112deg,#c0e5f6,#e1f3fc 52%,#e2f4f8);box-shadow:inset 0 0 0 .13cqw #b7dbeb}
+.feature .art{position:absolute;left:0;top:0;width:44%;height:100%;isolation:isolate;pointer-events:none}
+.art:before{content:"";position:absolute;width:23.6cqw;height:23.6cqw;border-radius:50%;background:radial-gradient(#ffffffbf,#ffffff1c 68%,transparent 69%);top:50%;left:50%;transform:translate(-49%,-51%)}
+.art .hero{position:absolute;top:20%;left:5%;width:79%;height:62%;filter:drop-shadow(0 .46cqw .25cqw #344d662e)}
+.art .fist{position:absolute;left:39%;top:46%;width:67%;height:30%;filter:drop-shadow(.2cqw .3cqw .33cqw #4a203d50);transform:rotate(-10deg)}
+.art .floor{position:absolute;left:10%;top:74%;width:70%;height:7%;background:radial-gradient(ellipse at center,#284f7880,transparent 68%)}
+.art em{position:absolute;display:block;top:19%;left:4%;transform:rotate(-40deg);width:.68cqw;height:2cqw;background:#ffb624;border-radius:1cqw;box-shadow:0 .12cqw #d87c23}
+.art em+em{left:10%;top:14.5%;height:2.4cqw;transform:rotate(-17deg)}
+.brief{width:50%;margin-left:47%;margin-bottom:.2cqw}
+.brief .kicker{font-size:1.62cqw;color:#306682;font-weight:800;margin-bottom:.92cqw}
+.brief h2{font-size:2.92cqw;line-height:1.06;letter-spacing:-.027em;color:#2e3447}
+.brief .split{margin:1.32cqw 0 .64cqw;font-weight:750;color:#415875;font-size:1.8cqw}
+.brief .progress{background:#bad6e5}
+.brief .primary{margin-top:2.05cqw;width:100%;border-radius:3cqw}
+.summary{display:flex;flex-direction:column;justify-content:center;gap:1.06cqw;padding-right:.4cqw}
+.summary h3{font-size:2.26cqw}
+.taskDone{font-size:1.71cqw;gap:1cqw;min-height:4.88cqw}
+.taskDone b{font-weight:650;flex:1;line-height:1.15;color:#705848;text-wrap:balance}
+.taskDone .reward{font-weight:750;font-size:1.68cqw}
+.taskDone+.taskDone{border-top:.11cqw solid var(--line);padding-top:1cqw}
+.bonus{align-items:center;display:flex;gap:.96cqw;padding:1.3cqw 1.35cqw;background:#ffebba;border-radius:1.65cqw;font-size:1.87cqw}
+.bonus>img{width:5.8cqw;height:4.45cqw}
+.bonus .text{flex:1;display:flex;flex-direction:column;gap:.36cqw}
+.bonus .text small{color:#805123;font-weight:650;font-size:1.5cqw}
+.bonus .reward{font-size:1.87cqw}
+.summary .bonus{margin-top:.68cqw}
+.summary .bonus>img{width:5cqw}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:1.4cqw}
+.heading h2{letter-spacing:-.025em;font-size:2.96cqw;line-height:1.06}
+.heading .sub{font-size:1.7cqw;color:var(--muted);font-weight:650}
+.heading .pill{font-size:1.6cqw;display:inline-flex;align-items:center;color:var(--purple);font-weight:750;gap:.55cqw}
+.rows{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;margin:.58cqw 0 .81cqw}
+.todo{align-items:center;display:flex;gap:1.3cqw;min-height:7cqw}
+.todo>img{width:7.25cqw;height:4.95cqw}
+.todo .words{flex:1;font-weight:650;font-size:1.96cqw;color:#796353}
+.todo:first-child .words{font-weight:800;color:var(--text);font-size:2.14cqw}
+.todo+.todo{border-top:.1cqw solid var(--line)}
+.todo .check{margin-right:.6cqw;width:2.1cqw;height:2.1cqw}
+.todo .reward{min-width:6.5cqw;justify-content:flex-end}
+.todo .progress{margin-top:.7cqw;width:95%;height:.7cqw}
+.todo .amount{font-size:1.8cqw;color:var(--purple)}
+.todo.done>img{filter:saturate(.61);opacity:.83}
+#panel.list .bonus{padding:1.13cqw 1.9cqw;gap:1.5cqw;background:#fff0c9}
+#panel.list .bonus .text{display:flex;align-items:baseline;flex-direction:row;gap:1.15cqw}
+</style>
+</head>
+<body>
+<div class="tool split"><div><b>Savrul!</b> &nbsp; <small>Etkinlikler · Tasarım önizlemesi</small></div><div class="switch row"><button data-style="a" aria-pressed="true">A · Tek görev</button><button data-style="b" aria-pressed="false">B · Liste</button></div></div>
+<main id="game" data-style="a">
+<header class="split"><button class="top" id="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Geri</button><h1>Etkinlikler</h1><div class="wallet row"></div></header>
+<div class="board"><nav aria-label="Etkinlikler" role="tablist"></nav><section id="panel" role="tabpanel"></section></div>
+</main>
+<div class="tip"><span class="portrait">Daha büyük görmek için telefonu yatay çevir. </span>İki düzeni ve beş sekmeyi dene. Bu örnek oyundaki ilerlemeni ve bakiyeni değiştirmez.</div>
+<script>
+const files=%FILES%;
+const $=id=>document.querySelector(id), game=$('#game'), panel=$('#panel');
+game.style.setProperty('--back','url('+files.meadow+')');
+game.style.setProperty('--ribbon','url('+files.ribbon+')');
+const img=(key,cls='')=>`<img alt="" draggable="false" class="${cls}" src="${files[key]}">`;
+const reward=(n,type='coin',suffix='')=>`<span class="reward ${type}">${img(type)}${n}${suffix}</span>`;
+const tick='<i class="check" role="img" aria-label="Tamamlandı"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="m3.8 10 4 4 8.5-9"/></svg></i>';
+const bar=(v,total)=>`<div class="progress" role="progressbar" aria-label="İlerleme" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${v/total*100}%"></i></div>`;
+const tabs=[['Görevler','target'],['Hamur Kartı','star'],['Sezon','trophy'],['Arenalar','cards'],['Takvim','cal']];
+let tab=0,design='a',tier=0,page=0;
+function daily(){
+ const done=[['pistol','Tabancayla 4 rakip düşür',10],['boot','15 kez çift zıpla',8]];
+ const bonus=`<div class="bonus">${img('gift')}<div class="text"><b>Günlük bonus</b><small>Son görevi de bitir</small></div>${reward('+15')}</div>`;
+ if(design==='a')return `<div class="focus"><div class="feature"><div class="art"><div class="floor"></div>${img('blue','hero')}${img('glove','fist')}<em></em><em></em></div><div class="brief"><div class="kicker">Kalan görev</div><h2>Yaylı eldivenle<br>2 rakip düşür</h2><div class="split"><span>0 / 2</span>${reward('+15')}</div>${bar(0,2)}<button class="primary" data-action="play">Hızlı Oyna</button></div></div><div class="summary"><h3>Tamamlananlar · 2/3</h3>${done.map(([icon,label,n])=>`<div class="taskDone row">${tick}<b>${label}</b>${reward('+'+n)}</div>`).join('')}${bonus}</div></div>`;
+ return `<div class="heading"><h2>Günlük görevler</h2><div class="pill">2 / 3 tamamlandı</div></div><div class="rows"><div class="todo">${img('glove')}<div class="words">Yaylı eldivenle 2 rakip düşür${bar(0,2)}</div><b class="amount">0 / 2</b>${reward('+15')}</div>${done.map(([icon,label,n])=>`<div class="todo done">${img(icon)}<span class="words">${label}</span>${tick}${reward('+'+n)}</div>`).join('')}</div>${bonus}`
+}
+%SCRIPTS%
+</script>
+</body>
+</html>
