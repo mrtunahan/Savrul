@@ -26,10 +26,10 @@ Yatay görseller App Store'da yatay gösterilir; arama sonuçlarında yalnız 1.
 Hamur kahramanlarla kapışma
 ```
 
-**Promotional Text** (126/170)
+**Promotional Text** (144/170)
 
 ```
-Yeni: Pamuk Teras haritasında sıcak su kaynağıyla havaya uç, Ahtapot Kolu ile rakibini kendine çek ve 16 başarımın peşine düş!
+Yeni: Kenardaki kaçış portalına gir, karşı kenardan geri dön! Her haritaya özel tuzaklar, Pamuk Teras, Ahtapot Kolu ve 16 başarım seni bekliyor.
 ```
 
 **Keywords** (96/100)
@@ -38,7 +38,7 @@ Yeni: Pamuk Teras haritasında sıcak su kaynağıyla havaya uç, Ahtapot Kolu i
 hamur,arena,dövüş,platform,parti,arkadaş,çok oyunculu,kapışma,bot,sıralama,takım,eğlenceli,komik
 ```
 
-**Description** (2654/4000)
+**Description** (2848/4000)
 
 ```
 Hamurdan yapılmış kahramanlar, rengârenk arenalar ve bol savrulma! Savrul!, rakiplerini platformdan düşürmeye çalıştığın neşeli bir parti kapışması.
@@ -68,10 +68,10 @@ AKILLI BOTLAR
 Her botun bir kişiliği var: saldırgan, temkinli, eşya toplayıcı ya da kenar avcısı. Üst platformlara tırmanır, sandıkları kapar, seni kenara sıkıştırırlar.
 
 15 ARENA
-İstanbul'dan Kapadokya'ya, Pamukkale'nin sıcak su kaynaklarından Paris'e, Rio'dan Singapur'a hamurdan şehirlerde dövüş. Fırtına, buz, balon, az yerçekimi, sarsıntı ve sandık yağmuru gibi harita olayları her maçı farklı kılar.
+İstanbul'dan Kapadokya'ya, Pamukkale'nin sıcak su kaynaklarından Paris'e, Rio'dan Singapur'a hamurdan şehirlerde dövüş. Fırtına, buz, balon, az yerçekimi, sarsıntı ve sandık yağmuru gibi harita olayları her maçı farklı kılar. Her arenanın kendi tuzağı ve kendi sandık eşyası var. Altı haritada savrulunca kenardaki kaçış portalına gir, karşı kenardan sahneye dön.
 
 ATÖLYE
-Kahramanını yoğur: hamur rengi, desen, kaplama, şapka, aksesuar ve silahlar. Tasarımlarını kaydet, kodla arkadaşlarına paylaş. Hamurdan dallanan yetenek ağacıyla özel güçler kazan.
+Kahramanını yoğur: hamur rengi, desen, kaplama, şapka, aksesuar ve silahlar. Silah yükseltmelerini almadan önce karşılaştır ve dene. Tasarımlarını kaydet, kodla arkadaşlarına paylaş. Hamurdan dallanan yetenek ağacıyla özel güçler kazan.
 
 EN İYİ AN
 Maçın en güzel savurmasını tekrar izle, GIF olarak kaydet ve paylaş.
@@ -98,10 +98,10 @@ Gizlilik politikası: https://oyun.dolcefarniente.com.tr/gizlilik.html
 Clay brawler party game
 ```
 
-**Promotional Text** (112/170)
+**Promotional Text** (150/170)
 
 ```
-New: ride the hot springs on the Cotton Terrace map, pull rivals in with the Octo Arm and chase 16 achievements!
+New: dive into an escape portal and fly back from the other side! Every map has its own hazard, plus Cotton Terrace, the Octo Arm and 16 achievements.
 ```
 
 **Keywords** (94/100)
@@ -110,7 +110,7 @@ New: ride the hot springs on the Cotton Terrace map, pull rivals in with the Oct
 clay,arena,brawl,platform,party,friends,multiplayer,knockout,bots,leaderboard,team,funny,smash
 ```
 
-**Description** (2736/4000)
+**Description** (2937/4000)
 
 ```
 Clay heroes, colorful arenas and lots of flying! Savrul! is a cheerful party brawler where you knock your rivals off the stage.
@@ -140,10 +140,10 @@ SMART BOTS
 Every bot has a personality: aggressive, cautious, collector or edge hunter. They climb to the top platforms, grab crates and corner you at the edge.
 
 15 ARENAS
-Fight across a clay world, from Istanbul and Cappadocia to the hot springs of Pamukkale, from Paris and Rio to Singapore. Map events like storms, ice, balloons, low gravity, quakes and crate drops make every match different.
+Fight across a clay world, from Istanbul and Cappadocia to the hot springs of Pamukkale, from Paris and Rio to Singapore. Map events like storms, ice, balloons, low gravity, quakes and crate drops make every match different. Every arena has its own hazard and its own crate item. On six maps, fly into the escape portal at the edge and come back from the other side.
 
 WORKSHOP
-Shape your hero: clay color, pattern, finish, hats, accessories and weapons. Save your designs and share them with friends by code. Unlock special powers with a skill tree that grows out of clay.
+Shape your hero: clay color, pattern, finish, hats, accessories and weapons. Compare and test-fire weapon upgrades before you buy them. Save your designs and share them with friends by code. Unlock special powers with a skill tree that grows out of clay.
 
 BEST MOMENT
 Replay the best fling of the match, save it as a GIF and share it.
@@ -170,10 +170,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 معارك الصلصال مع الأصدقاء
 ```
 
-**Promotional Text** (104/170)
+**Promotional Text** (126/170)
 
 ```
-جديد: انطلق عاليًا مع الينابيع الحارة في خريطة شرفة القطن، واسحب خصومك بذراع الأخطبوط، وأكمل 16 إنجازًا!
+جديد: ادخل بوابة الهروب عند الحافة وعُد من الجهة الأخرى! لكل خريطة فخها الخاص، مع خريطة شرفة القطن وذراع الأخطبوط و16 إنجازًا.
 ```
 
 **Keywords** (77/100)
@@ -182,7 +182,7 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 صلصال,ساحة,قتال,منصات,حفلة,أصدقاء,متعدد اللاعبين,روبوتات,ترتيب,فريق,مضحك,ممتع
 ```
 
-**Description** (2395/4000)
+**Description** (2545/4000)
 
 ```
 أبطال من الصلصال وساحات ملوّنة والكثير من الطيران! ‏Savrul!‏ لعبة قتال جماعية مرحة تحاول فيها إسقاط خصومك من المنصّة.
@@ -212,10 +212,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 لكل روبوت شخصية: مهاجم أو حذر أو جامع أو صيّاد الحواف. يتسلّقون إلى المنصات العليا ويلتقطون الصناديق ويحاصرونك عند الحافة.
 
 15 ساحة
-قاتل في عالم من الصلصال: من إسطنبول وكابادوكيا إلى ينابيع باموق قلعة الحارة، ومن باريس وريو إلى سنغافورة. أحداث الخريطة مثل العواصف والجليد والبالونات والجاذبية المنخفضة والزلازل وسقوط الصناديق تجعل كل مباراة مختلفة.
+قاتل في عالم من الصلصال: من إسطنبول وكابادوكيا إلى ينابيع باموق قلعة الحارة، ومن باريس وريو إلى سنغافورة. أحداث الخريطة مثل العواصف والجليد والبالونات والجاذبية المنخفضة والزلازل وسقوط الصناديق تجعل كل مباراة مختلفة. لكل ساحة فخها الخاص وغرضها الخاص في الصناديق. وفي ست خرائط ادخل بوابة الهروب عند الحافة وعُد من الجهة الأخرى.
 
 الورشة
-اصنع بطلك: لون الصلصال والنقش والطلاء والقبعات والإكسسوارات والأسلحة. احفظ تصاميمك وشاركها مع أصدقائك برمز. افتح قدرات خاصة بشجرة مهارات تنمو من الصلصال.
+اصنع بطلك: لون الصلصال والنقش والطلاء والقبعات والإكسسوارات والأسلحة. قارن ترقيات الأسلحة وجرّبها قبل شرائها. احفظ تصاميمك وشاركها مع أصدقائك برمز. افتح قدرات خاصة بشجرة مهارات تنمو من الصلصال.
 
 أفضل لحظة
 أعد مشاهدة أجمل إطاحة في المباراة واحفظها بصيغة GIF وشاركها.
@@ -242,10 +242,10 @@ Privacy policy: https://oyun.dolcefarniente.com.tr/gizlilik-en.html
 Bagarre en pâte à modeler
 ```
 
-**Promotional Text** (135/170)
+**Promotional Text** (157/170)
 
 ```
-Nouveau : envole-toi avec les sources chaudes de la Terrasse de coton, attire tes rivaux avec le Bras de poulpe et décroche 16 succès !
+Nouveau : plonge dans un portail de fuite et reviens par l’autre bord ! Un piège par carte, la Terrasse de coton, le Bras de poulpe et 16 succès t’attendent.
 ```
 
 **Keywords** (92/100)
@@ -254,7 +254,7 @@ Nouveau : envole-toi avec les sources chaudes de la Terrasse de coton, attire te
 pâte,arène,combat,plateforme,fête,amis,multijoueur,bots,classement,équipe,drôle,baston,party
 ```
 
-**Description** (3117/4000)
+**Description** (3330/4000)
 
 ```
 Des héros en pâte à modeler, des arènes colorées et beaucoup de vols planés ! Savrul! est un jeu de bagarre festif où tu dois éjecter tes rivaux de la plateforme.
@@ -284,10 +284,10 @@ BOTS MALINS
 Chaque bot a sa personnalité : agressif, prudent, collectionneur ou chasseur de bord. Ils grimpent sur les plateformes, ramassent les caisses et te coincent au bord.
 
 15 ARÈNES
-Combats dans un monde en pâte à modeler : Istanbul, la Cappadoce, les sources chaudes de Pamukkale, Paris, Rio, Singapour et d’autres. Tempêtes, glace, ballons, gravité réduite, secousses et pluies de caisses rendent chaque match différent.
+Combats dans un monde en pâte à modeler : Istanbul, la Cappadoce, les sources chaudes de Pamukkale, Paris, Rio, Singapour et d’autres. Tempêtes, glace, ballons, gravité réduite, secousses et pluies de caisses rendent chaque match différent. Chaque arène a son propre piège et son propre objet de caisse. Sur six cartes, plonge dans le portail de fuite au bord et reviens par l’autre côté.
 
 ATELIER
-Façonne ton héros : couleur, motif, finition, chapeaux, accessoires et armes. Enregistre tes créations et partage-les avec un code. Débloque des pouvoirs grâce à un arbre de talents qui pousse dans la pâte.
+Façonne ton héros : couleur, motif, finition, chapeaux, accessoires et armes. Compare et teste les améliorations d’armes avant de les acheter. Enregistre tes créations et partage-les avec un code. Débloque des pouvoirs grâce à un arbre de talents qui pousse dans la pâte.
 
 MEILLEUR MOMENT
 Revois le plus beau lancer du match, enregistre-le en GIF et partage-le.
@@ -314,10 +314,10 @@ Politique de confidentialité: https://oyun.dolcefarniente.com.tr/gizlilik-fr.ht
 Peleas de plastilina
 ```
 
-**Promotional Text** (128/170)
+**Promotional Text** (151/170)
 
 ```
-Novedad: ¡vuela con las aguas termales de la Terraza de algodón, atrae a tus rivales con el Brazo de pulpo y consigue 16 logros!
+Novedad: ¡entra en un portal de escape y vuelve por el otro lado! Una trampa propia en cada mapa, la Terraza de algodón, el Brazo de pulpo y 16 logros.
 ```
 
 **Keywords** (98/100)
@@ -326,7 +326,7 @@ Novedad: ¡vuela con las aguas termales de la Terraza de algodón, atrae a tus r
 plastilina,arena,pelea,plataformas,fiesta,amigos,multijugador,bots,clasificación,equipos,divertido
 ```
 
-**Description** (3002/4000)
+**Description** (3204/4000)
 
 ```
 ¡Héroes de plastilina, arenas llenas de color y muchos vuelos! Savrul! es un juego de peleas festivo en el que tienes que sacar a tus rivales de la plataforma.
@@ -356,10 +356,10 @@ BOTS LISTOS
 Cada bot tiene su personalidad: agresivo, prudente, recolector o cazabordes. Suben a las plataformas altas, recogen cajas y te arrinconan en el borde.
 
 15 ARENAS
-Pelea en un mundo de plastilina: Estambul, Capadocia, las aguas termales de Pamukkale, París, Río, Singapur y más. Tormentas, hielo, globos, poca gravedad, temblores y lluvias de cajas hacen que cada partida sea distinta.
+Pelea en un mundo de plastilina: Estambul, Capadocia, las aguas termales de Pamukkale, París, Río, Singapur y más. Tormentas, hielo, globos, poca gravedad, temblores y lluvias de cajas hacen que cada partida sea distinta. Cada arena tiene su propia trampa y su propio objeto de caja. En seis mapas, entra en el portal de escape del borde y vuelve por el otro lado.
 
 TALLER
-Moldea tu héroe: color, estampado, acabado, sombreros, accesorios y armas. Guarda tus diseños y compártelos con un código. Desbloquea poderes con un árbol de habilidades que crece de la plastilina.
+Moldea tu héroe: color, estampado, acabado, sombreros, accesorios y armas. Compara y prueba las mejoras de armas antes de comprarlas. Guarda tus diseños y compártelos con un código. Desbloquea poderes con un árbol de habilidades que crece de la plastilina.
 
 MEJOR MOMENTO
 Vuelve a ver el mejor lanzamiento de la partida, guárdalo como GIF y compártelo.
@@ -441,13 +441,15 @@ How to review:
 Leaderboard (user-visible names):
 - Quick Play and Custom Match results against bots are sent to a weekly and all-time leaderboard on our own server (Main menu > "Clay League" > "KO ranking"). Players appear with their profile name; no account is created.
 - Offensive names are blocked by a profanity filter in 5 languages, both when the name is set and on the server.
-- The Clay League (Main menu > "Clay League" plaque) is a monthly ranked ladder played only against bots. Matches unlock at player level 5, but the league list is visible from the start. There is no wagering; season rewards are the in-game soft currency.
-- The KO leaderboard opens from the "KO ranking" button on the league screen.
+- The Clay League (Main menu > "Clay League" card) is a monthly ranked ladder played only against bots. Matches unlock at player level 5, but the league list is visible from the start. There is no wagering; season rewards are the in-game soft currency.
+- The KO leaderboard opens from the "KO ranking" button on the league screen, or by switching the same main menu card to "KO Ranking" with its arrows.
 - Every row on both lists has a flag button: "Report and hide" reports the name and hides that player for the reporter immediately. A name reported by 3 different players is hidden automatically until reviewed.
 - We review reports daily and can hide, ban or remove any player from the server.
 - "Show me on the leaderboard" can be turned off at any time; this deletes the player's record from the server.
 
 New in 1.3:
+- New clay artwork for characters, weapons and arenas. The Workshop and Events screens were redesigned; purchases are in the same places as before.
+- Every map has its own hazard and its own crate item. On six maps, two escape portals float at the left and right edges: a player who enters one comes back from the other side.
 - Achievements: Main menu > profile picture > "Achievements". Rewards are the in-game soft currency.
 - iCloud key-value storage keeps a backup of the player's progress in their own iCloud. It is never sent to us.
 - Anonymous daily counters (matches played, app opens) without any player or device identifier; can be turned off in Settings > "Anonymous statistics".
