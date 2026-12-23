@@ -23,10 +23,10 @@ function createStats({ file, now = () => Date.now() } = {}) {
   let dirty = false, timer = null;
   function save() {
     if (!file || !dirty) return;
-    dirty = false;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file + '.tmp', JSON.stringify(db));
     fs.renameSync(file + '.tmp', file);
+    dirty = false;
   }
   function touch() {
     dirty = true;

@@ -1127,7 +1127,9 @@ function fxKo(i,ex,ey,byI){
  else snd(280,60,.32,'triangle',.15);
  buzz([45,30,70]);
  const p=P[i],by=byI>=0?P[byI]:null;if(by&&by.human&&by.appearance&&workshopArt.CHEER_WORDS[by.appearance.cheer])by.say={id:by.appearance.cheer,t0:T};if(p){feed.unshift({t:pname(p)+' düştü'+(by?' · '+pname(by)+' vurdu':''),l:3.5});feed.length=Math.min(feed.length,3)}}
-function ko(p){LOOT.clear(p);if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions.reset(p);p.rT=1.1;
+// Yarım kalan hamleler (yere çakma, şarj, kovalama, yumruk) düşüşle biter; yeniden doğunca sürmez.
+function dropMoves(p){p.slam=p.slamW=p.chase=p.chaseT=p.chg=p.punch=p.jb=0;p.sw=null;p.ff=false;p.downLock=false}
+function ko(p){LOOT.clear(p);if(!p.dummy)p.lives--;p.falls++;p.dead=true;actions.reset(p);p.rT=1.1;dropMoves(p);
  if(rule()==='coin'&&p.score>0){const n=Math.min(COINS.cap,Math.ceil(p.score*COINS.drop));p.score-=n;for(let k=0;k<n;k++)dropCoin(clamp(p.x,140,W-140)+rnd(-60,60),-40-k*24,rnd(-160,160),0)}
  const ex=clamp(p.x,40,W-40),ey=clamp(p.y,90,scenes.edge);
  const by=p.lastT>0&&p.lastBy>=0&&p.lastBy!==p.i?P[p.lastBy]:null;fxKo(p.i,ex,ey,by?by.i:-1);EV('k',p.i,ex|0,ey|0,by?by.i:-1,p.lastWp||'',by&&!by.ground?1:0);
@@ -3135,6 +3137,7 @@ function matchXP(end,won){const k=mxp.ko*10+Math.min(40,Math.floor(mxp.dmg/8));r
 function award(won){const before=levelOf(prog.xp||0).l,g=matchXP(true,won);prog.xp=(prog.xp||0)+g;saveProg();cardPoints(g);const after=levelOf(prog.xp).l;
  if(after>before){stat('level_up',{level:after});window.SavrulStats?.setProperty('level',after)}return{g,before,after}}
 function hearts(){let h=prog.hearts;if(!h||typeof h.n!=='number')h=prog.hearts={n:HMAX,t:Date.now()};
+ if(!(h.t<=Date.now()))h.t=Date.now(); // cihaz saati geri alındıysa dolum yeniden sayar
  if(h.n>=HMAX){h.n=HMAX;h.t=Date.now();return h}const k=Math.floor((Date.now()-h.t)/HREG);if(k>0){h.n=Math.min(HMAX,h.n+k);h.t=h.n>=HMAX?Date.now():h.t+k*HREG;saveProg()}return h}
 const needHeart=kind=>(kind==='quick'||kind==='custom'||kind==='camp')&&!(kind!=='camp'&&cfg.mode==='2p');
 function loseHeart(){const h=hearts();if(!h.n)return false;if(h.n>=HMAX)h.t=Date.now();h.n=Math.max(0,h.n-1);saveProg();return h.n}
@@ -3243,7 +3246,7 @@ function myProfile(){const o=chOptions(),c=o.find(x=>x.id===onCfg.ch)||o[0],un=u
  return{nm:onCfg.nm,wp:onCfg.wp,sk,aim:cfg.aim?1:0,ch:c.a?{a:c.a}:{r:c.r,h:un.has(cfg.hat0)?cfg.hat0:-1}}}
 function sanProf(o){o=o&&typeof o==='object'?o:{};
  // Başkalarının gördüğü isim: küfür/hakaret filtresi (name-filter.js); uygunsuzsa "Oyuncu".
- const raw=String(o.nm||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g,'').trim().slice(0,12),nm=(window.SavrulNames?SavrulNames.clean(raw):raw)||'Oyuncu';
+ const raw=String(o.nm||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e<>]/g,'').trim().slice(0,12).replace(/[\ud800-\udbff]$/,''),nm=(window.SavrulNames?SavrulNames.clean(raw):raw)||'Oyuncu';
  const wp=WPK.includes(o.wp)?o.wp:'pistol',sk={},sko=o.sk&&typeof o.sk==='object'?o.sk:{};
  for(const w of WPK)sk[w]=workshop.skins.some(x=>x.id===sko[w])?sko[w]:'original';
  const c=o.ch&&typeof o.ch==='object'?o.ch:{};let ch;
@@ -3533,6 +3536,8 @@ function onRecv(from,st){if(!ON||!st||typeof st!=='object')return;
   if(st.pl&&st.mid===ON.mid&&game.kind==='online')ON.pl.forEach((q,k)=>{if(P[k]&&(P[k].id!==q.id||P[k].nm!==q.nm))dressSeat(P[k],q)});
   {const ack=+(st.s?.P?.[me]||[])[26],r=performance.now()-ack;if(ack>0&&r>=0&&r<3000)ON.ping=ON.ping==null?r:ON.ping+(r-ON.ping)*.08}
   const g=st.g||{};if(st.mid!==ON.mid||game.kind!=='online'||state==='menu'||state==='over'){if(state==='over'&&st.mid===ON.mid)return;ON.mid=st.mid;ON.tl=SavrulSmooth.timeline();ON.pr=null;ON.seenB.clear();ON.cfg=ON.cfg||{};ON.po=g.po===HAZ_V;ON.hz=!!g.hz;
+   // Sürmekte olan maça girince geçmiş olaylar (düşüş, patlama, KO sayımı) yeniden oynatılmaz.
+   {const past=+(Array.isArray(st.s?.E)?st.s.E:[]).at(-1)?.[0];if(past>ON.lastEv&&+st.s.ck>1)ON.lastEv=past}
    beginOnline(ON.pl,MAPS[g.mi]?g.mi:0,clamp(g.lives|0,1,9),[0,120,180,300].includes(g.time)?g.time:0)}
   if(st.s&&Array.isArray(st.s.P))ON.tl.push(st.s,st.tm,performance.now());return}
  if(st.k==='end'){if(st.mid!==ON.mid||ON.endShown===st.mid||game.kind!=='online')return;ON.endShown=st.mid;const r=st.r||{};

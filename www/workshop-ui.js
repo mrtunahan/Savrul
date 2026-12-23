@@ -232,7 +232,7 @@ window.SavrulAtelier = (() => {
       const color = shop.recipes.find(x => x.id === t.id)?.color;
       stage.play('craft', { colors: [color || '#f08a24', '#f3c13a', '#2a9d5c', '#8b46d8'], text: t.name + ' üretildi!' });
       toast(t.name + ' üretildi!');
-    } else { burst(34); stage.play(t.kind === 'skin' ? 'hammer' : 'pop', { text: t.name + '!' }); toast(t.name + ' senin oldu!'); }
+    } else { burst(34); stage.play(t.kind === 'skin' ? 'hammer' : 'pop', { text: t.name }); toast(t.name + ' senin oldu!'); }
     if (t.part === 'cheer') { playCheer(t.id, true); stage.cheer(t.id); }
     render();
   }
@@ -747,7 +747,7 @@ window.SavrulAtelier = (() => {
       const owned = shop.owns('skin:' + item.id, item.cost);
       const choose = () => {
         if (!owned) { trial = { kind: 'skin', weapon, id: item.id, cost: item.cost, name: item.name + ' kaplama' }; pop(); stage.play('pop'); render(); return; }
-        trial = null; const r = shop.selectSkin(PLAYER, weapon, item.id); if (!r.ok) toast(r.message); else { pop(); burst(10); stage.play('hammer', { text: item.name + '!' }); } render();
+        trial = null; const r = shop.selectSkin(PLAYER, weapon, item.id); if (!r.ok) toast(r.message); else { pop(); burst(10); stage.play('hammer', { text: item.name }); } render();
       };
       tile(grid, i, {
         label: item.name, cost: item.cost, owned, value: 'skin:' + item.id, item,

@@ -77,3 +77,24 @@ test('every language file has the same keys and keeps each placeholder', () => {
     }
   }
 });
+
+// Parçalardan kurulan atölye metinleri: her giysi, kaplama, silah ve yetenek adı dört dilde de çevrilir.
+test('workshop phrases built from item names are translated in every language', () => {
+  const context = { localStorage: { getItem: () => null, setItem() {} }, console }; context.window = context;
+  runInNewContext(readFileSync(join(www, 'workshop.js'), 'utf8'), context);
+  const { parts, skins, arms, perks, abilities } = context.SavrulWorkshop, same = new Set(['Neon', 'Mango']);
+  const items = [...Object.values(parts).flatMap(p => p.items), ...skins.map(s => ({ ...s, name: s.name + ' kaplama' }))].filter(i => !same.has(i.name));
+  const phrases = ['Tasarım 2 giyildi!', '20 Hamur Coin eklendi.', 'Günlük görev · +8–25 Hamur Coin. Ayrıntıları gör', '2 oyuncu · Zor · 4 can · Olaysız · Takım maçı', '✓ Balıkçı şapkası', 'Ali (sen)'];
+  for (const { name, clay } of items) phrases.push(name, name + ' deneniyor', name + ' senin oldu!', name + ', 40 Hamur Coin', ...(clay ? [name + ' üretildi!', name + ' · ' + clay + ' hamur'] : []));
+  for (const name of Object.keys(arms)) phrases.push(arms[name], ...[1, 2, 3].flatMap(l => [perks[name].effect(l), 'Sonraki · ' + perks[name].effect(l), perks[name].name + ' ' + l + '. seviye!']));
+  for (const a of Object.values(abilities)) for (const l of [1, 2, 3]) phrases.push(l + '. seviye: ' + a.effect(l), 'Antrenmanda dene · ' + a.name + ' ' + l);
+  for (const lang of ['en', 'fr', 'es', 'ar']) {
+    const i18n = open(lang);
+    runInNewContext(readFileSync(join(www, 'lang', lang + '.js'), 'utf8'), { SavrulI18n: { add: d => i18n.add(d), css() {} } });
+    for (const text of phrases) {
+      const out = i18n.t(text);
+      assert.notEqual(out, text, lang + ': ' + text);
+      assert.doesNotMatch(out, /[ğışİĞŞ]|deneniyor|senin|kaplama|giyildi|eklendi|hamur\b(?! Coin)/, lang + ': ' + text + ' → ' + out);
+    }
+  }
+});
