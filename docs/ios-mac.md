@@ -65,4 +65,5 @@ iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çal
   5 dilde "What's New" metinleri: `docs/magaza/surum-1.2.md`.
 
 ## Sürüm 1.3
-- Geliştiriliyor. iCloud yeteneğini açma adımları ve telefonda kontrol listesi: `docs/magaza/surum-1.3.md`.
+- Kod hazır; **Version 1.3**, **Build 7** Mac'te verilir. Derleme, iCloud yeteneği, telefonda kontrol listesi ve
+  5 dilde "What's New" metinleri: `docs/magaza/surum-1.3.md`.
