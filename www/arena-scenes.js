@@ -38,114 +38,142 @@ const SavrulScenes = (() => {
     g.ellipse(x,y,w,h,angle,0,Math.PI*2);
     g.fill();
   }
-  function suspension(g, p, decks) {
-    const a=p.x+100, b=p.x+p.w-100, y=p.y, top=y-259;
-    for(const x of [a,b]){
-      for(const dx of [-22,22]){
-        line(g,'#59394a',19,x+dx,edge+15,x+dx,top);
-        line(g,'#bc6455',14,x+dx-2,edge+15,x+dx-2,top);
-        line(g,'#f4ab80',3,x+dx-6,edge,x+dx-6,top);
-      }
-      for(const h of [top+7,top+65,y-8,y+59]){
-        line(g,'#843d3c',14,x-24,h,x+24,h);
-        line(g,'#e58963',6,x-24,h-4,x+24,h-4);
-      }
-      line(g,'#503c48',26,x-34,edge-16,x+34,edge-16);
-    }
-    // Two upper walkways hang between the towers.
-    const [lower,upper]=decks.slice(3);
-    for(const side of [-1,1]){
-      const x=side<0?a:b;
-      const joint=upper.x+(side<0?8:upper.w-8);
-      line(g,'#683c42',6,x,top,joint,upper.y);
-      line(g,'#e79c71',3,x,top-1,joint,upper.y-1);
-      line(g,'#723c3c',6,joint,upper.y,joint,lower.y);
-      line(g,'#e79c71',2,joint,upper.y,joint,lower.y);
-    }
-    for(const [left,right,start,end,sag] of [[p.x,a,y,top,18],[a,b,top,top,173],[b,p.x+p.w,top,y,18]]){
-      const cable = u => start+(end-start)*u+4*sag*u*(1-u);
-      const n=Math.ceil((right-left)/34);
-      for(let i=1;i<n;i++){
-        const u=i/n,x=left+u*(right-left);
-        line(g,'#58364999',3,x,cable(u),x,y);
-      }
-      for(const [color,width] of [['#583649',8],['#ed9270',4]]){
-        g.beginPath();g.moveTo(left,start);
-        g.quadraticCurveTo((left+right)/2,(start+end)/2+sag*2,right,end);
-        g.lineWidth=width;g.strokeStyle=color;g.stroke();
-      }
-    }
+  /* Destekler ve alt sınır hamur parçalardan (art/haz/zemin.py) bir kez çizilir, sonra tek resim olarak basılır. */
+  const pieces = ['d_kiris','d_ayak_p','d_ayak_v','d_kule','d_kaya','d_cephe_k','d_cephe_n','d_cephe_s','d_basamak','s_su','s_ot','s_puf','s_kum','s_buz'];
+  const needs = { bg_istanbul:'d_kule', bg_sunset:'d_kiris', bg_paris:'d_ayak_p', bg_venice:'d_ayak_v', bg_kyoto:'d_cephe_k', bg_newyork:'d_cephe_n',
+    bg_singapore:'d_cephe_s', bg_pamukkale:'d_basamak', bg_lake:'d_kaya', bg_rio:'d_kaya', bg_cappadocia:'d_kaya', bg_cairo:'d_kaya', bg_iceland:'d_kaya' };
+  const rockColor = { bg_lake:'#8fa79a', bg_rio:'#d99a5c', bg_cappadocia:'#e08a5c', bg_cairo:'#eeb05c', bg_iceland:'#8ecdf4' };
+
+  function cable(g, rope, color, dark, width, at) {
+    const points=[];
+    for(let i=0;i<=22;i++)points.push(at(i/22));
+    line(g,dark,width+3,...points.flat());
+    if(rope)rope(g,color,width,points);else line(g,color,width,...points.flat());
   }
-  function supports(g, bg, platforms) {
-    const p=platforms[0];
-    g.save();
-    g.lineCap='round';
-    if(bg==='bg_istanbul') suspension(g,p,platforms);
-    if(bg==='bg_sunset'){
-      for(const platform of platforms.slice(0,3)){
-        const x=platform.x+25, w=platform.w-50;
-        for(let y=platform.y;y<edge;y+=88){
-          line(g,'#774130',10,x,y,x+w,y+88);
-          line(g,'#ab6b49',9,x+w,y,x,y+88);
-        }
-        for(const col of [x,x+w])line(g,'#633738',20,col,platform.y,col,edge+15);
-      }
-    }
-    if(bg==='bg_paris'||bg==='bg_venice'){
-      const n=Math.round(p.w/200);
+  function suspension(g, p, decks, tower, rope) {
+    const a=p.x+100, b=p.x+p.w-100, y=p.y, top=y-259;
+    const [lower,upper]=decks.slice(3);
+    for(const [left,right,start,end,sag] of [[p.x,a,y,top,18],[a,b,top,top,173],[b,p.x+p.w,top,y,18]]){
+      const at = u => [left+(right-left)*u, start+(end-start)*u+4*sag*u*(1-u)];
+      const n=Math.ceil((right-left)/42);
       for(let i=1;i<n;i++){
-        const x=p.x+p.w*i/n;
-        line(g,'#614452',40,x,p.y+35,x,edge);
-        line(g,bg==='bg_paris'?'#a27b68':'#9d605b',28,x-5,p.y+36,x-5,edge);
-        line(g,'#d59e77',5,x-13,p.y+44,x-13,edge);
-        line(g,'#674653',18,x-21,edge-8,x+21,edge-8);
+        const [x,h]=at(i/n);
+        line(g,'#8a4a4a',4,x,h,x,y);line(g,'#ffc38c',2,x-.6,h,x-.6,y);
       }
+      cable(g,rope,'#ffab5e','#7c3d44',7,at);
     }
-    if(bg==='bg_lake'||bg==='bg_rio'||bg==='bg_cappadocia'||bg==='bg_cairo'||bg==='bg_iceland'){
-      const rockColor={bg_lake:'#4d6157',bg_rio:'#465041',bg_cappadocia:'#85493d',bg_cairo:'#af663b',bg_iceland:'#365781'};
-      for(const base of platforms.slice(0,bg==='bg_lake'?2:1)){
-        const n=Math.ceil(base.w/88);
-        for(let i=0;i<n;i++){
-          const x=base.x+(i+.5)*base.w/n;
-          line(g,rockColor[bg],base.w/n+3,x,base.y+62,x,edge+18);
-          line(g,'#1e18342b',10,x-25,base.y+63,x-20,edge+12);
-        }
-      }
+    // İki üst yol, kulelerin arasında asılı durur.
+    for(const side of [-1,1]){
+      const x=side<0?a:b, joint=upper.x+(side<0?8:upper.w-8);
+      cable(g,rope,'#ffab5e','#7c3d44',5,u=>[x+(joint-x)*u,top+(upper.y-top)*u]);
+      cable(g,rope,'#ffab5e','#7c3d44',4,u=>[joint,upper.y+(lower.y-upper.y)*u]);
     }
-    if(bg==='bg_pamukkale'){
-      // Aşağı doğru genişleyen kireç basamakları ve aralarındaki küçük havuzlar.
-      for(let row=0;row<3;row++){
-        const y=p.y+58+row*27, grow=row*20-34, n=11+row;
-        for(let i=0;i<n;i++){
-          const w=(p.w+grow*2)/n, x=p.x-grow+(i+.5)*w;
-          line(g,'#a08d92',w+2,x,y+12,x,edge+20);
-          line(g,'#e3d5c4',w-5,x,y+9,x,edge+20);
-          oval(g,x,y,w*.5,8,'#fff7ea');
-          oval(g,x,y,w*.36,4.6,'#46c3d2');
-        }
-      }
+    const h=edge+22-top+10, w=h*tower.naturalWidth/tower.naturalHeight;
+    for(const x of [a,b])g.drawImage(tower,x-w/2,top-10,w,h);
+  }
+  function tinted(image, paint) {
+    const c=document.createElement('canvas');
+    c.width=image.naturalWidth;c.height=image.naturalHeight;
+    const g=c.getContext('2d');
+    g.drawImage(image,0,0);
+    g.globalCompositeOperation='multiply';g.fillStyle=paint(g,c.height);g.fillRect(0,0,c.width,c.height);
+    g.globalCompositeOperation='destination-in';g.drawImage(image,0,0);
+    return c;
+  }
+  // Bir desen parçasını, köşeleri elle yuvarlanmış bir duvar biçiminde döşer.
+  function wall(g, image, x, y, w, h, size, lumps) {
+    g.save();g.beginPath();
+    const n=Math.max(4,Math.round(h/42)), bend=i=>lumps*(i%2?1:-.4);
+    g.moveTo(x+8,y);g.lineTo(x+w-8,y);
+    for(let i=0;i<n;i++){const y0=y+h*i/n,y1=y+h*(i+1)/n;g.quadraticCurveTo(x+w+bend(i),(y0+y1)/2,x+w-(lumps?3:0),y1);}
+    g.lineTo(x,y+h);
+    for(let i=n;i>0;i--){const y0=y+h*i/n,y1=y+h*(i-1)/n;g.quadraticCurveTo(x-bend(i),(y0+y1)/2,x+(lumps?3:0),y1);}
+    g.closePath();g.clip();
+    const tall=size*(image.naturalHeight||image.height)/(image.naturalWidth||image.width);
+    for(let ty=y-(lumps?24:0);ty<y+h;ty+=tall)for(let tx=x-(lumps?30:0);tx<x+w;tx+=size)g.drawImage(image,tx,ty,size+.5,tall+.5);
+    // kenarlarda ve platformun hemen altında gölge
+    for(const [x0,x1] of [[x,x+26],[x+w,x+w-26]]){
+      const s=g.createLinearGradient(x0,0,x1,0);s.addColorStop(0,'#2a122a66');s.addColorStop(1,'#2a122a00');g.fillStyle=s;g.fillRect(Math.min(x0,x1),y,26,h);
     }
-    if(bg==='bg_kyoto'||bg==='bg_newyork'||bg==='bg_singapore'){
-      const temple=bg==='bg_kyoto';
-      const facade=temple?'#783d47':bg==='bg_newyork'?'#243658':'#31325d';
-      const light=temple?'#ffbe77':bg==='bg_newyork'?'#fdc478':'#74f9e1';
-      const blocks=temple?[platforms[1],platforms[2]]:[p];
-      for(const base of blocks){
-        const width=base.w-44;
-        g.fillStyle=facade;g.fillRect(base.x+22,base.y+21,width,edge-base.y);
-        for(let x=base.x+36;x<base.x+width;x+=32){
-          if(temple)line(g,'#bb5c45',8,x,base.y+24,x,edge);
-          for(let y=base.y+49;y<edge;y+=32){
-            g.fillStyle=(Math.floor(x/32)+Math.floor(y/32))%3?light:'#241f3b';
-            g.fillRect(x,y,temple?13:9,temple?18:11);
-          }
-        }
-      }
-    }
+    const s=g.createLinearGradient(0,y,0,y+h);s.addColorStop(0,'#2a122a73');s.addColorStop(.42,'#2a122a14');s.addColorStop(1,'#2a122a59');g.fillStyle=s;g.fillRect(x-20,y,w+40,h);
     g.restore();
   }
+  function paintSupports(g, bg, platforms, img, rope) {
+    const p=platforms[0], im=img(needs[bg]);
+    g.lineCap='round';g.lineJoin='round';
+    if(bg==='bg_istanbul') suspension(g,p,platforms,im,rope);
+    if(bg==='bg_sunset'){
+      const beam=(x0,y0,x1,y1,w)=>{const l=Math.hypot(x1-x0,y1-y0);g.save();g.translate(x0,y0);g.rotate(Math.atan2(y1-y0,x1-x0));g.drawImage(im,-w*.4,-w/2,l+w*.8,w);g.restore();};
+      for(const platform of platforms.slice(0,3)){
+        const x=platform.x+25, w=platform.w-50;
+        const y0=platform.y+34, rows=Math.max(1,Math.round((edge-y0)/120)), step=(edge-4-y0)/rows;
+        for(let i=0;i<rows;i++){
+          const span=w>300?w/2:w;
+          for(let k=0;k*span<w-1;k++){
+            beam(x+k*span,y0+i*step,x+(k+1)*span,y0+(i+1)*step,17);
+            beam(x+(k+1)*span,y0+i*step,x+k*span,y0+(i+1)*step,17);
+          }
+        }
+        for(const col of w>300?[x,x+w/2,x+w]:[x,x+w])beam(col,platform.y+26,col,edge+16,25);
+      }
+    }
+    if(bg==='bg_paris'||bg==='bg_venice')for(let i=1;i<4;i++){
+      const x=p.x+p.w*(.5+(i-2)*.2404), y=p.y+84;
+      g.drawImage(im,x-34,y,68,edge+20-y);
+    }
+    if(rockColor[bg]){
+      const rock=tinted(im,()=>rockColor[bg]);
+      for(const base of platforms.slice(0,bg==='bg_lake'?2:1))wall(g,rock,base.x+16,base.y+48,base.w-32,edge+20-base.y-48,190,13);
+    }
+    if(bg==='bg_pamukkale')g.drawImage(im,p.x-34,p.y+54,p.w+68,edge+26-p.y-54);
+    if(bg==='bg_kyoto'||bg==='bg_newyork'||bg==='bg_singapore')
+      for(const base of bg==='bg_kyoto'?[platforms[1],platforms[2]]:[p])wall(g,im,base.x+22,base.y+34,base.w-44,edge+18-base.y-34,bg==='bg_kyoto'?80.5:100,0);
+  }
+  let baked=null;
+  // img(name): yüklenmiş resim ya da null. Platform dizisi değişince yeniden çizilir.
+  function supports(g, bg, platforms, img, rope, res=1) {
+    if(!needs[bg]||!img(needs[bg]))return;
+    const p=platforms[0];
+    if(baked?.p!==p||baked.bg!==bg){
+      const left=Math.min(...platforms.slice(0,3).map(q=>q.x))-60, right=Math.max(...platforms.slice(0,3).map(q=>q.x+q.w))+60;
+      const top=bg==='bg_istanbul'?Math.min(p.y-290,platforms[4].y-16):Math.min(...platforms.slice(0,3).map(q=>q.y))-4;
+      const c=document.createElement('canvas');
+      c.width=Math.ceil((right-left)*res);c.height=Math.ceil((edge+30-top)*res);
+      const b=c.getContext('2d');
+      b.setTransform(res,0,0,res,-left*res,-top*res);
+      paintSupports(b,bg,platforms,img,rope);
+      baked={p,bg,c,left,top,w:c.width/res,h:c.height/res};
+    }
+    g.drawImage(baked.c,baked.left,baked.top,baked.w,baked.h);
+  }
 
-  function boundary(g, scene, t, left, right) {
+  const strips = { water:'s_su', leaves:'s_ot', grass:'s_ot', petal:'s_puf', cloud:'s_puf', dust:'s_kum', sand:'s_kum', ice:'s_buz' };
+  const waves = new Map();
+  function clayEdge(scene, image) {
+    let c=waves.get(scene.bg);
+    if(!c||c.of!==image){
+      const {top,deep}=scene, accent=scene.kind==='cloud'?'#e2d5ff':scene.accent;
+      c=tinted(image,(g,h)=>{const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,accent);s.addColorStop(.3,scene.kind==='water'?top:accent);s.addColorStop(.62,top);s.addColorStop(1,deep);return s;});
+      c.of=image;waves.set(scene.bg,c);
+    }
+    return c;
+  }
+  function boundary(g, scene, t, left, right, img=()=>null) {
+    const image=img(strips[scene.kind]);
+    if(!image){ plainBoundary(g,scene,t,left,right);return; }
+    const c=clayEdge(scene,image), w=300, h=w*c.height/c.width, {kind,deep}=scene;
+    const flow=kind==='water'?26:kind==='ice'?0:kind==='cloud'?9:kind==='dust'||kind==='sand'?6:0;
+    const sway=strips[kind]==='s_ot'?5:0;
+    g.fillStyle=deep;g.fillRect(left,edge+h*.62,right-left,1200);
+    // arka sıra koyu ve yavaş, ön sıra açık ve ters yönde akar
+    for(const [dy,dir,phase] of [[-19,-.6,.37],[-3,1,0]]){
+      const x0=((dir*flow*t+sway*Math.sin(t*1.3+phase*9)+phase*w)%w+w)%w, y=edge-h*.2+dy+(flow?Math.sin(t*1.7+phase*8)*2.5:0);
+      for(let x=left-((left-x0)%w+w)%w;x<right;x+=w)g.drawImage(c,x,y,w+.6,h);
+    }
+  }
+
+  // Hamur şerit yüklenene kadar kullanılan sade çizim.
+  function plainBoundary(g, scene, t, left, right) {
     const { kind, top, deep, accent }=scene;
     const water=kind==='water';
     const step=water?34:52;
@@ -267,6 +295,6 @@ const SavrulScenes = (() => {
     }
     g.restore();
   }
-  return { edge, theme, supports, boundary, impact };
+  return { edge, theme, supports, boundary, impact, pieces };
 })();
 if(typeof module!=='undefined')module.exports=SavrulScenes;

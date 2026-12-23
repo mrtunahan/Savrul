@@ -197,8 +197,8 @@ if(!unlocked().has(cfg.hat0))cfg.hat0=0;if(!unlocked().has(cfg.hat1))cfg.hat1=1;
 
 /* ---------- assets ---------- */
 const IMG={};let loaded=0;
-const FILES=[...MAPS.map(level=>level.bg),...['sandstone','ice','soil','meadow','wood','limestone','roof'].map(n=>'terrain_'+n),'chars','crate','heart','heart_e','btn_jump','btn_fire','b_ball','b_bubble','b_confetti','b_rocket','b_boom','lock',
- ...Object.keys(WP).map(w=>'w_'+w),...HATS.map(h=>'hat_'+h.n),...['l','m','r'].map(k=>`p_cloud_${k}`),
+const FILES=[...MAPS.map(level=>level.bg),...terrain.textures.map(n=>'terrain_'+n),...scenes.pieces,'chars','crate','heart','heart_e','btn_jump','btn_fire','b_ball','b_bubble','b_confetti','b_rocket','b_boom','lock',
+ ...Object.keys(WP).map(w=>'w_'+w),...HATS.map(h=>'hat_'+h.n),
  ...[0,1,2,3].flatMap(i=>[0,1,2].map(k=>`face_${i}_${k}`)),'sc/podium2','sc/imprint','sc/parts','sc/studio',...['ko','safe','light','dizzy'].map(m=>'med_'+m),
  ...['wood','stone','cloud'].flatMap(t=>[`fg_${t}_l`,`fg_${t}_r`,...[0,1,2,3,4,5].map(k=>`deco_${t}_${k}`)])];
 const ok=n=>{const i=IMG[n];return!!(i&&i.complete&&i.naturalWidth>0)};
@@ -1533,7 +1533,7 @@ function rays(x,y,R,n,rot,c){ctx.fillStyle=c;ctx.beginPath();for(let k=0;k<n;k++
 const NS={stars:null},IS={balls:[],fx:[],cool:.9,rec:0,lt:0,blue:{st:'sit',x:0,y:0,vx:0,vy:0,rot:0,sq:0}};
 function daySky(t){if(ok('bg_meadow')){const im=IMG.bg_meadow,k=Math.max(cw/im.naturalWidth,ch/im.naturalHeight)*(1.04+(RM?0:.02*Math.sin(t*.4))),iw=im.naturalWidth*k,ih=im.naturalHeight*k;ctx.drawImage(im,(cw-iw)/2,(ch-ih)/2,iw,ih)}
  else{const g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#26a6ce');g.addColorStop(1,'#8cd6e4');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch)}}
-function cloudPlat(x,y,w){drawPlatformTiles('cloud',x-w/2,y,w,Math.max(16,w*.13))}
+function cloudPlat(x,y,w){if(ok('terrain_cloud'))ctx.drawImage(IMG.terrain_cloud,x-w/2,y-2,w,w*.15)}
 function sprite(i,fr,x,y,S,f,wp,rot,sq,rec){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);sq=sq||0;ctx.scale(f*S*(1-sq*.6),S*(1+sq));
  ctx.drawImage(IMG.chars,fr*CCW,i*CCH,CCW,CCH,-CCW/2,-CCH,CCW,CCH);
  if(wp&&ok('w_'+wp)){const im=IMG['w_'+wp],wh=36/CS,ww=wh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,4/CS-(rec||0)*14,-CCH*.42-wh/2,ww,wh)}ctx.restore()}
@@ -1573,19 +1573,9 @@ function clayTex(){
  }
  return CLAYP=ctx.createPattern(c,'repeat');
 }
-function drawPlatformTiles(theme,x,y,w,h,g=ctx){
- const names=['l','m','r'].map(end=>`p_${theme}_${end}`);
- if(!names.every(ok)){if(g!==ctx)return;ctx.fillStyle='#bc824c';rr(x,y,w,h,Math.min(h/2,w/2));ctx.fill();return}
- const [left,middle,right]=names.map(name=>IMG[name]);
- const scale=h/middle.naturalHeight,capScale=Math.min(scale,w/(left.naturalWidth+right.naturalWidth));
- const lw=left.naturalWidth*capScale,rw=right.naturalWidth*capScale;
- const inner=Math.max(0,w-lw-rw),repeats=Math.max(1,Math.round(inner/(middle.naturalWidth*scale)));
- const tileWidth=inner/repeats;
- g.drawImage(left,x,y,lw,h);
- if(tileWidth>0)for(let i=0;i<repeats;i++)g.drawImage(middle,x+lw+i*tileWidth,y,tileWidth,h);
- g.drawImage(right,x+w-rw,y,rw,h);
-}
-function drawPlat(pl){terrain.draw(ctx,pl,IMG['terrain_'+terrain.textureName(pl)],drawPlatformTiles)}
+// Hamur şeritler ekran çözünürlüğünde bir kez pişirilir; güç tasarrufunda yarı boy yeter.
+const clayRes=()=>dpr>1.4&&!cfg.saver&&QL<2?2:1,sceneImg=n=>ok(n)?IMG[n]:null;
+function drawPlat(pl,g=ctx){terrain.draw(g,pl,IMG['terrain_'+terrain.textureName(pl)],clayRes())}
 function materialParticle(shape,x,y,r,c,angle){
  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle=c;ctx.beginPath();
  if(shape==='shard'){ctx.moveTo(0,-r);ctx.lineTo(r*.6,0);ctx.lineTo(0,r);ctx.lineTo(-r*.6,0);ctx.closePath()}
@@ -1863,7 +1853,7 @@ function drawFalls(players,exits){
   }
  }
  // Kamera yukarıdayken alt kenar ekranın dışında kalır; görünmeyen çimen çizilmez.
- if(ay+(scenes.edge-60)*as<ch+shake)scenes.boundary(ctx,scene,RM?0:T,left-120,right+120);
+ if(ay+(scenes.edge-60)*as<ch+shake)scenes.boundary(ctx,scene,RM?0:T,left-120,right+120,sceneImg);
  for(const f of exits){
   const age=f.age-f.delay;
   if(age>=0&&age<.86)scenes.impact(ctx,scene,clamp(f.x,left+44,right-44),RM?.24:age,FX());
@@ -1895,7 +1885,7 @@ function drawWorld(PP,BB,OO,CC,exits=falls,E=evNow()){
  for(const a of amb){const tw=.5+.5*Math.sin(T*a.sp+a.ph);ctx.globalAlpha=a.vx===undefined?.25+.75*tw:.35+.4*tw;materialParticle(a.shape,a.x,a.y,a.r,a.c,T*.4+a.ph)}ctx.globalAlpha=1;
  for(const q of stars)if(q.shoot){ctx.globalAlpha=clamp(q.l*2,0,1);const g=ctx.createLinearGradient(q.x,q.y,q.x-q.vx*.18,q.y-q.vy*.18);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(q.x-q.vx*.18,q.y-q.vy*.18);ctx.stroke();ctx.globalAlpha=1}
  drawEvent(E,false);
- scenes.supports(ctx,map.bg,plats.filter(pl=>!pl.ev));
+ scenes.supports(ctx,map.bg,plats.filter(pl=>!pl.ev),sceneImg,workshopArt.rope,clayRes());
  for(const pl of plats)if(!pl.ev)drawPlat(pl);
  for(const pl of plats)for(const d of pl.deco){const nm=`deco_${d.theme}_${d.k}`;if(!ok(nm))continue;const im=IMG[nm],h=d.theme==='cloud'&&d.k!==5?26:34,w=h*im.naturalWidth/im.naturalHeight,bob=(d.k===5||(map.pl==='cloud'&&d.k===3))&&!RM?Math.sin(T*3+d.ph)*2:0;
   ctx.save();ctx.translate(pl.x+d.o,terrain.height(pl,pl.x+d.o)+bob);ctx.scale(d.f,1);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
@@ -2276,7 +2266,7 @@ function matchEnd(){if(state==='over')return;$('clipB').hidden=game.kind==='onli
  achNote();
  cardNote();
  if(game.kind==='league'&&window.SavrulLeague)SavrulLeague.ended(youWon,{again,note:(b,s)=>{if(state!=='over')return;endNote(b,'');const e=$('eD').querySelector('small');e.textContent=s+(e.textContent?' · '+e.textContent:'')},onNote:fn=>{$('eD').onclick=fn},
-  pill:(t,c,up)=>{if(state!=='over')return;const e=$('eR'),d=mk('i','lg-dot');d.style.setProperty('--tc',c||'#e9a86b');e.replaceChildren(d,mk('b','',t));e.hidden=false;if(up)confetti($('endConfetti'));rankTag()}});
+  pill:(t,key,up)=>{if(state!=='over')return;const e=$('eR'),d=mk('i','lg-dot');d.style.backgroundImage=`url(assets/lig/${key||'taze'}.webp)`;e.replaceChildren(d,mk('b','',t));e.hidden=false;if(up)confetti($('endConfetti'));rankTag()}});
  if(game.kind==='league'&&window.SavrulLeague?.active())$('menuB').textContent='Maçtan çekil';
  const order=P.slice().sort((a,b)=>(b===w)-(a===w)||(r==='team'?(teamOf(b)===wt)-(teamOf(a)===wt):0)||(scoreMode()?b.score-a.score:0)||b.ko-a.ko||a.falls-b.falls);podium(order);
  const nm=p=>(p.human&&!two()?'Sen':pname(p))+(scoreMode()?' · '+Math.floor(p.score)+(r==='coin'?' coin':' puan'):r==='team'?' · '+TEAM_N[teamOf(p)]:PERS[p.ai&&p.ai.pers]?' · '+PERS[p.ai.pers].n:'');
@@ -2794,9 +2784,8 @@ function drawPhoto(cv,i){
  const g=cv.getContext('2d');
  g.scale(scale,scale);
  const k=w/620,ground=terrain.prepare({x:-22,y:h*.85/k,w:664},map.bg,0);
- const texture='terrain_'+terrain.textureName(ground);
  g.save();g.scale(k,k);
- terrain.draw(g,ground,IMG[texture],(...args)=>drawPlatformTiles(...args,g));
+ drawPlat(ground,g);
  g.restore();
  const bots=L.bots,ch=Math.min(h*.5,w*.235);
  const stand=(actor,x,size,flip)=>clayChar(g,actor,x*w,terrain.height(ground,x*w/k)*k+ch*.035,size,flip);
@@ -2942,7 +2931,7 @@ function seasonUI(){const book=workshop.album(),box=$('seasonContent');box.repla
  for(const badge of workshop.badges){const done=book.badges.includes(badge.id),c=mk('div','evb'+(done?' ok':'')),t=mk('b');
   if(done)t.append(mk('i','evok'));t.append(mk('span','',badge.name));c.append(EVI(BICON[badge.id]||'star'),t);
   if(badge.id==='world'&&!done){const progress=mk('div','evworld');
-   progress.append(evBar(book.cards.length,14,badge.name),mk('span','cnt',book.cards.length+'/14'));c.append(progress)}
+   progress.append(evBar(book.cards.length,MAPS.length,badge.name),mk('span','cnt',book.cards.length+'/'+MAPS.length));c.append(progress)}
   c.setAttribute('aria-label',badge.name+(done?', kazanıldı':''));bd.append(c)}
  box.append(h,ms,h2,bd)}
 /* ---------- Hamur Kartı ---------- */

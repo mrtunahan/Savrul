@@ -160,7 +160,7 @@ const SavrulTutorial = (() => {
     ctx.save();
     ctx.translate(0,y);
     if (push) { ctx.beginPath();ctx.rect(0,0,488,H);ctx.clip(); }
-    SavrulTerrain.draw(ctx,floor,assets.terrain_wood);
+    SavrulTerrain.draw(ctx,floor,assets['terrain_'+SavrulTerrain.textureName(floor)],2);
     ctx.restore();
     if (walk) {
       for (const dir of [-1,1]) {

@@ -116,7 +116,7 @@
 #mProf {
   left: 2cqw;
   top: 2cqh;
-  width: clamp(142px,36cqh,30cqw);
+  width: clamp(158px,44cqh,30cqw);
   padding: .65cqh 1.9cqh .65cqh .65cqh;
   display: flex;
   align-items: center;
