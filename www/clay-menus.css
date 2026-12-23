@@ -464,10 +464,12 @@
   .custom-settings [data-key=mode] button { font-size: min(4cqw,3cqh); }
   .hat-row .lbl { font-size: 3.3cqw; }
   .custom-map { grid-template-rows: minmax(0,1fr) 8cqh; gap: 1.8cqh; }
-  #mapPick { grid-template: 1fr / minmax(0,1.25fr) 1fr; padding: 1.5cqw; --round: 5cqw; }
+  /* Kartın yüksekliği ekran boyuna bağlı: dik tablette yazı ve düğme de ona göre küçülür, tür tuşlarını örtmez. */
+  #mapPick { grid-template: minmax(0,1fr) auto / minmax(0,1.25fr) 1fr; padding: 1.5cqw; --round: 5cqw; }
   #mapScene { grid-row: span 2; clip-path: inset(1.6% round 4cqw); }
-  .map-name { font-size: 4.7cqw; }
-  .map-change { position: static; transform: none; justify-self: center; padding: 0 3cqw 0 1cqw; font-size: 3.6cqw; }
+  .map-name { font-size: min(4.7cqw,max(2.3cqh,17px)); }
+  .map-change { position: static; transform: none; justify-self: center; padding: 0 3cqw 0 1cqw; font-size: min(3.6cqw,max(1.77cqh,13px)); }
+  .custom-map .map-change i { width: min(9cqw,max(4.4cqh,33px)); }
   .clay-menu button.clay-play { font-size: 6.5cqw; }
   :is(#map-options,#onMapOptions) { grid-template: repeat(5,minmax(0,1fr)) / repeat(3,minmax(0,1fr)); gap: 1.5cqh 2cqw; }
   :is(#map-options,#onMapOptions) button { grid-template-rows: minmax(0,1fr) 5.6cqw; padding: 1cqw 1cqw 0; --round: 3cqw; font-size: 3.1cqw; }
