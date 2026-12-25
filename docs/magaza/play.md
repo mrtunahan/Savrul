@@ -180,12 +180,12 @@ Savrul arrive sur Android !
 ```
 
 ### Görseller
-App Store görselleri Play'e uymaz: Play 16:9 ister. `store/1…5.png` eski grafikleri gösterir, kullanılmaz.
+Play 16:9 (1920 × 1080) önerir. App Store iPhone görselleri (2868 × 1320, oran 2,17) geçici olarak denenebilir; en az 2 tane gerekir. `store/1…5.png` eski grafikleri gösterir, kullanılmaz.
 
 | Görsel | Ölçü | Durum |
 |---|---|---|
 | Uygulama simgesi | 512 × 512 PNG | `store/icon-512.png` hazır |
-| Öne çıkan görsel, dil başına 1 | 1024 × 500, saydamlıksız JPG/PNG | Codex |
+| Öne çıkan görsel (özellik grafiği) | 1024 × 500, saydamlıksız JPG/PNG | `store/one-cikan-1024x500.png` hazır, yazı yalnız logo olduğu için beş dilde de kullanılır |
 | Ekran görüntüleri, dil başına 8 | 1920 × 1080, saydamlıksız JPG | Codex |
 
 Aynı 1920 × 1080 görseller telefon, 7" ve 10" tablet alanlarının üçüne de yüklenebilir.
