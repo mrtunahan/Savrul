@@ -96,18 +96,22 @@ Clay League matches open at player level 5 by playing. Language: Settings > Lang
 ```
 
 ### Veri güvenliği
-- Veri topluyor veya paylaşıyor: **Evet**. Aktarımda şifreli: **Evet**. Hesap oluşturma: **Yok**.
-- Silme isteği: **Evet** (Sıralama ekranında "Sıralamada görün" kapatılınca kayıt silinir; ayrıca e-posta ile).
+- Zorunlu veri türlerini topluyor veya paylaşıyor: **Evet**. Aktarımda şifreli: **Evet**.
+- Hesap oluşturma: **Hesap oluşturulamıyor**. Uygulama dışında açılan hesapla giriş: **Hayır**.
+- Silme isteği: **Evet** ("Sıralamada görün" kapatılınca kayıt silinir; ayrıca e-posta ile). Bağlantı istenirse gizlilik politikası adresi.
+- Ek rozetler: ikisi de boş.
+- Bütün türlerde "geçici olarak mı işleniyor" sorusu: **Hayır**.
 
-| Veri türü | Toplanır | Paylaşılır | Amaç | Kaynak |
+| Veri türü | Toplanır / paylaşılır | Zorunlu mu | Amaç | Kaynak |
 |---|---|---|---|---|
-| Kişisel bilgiler > Ad (oyuncu adı) | Evet, isteğe bağlı | Hayır | Uygulama işlevi | Sıralama |
-| Kişisel bilgiler > Kullanıcı kimlikleri | Evet, isteğe bağlı | Hayır | Uygulama işlevi | Sıralama için rastgele kimlik |
-| Finansal bilgiler > Satın alma geçmişi | Evet | Hayır | Uygulama işlevi | RevenueCat |
-| Konum > Yaklaşık konum | Evet | Evet | Reklam, Analiz, Sahtekarlık önleme | AdMob (IP adresinden) |
-| Uygulama etkinliği > Uygulama etkileşimleri | Evet | Evet | Reklam, Analiz, Sahtekarlık önleme, Uygulama işlevi | AdMob, sıralama, anonim sayılar |
-| Uygulama bilgileri ve performansı > Teşhis | Evet | Evet | Reklam, Analiz, Sahtekarlık önleme | AdMob |
-| Cihaz veya diğer kimlikler | Evet | Evet | Reklam, Analiz, Sahtekarlık önleme | AdMob (reklam kimliği) |
+| Konum > Yaklaşık konum | İkisi de | İsteğe bağlı | Analiz, Reklam, Sahtekarlık önleme | AdMob (IP adresi), yalnız reklam izlenince |
+| Kişisel bilgiler > Ad | Toplanır | İsteğe bağlı | Uygulama işlevi | Sıralamadaki oyuncu adı |
+| Kişisel bilgiler > Kullanıcı kimlikleri | Toplanır | İsteğe bağlı | Uygulama işlevi | Sıralama için rastgele kimlik |
+| Finansal bilgiler > Satın alma geçmişi | Toplanır | Zorunlu | Uygulama işlevi, Analiz | RevenueCat |
+| Uygulama etkinliği > Uygulama etkileşimleri | İkisi de | İsteğe bağlı | Analiz, Reklam, Sahtekarlık önleme | AdMob, kapatılabilen anonim sayılar |
+| Uygulama etkinliği > Diğer işlemler | Toplanır | İsteğe bağlı | Uygulama işlevi, Sahtekarlık önleme | Sıralamadaki KO ve lig puanı |
+| Uygulama bilgileri ve performansı > Teşhis | İkisi de | İsteğe bağlı | Analiz, Reklam, Sahtekarlık önleme | AdMob |
+| Cihaz kimliği veya diğer kimlikler | İkisi de | İsteğe bağlı | Analiz, Reklam, Sahtekarlık önleme | AdMob (reklam kimliği) |
 
 AdMob satırları Google'ın kendi beyanına göredir: <https://developers.google.com/admob/android/privacy/play-data-disclosure>.
 
