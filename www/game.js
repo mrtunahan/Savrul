@@ -2556,6 +2556,33 @@ function confirmPauseAction(button){
  $('pauseWarn').textContent=game.kind==='league'&&button.id==='quit'?'Lig maçından çekilirsen yenilmiş sayılırsın ve LP kaybedersin.':'Bu maçtaki ilerlemen kaybolacak.';
  $('pauseCancel').focus({preventScroll:true});
 }
+/* ---------- Android geri tuşu ve geri hareketi ----------
+   SavrulBackPlugin.java çağırır. true: oyun karşıladı; false: ana menü, uygulama arka plana geçer.
+   Geri hiçbir zaman maçı bitirmez: maçta duraklatır, duraklatma ekranında oyuna döndürür. */
+window.SavrulBack=()=>{
+ const open=[...document.querySelectorAll('dialog[open]')],d=open.find(x=>x.contains(document.activeElement))||open.pop();
+ if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();return true}
+ if(window.SavrulIntro?.active){$('logoIntro').click();return true}
+ if(state==='replay'){clipFinish();return true}
+ if(!$('lay').hidden){$('layDone').click();return true}
+ if(!$('pause').hidden){$($('pauseConfirm').hidden?'res':'pauseCancel').click();return true}
+ // Lig serisinden ya da odadan çıkmak kayıptır; sonuç ekranında bunun için düğmeye basılması gerekir.
+ if(!$('end').hidden){if(!ON&&!window.SavrulLeague?.active())$('menuB').click();return true}
+ if(!$('set').hidden&&!$('guidePanel').hidden){guide(false);return true}
+ const screen=SCREENS.find(id=>!$(id).hidden);
+ if(screen&&screen!=='menu'){[...$(screen).querySelectorAll('.clay-back')].find(b=>!b.hidden)?.click();return true}
+ pause();
+ return state!=='menu'&&state!=='intro';
+};
+// Maç sürerken Android'e haber ver: kenardan çekiş geri sayılmasın. Maç bitince biraz bekle; parmak hâlâ kolda olabilir.
+{const edge=window.Capacitor?.Plugins?.SavrulBack;
+ if(edge?.play){let on=null,timer=0;
+  const watch=()=>{const now=!$('lay').hidden||document.body.classList.contains('playing')&&$('pause').hidden;
+   if(now===on)return;clearTimeout(timer);const first=on===null;on=now;
+   timer=setTimeout(()=>edge.play({on:now}).catch(()=>{}),now||first?0:1500)};
+  const seen=new MutationObserver(watch);seen.observe(document.body,{attributeFilter:['class']});
+  for(const id of ['lay','pause'])seen.observe($(id),{attributeFilter:['hidden']});
+  watch()}}
 $('restart').addEventListener('click',()=>confirmPauseAction($('restart')));
 $('quit').addEventListener('click',()=>confirmPauseAction($('quit')));
 $('pauseCancel').addEventListener('click',()=>{
