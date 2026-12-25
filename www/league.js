@@ -93,7 +93,14 @@ window.SavrulLeague = (() => {
     q('#lgClaimB').addEventListener('click', claim);
     q('#lgPickBack').addEventListener('click', backPick);
     q('#lgGo').addEventListener('click', go);
-    box.addEventListener('cancel', e => { if (match && match.ticket && !match.done) { e.preventDefault(); backPick(); } });
+    // Esc / Android geri: ilkinde "Emin misin?" sorar, ikincisi vazgeçer. Seriden çekilmek için düğmeye basılır.
+    box.addEventListener('cancel', e => {
+      if (!match || !match.ticket || match.done) return;
+      e.preventDefault();
+      const b = q('#lgPickBack');
+      if (!b.dataset.sure) { backPick(); return; }
+      delete b.dataset.sure; b.textContent = 'Maçtan çekil';
+    });
   }
   const $ = s => box.querySelector(s);
   function close() { if (box && box.open) box.close(); }
