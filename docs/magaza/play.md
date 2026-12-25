@@ -21,13 +21,13 @@ keytool -genkeypair -v -keystore ~/savrul-upload.jks -alias savrul -keyalg RSA -
 read -s -p "Anahtar şifresi: " P; echo; printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=savrul\nkeyPassword=%s\n' "$HOME/savrul-upload.jks" "$P" "$P" > ~/savrul/android/keystore.properties; chmod 600 ~/savrul/android/keystore.properties; unset P
 ```
 
-Derle. İlk sayı (`versionCode`) her yüklemede bir artar:
+Derle. İlk sayı (`versionCode`) her yüklemede bir artar; sürüm adı yayınlanana kadar `1.3` kalır:
 
 ```bash
-~/savrul/deploy/android-build.sh 1 1.3
+~/savrul/deploy/android-build.sh 3 1.3
 ```
 
-Çıktı: `~/savrul-builds/savrul-1.3-1-<kod>/` içinde `savrul-1.3.aab` (Play'e) ve `savrul-1.3.apk` (telefona doğrudan).
+Çıktı: `~/savrul-builds/savrul-1.3-3-<kod>/` içinde `savrul-1.3.aab` (Play'e) ve `savrul-1.3.apk` (telefona doğrudan).
 
 ## 2. Play Console: uygulamayı oluştur
 
@@ -46,8 +46,8 @@ Derle. İlk sayı (`versionCode`) her yüklemede bir artar:
 
 ### Android telefonda kontrol listesi
 - [ ] Oyun yatay açılıyor; çentik ve gezinme çubuğu tuşları kapatmıyor.
-- [ ] Hareket kolunu sol kenardan çekince telefon "geri" gidip oyundan çıkmıyor (hareketle gezinme açıkken dene).
-- [ ] Geri tuşu maçın ortasında oyunu kapatmıyor.
+- [ ] Hareket kolunu sol kenardan çekince oyundan çıkmıyor (hareketle gezinme açıkken dene).
+- [ ] Geri tuşu maçı duraklatıyor, ikinci basış oyuna döndürüyor; çevrimiçi maçta odadan atmıyor.
 - [ ] Ses, titreşim ve hatırlatma bildirimi çalışıyor.
 - [ ] Atölye > Dükkân'da fiyatlar görünüyor, test satın alması coin ekliyor.
 - [ ] Ödüllü reklam açılıyor, ödül geliyor.
@@ -192,7 +192,7 @@ Aynı 1920 × 1080 görseller telefon, 7" ve 10" tablet alanlarının üçüne d
 
 **Codex'e iletilecek istek**
 ```
-Savrul'un Google Play görsellerini hazırla. design/magaza-gorselleri-1.3 dalındaki sahneleri, başlıkları ve çekim betiklerini kullan (docs/magaza/gorsel-istegi.md geçerli).
+Savrul'un Google Play görsellerini hazırla. design/magaza-gorselleri-1.3 dalındaki sahneleri, başlıkları ve çekim betiklerini kullan (docs/magaza/gorsel-istegi.md geçerli). Çekimden önce güncel main'i dalına al: maçtaki "sn" yazısı ve olay uyarıları diğer dillerde yeni çevrildi.
 1) Her dil için (tr, en, ar, fr, es) 8 ekran: 1920×1080 JPG, sRGB, saydamlıksız. Oyunu 16:9 görünümde yeniden çek; iPhone karesini kırpma ya da esnetme. Klasör: docs/magaza/gorseller/<dil>/play/ (dosya adları aynı: 1-aksiyon … 8-menu).
 2) Her dil için 1 öne çıkan görsel: 1024×500 JPG, saydamlıksız, docs/magaza/gorseller/<dil>/play/one-cikan.jpg. Ortada Savrul! logosu ve 2–3 hamur kahraman; yazı yalnız logo olsun, önemli öğeler ortada kalsın (kenarlar kırpılabilir).
 Görsellerde fiyat, "ücretsiz", puan, sıralama iddiası, mağaza ya da cihaz markası olmasın. www/, server/, ios/, android/ dosyalarına dokunma; main'e birleştirme.
