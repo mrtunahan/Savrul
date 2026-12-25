@@ -75,7 +75,7 @@ Adlar ve açıklamalar 5 dilde `metinler.md` içinde.
 | Form | Cevap |
 |---|---|
 | Gizlilik politikası | `https://oyun.dolcefarniente.com.tr/gizlilik.html` |
-| Uygulama erişimi | Tüm özellikler özel erişim olmadan kullanılabilir (hesap yok) |
+| Oturum açma bilgileri (eski adı Uygulama erişimi) | **Evet**: tek seferlik ürünler ve iki cihazlı çevrimiçi oda var. Aşağıdaki not eklenir, kullanıcı adı ve şifre yok |
 | Reklamlar | Evet, reklam içeriyor |
 | Reklam kimliği | Evet. Amaç: Reklamcılık veya pazarlama; Sahtekarlık önleme |
 | Hedef kitle | 13–15, 16–17, 18 ve üzeri. 13 yaş altını **seçme** |
@@ -85,6 +85,15 @@ Adlar ve açıklamalar 5 dilde `metinler.md` içinde.
 **İçerik derecelendirmesi (IARC):** kategori Oyun. Çizgi film tarzı, kansız şiddet: evet. Korku, cinsellik, küfür, madde,
 kumar: hayır. Kullanıcılar çevrimiçi etkileşime girer: evet (oyuncu adları görünür, sohbet yok). Konum paylaşımı: hayır.
 Dijital satın alma: evet. Parayla alınan rastgele içerik: hayır.
+
+### Oturum açma bilgileri notu (İngilizce)
+Ad: `No sign-in needed`. Kullanıcı adı ve şifre boş kalır; zorunluysa ikisine de `not required` yazılır.
+```
+No account or sign-in is needed; every mode is open from the main menu.
+Optional purchases: Workshop > Shop (3 coin packs) and Events > Clay Pass (Gold Card). Nothing requires real money: coins are also earned by playing, and the Gold Card can be bought with those coins on the same screen.
+Online: create a room on one device and enter its code on another. Alone? Use Quick Play against bots.
+Clay League matches open at player level 5 by playing. Language: Settings > Language.
+```
 
 ### Veri güvenliği
 - Veri topluyor veya paylaşıyor: **Evet**. Aktarımda şifreli: **Evet**. Hesap oluşturma: **Yok**.
