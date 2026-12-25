@@ -2,7 +2,6 @@ package com.savrul.oyun;
 
 import android.graphics.Rect;
 import android.view.View;
-import android.view.Window;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -19,6 +18,8 @@ import java.util.List;
  * Geri: ne yapılacağına oyun karar verir (www/game.js, window.SavrulBack). Oyun "false" derse
  * (ana menü ya da henüz yüklenmemiş sayfa) uygulama kapanmadan arka plana geçer.
  * Maçta: hareket kolu ekranın kenarında olduğu için kenardan çekiş geri sayılmaz.
+ * Gezinme çubuğu açılışta gizlenir: Android ilk gizleyişte bir kez "tam ekran" bilgisi gösterir,
+ * maç başında gizlenseydi bu pencere maçın üstüne çıkardı.
  */
 @CapacitorPlugin(name = "SavrulBack")
 public class SavrulBackPlugin extends Plugin {
@@ -45,6 +46,7 @@ public class SavrulBackPlugin extends Plugin {
                 }
             );
         decor().addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> guardEdges());
+        getActivity().runOnUiThread(() -> bars().hide(WindowInsetsCompat.Type.navigationBars()));
     }
 
     /** Maç başlarken {on:true}, maç durunca {on:false}. */
@@ -53,15 +55,21 @@ public class SavrulBackPlugin extends Plugin {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
         getActivity().runOnUiThread(() -> {
             playing = on;
-            Window window = getActivity().getWindow();
-            WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, decor());
-            // Android kenar korumasını 200dp ile sınırlar; sınır, gezinme çubuğu böyle gizliyken kalkar.
-            bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            if (on) bars.hide(WindowInsetsCompat.Type.navigationBars());
-            else bars.show(WindowInsetsCompat.Type.navigationBars());
+            // Maçta çubuk yalnız kısa süre görünüp kaybolur. Android kenar korumasını 200dp ile sınırlar;
+            // sınır yalnız çubuk bu ayarla gizliyken kalkar. Menülerde tek çekiş geri gider.
+            bars().setSystemBarsBehavior(
+                on
+                    ? WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    : WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            );
+            if (on) bars().hide(WindowInsetsCompat.Type.navigationBars());
             guardEdges();
             call.resolve();
         });
+    }
+
+    private WindowInsetsControllerCompat bars() {
+        return WindowCompat.getInsetsController(getActivity().getWindow(), decor());
     }
 
     private View decor() {
