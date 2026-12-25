@@ -98,3 +98,27 @@ test('workshop phrases built from item names are translated in every language', 
     }
   }
 });
+
+// Maçta tuvale çizilen süreler: silahın kalan süresi, rüzgâr ve harita olayı duyuruları (game.js ile aynı biçimde kurulur).
+test('match timers and weather notices never show Turkish in other languages', () => {
+  const actions = require('../www/match-actions.js');
+  const maps = new Set(readFileSync(join(www, 'game.js'), 'utf8').match(/bg:'bg_\w+'/g).map(x => x.slice(4, -1)));
+  const phrases = new Set(['7 sn', '3 · 7 sn', '12·7s']);
+  for (const map of maps) for (let t = 0; t < 400; t += .5) {
+    const wind = actions.weather(map, t), event = actions.mapEvent(map, t);
+    if (wind) phrases.add(wind.name + ' →' + (wind.warning ? ' · 2 sn' : ''));
+    if (event) phrases.add((event.warning ? '⚠ ' : '') + event.name + (event.warning ? ' · 3 sn' : ''));
+  }
+  assert.ok(phrases.size > 40, 'notices were collected');
+  for (const lang of ['en', 'fr', 'es', 'ar']) {
+    const i18n = open(lang), unit = lang === 'ar' ? 'ث' : 's';
+    runInNewContext(readFileSync(join(www, 'lang', lang + '.js'), 'utf8'), { SavrulI18n: { add: d => i18n.add(d), css() {} } });
+    assert.equal(i18n.plain('3 · 7 sn'), '3 · 7 ' + unit);
+    assert.equal(i18n.plain('12·7s'), '12·7' + unit);
+    for (const text of phrases) {
+      const out = i18n.plain(text);
+      if (/[a-zçğıöşü]{3}/i.test(text)) assert.notEqual(out, text, lang + ': ' + text);
+      assert.doesNotMatch(out, /\d sn|[ğışİĞŞ]/, lang + ': ' + text + ' → ' + out);
+    }
+  }
+});
