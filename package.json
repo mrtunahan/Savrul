@@ -12,6 +12,7 @@
     "verify": "npm ci --no-audit --no-fund && npm ci --prefix server/signal --no-audit --no-fund && node scripts/verify-tests.cjs"
   },
   "dependencies": {
+    "@aparajita/capacitor-secure-storage": "8.0.1",
     "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.7.1",

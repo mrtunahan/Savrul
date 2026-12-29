@@ -1,5 +1,6 @@
 import UIKit
 import StoreKit
+import GoogleSignIn
 import Capacitor
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
@@ -16,7 +17,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        let remaining = URLContexts.filter { !GIDSignIn.sharedInstance.handle($0.url) }
+        if !remaining.isEmpty { SceneDelegateProxy.shared.scene(scene, openURLContexts: Set(remaining)) }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
@@ -27,6 +29,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 /// Capacitor ekranı + oyuna özel eklenti kaydı.
 class SavrulViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(SavrulAuthPlugin())
         bridge?.registerPluginInstance(SavrulCloudPlugin())
         bridge?.registerPluginInstance(SavrulReviewPlugin())
     }
