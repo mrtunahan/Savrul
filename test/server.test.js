@@ -2,12 +2,11 @@
 // Çevrimiçi sunucu: tek bir bozuk bağlantı bütün sunucuyu kapatmasın, disk hatasında skor kaybolmasın.
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), os = require('os'), path = require('path'), net = require('net');
 const { spawn } = require('child_process');
-let express;
-try { express = require('../server/signal/node_modules/express'); } catch (e) {}
+const express = require('../server/signal/node_modules/express');
 
 const freePort = () => new Promise(r => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
 
-test('bozuk paket ve bozuk istek sunucuyu düşürmez', { skip: !express }, async c => {
+test('bozuk paket ve bozuk istek sunucuyu düşürmez', async c => {
   const port = await freePort(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'savrul-sunucu-'));
   const server = spawn(process.execPath, [path.join(__dirname, '../server/signal/server.js')], { env: { ...process.env, PORT: String(port), RANK_FILE: path.join(dir, 'rank.json'), ADMIN_TOKEN: 'x' }, stdio: ['ignore', 'pipe', 'ignore'] });
   let exit = null; server.on('exit', code => { exit = code ?? 'signal'; });
@@ -32,7 +31,7 @@ test('bozuk paket ve bozuk istek sunucuyu düşürmez', { skip: !express }, asyn
   assert.equal(exit, null);
 });
 
-test('kayıt yazılamazsa sonraki denemede yine yazılır', { skip: !express }, async () => {
+test('kayıt yazılamazsa sonraki denemede yine yazılır', async () => {
   const { createRank } = require('../server/signal/rank.js'), { createStats } = require('../server/signal/stats.js');
   const http = require('http');
   for (const [name, create, hit] of [['rank', createRank, ['/hello', {}]], ['stats', createStats, ['/beat', { day: new Date().toISOString().slice(0, 10), s: 0, open: 1, ev: {} }]]]) {
@@ -50,7 +49,7 @@ test('kayıt yazılamazsa sonraki denemede yine yazılır', { skip: !express }, 
   }
 });
 
-test('aynı operatör IP’sinden gelen kalabalık sıralamaya kaydolabilir, sınırsız istek yine durur', { skip: !express }, async c => {
+test('aynı operatör IP’sinden gelen kalabalık sıralamaya kaydolabilir, sınırsız istek yine durur', async c => {
   const { createRank } = require('../server/signal/rank.js'), http = require('http');
   const rank = createRank({}), app = express(); app.use('/', rank.api);
   const s = http.createServer(app); await new Promise(r => s.listen(0, '127.0.0.1', r));

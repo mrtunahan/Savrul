@@ -3,9 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const http = require('http');
-let express;
-try { express = require('../server/signal/node_modules/express'); } catch (e) {}
-if (!express) { test('sıralama sunucusu (önce: cd server/signal && npm ci)', { skip: true }, () => {}); return; }
+const express = require('../server/signal/node_modules/express');
 const { createRank, weekKey } = require('../server/signal/rank.js');
 const names = require('../www/name-filter.js');
 

@@ -529,3 +529,16 @@ html:not([lang="tr"]) #quick:enabled #quickT::before {
   clip-path: polygon(8% 4%, 96% 50%, 8% 96%);
   filter: drop-shadow(0 .09em #8f6a3a);
 }
+
+/* Lig ve arkadaş odaları daha lobi ekranında ayırt edilsin. */
+#lobbyOnline .friends { width: min(10.2cqh,9cqw); }
+#lobbyOnline .online-hint {
+  font-size: min(2.55cqh,1.38cqw);
+  line-height: 1.05;
+  letter-spacing: -.015em;
+  color: #603919;
+}
+@media (max-aspect-ratio: 3/2) {
+  #lobbyOnline .online-hint { position: absolute; clip-path: inset(50%); }
+  #lobbyOnline .friends { width: min(13.2cqh,11.4cqw); }
+}

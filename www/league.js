@@ -17,7 +17,12 @@ window.SavrulLeague = (() => {
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {} };
   // Gönderilemeyen maç sonucu ve alınmakta olan sezon ödülü cihazda bekler; bağlantı gelince tamamlanır.
-  const OUT = 'savrul_league_out', CLM = 'savrul_league_claim';
+  const OUT = 'savrul_league_out';
+  const claims = window.SavrulLeagueClaims({
+    getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v),
+    removeItem: k => localStorage.removeItem(k)
+  }, window.SavrulWorkshop, body => RK().call('POST', '/league/claim', body),
+  () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join(''));
   const stash = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} }
@@ -183,13 +188,17 @@ window.SavrulLeague = (() => {
         RK().call('GET', '/league/top?id=' + encodeURIComponent(who.id))
       ]);
       if (my !== seq) return;
-      me = st; remember(st); settleClaim(st);
+      me = st; remember(st);
       paintTier(st.lp);
       if (st.games) $('#lgLp').textContent = st.lp + ' LP · ' + st.wins + '/' + st.games + ' galibiyet' + (st.place ? ' · \u2066#' + st.place.rank + '\u2069' : '');
       facts(st);
-      if (st.prev && st.prev.coins) {
+      let retry = false;
+      try { retry = !!claims.pending(who.id); } catch {}
+      if (retry || st.prev?.coins) {
         $('#lgClaim').hidden = false;
-        $('#lgClaimT').textContent = 'Geçen sezon: ' + R.tierOf(st.prev.lp).label + ' · ' + st.prev.coins + ' Hamur Coin';
+        $('#lgClaimB').hidden = $('#lgClaimB').disabled = false;
+        if (retry) claim();
+        else $('#lgClaimT').textContent = 'Geçen sezon: ' + R.tierOf(st.prev.lp).label + ' · ' + st.prev.coins + ' Hamur Coin';
       }
       play.disabled = locked;
       list(top);
@@ -218,25 +227,22 @@ window.SavrulLeague = (() => {
     else setState('empty', all.length ? 'Tüm oyuncular gizli.' : 'Bu sezon henüz kimse yok. İlk sen ol!');
   }
   async function claim() {
-    const b = $('#lgClaimB');
+    const b = $('#lgClaimB'), my = seq, prev = me?.prev;
     b.disabled = true;
     try {
       const who = await RK().who();
-      if (me && me.prev) stash.set(CLM, { season: me.prev.season, coins: me.prev.coins });
-      const r = await RK().call('POST', '/league/claim', who);
-      if (r.coins) { G()?.credit?.('league:' + r.season, r.coins); stash.set(CLM, null); }
-      else r.coins = settleClaim({ prev: null });
-      $('#lgClaimT').textContent = r.coins ? '+' + r.coins + ' Hamur Coin' : 'Ödül zaten alınmış.';
+      if (!who || my !== seq) return;
+      const n = await claims.deliver(who, prev);
+      if (my !== seq) return;
+      if (n === null) return render();
+      $('#lgClaimT').textContent = n ? '+' + n + ' Hamur Coin' : 'Ödül zaten alınmış.';
       b.hidden = true;
-    } catch (e) { $('#lgClaimT').textContent = 'Ödül alınamadı, sonra tekrar dene.'; b.disabled = false; }
-  }
-
-  // Sunucu ödülü verdi ama cevabı bize ulaşmadıysa (bağlantı koptu) coini burada ekle. credit aynı sezonu iki kez saymaz.
-  function settleClaim(st) {
-    const c = stash.get(CLM);
-    if (!c || (st.prev && st.prev.season === c.season)) return 0;
-    stash.set(CLM, null);
-    return G()?.credit?.('league:' + c.season, c.coins) || 0;
+      G()?.walletChanged?.();
+    } catch {
+      if (my !== seq) return;
+      $('#lgClaimT').textContent = 'Ödül alınamadı, sonra tekrar dene.';
+      b.disabled = false;
+    }
   }
 
   /* ---------- maç öncesi: yasaklama ve duruş ---------- */

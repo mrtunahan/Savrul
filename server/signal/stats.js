@@ -72,9 +72,11 @@ function createStats({ file, now = () => Date.now() } = {}) {
     const rows = days.map(day => {
       const d = db.days[day], ev = d.ev, fresh = d.s[0] || 0;
       const back = k => { const t = dayOf(msOf(day) + k * DAY); return !fresh || t >= today ? '-' : '%' + Math.round(100 * (db.days[t]?.s[k] || 0) / fresh); };
-      return [day, d.n, fresh, back(1), back(7), ev.tutorial_complete || 0, ev.match_start || 0, ev.match_start_online || 0, ev.online_bots || 0, ev.match_start_league || 0, ev.ad_reward || 0, ev.purchase || 0];
+      const gifts = ev.first_gift_prompt || 0;
+      const tutorial = gifts ? '%' + Math.round(100 * (ev.first_tutorial_open || 0) / gifts) : '-';
+      return [day, d.n, fresh, back(1), back(7), ev.tutorial_complete || 0, ev.match_start || 0, ev.match_start_online || 0, ev.online_bots || 0, ev.match_start_league || 0, ev.ad_reward || 0, ev.purchase || 0, gifts, tutorial];
     });
-    const head = ['Gün', 'Açan', 'Yeni', 'D1', 'D7', 'Eğitim', 'Maç', 'Online', 'Botlu', 'Lig', 'Reklam', 'Satış'];
+    const head = ['Gün', 'Açan', 'Yeni', 'D1', 'D7', 'Eğitim', 'Maç', 'Online', 'Botlu', 'Lig', 'Reklam', 'Satış', 'İlk hediye', 'Eğitime geçiş'];
     const width = head.map((h, i) => Math.max(h.length, ...rows.map(r => String(r[i]).length)));
     const line = r => r.map((c, i) => i ? String(c).padStart(width[i]) : String(c).padEnd(width[i])).join('  ');
     const sum = key => { const o = {}; for (const day of days) for (const [k, n] of Object.entries(db.days[day][key])) add(o, k, n); return Object.entries(o).sort((a, b) => b[1] - a[1]); };

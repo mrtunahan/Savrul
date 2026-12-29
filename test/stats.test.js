@@ -41,9 +41,8 @@ test('kapalıyken ve başka sitede hiç istek atılmaz; sunucu eskiyse sayılar 
   assert.equal(on.sent.length, 1); assert.deepEqual(Object.keys(on.sent[0].body).sort(), ['day', 'ev', 'lg', 'open', 'pf', 's']);
 });
 
-let express;
-try { express = require('../server/signal/node_modules/express'); } catch (e) {}
-test('sunucu toplar, geri dönüşü hesaplar, bozuk isteği saymaz', { skip: !express }, async c => {
+const express = require('../server/signal/node_modules/express');
+test('sunucu toplar, geri dönüşü hesaplar, bozuk isteği saymaz', async c => {
   const { createStats } = require('../server/signal/stats.js');
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'savrul-stats-')), 'stats.json');
   let t = Date.parse('2026-12-20T12:00:00Z');
@@ -52,7 +51,7 @@ test('sunucu toplar, geri dönüşü hesaplar, bozuk isteği saymaz', { skip: !e
   const server = http.createServer(app); await new Promise(r => server.listen(0, '127.0.0.1', r));
   c.after(() => { stats.flush(); server.closeAllConnections(); server.close(); });
   const beat = async b => (await fetch(`http://127.0.0.1:${server.address().port}/api/rank/beat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).status;
-  assert.equal(await beat({ day: '2026-12-20', s: 0, open: 1, pf: 'ios', lg: 'tr', ev: { match_start: 3, 'Kötü Ad': 1, __proto__x: 2, match_end: -4 } }), 200);
+  assert.equal(await beat({ day: '2026-12-20', s: 0, open: 1, pf: 'ios', lg: 'tr', ev: { match_start: 3, first_gift_prompt: 2, first_tutorial_open: 1, 'Kötü Ad': 1, __proto__x: 2, match_end: -4 } }), 200);
   assert.equal(await beat({ day: '2026-12-20', s: 0, open: 1, pf: 'uydurma', lg: 'xx', ev: {} }), 200);
   assert.equal(await beat({ day: '2026-12-20', s: 0, open: 0, ev: { match_start: 1e9 } }), 200);
   assert.equal(await beat({ day: '2026-12-01', s: 0, open: 1, ev: {} }), 400);
@@ -61,8 +60,9 @@ test('sunucu toplar, geri dönüşü hesaplar, bozuk isteği saymaz', { skip: !e
   assert.equal(await beat({ day: '2026-12-21', s: 1, open: 1, pf: 'ios', lg: 'tr', ev: { match_start: 1 } }), 200);
   t += 864e5;
   const d = stats._db().days['2026-12-20'];
-  assert.equal(d.n, 2); assert.deepEqual(d.ev, { match_start: 3 + stats.LIMITS.count }); assert.deepEqual(d.pf, { ios: 1, web: 1 });
+  assert.equal(d.n, 2); assert.deepEqual(d.ev, { match_start: 3 + stats.LIMITS.count, first_gift_prompt: 2, first_tutorial_open: 1 }); assert.deepEqual(d.pf, { ios: 1, web: 1 });
   const row = stats.report().split('\n')[1].split(/\s+/);
+  assert.deepEqual(row.slice(-2), ['2', '%50']);
   assert.deepEqual(row.slice(0, 5), ['2026-12-20', '2', '2', '%50', '-'], stats.report());
   stats.flush();
   assert.equal(createStats({ file })._db().days['2026-12-21'].n, 1);
