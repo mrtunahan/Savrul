@@ -34,7 +34,7 @@ Google Auth Platform’da Savrul için izin ekranını ve test kullanıcıların
 
 1. **Web application** için yetkili JavaScript kaynağına `https://oyun.dolcefarniente.com.tr` ekleyin. Yerel test için kullandığınız `http://localhost` adresini portuyla ekleyin. Web istemcisinin `.apps.googleusercontent.com` ile biten tam kimliğini sunucuda `GOOGLE_WEB_CLIENT_ID` olarak tanımlayın. Android ve iOS da aynı sunucu kimliğini kullanır. Bu akış Google istemci sırrı gerektirmez.
 2. **Android** istemcisinde paket adı `com.savrul.oyun` olmalı. `cd android && ./gradlew :app:signingReport` ile yerel imza SHA-1 değerlerini bulun. Kullanılan her sertifika için ilgili istemciyi oluşturun. Play Store dağıtımında Play Console’daki uygulama imzalama sertifikasının SHA-1 değerini de kaydedin.
-3. **iOS** istemcisinde Bundle ID olarak `com.savrul.oyun` kullanın. Xcode’da **App → Build Settings → SAVRUL_GOOGLE_IOS_PREFIX** değerini Debug ve Release için değiştirin. iOS kimliğinin yalnızca `.apps.googleusercontent.com` öncesindeki kısmını girin. `Info.plist` bu değerden `GIDClientID` ve dönüş şemasını üretir. Varsayılan `unconfigured` değeriyle iOS’ta Google düğmesi devre dışıdır.
+3. **iOS** istemcisinin Bundle ID değeri `com.savrul.oyun` olmalıdır. Savrul’un iOS istemcisi Debug ve Release için Xcode projesinde tanımlıdır. İstemci değişirse **App → Build Settings → SAVRUL_GOOGLE_IOS_PREFIX** alanına yeni iOS kimliğinin `.apps.googleusercontent.com` öncesindeki kısmını her iki yapılandırmada da girin. Xcode bu değerden `Info.plist` içindeki `GIDClientID` ve uygulamaya dönüş şemasını üretir. Sunucuda `GOOGLE_WEB_CLIENT_ID` olarak Web istemcisini kullanmaya devam edin.
 
 ## 3. Apple Developer
 

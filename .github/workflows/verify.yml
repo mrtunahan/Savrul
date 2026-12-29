@@ -57,4 +57,13 @@ jobs:
       - name: iOS uygulamasını simülatör için imzasız derle
         run: |
           xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -derivedDataPath "$RUNNER_TEMP/SavrulDerivedData" \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Derlenen uygulamada Google istemcisini ve dönüş şemasını doğrula
+        shell: bash
+        run: |
+          plist="$RUNNER_TEMP/SavrulDerivedData/Build/Products/Debug-iphonesimulator/App.app/Info.plist"
+          client=$(plutil -extract GIDClientID raw -o - "$plist")
+          scheme=$(plutil -extract CFBundleURLTypes.0.CFBundleURLSchemes.0 raw -o - "$plist")
+          [[ "$client" =~ ^[0-9]+-[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$ ]]
+          [[ "$scheme" == "com.googleusercontent.apps.${client%.apps.googleusercontent.com}" ]]

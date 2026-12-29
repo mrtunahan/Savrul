@@ -22,7 +22,7 @@ Xcode açılınca eklenti paketlerini (Swift Package Manager) kendisi indirir; i
 3. Bundle Identifier: `com.savrul.oyun` (Android ile aynı; değiştirme).
 4. Uygulama içi satın alma için **+ Capability** > **In-App Purchase** ekle.
 5. **Sign in with Apple** ve **iCloud → Key-value storage** yetkilerini takımın imza profilinde doğrula. İkisi de `App/App.entitlements` içinde tanımlı.
-6. Google için **Build Settings → SAVRUL_GOOGLE_IOS_PREFIX** değerini Debug ve Release için ayarla. [Giriş kılavuzunda](giris.md) hangi istemci kimliğinin kullanılacağı ve sunucu adımları yer alıyor.
+6. Google’ın iOS istemcisi Debug ve Release için tanımlı. İstemci değişirse [giriş kılavuzundaki](giris.md) adımları izle. Gerçek cihazda Google hesabını seçtikten sonra Savrul’a döndüğünü ve Profil ekranında **Hesabım** düğmesini gördüğünü doğrula.
 
 ## Telefonda dene
 iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çalıştır.
