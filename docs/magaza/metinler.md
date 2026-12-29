@@ -439,13 +439,14 @@ How to review:
 - Online mode ("Online") needs two devices: create a room on one device and enter the room code (or open the invite link) on the other. Our own matchmaking and relay server is used.
 
 Leaderboard (user-visible names):
-- Quick Play and Custom Match results against bots are sent to a weekly and all-time leaderboard on our own server (Main menu > "Clay League" > "KO ranking"). Players appear with their profile name; no account is created.
+- Quick Play and Custom Match results against bots are sent to a weekly and all-time leaderboard on our own server (Main menu > "Clay League" > "KO ranking"). Players appear with their profile name. They can play as guests.
 - Offensive names are blocked by a profanity filter in 5 languages, both when the name is set and on the server.
 - The Clay League (Main menu > "Clay League" card) is a monthly ranked ladder played only against bots. Matches unlock at player level 5, but the league list is visible from the start. There is no wagering; season rewards are the in-game soft currency.
 - The KO leaderboard opens from the "KO ranking" button on the league screen, or by switching the same main menu card to "KO Ranking" with its arrows.
 - Every row on both lists has a flag button: "Report and hide" reports the name and hides that player for the reporter immediately. A name reported by 3 different players is hidden automatically until reviewed.
 - We review reports daily and can hide, ban or remove any player from the server.
-- "Show me on the leaderboard" can be turned off at any time; this deletes the player's record from the server.
+- Guests can turn off "Show me on the leaderboard" to delete their server record.
+- When enabled, optional Google and Apple sign-in is available from Profile > Sign in on iOS. Players can delete a linked account and its leaderboard and league records from Profile > My account > Delete account by signing in again with the same provider.
 
 New in 1.3:
 - New clay artwork for characters, weapons and arenas. The Workshop and Events screens were redesigned; purchases are in the same places as before.
@@ -465,7 +466,7 @@ Sıralama yüzünden App Privacy sayfasına şunlar eklenmeli (Data Not Linked t
 **Data Linked to You** olarak, çünkü oyuncu kimliğiyle saklanıyor; **Tracking: No**):
 
 - **Contact Info > Name**: oyuncu adı (sıralamada görünen profil adı). Amaç: App Functionality.
-- **Identifiers > User ID**: cihazda üretilen rastgele oyuncu kimliği. Amaç: App Functionality.
+- **Identifiers > User ID** kapsamında rastgele oyuncu kimliği ve isteğe bağlı girişte sağlayıcı kimliğinin özeti kullanılır. Amaç App Functionality.
 - **Usage Data > Product Interaction** ya da **Other Data > Gameplay Content**: KO sayıları ve lig puanı. Amaç: App Functionality.
 
 Mevcut reklam (AdMob) ve satın alma (RevenueCat) beyanları aynen kalır.
