@@ -1,0 +1,40 @@
+name: Savrul
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/signal/package-lock.json
+      - name: Node ve sunucu testleri
+        shell: bash
+        run: |
+          npm run verify | tee "$RUNNER_TEMP/verify.log"
+      - name: Test özeti
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/verify.log"; then
+            tail -8 "$RUNNER_TEMP/verify.log" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npx cap sync android
+      - run: npx cap sync ios
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+        working-directory: android
