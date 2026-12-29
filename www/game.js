@@ -3342,10 +3342,20 @@ refresh();
 /* ---------- online multiplayer ---------- */
 const NET=window.SavrulNet,WPK=Object.keys(WP);
 const onCfg=Object.assign({nm:(window.SavrulI18n?.plain('Oyuncu')??'Oyuncu')+(10+Math.random()*89|0),ch:'c0',wp:'pistol',map:-1,n:4,lives:3,time:0,tab:'quick'},store.get('savrul-online',{}));
-const saveOn=()=>store.set('savrul-online',onCfg);
+let guestName=null;
+const saveOn=()=>store.set('savrul-online',guestName===null?onCfg:{...onCfg,nm:guestName});
 // İsim seçmeyen oyuncunun otomatik adı da saklanır (her açılışta değişmesin); numarası sabit kalır, dil değişince sözcüğü çevrilir.
 {const base=window.SavrulI18n?.plain('Oyuncu')??'Oyuncu';if(!store.get('savrul-online',{}).nm)onCfg.autoNm=onCfg.nm;
  else if(onCfg.autoNm&&onCfg.nm===onCfg.autoNm)onCfg.nm=onCfg.autoNm=base+(onCfg.nm.match(/\d+$/)||[''])[0];saveOn()}
+function accountChanged(){
+ const account=window.SavrulRank.profile();
+ if(account){guestName??=onCfg.nm;onCfg.nm=account.name||guestName}
+ else if(guestName!==null){onCfg.nm=guestName;guestName=null}
+ $('pfName').value=onCfg.nm;$('onName').value=onCfg.nm;
+ profileUI();rankTag();
+}
+addEventListener('savrul-player',accountChanged);
+if(window.SavrulRank.profile())queueMicrotask(accountChanged);
 let evSeq=0,evLog=[];
 function EV(...a){if(!ON||ON.role!=='host'||game.kind!=='online')return;evLog.push([++evSeq,...a]);if(evLog.length>40)evLog.shift()}
 function onMsg(text){

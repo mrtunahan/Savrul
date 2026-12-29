@@ -50,7 +50,8 @@ npx cap open ios
 ## 2. Xcode: iCloud yeteneği (bir kez)
 1. App hedefi > **Signing & Capabilities** > **+ Capability** > **iCloud**.
 2. **Services** altında yalnız **Key-value storage** kutusunu işaretle (CloudKit ve iCloud Documents kapalı kalsın).
-3. **Automatically manage signing** açık kalsın; Xcode `App.entitlements` dosyasını kendisi oluşturur.
+3. **Automatically manage signing** açık kalsın. Projedeki `App/App.entitlements` dosyasını kullan.
+4. **Sign in with Apple** yetkisini de imza profilinde doğrula. [Hesap girişini](../giris.md) yayına almadan önce mağaza gizlilik beyanlarını gözden geçir.
 
 Yetenek açılmazsa oyun yine çalışır ama iCloud'a yedek gitmez.
 

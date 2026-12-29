@@ -5,6 +5,7 @@
 window.SavrulLeague = (() => {
   const R = window.SavrulLeagueRules, RK = () => window.SavrulRank, G = () => window.SavrulGame;
   const KEY = 'savrul_league';
+  const playerKey = key => RK()?.profile()?.id ? key + ':' + RK().profile().id : key;
   const STN = { denge: 'Dengeli', guc: 'Güç', hiz: 'Hız', savunma: 'Savunma' };
   const STK = Object.keys(STN);
   const STD = { denge: 'Her şey normal', guc: 'Daha uzağa savurur, biraz yavaş', hiz: 'Daha hızlı ve yüksek zıplar', savunma: 'Daha az savrulur' };
@@ -14,11 +15,16 @@ window.SavrulLeague = (() => {
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const pick = a => a[Math.random() * a.length | 0];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {} };
+  const load = () => { try { return JSON.parse(localStorage.getItem(playerKey(KEY))) || {}; } catch (e) { return {}; } };
+  const save = () => { try { localStorage.setItem(playerKey(KEY), JSON.stringify(cache)); } catch (e) {} };
   // Gönderilemeyen maç sonucu ve alınmakta olan sezon ödülü cihazda bekler; bağlantı gelince tamamlanır.
   const OUT = 'savrul_league_out';
   const claims = window.SavrulLeagueClaims({
+    keyFor: (key, id) => {
+      const legacy = stash.get(key);
+      if (legacy?.owner === id) return key;
+      return RK()?.profile() ? key + ':' + id : key;
+    },
     getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v),
     removeItem: k => localStorage.removeItem(k)
   }, window.SavrulWorkshop, body => RK().call('POST', '/league/claim', body),
@@ -28,6 +34,29 @@ window.SavrulLeague = (() => {
     set(k, v) { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch (e) {} }
   };
   let cache = load();      // son bilinen durum: {season, lp}
+  window.addEventListener('savrul-player', ({ detail }) => {
+    const { adopted, deleted } = detail;
+    if (adopted) {
+      // İlk girişte gönderilemeyen son maç da aynı oyuncuya ait.
+      for (const key of [KEY, OUT]) {
+        const item = stash.get(key);
+        if (!item) continue;
+        try {
+          localStorage.setItem(key + ':' + adopted, JSON.stringify(item));
+          localStorage.removeItem(key);
+        } catch {}
+      }
+    }
+    if (deleted) {
+      for (const key of [KEY, OUT, 'savrul_league_claim']) stash.set(key + ':' + deleted, null);
+      if (stash.get('savrul_league_claim')?.owner === deleted) stash.set('savrul_league_claim', null);
+    }
+    ++seq;
+    me = null;
+    cache = load();
+    notice = '';
+    G()?.tag?.();
+  });
   let me = null;           // sunucudan son /league/me cevabı
   let match = null;        // süren lig maçı
   let box = null, seq = 0, notice = '';
@@ -157,7 +186,7 @@ window.SavrulLeague = (() => {
   }
 
   // Sunucu bu cihazı tanımıyorsa (kayıt silinmiş) kimliği yenile.
-  const stale = e => { if (!e || e.status !== 401) return false; RK().authFail(); stash.set(OUT, null); return true; };
+  const stale = e => { if (!e || e.status !== 401) return false; stash.set(playerKey(OUT), null); RK().authFail(); return true; };
   function facts(s) {
     const rows = [[left(s.end - Date.now()), 'cal'], [fmtText(s.fmt), 'fmt'], ['Rakip bot: ' + botName(s.fmt.bot), 'bot']];
     if (s.lp < s.boostTo) rows.push(['Hızlandırma: ' + R.tierOf(s.boostTo).label + ' rütbesine kadar galibiyetler +%10', 'boost']);
@@ -332,7 +361,7 @@ window.SavrulLeague = (() => {
         $('#lgPickP').textContent = 'Hazırlanıyor…';
         const who = await RK().who();
         await flush();
-        if (stash.get(OUT)) throw new Error('bekleyen sonuç'); // önceki sonuç gitmeden başlarsak sunucu onu yenilgi sayar
+        if (stash.get(playerKey(OUT))) throw new Error('bekleyen sonuç'); // önceki sonuç gitmeden başlarsak sunucu onu yenilgi sayar
         const j = await RK().call('POST', '/league/start', who);
         match.ticket = j.ticket; match.fmt = j.fmt; match.before = j.lp; match.abandoned = j.abandoned;
         if (j.abandoned) { cache.lp = j.lp; save(); }
@@ -387,7 +416,7 @@ window.SavrulLeague = (() => {
     if (!m || !m.ticket) return null;
     const ticket = m.ticket; m.ticket = null;
     const need = R.need(m.fmt.bo), w = m.w, l = forfeit ? need : m.l;
-    stash.set(OUT, { ticket, w, l, forfeit, t: Date.now() });
+    stash.set(playerKey(OUT), { ticket, w, l, forfeit, t: Date.now() });
     const r = await flush();
     return r ? { ...r, abandoned: m.abandoned } : { error: true, abandoned: m.abandoned };
   }
@@ -395,24 +424,25 @@ window.SavrulLeague = (() => {
   let sending = null;
   function flush() { return sending || (sending = flushOut().finally(() => { sending = null; })); }
   async function flushOut() {
-    const o = stash.get(OUT);
+    const key = playerKey(OUT), o = stash.get(key);
     if (!o) return null;
-    if (Date.now() - o.t > 45 * 60e3) { stash.set(OUT, null); return null; } // sunucudaki bilet de düştü
+    if (Date.now() - o.t > 45 * 60e3) { stash.set(key, null); return null; } // sunucudaki bilet de düştü
     try {
       const who = await RK().who();
       const r = await RK().call('POST', '/league/finish', { ...who, ticket: o.ticket, w: o.w, l: o.l, forfeit: o.forfeit, name: G()?.name?.() });
-      stash.set(OUT, null);
+      stash.set(key, null);
+      if (key !== playerKey(OUT)) return null;
       cache = { season: R.seasonKey(), lp: r.after }; save();
       G()?.tag?.();
       return r;
     } catch (e) {
-      if (e && (e.code === 'ticket' || e.code === 'bad')) stash.set(OUT, null); // sonuç zaten işlenmiş ya da geçersiz
-      else stale(e);
+      if (e && (e.code === 'ticket' || e.code === 'bad')) stash.set(key, null); // sonuç zaten işlenmiş ya da geçersiz
+      else if (key === playerKey(OUT)) stale(e);
       return null;
     }
   }
   function resultText(r) {
-    if (!r || r.error) return { pill: 'Lig puanı gönderilemedi', small: stash.get(OUT) ? 'Sonuç saklandı, bağlantı gelince gönderilecek.' : 'İnternet bağlantını kontrol et.' };
+    if (!r || r.error) return { pill: 'Lig puanı gönderilemedi', small: stash.get(playerKey(OUT)) ? 'Sonuç saklandı, bağlantı gelince gönderilecek.' : 'İnternet bağlantını kontrol et.' };
     const a = R.tierOf(r.before), b = R.tierOf(r.after), d = r.delta;
     const bits = [];
     if (b.i > a.i) bits.push((b.t > a.t ? 'Yeni rütbe: ' : 'Terfi: ') + b.label + '!');

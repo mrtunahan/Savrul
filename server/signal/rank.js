@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const { accounts, accountSession } = require('./auth.js');
 // İsim filtresi oyunla ortak dosyadır (www/name-filter.js); sunucuya kurulurken yanına kopyalanır.
 const nameFilter = (() => { try { return require('./name-filter.js'); } catch (e) { return require('../../www/name-filter.js'); } })();
 // Hamur Ligi kuralları da oyunla ortaktır (www/league-rules.js).
@@ -43,7 +44,7 @@ function weekStart(now = Date.now()) {
 }
 const weekKey = now => new Date(weekStart(now) + TZ).toISOString().slice(0, 10);
 
-function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
+function createRank({ file, now = () => Date.now(), adminToken = '', provider } = {}) {
   let db = { v: 1, players: {}, all: { 0: {}, 1: {}, 2: {} }, weeks: {}, reports: [] };
   // Kayıt bozuksa üzerine boş liste yazılmaz: bozuk dosya kenara alınır, bir önceki günün yedeği açılır.
   const bak = file && file + '.bak';
@@ -53,7 +54,11 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
       const saved = JSON.parse(fs.readFileSync(f, 'utf8'));
       if (!saved || typeof saved.players !== 'object') throw new Error('oyuncu listesi yok');
       // Günlük yedekteki biletler o tarihten sonra kullanılmış olabilir.
-      if (f === bak) delete saved.active;
+      if (f === bak) {
+        delete saved.active;
+        // Çıkış yapılan bir cihaz yedekten geri yüklenince oturum açmış sayılmasın.
+        for (const player of Object.values(saved.players)) if (player.account) player.account.sessions = [];
+      }
       db = Object.assign(db, saved); break;
     } catch (e) {
       console.error('rank: kayıt okunamadı', f, e.message);
@@ -72,15 +77,18 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   const buckets = new Map();
   let dirty = false, timer = null, sorted = new Map();
 
-  function save() {
+  function save(refreshBackup = false) {
     if (!file || !dirty) return;
     const start = performance.now();
     const tmp = file + '.tmp';
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const active = { rank: [...tickets], league: [...ltickets] };
     fs.writeFileSync(tmp, JSON.stringify({ ...db, active }));
-    // Günde bir kez, o ana kadarki dosya yedeğe geçer.
-    if (fs.existsSync(file) && (!fs.existsSync(bak) || now() - fs.statSync(bak).mtimeMs > 864e5)) {
+    // Hesap silindiğinde veya misafir anahtarı iptal edildiğinde yedek de güncel olmalı.
+    if (refreshBackup) {
+      fs.copyFileSync(tmp, bak + '.tmp');
+      fs.renameSync(bak + '.tmp', bak);
+    } else if (fs.existsSync(file) && (!fs.existsSync(bak) || now() - fs.statSync(bak).mtimeMs > 864e5)) {
       fs.copyFileSync(file, bak); fs.utimesSync(bak, now() / 1000, now() / 1000);
     }
     fs.renameSync(tmp, file);
@@ -92,7 +100,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     dirty = true; sorted.clear();
     if (file && !timer) timer = setTimeout(() => { timer = null; try { save(); } catch (e) { console.error('rank: kayıt yazılamadı', e.message); } }, 3000);
   }
-  function flush() { if (timer) { clearTimeout(timer); timer = null; } save(); }
+  function flush(refreshBackup = false) { if (timer) { clearTimeout(timer); timer = null; } save(refreshBackup); }
 
   // Basit sayaç: anahtar başına pencere içinde en çok n istek.
   function allow(key, n, windowMs) {
@@ -125,8 +133,9 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   }
   function auth(body) {
     const id = typeof body.id === 'string' ? body.id : '', p = db.players[id];
-    if (!p || typeof body.key !== 'string' || sha(body.key) !== p.k) return null;
-    return p;
+    if (!p || typeof body.key !== 'string' || !body.key) return null;
+    if (p.account) return accountSession(p, body.key, now()) ? p : null;
+    return sha(body.key) === p.k ? p : null;
   }
 
   function board(diff, period) {
@@ -149,7 +158,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   const mine = id => ['week', 'all'].flatMap(period => DIFFS.map(diff => ({ period, diff, ...place(diff, period, id) }))).filter(e => e.rank);
 
   const api = express.Router();
-  api.use(express.json({ limit: '2kb' }));
+
   api.use((req, res, next) => {
     if (!allow('ip:' + req.ip, LIMITS.reqPerMin, 60e3)) return res.status(429).json({ error: 'slow' });
     const start = performance.now();
@@ -161,13 +170,21 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     next();
   });
 
+  function createPlayer() {
+    let id;
+    do id = rid(9); while (db.players[id]);
+    db.players[id] = { name: '', t: now() };
+    return id;
+  }
+  const login = accounts({ db, now, allow, auth, removePlayer, createPlayer, rename, touch, flush, provider });
+  api.use('/auth', express.json({ limit: '12kb' }), login.api);
+  api.use(express.json({ limit: '2kb' }));
+
   // Yeni cihaz kimliği.
   api.post('/hello', (req, res) => {
     if (!allow('hello:' + req.ip, LIMITS.helloPerHour, 3600e3)) return res.status(429).json({ error: 'slow' });
-    let id;
-    do id = rid(9); while (db.players[id]);
-    const key = rid(24);
-    db.players[id] = { k: sha(key), name: '', t: now() };
+    const id = createPlayer(), key = rid(24);
+    db.players[id].k = sha(key);
     touch();
     res.json({ id, key });
   });
@@ -257,17 +274,40 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   api.post('/forget', (req, res) => {
     const b = req.body || {}, p = auth(b);
     if (!p) return res.status(401).json({ error: 'auth' });
+    if (p.account) return res.status(403).json({ error: 'reauth' });
     removePlayer(b.id);
     res.json({ ok: true });
   });
 
-  function removePlayer(id) {
-    delete db.players[id];
-    delete db.league.p[id]; delete db.league.prev[id];
-    for (const [k, v] of ltickets) if (v.id === id) ltickets.delete(k);
-    for (const d of DIFFS) { delete db.all[d][id]; for (const w of Object.values(db.weeks)) delete w[d][id]; }
-    for (const [k, v] of tickets) if (v.id === id) tickets.delete(k);
+  function removePlayer(id, { ban = false, persist = false } = {}) {
+    // Silmeyi diske yazamazsak yalnız bu oyuncuyu etkileyen değişiklikleri geri al.
+    const undo = [];
+    function replace(obj, key, value) {
+      const old = obj[key];
+      if (old === value) return;
+      if (persist) undo.push(() => { obj[key] = old; });
+      if (value === undefined) delete obj[key];
+      else obj[key] = value;
+    }
+    if (!ban) login.forget(db.players[id]);
+    replace(db, 'reports', db.reports.filter(r => r.id !== id && r.by !== id));
+    for (const p of Object.values(db.players)) if (p.rep?.includes(id)) replace(p, 'rep', p.rep.filter(by => by !== id));
+    replace(db.players, id);
+    replace(db.league.p, id);
+    replace(db.league.prev, id);
+    for (const d of DIFFS) {
+      replace(db.all[d], id);
+      for (const w of Object.values(db.weeks)) replace(w[d], id);
+    }
+    for (const list of [tickets, ltickets]) for (const [k, v] of list) if (v.id === id) {
+      if (persist) undo.push(() => list.set(k, v));
+      list.delete(k);
+    }
     touch();
+    if (persist) try { flush(true); } catch (e) {
+      for (const restore of undo) restore();
+      throw e;
+    }
   }
 
   /* ---------- Hamur Ligi: botlara karşı dereceli, aylık sezon ---------- */
@@ -404,7 +444,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   });
   admin.post('/hide', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); Object.assign(db.players[id], { hidden: true, reviewed: true }); touch(); res.json({ ok: true, id }); });
   admin.post('/unhide', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); Object.assign(db.players[id], { hidden: false, reviewed: true, rep: [] }); touch(); res.json({ ok: true, id }); });
-  admin.post('/ban', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); const p = db.players[id]; removePlayer(id); db.players[id] = { k: p.k, name: '', t: p.t, banned: true, hidden: true, reviewed: true }; touch(); res.json({ ok: true, id }); });
+  admin.post('/ban', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); const p = db.players[id]; removePlayer(id, { ban: true }); db.players[id] = { k: p.k, account: p.account, name: '', t: p.t, banned: true, hidden: true, reviewed: true }; touch(); res.json({ ok: true, id }); });
   admin.post('/remove', (req, res) => { const id = find(req.body?.who); if (!id) return res.status(404).json({ error: 'yok' }); removePlayer(id); res.json({ ok: true, id }); });
 
   return { api, admin, flush, weekKey, _db: () => db, _tickets: tickets, _ltickets: ltickets, LIMITS };

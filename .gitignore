@@ -5,3 +5,11 @@ local.properties
 *.jks
 *.keystore
 .DS_Store
+
+# Sağlayıcıların sunucu ve geliştirici anahtarları
+*.p8
+*.p12
+.env
+.env.local
+GoogleService-Info.plist
+google-services.json

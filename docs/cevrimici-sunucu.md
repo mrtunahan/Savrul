@@ -1,6 +1,6 @@
 # Çevrimiçi mod sunucusu (Docker yok)
 
-Çevrimiçi maçlarda oyun verisi oyuncular arasında doğrudan (WebRTC) akar. Sunucu iki iş yapar:
+Çevrimiçi maçlarda oyun verisi oyuncular arasında doğrudan (WebRTC) akar. Çevrimiçi özellikler aşağıdaki servisleri kullanır.
 
 1. **Oda sunucusu** (`server/signal`, Node.js): oyuncular oda koduyla birbirini burada bulur.
    `https://oyun.dolcefarniente.com.tr/peerjs/` adresinden nginx üzerinden yayınlanır.
@@ -9,6 +9,7 @@
 3. **Sıralama** (aynı Node.js servisi, `/api/rank/`): botlara karşı Hızlı Oyna ve Özel Maç
    skorlarını haftalık ve tüm zamanlar listelerinde tutar. Veriler
    `/var/lib/savrul-signal/rank.json` dosyasında durur.
+4. **Oyuncu hesabı** aynı süreçte `/api/rank/auth/` altında çalışır. [Google ve Apple ayarları](giris.md) isteğe bağlıdır.
 
 Uygulama önce kendi sunucumuzu dener; ulaşamazsa herkes aynı şekilde PeerJS'in ücretsiz genel
 sunucusuna döner. Yani sunucu kapalıyken de oyun bozulmaz, ama güvenilir olan kendi sunucumuzdur.
@@ -24,10 +25,7 @@ Her komutu tek tek çalıştır; bir adımda hata çıkarsa dur ve çıktıyı g
 ```bash
 node -v
 ```
-v18 veya üstü olmalı. Yoksa ya da eskiyse:
-```bash
-sudo apt install -y nodejs npm
-```
+Node.js 22 veya üstünü kullanın. systemd altında çalışan Node.js sürümünü de kontrol edin.
 
 ### 2. Depoyu güncelle
 ```bash
@@ -39,7 +37,7 @@ cd ~/savrul && git pull --ff-only
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin savrul
 ```
 ```bash
-sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/server/signal/stats.js ~/savrul/www/name-filter.js ~/savrul/www/league-rules.js /opt/savrul-signal/
+sudo mkdir -p /opt/savrul-signal && sudo cp ~/savrul/server/signal/package.json ~/savrul/server/signal/package-lock.json ~/savrul/server/signal/server.js ~/savrul/server/signal/rank.js ~/savrul/server/signal/auth.js ~/savrul/server/signal/stats.js ~/savrul/www/name-filter.js ~/savrul/www/league-rules.js /opt/savrul-signal/
 ```
 ```bash
 cd /opt/savrul-signal && sudo npm ci --omit=dev
@@ -123,7 +121,7 @@ cd ~/savrul && ./deploy/web-deploy.sh
 ## Bakım
 - Durum: `systemctl status savrul-signal coturn`
 - Günlük: `journalctl -u savrul-signal -n 50` ve `journalctl -u coturn -n 50`
-- Güncelleme (server.js, rank.js, stats.js, name-filter.js veya league-rules.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
+- Güncelleme (server.js, rank.js, auth.js, stats.js, name-filter.js veya league-rules.js değişirse): adım 3'teki `cp` ve `npm ci`, sonra `sudo systemctl restart savrul-signal`
 - Sıralama yedeği: `sudo cp /var/lib/savrul-signal/rank.json ~/rank-yedek.json`
 
 ## Günlük sayılar (kaç kişi açtı, ertesi gün kaçı döndü)

@@ -25,6 +25,12 @@ Tarayıcı testleri Chromium’da geçici bir yerel sunucu açar. Yüklü Chromi
 
 Yayına hazırlık için [sunucu güncellemesini](docs/cevrimici-sunucu.md#lig-ödülleri-ve-yeniden-başlatma) önce uygulayın. Ardından [iOS 1.3 kontrol listesini](docs/magaza/surum-1.3.md) izleyin.
 
+## İsteğe bağlı oyuncu hesabı
+
+**Profil → Giriş yap** üzerinden web ve Android’de Google, iOS’ta Google ve Apple kullanılabilir. Giriş oyuncu adını, sıralamayı ve ligi taşır. Coin, kamp ve atölye mevcut cihaz ve iCloud kayıt düzeninde kalır. Kimlik ayarları olmadan oyun misafir olarak çalışır.
+
+[Google ve Apple kurulumunu ve test adımlarını inceleyin](docs/giris.md).
+
 ## Android
 ```
 npm ci
