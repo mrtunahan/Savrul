@@ -114,9 +114,11 @@ window.SavrulCloud = (() => {
   const plugin = window.Capacitor?.Plugins?.SavrulCloud;
   let sent = '', sentAt = 0, offer = null, asking = false, leaving = false;
 
-  let warned = false;
+  let warned = false, deferredWarning = false;
   function warnBackup() {
-    if (warned || document.hidden) return;
+    if (warned) return;
+    if (document.hidden) { deferredWarning = true; return; }
+    deferredWarning = false;
     warned = true;
     window.SavrulGame?.toast('iCloud yedeği güncellenemedi. Cihazdaki kayıt korunuyor.');
   }
@@ -182,10 +184,15 @@ window.SavrulCloud = (() => {
       if (!saveMeta()) return;
     }
     plugin.addListener('change', check);
+    plugin.addListener('quota', () => { sent = ''; warnBackup(); });
     check();
     // Maç sürerken çalışmaz: yedek alma oyunu takmasın.
     setInterval(() => { act(); if (window.SavrulGame?.inMenu?.()) backup(); }, TICK);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) backup(true); else check(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return backup(true);
+      if (deferredWarning) warnBackup();
+      check();
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 

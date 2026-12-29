@@ -131,3 +131,30 @@ test('iCloud kotası karakter yerine UTF-8 baytlarıyla ölçülür', () => {
   const backup = text({ xp: 10, name: '🧸'.repeat(10) });
   assert.deepEqual([...surplus({ old: backup }, 'me', 9e5 - backup.length)], ['old']);
 });
+
+test('iCloud kota bildirimi ve yazma hatası görünür olur, ilk hediye cihazda kalır', async () => {
+  const data = new Map([['savrul-cloud', '{"id":"me","done":true}'],
+    ['savrul-workshop-v1', '{"login":{"n":1},"coins":50}']]);
+  const events = {}, notes = [];
+  let writes = 0;
+  const plugin = {
+    addListener(k, f) { events[k] = f; },
+    async read() { return { slots: {} }; },
+    async write() { writes++; throw Error('sync'); }
+  };
+  const document = { hidden: false, readyState: 'complete', addEventListener(k, f) { events[k] = f; } };
+  const window = { Capacitor: { Plugins: { SavrulCloud: plugin } }, SavrulGame: { toast: msg => notes.push(msg) } };
+  runInNewContext(code, { window, document, TextEncoder, setInterval() {},
+    localStorage: { getItem: k => data.get(k), setItem: (k, v) => data.set(k, String(v)) } });
+  document.hidden = true;
+  await events.visibilitychange();
+  assert.equal(writes, 1);
+  assert.equal(notes.length, 0);
+  document.hidden = false;
+  events.visibilitychange();
+  assert.equal(notes.length, 1);
+  assert.match(notes[0], /iCloud/);
+  events.quota();
+  assert.equal(notes.length, 1);
+  assert.equal(JSON.parse(data.get('savrul-workshop-v1')).coins, 50);
+});

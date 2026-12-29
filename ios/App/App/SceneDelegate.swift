@@ -57,6 +57,11 @@ public class SavrulCloudPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc private func changed(_ note: Notification) {
+        let reason = note.userInfo?[NSUbiquitousKeyValueStoreChangeReasonKey] as? Int
+        if reason == NSUbiquitousKeyValueStoreQuotaViolationChange {
+            notifyListeners("quota", data: [:])
+            return
+        }
         notifyListeners("change", data: [:])
     }
 
@@ -76,7 +81,10 @@ public class SavrulCloudPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         store.set(value, forKey: prefix + id)
-        store.synchronize()
+        guard store.synchronize() else {
+            call.reject("iCloud kaydı eşitlenemedi")
+            return
+        }
         call.resolve()
     }
 
