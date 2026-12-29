@@ -7,11 +7,27 @@ Oyunun kendisi `www/` klasöründe; yazı tipleri de içinde olduğu için inter
 Proje Capacitor 8 kullanır (Android hedefi API 36 / Android 16, en düşük Android 7.0).
 - Node.js 22 veya üstü
 - Android için: JDK 21 ve Android SDK 36 (Android Studio Otter 2025.2.1 veya üstü ya da yalnızca komut satırı araçları)
-- iOS için: bir Mac, Xcode 26 veya üstü ve CocoaPods (`sudo gem install cocoapods`)
+- iOS için Mac ve Xcode 26 veya üstü. Paketleri Swift Package Manager kurar.
+
+## Kurulum ve testler
+
+Node.js 22 veya üstüyle depo kökünde çalıştırın.
+
+```sh
+npm run verify
+npx playwright install chromium
+npm run test:browser
+```
+
+`verify` kökteki ve `server/signal` altındaki kilit dosyalarından temiz kurulum yapar, ardından tüm Node testlerini çalıştırır. Sonraki denemelerde `npm test` yeterlidir. Sunucu bağımlılıkları eksikse testler hata verir. Android yayın betiği aynı doğrulamayı kullanır.
+
+Tarayıcı testleri Chromium’da geçici bir yerel sunucu açar. Yüklü Chromium’u seçmek için `CHROMIUM_PATH=/usr/bin/chromium npm run test:browser` kullanılabilir. İlk açılış, lig ödemesi, maç saati, 15 arena, 15 kamp bölümü ve iki yerel sekme arasındaki oda sınanır. Telefonlar arası bağlantı ve mağaza kontrolleri [mobil devir notunda](docs/mobil-devir.md) yer alır.
+
+Yayına hazırlık için [sunucu güncellemesini](docs/cevrimici-sunucu.md#lig-ödülleri-ve-yeniden-başlatma) önce uygulayın. Ardından [iOS 1.3 kontrol listesini](docs/magaza/surum-1.3.md) izleyin.
 
 ## Android
 ```
-npm install
+npm ci
 npx cap sync android
 npx cap open android
 ```
@@ -22,7 +38,7 @@ Hazır olanlar: yatay ekran kilidi, uygulama ikonu ve açılış ekranı (`asset
 
 ## iOS (Mac üzerinde)
 iOS projesi `ios/` klasöründe hazır (Swift Package Manager, CocoaPods gerekmez).
-Ayrıntılı adımlar: `docs/ios-mac.md`.
+[Mac kurulum adımlarını](docs/ios-mac.md) izleyin.
 ```
 npm ci
 npx cap sync ios
@@ -123,24 +139,21 @@ Sandığı ilk dokunan oyuncu alır.
 
 ### Ödüllü reklam ve Coin paketlerini etkinleştirme
 
-- Play Console ve App Store Connect’te `savrul_coin_100`, `savrul_coin_300` ve
-  `savrul_coin_800` tüketilebilir ürünlerini tanımla ve RevenueCat’e bağla.
+- Play Console ve App Store Connect’te `savrul_coin_100`, `savrul_coin_300`,
+  `savrul_coin_800` ve `savrul_hamur_karti` tüketilebilir ürünlerini tanımla ve RevenueCat’e bağla.
   Mağaza fiyatları uygulamada ürün listesinden okunur.
 - Önerilen fiyatlar (temel ülke ABD, Türkiye elle ayarlanır):
   `savrul_coin_100` $0.99 / ₺29,99 · `savrul_coin_300` $2.49 / ₺69,99 ·
   `savrul_coin_800` $4.99 / ₺139,99 · `savrul_hamur_karti` $2.99 / ₺79,99.
   App Store inceleme ekran görüntüleri: `docs/magaza/`.
-- Platforma ait **herkese açık RevenueCat SDK anahtarını** ve ödüllü AdMob reklam birimi
-  kimliğini `www/coin-config.js` dosyasına gir. Gizli anahtarları bu dosyaya koyma.
-- Android’de gerçek AdMob uygulama kimliğini Gradle’a `-PsavrulAdMobAppId=...`
-  ile ver veya yerel `gradle.properties` dosyasına `savrulAdMobAppId=...` ekle.
-  Varsayılan kimlik Google’ın örnek kimliğidir. iOS’ta Xcode > App hedefi >
-  Build Settings > `SAVRUL_ADMOB_APP_ID` değerini gerçek iOS uygulama kimliğiyle değiştir.
+- `www/coin-config.js` platformların herkese açık RevenueCat SDK anahtarlarını ve yayın reklam birimlerini içerir. Uygulama mağazası ve AdMob hesaplarında bu değerleri doğrulayın. Gizli anahtarları depoya eklemeyin.
+- Debug derlemeleri Google’ın örnek uygulama ve ödüllü reklam kimliklerini kullanır. Release için Android’de `android/app/build.gradle` veya `-PsavrulAdMobAppId=...`, iOS’ta Release yapılandırmasındaki `SAVRUL_ADMOB_APP_ID` geçerlidir. Depodaki Release değerleri yayıncıya özgüdür.
+- Satın almalar için Apple Sandbox veya Google Play lisans test hesabı kullanın. Reklam testi satın alma ortamını değiştirmez.
 - AdMob’da ilgili gizlilik ve mesaj ayarlarını yapılandır. Uygulama ödüllü reklamdan
   önce UMP izin durumunu kontrol eder. Tamamlanan reklam 20 Coin verir.
-- `npm install` ve `npx cap sync` çalıştır. Gerçek cihazda mağaza test hesabı ve
+- `npm run verify` ve `npx cap sync` çalıştır. Gerçek cihazda mağaza test hesabı ve
   AdMob test reklamıyla tamamlanan, iptal edilen ve bekleyen işlemleri dene.
 
 Atölye bakiyesi ve daha önce işlenen işlem kimlikleri bu sürümde cihazın yerel
 kaydındadır. Hesaplar arası eşitleme ve sunucu tarafı Coin cüzdanı için ayrı servis
-gerekir. Uygulama verisi silindiğinde yerel bakiye ve özelleştirmeler sıfırlanır.
+gerekir. iOS’ta iCloud yetkisi ve kullanılabilir bir yedek varsa kayıt geri yüklenebilir. Birden fazla cihazın harcamaları tek bir bakiyede uzlaştırılmaz.

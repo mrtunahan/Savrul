@@ -109,7 +109,16 @@ cd ~/savrul && ./deploy/web-deploy.sh
 ### 10. Dene
 - Bir telefonda oyunu aç, **Çevrimiçi > Oda Kur**, **Davet et** ile linki başka bir telefona gönder.
 - Diğer telefonda linke dokun (web sürümü açılır ve odaya katılır) ya da uygulamada **Odaya Katıl**'a kodu yaz.
-- Biri Wi-Fi'da, diğeri mobil veride olsun: TURN'ün çalıştığını böyle görürsün.
+- Biri Wi-Fi, diğeri mobil verideyken seçilen ICE aday çiftini incele. TURN kullanıldığını doğrulamak için adaylardan birinin `relay` olduğunu kontrol et.
+
+## Lig ödülleri ve yeniden başlatma
+
+Önce mevcut `rank.json` dosyasını yedekle, ardından sunucuyu güncelle. Web ve mobil istemcileri sonrasında yayınla. İlk güncellemeyi aktif maç sayısı düşükken yap. Önceki sunucu biletleri yalnız bellekte tutuyor.
+
+- `/league/claim` aynı oyuncu, sezon ve istek kimliğiyle yeniden çağrıldığında aynı makbuzu döndürür. Sunucu makbuzu diske yazdıktan sonra yanıt verir. Ödül dönemi değişince onaylanmamış eski istek kapanır. Eski istemcilerin tek seferlik isteği de desteklenir.
+- Normal ve lig biletleri puanlarla aynı dosyada saklanır. Normal kapanışta kayıt tamamlanır. Ani güç kaybında en son toplu yazımdan sonraki değişiklikler kaybolabilir. Bilet ömrü 45 dakikadır. Günlük yedekten açılan sunucu eski biletleri kabul etmez.
+- `npm run verify` içinde geçici bir dosyayla yeniden başlatma, çift sonuç, süresi dolmuş bilet ve makbuz tekrarı sınanır. Tek bir sunucu süreci aynı dosyaya yazmalıdır.
+- Günlüklerde `rank: yavaş kayıt` (100 ms) ve `rank: yavaş yanıt` (250 ms) satırlarını izleyin. Bu tanılama yalnız rota, durum ve süre bilgisi kullanır.
 
 ## Bakım
 - Durum: `systemctl status savrul-signal coturn`
@@ -127,6 +136,7 @@ T=$(sudo grep ^ADMIN_TOKEN= /etc/savrul-signal.env | cut -d= -f2)
 curl -s -H "X-Admin-Token: $T" "http://127.0.0.1:9100/admin/rank/ozet?gun=14"
 ```
 - **Açan:** o gün oyunu açan cihaz sayısı. **Yeni:** ilk kez açanlar. **D1 / D7:** o gün yeni gelenlerin 1 ve 7 gün sonra dönen yüzdesi.
+- **İlk hediye** ilk dil penceresinden sonra gösterilen ilk takvim sayısını verir. **Eğitime geçiş** bu gösterimlerin ardından aynı sayfada ve günde ilk kez açılan eğitim ekranlarının oranıdır. Hediyeyi alma veya eğitimi bitirme koşulu yoktur. Veriler anonim toplamlardır.
 - "Olaylar" satırı huniyi gösterir: `tutorial_complete`, `match_start_quick`, `level_up_2`, `camp_clear_1`, `ad_reward`, `purchase` …
 
 ## Sıralama yönetimi (isim kaldırma)

@@ -36,6 +36,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders.adMobAppId = "ca-app-pub-3940256099942544~3347511713"
+        }
         release {
             if (keystoreProps['storeFile']) signingConfig signingConfigs.release
             minifyEnabled false
