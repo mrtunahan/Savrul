@@ -2,7 +2,7 @@
 
 // Kimlik sağlayıcılarından yalnız doğrulanmış "sub" kullanılır. E-posta, ad,
 // sağlayıcı belirteci ve Apple yetkilendirme kodu kayda veya loga girmez.
-const { createHash, randomBytes } = require('node:crypto');
+const { createHash, createPrivateKey, randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const express = require('express');
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -17,7 +17,16 @@ const urls = { google: 'https://www.googleapis.com/oauth2/v3/certs', apple: APPL
 function providers(env = process.env, keys = {}, send = fetch) {
   const client = env.GOOGLE_WEB_CLIENT_ID || '';
   const google = /^[0-9]+-[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(client);
-  const apple = !!(env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY_FILE);
+  // Silme akışında kullanılacak imza anahtarı olmadan Apple hesabı oluşturma.
+  let signingKey;
+  if (env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY_FILE) {
+    try {
+      const key = createPrivateKey(fs.readFileSync(env.APPLE_PRIVATE_KEY_FILE));
+      if (key.asymmetricKeyDetails?.namedCurve === 'prime256v1') signingKey = key;
+    } catch { /* Anahtar veya dosya yolunu günlüğe yazma. */ }
+    if (!signingKey) console.warn('auth: Apple imza anahtarı okunamadı veya geçersiz');
+  }
+  const apple = !!signingKey;
   const enabled = name => (name === 'google' && google) || (name === 'apple' && apple);
 
   async function verify(name, token, nonce) {
@@ -36,10 +45,9 @@ function providers(env = process.env, keys = {}, send = fetch) {
   // Apple refresh token'ını oyun veritabanında saklamak gerekmez.
   async function revokeApple(code, subject, nonce) {
     if (!apple || !code || typeof code !== 'string' || code.length > 2048) throw Error('code');
-    const { importPKCS8, SignJWT } = await import('jose');
-    const key = await importPKCS8(await fs.promises.readFile(env.APPLE_PRIVATE_KEY_FILE, 'utf8'), 'ES256');
+    const { SignJWT } = await import('jose');
     const secret = await new SignJWT({}).setProtectedHeader({ alg: 'ES256', kid: env.APPLE_KEY_ID })
-      .setIssuer(env.APPLE_TEAM_ID).setAudience(APPLE).setSubject(APP).setIssuedAt().setExpirationTime('5m').sign(key);
+      .setIssuer(env.APPLE_TEAM_ID).setAudience(APPLE).setSubject(APP).setIssuedAt().setExpirationTime('5m').sign(signingKey);
     async function post(path, fields) {
       const r = await send(APPLE + '/auth/' + path, {
         method: 'POST', signal: AbortSignal.timeout(5000), redirect: 'error',
@@ -95,12 +103,14 @@ function accounts({ db, now, allow, auth, removePlayer, createPlayer, rename, to
     // Yeni hesap için yalnız anahtarı kanıtlanmış misafir kaydını bağla.
     // Var olan bir hesaba giriş başka cihazdaki skoru veya misafiri birleştirmez.
     let id = linked.get(subject), p = db.players[id], adopted = false;
+    let previous = p && structuredClone(p);
     if (!p) {
       if (b.guest) {
         p = auth(b.guest);
         if (!p || p.account) return res.status(409).json({ error: 'guest' });
         id = b.guest.id;
         adopted = true;
+        previous = structuredClone(p);
       } else {
         if (!allow('hello:' + req.ip, 150, 3600e3)) return res.status(429).json({ error: 'slow' });
         id = createPlayer();
@@ -117,7 +127,13 @@ function accounts({ db, now, allow, auth, removePlayer, createPlayer, rename, to
     p.account.sessions = p.account.sessions.filter(s => s.until > now()).slice(-4);
     p.account.sessions.push({ hash: digest(key), until });
     touch();
-    try { flush(); } catch { return unavailable(res); }
+    try { flush(adopted); } catch {
+      // Misafir anahtarını ve önceki cihazların oturumlarını koru.
+      if (!previous?.account) linked.delete(subject);
+      if (previous) db.players[id] = previous;
+      else delete db.players[id];
+      return unavailable(res);
+    }
     res.json({ ...view(id, p), key, until, adopted });
   });
 
@@ -129,9 +145,10 @@ function accounts({ db, now, allow, auth, removePlayer, createPlayer, rename, to
   api.post('/logout', (req, res) => {
     const b = req.body || {}, p = auth(b);
     if (!p?.account) return denied(res);
-    p.account.sessions = p.account.sessions.filter(s => s.hash !== digest(b.key));
+    const previous = p.account.sessions;
+    p.account.sessions = previous.filter(s => s.hash !== digest(b.key));
     touch();
-    try { flush(); } catch { return unavailable(res); }
+    try { flush(); } catch { p.account.sessions = previous; return unavailable(res); }
     res.json({ ok: true });
   });
   api.post('/delete', async (req, res) => {
@@ -143,8 +160,10 @@ function accounts({ db, now, allow, auth, removePlayer, createPlayer, rename, to
       try { await provider.revokeApple(b.code, subject, b.nonce); } catch { return unavailable(res); }
     }
     if (auth(b) !== p) return denied(res);
-    removePlayer(b.id);
-    try { flush(); } catch { return unavailable(res); }
+    try { removePlayer(b.id, { persist: true }); } catch {
+      linked.set(subject, b.id);
+      return unavailable(res);
+    }
     res.json({ ok: true });
   });
   return { api, forget };

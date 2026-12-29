@@ -141,3 +141,34 @@
 .ach-stars { position:absolute; top:1.3cqh; inset-inline-end:1.1cqw; color:#e89a12; letter-spacing:.04em; font-size:1.1em; }
 .ach-new { position:absolute; top:-.8cqh; inset-inline-start:-.3cqw; padding:.12em .6em .16em; border-radius:1em; background:#e63946; color:#fff; font:800 max(11px,.8em)/1.2 var(--fd); }
 @media (max-aspect-ratio:11/10) { #achList { grid-template-columns:1fr; } .ach { gap:2.4cqw; padding:1.2cqh 2.6cqw 1.4cqh 2cqw; font-size:clamp(13px,3.6cqw,18px); } .ach-medal { width:clamp(50px,13cqw,86px); } #pfAch { right:2cqw; top:2cqw; } }
+
+/* Profilde hesap ayarları */
+#profile .clay-head #pfAccount { font-size:min(2.15cqw,4.1cqh); min-width:0; padding-inline:1.05em; }
+#profile #pfAccount.linked::before { content:"✓"; color:#228140; margin-inline-end:.38em; }
+#accountBox { width:min(calc(94vw - var(--sal) - var(--sar)),540px); font-size:clamp(13px,3.6vh,19px); }
+#accountBox .post-ribbon { --ribbon:min(54vw,60vh,320px); font-size:calc(.08 * var(--ribbon)); }
+#accountBox p { line-height:1.24; margin:.7em auto; max-width:39em; }
+#accountBox #accountNote { font-size:.93em; color:#704221; }
+#accountBox #accountStatus { font-size:.95em; color:#882719; }
+#accountStatus:empty { display:none; }
+#accountUser, #accountActions, .account-footer { display:flex; align-items:center; justify-content:center; gap:1em; }
+#accountName { font-size:1.28em; }
+#accountProvider { background:#d9ecb7; color:#264c19; border-radius:2em; padding:.3em .7em; font-size:.92em; }
+#accountOptions { display:grid; justify-items:center; gap:10px; margin:1em auto; }
+#accountBox .provider {
+  background:#fff; color:#1f1f1f; border:1px solid #747775; border-radius:12px; box-shadow:none;
+  display:flex; justify-content:center; gap:.68em; font:500 16px/1.2 system-ui,sans-serif;
+  width:min(100%,320px); min-height:44px; text-shadow:none; padding:7px 12px;
+}
+#accountBox #accountApple { background:#000; border-color:#000; color:white; }
+#accountBox .provider svg { height:20px; width:20px; flex:none; }
+#accountBox button:disabled { opacity:.58; cursor:default; }
+#accountBox #accountDelete { color:#972714; }
+#accountBox #accountClose { min-width:8em; }
+#accountBox #accountWeb { max-width:100%; min-height:40px; }
+#accountBox[data-busy] #accountOptions { pointer-events:none; }
+@media (max-height:395px) {
+  #accountBox #accountOptions { margin:.55em auto; gap:6px; }
+  #accountBox p { margin:.44em auto; }
+  #accountBox .post-ribbon { --ribbon:min(52vw,47vh); }
+}

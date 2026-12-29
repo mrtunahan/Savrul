@@ -9,9 +9,14 @@ const { providers } = require('../server/signal/auth');
 const google = '123-test.apps.googleusercontent.com', apple = 'com.savrul.oyun';
 const env = { GOOGLE_WEB_CLIENT_ID: google, APPLE_TEAM_ID: 'example', APPLE_KEY_ID: 'example', APPLE_PRIVATE_KEY_FILE: 'unused' };
 let jose, rsa;
-before(async () => {
+before(async t => {
   jose = await import(pathToFileURL(require.resolve('jose', { paths: [path.resolve(__dirname, '../server/signal')] })).href);
   rsa = await jose.generateKeyPair('RS256');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'savrul-apple-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const pair = await jose.generateKeyPair('ES256', { extractable: true });
+  env.APPLE_PRIVATE_KEY_FILE = path.join(dir, 'key.p8');
+  fs.writeFileSync(env.APPLE_PRIVATE_KEY_FILE, await jose.exportPKCS8(pair.privateKey));
 });
 const signed = (nonce, name, sub, extra = {}) => new jose.SignJWT({
   nonce, sub, iss: name === 'google' ? 'https://accounts.google.com' : 'https://appleid.apple.com',
@@ -145,4 +150,30 @@ test('Apple izni iptal edilmezse hesap silinmez, başarılı iptalde belirteç s
     assert.ok(!fs.readFileSync(ctx.file, 'utf8').includes('temporary-apple-secret'));
   }
   assert.deepEqual(urls.slice(-2), ['https://appleid.apple.com/auth/token', 'https://appleid.apple.com/auth/revoke']);
+});
+
+test('geçersiz Apple anahtarı yalnız Apple girişini kapatır', () => {
+  const config = providers({ ...env, APPLE_PRIVATE_KEY_FILE: __filename }).config;
+  assert.deepEqual(config, { googleClientId: google, apple: false });
+});
+
+test('disk hatasında misafir ve hesap korunur, silinen hesap yedekte kalmaz', async t => {
+  const { call, file, proof } = await setup(t);
+  const guest = await call('hello', {});
+  const tmp = file + '.tmp';
+  fs.mkdirSync(tmp);
+  assert.equal((await call('auth/login', { ...await proof('one'), guest })).status, 503);
+  assert.equal((await call('league/me', guest)).status, 200);
+  fs.rmdirSync(tmp);
+  const user = await call('auth/login', { ...await proof('one'), guest });
+  assert.equal(user.adopted, true);
+  assert.equal(JSON.parse(fs.readFileSync(file + '.bak')).players[user.id].k, undefined);
+  fs.mkdirSync(tmp);
+  assert.equal((await call('auth/logout', user)).status, 503);
+  const remove = async () => call('auth/delete', { ...user, ...await proof('one', 'google', 'delete') });
+  assert.equal((await remove()).status, 503);
+  assert.equal((await call('auth/me', user)).status, 200);
+  fs.rmdirSync(tmp);
+  assert.equal((await remove()).status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(file + '.bak')).players[user.id], undefined);
 });

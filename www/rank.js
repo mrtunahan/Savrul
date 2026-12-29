@@ -1,18 +1,95 @@
 'use strict';
 /* Savrul! sıralaması (istemci): zorluk başına en çok savuranlar, haftalık ve tüm zamanlar.
-   Sunucu: server/signal/rank.js. Hesap yok; cihaz bir kimlik + gizli anahtar alır, profil adıyla görünür.
+   Sunucu: server/signal/rank.js. Misafir anahtarı ile doğrulanmış hesap oturumu birbirinden ayrıdır.
    Yalnız botlara karşı Hızlı Oyna ve Özel Maç sayılır (game.js karar verir). */
 window.SavrulRank = (() => {
   const KEY = 'savrul_rank';
   const DIFF_N = ['Kolay', 'Orta', 'Zor'];
-  const base = () => { try { return localStorage.getItem('savrul-net-server') || 'https://oyun.dolcefarniente.com.tr'; } catch (e) { return 'https://oyun.dolcefarniente.com.tr'; } };
+  const base = () => {
+    // Oturum ve sağlayıcı belirteçleri değiştirilebilir bir oyun sunucusuna gitmez.
+    if (!window.Capacitor?.isNativePlatform?.() && ['127.0.0.1', 'localhost'].includes(location.hostname)) {
+      try {
+        const dev = new URL(localStorage.getItem('savrul-net-server'));
+        if (['127.0.0.1', 'localhost'].includes(dev.hostname) && /^https?:$/.test(dev.protocol)) return dev.origin;
+      } catch {}
+    }
+    return 'https://oyun.dolcefarniente.com.tr';
+  };
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+  const save = s => { if (s.provider) return; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
   // Engellenen oyuncular yalnız bu cihazda tutulur; sıralamadan çıkıp girmek bunu silmez.
   const BKEY = 'savrul_rank_block';
   let blocked = (() => { try { return JSON.parse(localStorage.getItem(BKEY)) || []; } catch (e) { return []; } })();
   const saveBlocked = () => { try { localStorage.setItem(BKEY, JSON.stringify(blocked.slice(-200))); } catch (e) {} };
   let st = load();
+  const session = window.SavrulSession;
+  const ready = session.read().then(saved => {
+    if (saved) changePlayer(saved);
+  });
+  function changePlayer(next, detail = {}) {
+    st = next;
+    ticket = null;
+    seq++;
+    cache.clear();
+    shown = '';
+    window.dispatchEvent(new CustomEvent('savrul-player', { detail }));
+  }
+  function profile() {
+    return st.provider ? { provider: st.provider, name: st.name, id: st.id } : null;
+  }
+  function identity() { return { id: st.id, key: st.key }; }
+  async function signIn(proof) {
+    await ready;
+    if (joining) await joining.catch(() => {});
+    if (st.provider) throw Error('active');
+    const guest = st.id && st.key && !st.off ? identity() : null;
+    let result;
+    try {
+      result = await call('POST', '/auth/login', { ...proof, guest, name: window.SavrulGame?.name?.() }, 15000);
+    } catch (e) {
+      // Eski iCloud yedeğinden dönen, önceden bağlanmış misafir anahtarı.
+      if (e.code === 'guest' && guest && st.key === guest.key) reset();
+      throw e;
+    }
+    if (result.provider !== proof.provider || !result.id || !result.key || !(result.until > Date.now())) throw Error('invalid');
+    const adopted = result.adopted || result.id === guest?.id;
+    if (adopted) save({ off: false });
+    try { await session.write(result); }
+    catch {
+      await call('POST', '/auth/logout', { id: result.id, key: result.key }).catch(() => {});
+      if (adopted) changePlayer(load(), { adopted: result.id });
+      throw Object.assign(Error('storage'), { code: 'storage' });
+    }
+    changePlayer({ ...result, sent: result.name }, { adopted: adopted ? result.id : null });
+  }
+  async function endSession(proof) {
+    await ready;
+    if (!st.provider) return;
+    const before = st;
+    try {
+      await call('POST', proof ? '/auth/delete' : '/auth/logout', { ...identity(), ...proof }, 18000);
+    } catch (e) {
+      if (e.status !== 401) throw e;
+      if (proof) { reset(); throw e; }
+    }
+    if (before.id !== st.id || !st.provider) return;
+    await session.clear().catch(() => {});
+    changePlayer(load(), { deleted: proof ? before.id : null });
+  }
+  async function checkSession() {
+    await ready;
+    if (!st.provider) return;
+    const key = st.key;
+    try {
+      const current = await call('POST', '/auth/me', identity());
+      if (st.key === key && current.name && current.name !== st.name) {
+        changePlayer({ ...st, name: current.name, sent: current.name });
+        await session.write(st);
+      }
+    }
+    catch (e) { if (e.status === 401 && st.key === key) reset(); else throw e; }
+  }
+
 
   async function call(method, path, body, ms = 6000) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
@@ -29,6 +106,8 @@ window.SavrulRank = (() => {
   }
   let joining = null;
   async function me() {
+    await ready;
+    if (st.provider && st.until <= Date.now()) reset();
     if (st.off) return null;
     if (st.id && st.key) return { id: st.id, key: st.key };
     // Maç ve lig aynı anda kimlik isterse ikinci bir kimlik açılmasın (skor iki kayda bölünürdü).
@@ -40,7 +119,13 @@ window.SavrulRank = (() => {
       } finally { joining = null; }
     })();
   }
-  const reset = () => { st = { off: st.off }; save(st); };
+  function reset() {
+    if (st.provider) {
+      session.clear().catch(() => {});
+      changePlayer(load());
+      window.SavrulGame?.toast('Oturum sona erdi. Tekrar giriş yap.');
+    } else { st = { off: st.off }; save(st); }
+  }
 
   // Profil adı değiştiyse sunucuya bildir. Kaydı olmayan ya da sıralamada görünmeyen cihazdan bir şey gönderilmez;
   // başarısız olursa sıralama ya da lig açılınca yeniden denenir.
@@ -53,7 +138,12 @@ window.SavrulRank = (() => {
       const id = st.id;
       try {
         await call('POST', '/name', { id, key: st.key, name });
-        if (st.id === id) { st = { ...st, sent: name }; save(st); cache.clear(); }
+        if (st.id === id) {
+          st = { ...st, sent: name };
+          if (st.provider) { st.name = name; await session.write(st); }
+          else save(st);
+          cache.clear();
+        }
       } catch (e) { if (e.status === 401 && st.id === id) reset(); }
     }).finally(() => { if (naming === run) naming = null; });
     return naming = run;
@@ -303,6 +393,12 @@ window.SavrulRank = (() => {
   }
   function onToggle(e) {
     const on = e.target.checked, info = box.querySelector('#rankNotice');
+    if (st.provider) {
+      e.target.checked = true;
+      box.close();
+      window.SavrulAccount.open();
+      return;
+    }
     if (on) { st = { off: false }; save(st); info.textContent = 'Bir sonraki maçından itibaren sıralamada görüneceksin.'; return; }
     // Silinecek kaydı varsa önce sor; yanlışlıkla dokunan oyuncu puanlarını kaybetmesin.
     if (st.id && st.key) { e.target.checked = true; askLeave(true); return; }
@@ -330,5 +426,5 @@ window.SavrulRank = (() => {
   const enable = () => { if (st.off) { st = { off: false }; save(st); } };
   const authFail = () => reset();
 
-  return { start, finish, cancel, open, who, call, enable, authFail, syncName, flag, isBlocked, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
+  return { ready, profile, signIn, endSession, checkSession, start, finish, cancel, open, who, call, enable, authFail, syncName, flag, isBlocked, DIFF_N, get last() { return st.last || null; }, get off() { return !!st.off; } };
 })();

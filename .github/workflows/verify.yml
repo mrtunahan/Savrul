@@ -44,7 +44,7 @@ jobs:
         working-directory: android
 
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

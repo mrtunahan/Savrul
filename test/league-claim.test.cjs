@@ -62,3 +62,13 @@ test('süresi dolmuş veya başka cihazda alınan ödül yeni sezonu engellemez'
     assert.equal(await make().deliver(who, prev), 100);
   }
 });
+
+test('aynı cihazdaki iki hesap aynı sezonun ödülünü ayrı ayrı bir kez alır', async () => {
+  const { storage, make, shop } = setup();
+  storage.keyFor = (key, id) => key + ':' + id;
+  const c = make();
+  const other = { id: 'p2' };
+  assert.deepEqual(await Promise.all([c.deliver(who, prev), c.deliver(other, prev)]), [100, 100]);
+  assert.equal(await make().deliver(other, prev), 0);
+  assert.equal(shop.coins(), 250);
+});

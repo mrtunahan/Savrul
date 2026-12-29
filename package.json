@@ -8,7 +8,7 @@
     "ios": "npx cap open ios",
     "icons": "npx @capacitor/assets generate --iconBackgroundColor '#2aa7cf' --splashBackgroundColor '#2aa7cf'",
     "test": "node --test",
-    "test:browser": "node scripts/browser-check.cjs",
+    "test:browser": "node scripts/browser-check.cjs && node scripts/account-check.cjs",
     "verify": "npm ci --no-audit --no-fund && npm ci --prefix server/signal --no-audit --no-fund && node scripts/verify-tests.cjs"
   },
   "dependencies": {
