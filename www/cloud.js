@@ -29,7 +29,9 @@ window.SavrulCloud = (() => {
   function info(save) {
     const p = parse(save.d[PROG]) || {}, w = parse(save.d[SHOP]) || {}, o = parse(save.d['savrul-online']) || {}, r = parse(save.d[RANK]) || {};
     return { xp: num(p.xp), camp: num(p.camp), coins: num(w.coins), name: typeof o.nm === 'string' ? o.nm.slice(0, 12) : '',
-      fresh: !num(p.xp) && !num(p.camp) && !(w.owned || []).length && !Object.keys(w.credited || {}).length && !r.id };
+      fresh: !num(p.xp) && !num(p.camp) && !p.tut && !r.id && !num(w.login?.n) && !num(w.clay) &&
+        !w.charName && !w.characters?.[0] && !(Array.isArray(w.designs) && w.designs.some(Boolean)) && !Object.keys(w.weapons?.[0] || {}).length &&
+        !num(w.card?.xp) && !w.card?.gold && !(w.owned || []).length && !Object.keys(w.credited || {}).length };
   }
   function read(text) {
     const s = parse(text);
@@ -48,24 +50,44 @@ window.SavrulCloud = (() => {
     if (local.fresh) return 'restore';
     return ahead(other.info, local) > 0 ? 'ask' : 'none';
   }
+  const bytes = text => typeof TextEncoder === 'function' ? new TextEncoder().encode(text).length : new Blob([text]).size;
   // Yer kalmazsa silinecek yuvalar: en ileri yedek hep kalır, sonra en yeniler.
   function surplus(slots, own, ownSize) {
     const top = best(slots, own);
     let n = 1, size = ownSize;
-    return Object.entries(slots || {}).filter(([id]) => id !== own).map(([id, text]) => ({ id, size: text.length, at: read(text)?.at || 0 }))
+    return Object.entries(slots || {}).filter(([id]) => id !== own).map(([id, text]) => ({ id, size: bytes(text), at: read(text)?.at || 0 }))
       .sort((a, b) => (b.id === top?.id) - (a.id === top?.id) || b.at - a.at)
       .filter(s => { if (n < MAX_SLOTS && size + s.size <= MAX_SIZE) { n++; size += s.size; return false; } return true; }).map(s => s.id);
   }
   // Yedek yüklenirken bu cihazda parayla alınan coin ve Altın Kart kaybolmaz.
   function keepPurchases(save, local) {
     const from = parse(local.d[SHOP]), to = parse(save.d[SHOP]);
-    if (!from || !to || !from.credited || !to.credited) return save;
-    for (const id of Object.keys(from.credited)) {
-      const m = /^ios:savrul_(?:coin_(\d+)|(hamur_karti)):/.exec(id);
+    if (!from?.credited) return save;
+    // Eski yedekte atölye henüz açılmadıysa yerel cüzdanı silme.
+    if (!to?.credited) return { ...save, d: { ...save.d, [SHOP]: local.d[SHOP] } };
+    for (const [id, receipt] of Object.entries(from.credited)) {
+      const m = /^ios:savrul_(?:coin_(100|300|800)|hamur_karti):/.exec(id);
       if (!m || Object.hasOwn(to.credited, id)) continue;
-      to.credited[id] = true;
-      if (m[1]) to.coins = num(to.coins) + Number(m[1]);
-      else if (from.card) to.card = { ...(to.card?.month === from.card.month ? to.card : from.card), gold: true };
+      to.credited[id] = receipt;
+      if (m[1]) {
+        to.coins = num(to.coins) + Number(m[1]);
+        continue;
+      }
+      if (receipt?.refund > 0) {
+        to.coins = num(to.coins) + num(receipt.refund);
+        continue;
+      }
+      // Eski kayıt yalnız true tutuyordu. Kaynak kartın kendisi altınsa ancak
+      // aynı ayın hakkını koru. Daha yeni bir kartı geçmiş bir makbuzla değiştirme.
+      const card = from.card;
+      if (!card?.gold || !Number.isSafeInteger(card.month) || to.card?.month > card.month) continue;
+      if (receipt !== true && receipt?.month !== card.month) continue;
+      if (to.card?.month === card.month) {
+        to.card.gold = true;
+        to.card.goldClaimed = [...new Set([...(to.card.goldClaimed || []), ...(card.goldClaimed || [])])];
+      } else {
+        to.card = { ...card };
+      }
     }
     return { ...save, d: { ...save.d, [SHOP]: JSON.stringify(to) } };
   }
@@ -92,19 +114,29 @@ window.SavrulCloud = (() => {
   const plugin = window.Capacitor?.Plugins?.SavrulCloud;
   let sent = '', sentAt = 0, offer = null, asking = false, leaving = false;
 
+  let warned = false;
+  function warnBackup() {
+    if (warned || document.hidden) return;
+    warned = true;
+    window.SavrulGame?.toast('iCloud yedeği güncellenemedi. Cihazdaki kayıt korunuyor.');
+  }
   async function backup(force) {
     if (leaving || !force && Date.now() - sentAt < GAP) return;
     const save = snapshot(), body = JSON.stringify(save.d);
     if (body === sent || info(save).fresh) return;
     const text = JSON.stringify(save);
-    if (text.length > MAX_SIZE) return;
+    const size = bytes(text);
+    if (size > MAX_SIZE) return warnBackup();
     const old = sent, oldAt = sentAt;
     sent = body; sentAt = Date.now();
     try {
       const { slots } = await plugin.read();
-      for (const id of surplus(slots, meta.id, text.length)) await plugin.remove({ id });
+      const drop = surplus(slots, meta.id, size);
+      const top = best(slots, meta.id);
+      if (top && drop.includes(top.id)) { sent = old; return warnBackup(); }
+      for (const id of drop) await plugin.remove({ id });
       await plugin.write({ id: meta.id, value: text });
-    } catch (e) { sent = old; sentAt = oldAt; }
+    } catch (e) { sent = old; sentAt = oldAt; warnBackup(); }
   }
   async function check() {
     if (meta.done || Date.now() - meta.first > WINDOW) return;

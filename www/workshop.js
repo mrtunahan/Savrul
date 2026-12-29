@@ -213,6 +213,7 @@ window.SavrulWorkshop = (() => {
     });
   }
   function credit(entries) {
+    const earned = [];
     let total = 0;
     const result = change(next => {
       for (const { id, amount } of entries) {
@@ -223,9 +224,10 @@ window.SavrulWorkshop = (() => {
         next.credited[id] = true;
         total += amount;
         const source = id.split(':')[0];
-        if (source !== 'test') stat('coins_earn', { source: ['android', 'ios', 'web'].includes(source) ? 'store' : source, amount });
+        if (source !== 'test') earned.push({ source: ['android', 'ios', 'web'].includes(source) ? 'store' : source, amount });
       }
     });
+    if (result.ok) for (const event of earned) stat('coins_earn', event);
     return { ...result, amount: result.ok ? total : 0 };
   }
 
@@ -466,7 +468,8 @@ window.SavrulWorkshop = (() => {
     const saved = change(next => {
       if (typeof id !== 'string' || !id || Object.hasOwn(next.credited, id)) return;
       const c = cardOf(next, date);
-      next.credited[id] = true;
+      // Önceki ayın makbuzu sonraki ayın kartını açamaz. Eski boolean makbuzlar da geçerlidir.
+      next.credited[id] = { month: c.month, refund: c.gold ? CARD.price : 0 };
       if (c.gold) { next.coins += CARD.price; result = 'coins'; stat('coins_earn', { source: 'card_refund', amount: CARD.price }); }
       else { c.gold = true; next.card = c; result = 'card'; stat('card_gold', { via: 'store' }); }
     });
