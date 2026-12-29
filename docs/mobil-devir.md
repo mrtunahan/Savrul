@@ -57,9 +57,9 @@ npx playwright install chromium
 npm run test:browser
 npx cap sync android
 cd android
-./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
 # Bir telefon veya emülatör bağlıyken
-./gradlew connectedDebugAndroidTest
+./gradlew :app:connectedDebugAndroidTest
 ```
 
 Debug APK yolu `android/app/build/outputs/apk/debug/app-debug.apk`. Cihaz testi `com.savrul.oyun` paketini ve açılış etkinliğini kontrol eder. Tarayıcıdaki iki sekme `BroadcastChannel` kullanır. Bu testten WebRTC veya TURN başarısı çıkarılamaz.

@@ -38,5 +38,7 @@ jobs:
       - name: Android SDK 36
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
-      - run: ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      # Modül belirtmeyince Gradle her eklenti için ayrı bir cihaz test APK'sı da oluşturur.
+      - name: Savrul birim testleri ve Android debug paketleri
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
         working-directory: android
