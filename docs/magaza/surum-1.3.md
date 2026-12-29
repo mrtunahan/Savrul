@@ -7,18 +7,17 @@ Sıra: 1.2 onaylansın, Mac'te derle, telefonda dene, yükle, sonra App Store Co
 
 - **1.2 incelemedeyken** App Store Connect'te 1.3 sürüm sayfası açılamaz. Derlemek, telefonda denemek ve
   TestFlight'a yüklemek için beklemek gerekmez.
-- **Sunucu hazır:** site ve çevrimiçi sunucu 23 Aralık'ta güncellendi, 1.3 için ayrıca bir şey gerekmez.
+- Lig makbuzları için [sunucuyu önce güncelle](../cevrimici-sunucu.md#lig-ödülleri-ve-yeniden-başlatma).
 
 ## 1. Mac'te derle
-Terminal'de proje klasöründe, sırayla. `project.pbxproj` ve `Info.plist` içindeki kendi ayarların (imza, sürüm)
-korunur; depoda bu dosyalar değişmedi.
+Yerel imza ve sürüm ayarlarını `git status` ile kontrol et. Depodaki proje 1.2 ve derleme 4 değerlerini içerir. Debug reklam yapılandırması değişti. Aşağıdaki yayın değerlerini arşivde yeniden kontrol et.
 
 ```bash
 git pull --ff-only
 ```
 
 ```bash
-npm ci
+npm run verify
 ```
 
 ```bash
@@ -81,13 +80,24 @@ Kabloyla bağla, üst çubukta telefonunu seç, ▶ ile çalıştır.
 ### Satın alma ve reklam
 - [ ] Atölye > Dükkân'da fiyatlar görünüyor.
 - [ ] Etkinlikler > Hamur Kartı'nda Altın Kart düğmesi çalışıyor.
-- [ ] Ödüllü reklam açılıyor, ödül geliyor.
+- [ ] Debug sürümünde örnek reklam açılıyor. Tamamlanan reklam ödül veriyor, erken kapatılan vermiyor. Release doğrulamasında kayıtlı AdMob test cihazı ve mağaza test hesabı kullan.
+- [ ] Aynı mağaza işlemi ikinci kez yüklenince Coin eklenmiyor. Önceki aya ait makbuz yeni Altın Kartı açmıyor.
 
 ### iCloud (telefonda iCloud açıkken)
 - [ ] Birkaç maç yap, adını değiştir, ana menüde 1 dakika bekle, uygulamadan çık.
-- [ ] Uygulamayı sil, yeniden kur: birkaç saniye içinde ad, seviye, coin ve sıralama yeri geri gelir.
+- [ ] Yalnızca test verisiyle ayrı bir kuruluma geç. Adı, seviyeyi, bakiyeyi ve sıralama kimliğini karşılaştır.
 - [ ] Aynı Apple hesabıyla ikinci cihazda ilerlemiş kayıt varsa oyun bir kez "Kaydın bulundu" diye sorar.
 - [ ] iCloud kapalıyken oyun normal açılır.
+
+### İmzalı arşiv
+
+```bash
+APP="/tam/yol/App.xcarchive/Products/Applications/App.app"
+plutil -p "$APP/Info.plist" | grep -E 'CFBundleShortVersionString|CFBundleVersion|MinimumOSVersion|CFBundleIdentifier'
+codesign -d --entitlements :- "$APP" 2>/dev/null | plutil -p - | grep 'com.apple.developer.ubiquity-kvstore-identifier'
+```
+
+Paket kimliğini, sürümü, derlemeyi, minimum iOS sürümünü ve doğru Apple takımıyla ilişkili iCloud anahtarını doğrula. Yetki yoksa imzayı düzeltip yeni bir arşiv al.
 
 ## 4. Yükle
 1. Üst çubukta cihaz olarak **Any iOS Device (arm64)** seç.

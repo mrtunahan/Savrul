@@ -3,6 +3,9 @@
    Çeviride {0}, {1} … sırasıyla yer tutucuları gösterir. Yeni metin eklerken diğer dil dosyalarına da ekleyin. */
 SavrulI18n.css('#mLv::before{content:"Nv. "}');
 SavrulI18n.add({
+  "Botlara karşı dereceli": "Liga contra bots",
+  "Arkadaşlarla oyna": "Con amigos",
+  "iCloud yedeği güncellenemedi. Cihazdaki kayıt korunuyor.": "No se pudo actualizar la copia de iCloud. Se conserva la partida local.",
   "Çevik adım {#}": "Paso ágil {0}",
   "Yaylı taban {#}": "Suelas de muelle {0}",
   "Kalkan ustası {#}": "Maestro del escudo {0}",

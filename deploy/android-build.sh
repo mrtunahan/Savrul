@@ -22,8 +22,7 @@ git checkout --quiet main
 git merge --quiet --ff-only origin/main
 rev="$(git rev-parse --short HEAD)"
 
-npm ci --no-audit --no-fund --loglevel=error
-npm test >/dev/null || { echo "Testler geçmedi, derleme durduruldu."; exit 1; }
+npm run verify || { echo "Testler geçmedi, derleme durduruldu."; exit 1; }
 npx cap sync android >/dev/null
 
 cd android

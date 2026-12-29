@@ -41,3 +41,22 @@ test('the economy reports earnings and spending, but not the test grant', () => 
   const t = stats.summary().totals;
   assert.deepEqual([t.coins_earn, t.coins_earn_sum, t.coins_spend, t.coins_spend_sum], [2, 314, 2, 65]);
 });
+
+test('30 takvim günü sınırı, uzun ara ve kapalı paylaşımda gönderim kayıtları', () => {
+  const date = n => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join('-');
+  };
+  const days = Object.fromEntries([60, 30, 29, 5, 3].map(n => [date(n), { app_open: 1 }]));
+  const data = new Map([['savrul-stats-v1', JSON.stringify({ first: date(60), days })],
+    ['savrul-stats-out', JSON.stringify(days)], ['savrul-cfg', '{"stats":0}']]);
+  const window = {};
+  runInNewContext(readFileSync(join(__dirname, '../www/analytics.js'), 'utf8'), {
+    window, localStorage: { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v) }
+  });
+  assert.deepEqual(Object.keys(JSON.parse(data.get('savrul-stats-v1')).days), [29,5,3].map(date));
+  window.SavrulStats.track('app_open');
+  assert.deepEqual(Object.keys(JSON.parse(data.get('savrul-stats-v1')).days), [29,5,3,0].map(date));
+  assert.deepEqual(Object.keys(JSON.parse(data.get('savrul-stats-out'))), [date(3)]);
+});

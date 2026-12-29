@@ -40,15 +40,13 @@ test('sezon: ay sonu biter, 2 kademe düşülür', () => {
   assert.equal(R.resetLp(150), 0);
 });
 
-let express;
-try { express = require('../server/signal/node_modules/express'); } catch (e) {}
-if (!express) { test('lig sunucusu (önce: cd server/signal && npm ci)', { skip: true }, () => {}); return; }
+const express = require('../server/signal/node_modules/express');
 const { createRank } = require('../server/signal/rank.js');
 
-async function setup(start = '2027-01-10T12:00:00Z') {
+async function setup(start = '2027-01-10T12:00:00Z', file) {
   let t = Date.parse(start);
   const clock = { now: () => t, add: s => { t += s * 1000; }, set: iso => { t = Date.parse(iso); } };
-  const rank = createRank({ now: clock.now, adminToken: 'adm' });
+  const rank = createRank({ file, now: clock.now, adminToken: 'adm' });
   const app = express();
   app.use('/api/rank', rank.api);
   const server = http.createServer(app);
@@ -118,4 +116,55 @@ test('3 turluk maç ve sezon sıfırlaması, hızlandırma, ödül', async () =>
   const c2 = await ctx.call('POST', '/api/rank/league/claim', ctx.me);
   assert.equal(c1.body.coins, 400); assert.equal(c2.body.coins, 0);
   ctx.close();
+});
+
+test('aynı makbuz tekrar okunur, başka istek veya sezon ikinci ödeme alamaz', async t => {
+  const ctx = await setup();
+  t.after(ctx.close);
+  await match(ctx, 1, 0);
+  ctx.clock.set('2027-02-01T00:10:00Z');
+  const take = (id, season = '2027-01') => ctx.call('POST', '/api/rank/league/claim', {
+    ...ctx.me, season, requestId: id.repeat(32)
+  }).then(r => r.body);
+  assert.equal((await take('a', '2026-12')).coins, 0);
+  const first = await take('a');
+  assert.equal(first.coins, 50);
+  assert.deepEqual(await take('a'), first);
+  assert.deepEqual(await take('b'), { coins: 0, claimed: true });
+  assert.equal((await ctx.call('POST', '/api/rank/league/me', ctx.me)).body.prev, null);
+  await match(ctx, 1, 0);
+  ctx.clock.set('2027-03-02T00:00:00Z');
+  assert.equal((await take('a')).coins, 0);
+  assert.equal((await take('b', '2027-02')).coins, 50);
+});
+
+test('diskten yeniden açılınca aktif biletler ve ödeme makbuzu korunur, sonuç iki kez işlenmez', async t => {
+  const fs = require('node:fs'), path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'savrul-rank-'));
+  const file = path.join(dir, 'rank.json');
+  let ctx = await setup('2027-01-31T20:30:00Z', file);
+  t.after(() => { ctx.rank.flush(); ctx.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  const who = ctx.me, post = (url, extra) => ctx.call('POST', '/api/rank/' + url, { ...who, ...extra });
+  async function restart(time) {
+    ctx.rank.flush();
+    ctx.close();
+    ctx = await setup(time, file);
+  }
+  const normal = (await post('start', { diff: 1, foes: 2, lives: 3 })).body;
+  const league = (await post('league/start')).body;
+  await restart('2027-01-31T20:32:00Z');
+  const score = { ticket: normal.ticket, ko: 2 }, win = { ticket: league.ticket, w: 1, l: 0 };
+  assert.equal((await post('finish', score)).status, 200);
+  assert.equal((await post('league/finish', win)).status, 200);
+  await restart('2027-01-31T21:05:00Z');
+  assert.equal((await post('finish', score)).body.error, 'ticket');
+  assert.equal((await post('league/finish', win)).body.error, 'ticket');
+  const claim = { season: '2027-01', requestId: 'b'.repeat(32) };
+  const receipt = (await post('league/claim', claim)).body;
+  assert.equal(receipt.coins, 50);
+  assert.equal(JSON.parse(fs.readFileSync(file)).league.prev[who.id].claimed, claim.requestId);
+  const old = (await post('league/start')).body;
+  await restart('2027-01-31T22:00:00Z');
+  assert.deepEqual((await post('league/claim', claim)).body, receipt);
+  assert.equal(ctx.rank._ltickets.has(old.ticket), false);
 });

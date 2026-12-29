@@ -5,12 +5,12 @@ const { join } = require('node:path');
 const { runInNewContext } = require('node:vm');
 const { webcrypto } = require('node:crypto');
 
-function open(plugins, config) {
+function open(plugins, config, debug = false, platform = 'android') {
   const data = new Map();
   const context = {
     window: {
-      Capacitor: { getPlatform: () => 'android', Plugins: plugins },
-      SavrulCoinConfig: { android: config }
+      Capacitor: { getPlatform: () => platform, DEBUG: debug, Plugins: plugins },
+      SavrulCoinConfig: { [platform]: config }
     },
     localStorage: { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) },
     crypto: webcrypto, setTimeout, clearTimeout
@@ -146,4 +146,22 @@ test('a gold card bought in the store opens only this month and is never applied
   // A second purchase while the card is open returns its price as coins.
   assert.equal(await store.buyCard(product), true);
   assert.equal(balance(), coins + 400);
+});
+
+test('Android ve iOS debug sürümlerinde yalnız test reklamı istenir', async () => {
+  for (const platform of ['android', 'ios']) for (const debug of [true, false]) {
+    let options;
+    const AdMob = {
+      async requestConsentInfo() { return { status: 'NOT_REQUIRED' }; },
+      async initialize() {},
+      async prepareRewardVideoAd(o) { options = o; },
+      async addListener() { return { remove() {} }; },
+      async showRewardVideoAd() { return { amount: 1 }; }
+    };
+    const { store } = open({ AdMob }, { rewardedUnit: 'publisher' }, debug, platform);
+    await store.watchAd();
+    assert.equal(options.isTesting, debug);
+    const sample = platform === 'android' ? '5224354917' : '1712485313';
+    assert.equal(options.adId, debug ? 'ca-app-pub-3940256099942544/' + sample : 'publisher');
+  }
 });

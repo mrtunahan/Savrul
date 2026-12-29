@@ -6,6 +6,11 @@ window.SavrulCoinStore = (() => {
   const platform = cap?.getPlatform?.();
   const config = window.SavrulCoinConfig?.[platform] || {};
   const ads = cap?.Plugins?.AdMob;
+  // Debug paketinde yayıncı kimliğini reklam isteğine hiç aktarma.
+  const testing = cap?.DEBUG === true;
+  const rewardedUnit = testing
+    ? { android: 'ca-app-pub-3940256099942544/5224354917', ios: 'ca-app-pub-3940256099942544/1712485313' }[platform]
+    : config.rewardedUnit;
   const purchases = cap?.Plugins?.Purchases;
   const packs = { savrul_coin_100: 100, savrul_coin_300: 300, savrul_coin_800: 800 };
   // The gold Hamur Kartı as a consumable product: it opens the card of the month it was bought in.
@@ -28,7 +33,7 @@ window.SavrulCoinStore = (() => {
     try { localStorage.setItem(adKey, JSON.stringify(log)); } catch {}
   }
   const canPurchase = Boolean(purchases && config.revenueCatKey);
-  const canAdvertise = Boolean(ads && config.rewardedUnit);
+  const canAdvertise = Boolean(ads && rewardedUnit);
   let configured, adInitialized, active = false;
 
   async function exclusive(action) {
@@ -50,7 +55,7 @@ window.SavrulCoinStore = (() => {
     for (const t of transactions) {
       if (t?.productIdentifier !== cardProduct || typeof t.transactionIdentifier !== 'string' || !t.transactionIdentifier) continue;
       if (!sameMonth(t.purchaseDate)) continue;
-      const r = shop.giftCard(platform + ':' + cardProduct + ':' + t.transactionIdentifier);
+      const r = shop.giftCard(platform + ':' + cardProduct + ':' + t.transactionIdentifier, new Date(t.purchaseDate));
       if (!r.ok) throw new Error(r.message);
       if (r.result !== 'skip') card = true;
     }
@@ -135,7 +140,7 @@ window.SavrulCoinStore = (() => {
       }
       adInitialized ||= ads.initialize({}).catch(error => { adInitialized = null; throw error; });
       await adInitialized;
-      await ads.prepareRewardVideoAd({ adId: config.rewardedUnit, npa: true });
+      await ads.prepareRewardVideoAd({ adId: rewardedUnit, isTesting: testing, npa: true });
 
       let finish;
       const closed = new Promise(resolve => { finish = resolve; });

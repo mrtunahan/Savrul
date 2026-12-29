@@ -11,7 +11,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import java.util.List;
+import java.util.Arrays;
+import java.util.Collections;
 
 /**
  * Android'in geri tuşu ve kenardan geri hareketi.
@@ -28,6 +29,10 @@ public class SavrulBackPlugin extends Plugin {
     private static final int EDGE_DP = 48;
     private boolean playing;
 
+    static boolean shouldBackground(String handled) {
+        return !"true".equals(handled);
+    }
+
     @Override
     public void load() {
         getActivity()
@@ -40,7 +45,7 @@ public class SavrulBackPlugin extends Plugin {
                         bridge
                             .getWebView()
                             .evaluateJavascript("!!(window.SavrulBack&&window.SavrulBack())", handled -> {
-                                if (!"true".equals(handled)) getActivity().moveTaskToBack(true);
+                                if (shouldBackground(handled)) getActivity().moveTaskToBack(true);
                             });
                     }
                 }
@@ -82,7 +87,7 @@ public class SavrulBackPlugin extends Plugin {
         int edge = Math.round(EDGE_DP * view.getResources().getDisplayMetrics().density);
         ViewCompat.setSystemGestureExclusionRects(
             view,
-            playing ? List.of(new Rect(0, 0, edge, h), new Rect(w - edge, 0, w, h)) : List.of()
+            playing ? Arrays.asList(new Rect(0, 0, edge, h), new Rect(w - edge, 0, w, h)) : Collections.emptyList()
         );
     }
 }

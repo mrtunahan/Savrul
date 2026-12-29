@@ -30,11 +30,19 @@ window.SavrulStats = (() => {
     } catch {}
     return { first: '', days: {} };
   }
+  // ISO anahtarları yerel takvim günleri. Yaz saati değişimleri 30 günlük pencereyi kaydırmaz.
+  function prune(days, limit, now = new Date()) {
+    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate() - limit + 1);
+    const first = dayKey(cutoff), today = dayKey(now);
+    for (const k of Object.keys(days)) if (k < first || k > today) delete days[k];
+  }
   function write(data) {
-    const keys = Object.keys(data.days).sort();
-    for (const k of keys.slice(0, Math.max(0, keys.length - keepDays))) delete data.days[k];
+    prune(data.days, keepDays);
     try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
   }
+  // İlk olay veya paylaşım gerçekleşmese bile açılışta temizle.
+  const initial = read();
+  if (Object.keys(initial.days).length) write(initial);
   let enabled = true;
   const SUB = { match_start: 'kind', match_end: 'kind', level_up: 'level', camp_clear: 'level', purchase: 'product' };
   function track(name, params = {}) {
@@ -72,6 +80,11 @@ window.SavrulStats = (() => {
   /* ---------- kimliksiz günlük sayılar ---------- */
   const outKey = 'savrul-stats-out', LIVE = 'https://oyun.dolcefarniente.com.tr';
   const gap = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+  // Paylaşım kapalıyken de eski gönderim sayaçlarını temizle.
+  try {
+    const out = JSON.parse(localStorage.getItem(outKey));
+    if (out) { prune(out, 4); localStorage.setItem(outKey, JSON.stringify(out)); }
+  } catch {}
   let share = true, busy = false, sentAt = 0;
   try { share = (JSON.parse(localStorage.getItem('savrul-cfg')) || {}).stats !== 0; } catch {}
   function target() {
@@ -104,7 +117,7 @@ window.SavrulStats = (() => {
         const o = out[b.day] ||= { ev: {} };
         o.open = 1;
         for (const [k, n] of Object.entries(b.ev)) o.ev[k] = (o.ev[k] || 0) + n;
-        for (const d of Object.keys(out)) if (gap(today, d) > 4) delete out[d];
+        prune(out, 4);
         localStorage.setItem(outKey, JSON.stringify(out));
       }
     } catch {} finally { busy = false; }

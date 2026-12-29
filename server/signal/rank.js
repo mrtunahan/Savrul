@@ -52,6 +52,8 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     try {
       const saved = JSON.parse(fs.readFileSync(f, 'utf8'));
       if (!saved || typeof saved.players !== 'object') throw new Error('oyuncu listesi yok');
+      // Günlük yedekteki biletler o tarihten sonra kullanılmış olabilir.
+      if (f === bak) delete saved.active;
       db = Object.assign(db, saved); break;
     } catch (e) {
       console.error('rank: kayıt okunamadı', f, e.message);
@@ -59,21 +61,31 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     }
   }
   db.league = db.league || { season: null, p: {}, prev: {} };
-  const tickets = new Map();
-  const ltickets = new Map();
+  // Oyuncu puanı ve tüketilen bilet aynı anlık kayda ait olmalı.
+  const valid = item => item && db.players[item.id] && Number.isFinite(item.t0) &&
+    item.t0 <= now() && now() - item.t0 <= LIMITS.ticketTtl * 1000;
+  const recover = list => new Map(Array.isArray(list) ? list.filter(pair =>
+    Array.isArray(pair) && typeof pair[0] === 'string' && valid(pair[1])) : []);
+  const tickets = recover(db.active?.rank);
+  const ltickets = recover(db.active?.league);
+  delete db.active;
   const buckets = new Map();
   let dirty = false, timer = null, sorted = new Map();
 
   function save() {
     if (!file || !dirty) return;
+    const start = performance.now();
     const tmp = file + '.tmp';
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(tmp, JSON.stringify(db));
+    const active = { rank: [...tickets], league: [...ltickets] };
+    fs.writeFileSync(tmp, JSON.stringify({ ...db, active }));
     // Günde bir kez, o ana kadarki dosya yedeğe geçer.
     if (fs.existsSync(file) && (!fs.existsSync(bak) || now() - fs.statSync(bak).mtimeMs > 864e5)) {
       fs.copyFileSync(file, bak); fs.utimesSync(bak, now() / 1000, now() / 1000);
     }
     fs.renameSync(tmp, file);
+    const ms = Math.round(performance.now() - start);
+    if (ms >= 100) console.warn('rank: yavaş kayıt', ms, 'ms');
     dirty = false; // yazılamazsa (disk dolu) işaret kalır, sonraki denemede yine yazılır
   }
   function touch() {
@@ -140,6 +152,11 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   api.use(express.json({ limit: '2kb' }));
   api.use((req, res, next) => {
     if (!allow('ip:' + req.ip, LIMITS.reqPerMin, 60e3)) return res.status(429).json({ error: 'slow' });
+    const start = performance.now();
+    res.once('finish', () => {
+      const ms = Math.round(performance.now() - start);
+      if (ms >= 250) console.warn('rank: yavaş yanıt', req.route?.path || '-', res.statusCode, ms, 'ms');
+    });
     res.set('Cache-Control', 'no-store');
     next();
   });
@@ -177,6 +194,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     for (const [k, v] of tickets) if (v.id === b.id) tickets.delete(k); // cihaz başına tek açık bilet
     const ticket = rid(18);
     tickets.set(ticket, { id: b.id, diff, foes, lives, t0: now() });
+    touch();
     res.json({ ticket });
   });
 
@@ -187,6 +205,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     const tk = tickets.get(b.ticket);
     if (!tk || tk.id !== b.id) return res.status(400).json({ error: 'ticket' });
     tickets.delete(b.ticket);
+    touch();
     const ko = int(b.ko, 0, 999), secs = (now() - tk.t0) / 1000;
     if (ko === null) return res.status(400).json({ error: 'bad' });
     if (secs > LIMITS.ticketTtl) return res.status(400).json({ error: 'ticket' });
@@ -292,7 +311,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
   function lstate(id) {
     const L = league(), s = L.p[id] || { lp: 0, peak: 0, games: 0, wins: 0, boostTo: 0 }, pv = L.prev[id];
     return { season: L.season, end: rules.seasonEnd(now()), lp: s.lp, peak: s.peak, games: s.games, wins: s.wins, boostTo: s.boostTo || 0,
-      fmt: rules.format(s.lp), place: lplace(id), prev: pv ? { season: pv.season, lp: pv.lp, coins: rules.reward(pv.lp) } : null };
+      fmt: rules.format(s.lp), place: lplace(id), prev: pv && !pv.claimed ? { season: pv.season, lp: pv.lp, coins: rules.reward(pv.lp) } : null };
   }
 
   api.post('/league/me', (req, res) => {
@@ -310,7 +329,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     let abandoned = null;
     for (const [k, v] of ltickets) if (v.id === b.id) {
       ltickets.delete(k);
-      if ((now() - v.t0) / 1000 >= 20) abandoned = lapply(b.id, v.bo, 0, rules.need(v.bo));
+      if (valid(v) && (now() - v.t0) / 1000 >= 20) abandoned = lapply(b.id, v.bo, 0, rules.need(v.bo));
     }
     const s = lrec(b.id), fmt = rules.format(s.lp), ticket = rid(18);
     ltickets.set(ticket, { id: b.id, bo: fmt.bo, t0: now() });
@@ -328,6 +347,7 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     if (forfeit && w > l) return res.status(400).json({ error: 'bad' });
     if (!forfeit && secs < LIMITS.minSecs * (w + l)) return res.status(400).json({ error: 'short' });
     ltickets.delete(b.ticket);
+    touch();
     if (secs > LIMITS.ticketTtl) return res.status(400).json({ error: 'ticket' });
     if (typeof b.name === 'string') rename(p, b.name);
     const r = p.banned ? { before: 0, after: 0, delta: 0, boosted: false } : lapply(b.id, tk.bo, w, l);
@@ -338,9 +358,23 @@ function createRank({ file, now = () => Date.now(), adminToken = '' } = {}) {
     const b = req.body || {}, p = auth(b);
     if (!p) return res.status(401).json({ error: 'auth' });
     const L = league(), pv = L.prev[b.id];
-    if (!pv) return res.json({ coins: 0 });
-    delete L.prev[b.id]; touch();
-    res.json({ coins: rules.reward(pv.lp), season: pv.season, lp: pv.lp });
+    // Eski istemci tek kullanımlık cevabı bekler. Yeni istemci aynı istek
+    // kimliğiyle, aynı sezon içinde yanıtı kaybolan makbuzu geri alabilir.
+    const keyed = b.requestId !== undefined;
+    if (keyed && (typeof b.requestId !== 'string' || !/^[a-f0-9]{32}$/.test(b.requestId) ||
+        typeof b.season !== 'string')) return res.status(400).json({ error: 'bad' });
+    if (!pv || (keyed && b.season !== pv.season)) return res.json({ coins: 0, claimed: false, expired: true });
+    if (pv.claimed && (!keyed || pv.claimed !== b.requestId)) return res.json({ coins: 0, claimed: true });
+    if (!pv.claimed) {
+      pv.claimed = keyed ? b.requestId : true;
+      pv.coins = rules.reward(pv.lp);
+      touch();
+    }
+    try { flush(); } catch (e) {
+      console.error('rank: makbuz yazılamadı', e.message);
+      return res.status(503).json({ error: 'storage' });
+    }
+    res.json({ coins: pv.coins, season: pv.season, lp: pv.lp });
   });
 
   api.get('/league/top', (req, res) => {
