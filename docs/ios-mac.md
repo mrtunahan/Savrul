@@ -3,7 +3,7 @@
 ## Bir kere kurulacaklar
 - Xcode 26 veya üstü (App Store'dan). İlk açılışta ek bileşenleri kurmasına izin ver.
 - Node.js 22 (`brew install node@22` ya da nodejs.org).
-- Apple Developer Program üyeliği (yıllık). Yalnızca kendi telefonunda denemek için ücretsiz Apple hesabı da yeter.
+- Apple Developer Program üyeliği (yıllık). Sign in with Apple ve iCloud yetkileri için bu yetkileri destekleyen bir takım seçin.
 
 ## Projeyi al ve aç
 ```
@@ -21,6 +21,8 @@ Xcode açılınca eklenti paketlerini (Swift Package Manager) kendisi indirir; i
 2. **Automatically manage signing** açık kalsın, **Team** olarak Apple hesabını seç.
 3. Bundle Identifier: `com.savrul.oyun` (Android ile aynı; değiştirme).
 4. Uygulama içi satın alma için **+ Capability** > **In-App Purchase** ekle.
+5. **Sign in with Apple** ve **iCloud → Key-value storage** yetkilerini takımın imza profilinde doğrula. İkisi de `App/App.entitlements` içinde tanımlı.
+6. Google için **Build Settings → SAVRUL_GOOGLE_IOS_PREFIX** değerini Debug ve Release için ayarla. [Giriş kılavuzunda](giris.md) hangi istemci kimliğinin kullanılacağı ve sunucu adımları yer alıyor.
 
 ## Telefonda dene
 iPhone'u kabloyla bağla, Xcode'un üst çubuğunda cihazı seç ve ▶ ile çalıştır.
